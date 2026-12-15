@@ -1,0 +1,54 @@
+# Local test sessions, browser data and editor files
+.qa/
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+coverage/
+
+# Generated practice packs, mixes, photos, recordings and career exports
+/Guest sets/
+/Practice crate/
+/Practice sets/
+/Floor reads/
+*.zip
+*.7z
+*.wav
+*.aif
+*.aiff
+*.flac
+*.ogg
+*.mp3
+*.m4a
+*.m3u
+*.m3u8
+*.webm
+*.mp4
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.webp
+!/docs/sublevel.png
+!/docs/east-line.png
+*.csv
+*.json
+!/package.json
+!/package-lock.json
+!/Examples/*.nightshift.json
+!/Examples/*.nightshift-set.json
+
+# Native plug-in build output
+*.dll
+*.lib
+*.obj
+*.exp
+*.pdb
+*.exe
+*.ilk
