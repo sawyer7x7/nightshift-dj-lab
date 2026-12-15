@@ -31,6 +31,8 @@
 <link rel="stylesheet" href="showtime.css">
 <link rel="stylesheet" href="run-board.css">
 <link rel="stylesheet" href="city.css">
+<link rel="stylesheet" href="club-lobby.css">
+<link rel="stylesheet" href="club-board.css">
 </head>
 <body class="home">
 <canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
@@ -92,7 +94,7 @@
 <section id="base">
   <div class="atHome">
     <div class="bio">
-      <div class="studioLaunch"><div class="caption" id="night"></div><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button><button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span> City ↗</button></div>
+      <div class="studioLaunch"><div class="caption" id="night"></div><button id="decksLink" title="Mix with a mouse and keyboard"><span data-icon="level"></span> Desktop decks ↗</button><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button><button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span> City ↗</button></div>
       <h1 id="alias"></h1>
       <div class="wallet" id="wallet"></div>
     </div>
@@ -135,7 +137,7 @@
     </div>
     <div class="options">
       <div class="pick"><button id="free" class="active">Free play</button><button id="career">Career</button></div>
-      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="arcade">Playable decks</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
+      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks · 30 tracks</option><option value="arcade">Playable decks</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
       <label id="styleRow">Style<select id="mode"><option value="open">Open format</option><option value="blend">Long blends</option></select></label>
       <label id="patternRow" hidden>Game<select id="pattern"></select></label>
       <label id="recordRow" hidden>Record<select id="record"></select></label>
@@ -204,6 +206,7 @@
     </div>
   </div>
 </section>
+<section id="clubBoard" hidden aria-label="Desktop DJ booth"></section>
 <section id="setPlayer" hidden aria-label="Two-deck set"></section>
 <section id="playable" hidden aria-label="Playable decks">
   <div class="timing"><span id="cueTotal"></span><span id="streak"></span></div>

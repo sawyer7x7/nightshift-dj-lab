@@ -43,7 +43,7 @@ export function guestUI({configure,unselect,getSession}){
     const info=group('setList',el('div',act.key+'  /  '+labelFor(key,short),'mono'),el('p','“'+act.intro+'”'),trackList,
       group('guestCues',...[[handover,'Mix in'],[loopIn,'Loop 32'],[totalBeats,'End']].map(([pos,label])=>group('',el('small',label),el('b',stampCue(pos-offset,act.bpm))))))
     const guide=group('guestGuide',el('div','Your setup','caption'),
-      tabs([['window','VDJ window'],['live','Live input'],['arcade','Play here']],source,v=>source=v),
+      tabs([['window','VDJ window'],['live','Live input'],['arcade','Play here']].filter(([id])=>id!=='window'||!navigator.userAgent.includes('Electron/')),source,v=>source=v),
       tabs([[false,'3 tracks'],[true,'Closer only']],short,v=>draft.short=v))
     if(live){
       const find=el('label','','guestAuto'),box=el('input')
@@ -69,6 +69,7 @@ export function guestUI({configure,unselect,getSession}){
   function open(pick,current,home=false){
     fromHome=home;draft=pick?{...pick}:{key:'ren',short:false}
     source=['live','window','arcade'].includes(current)?current:'window'
+    if(source==='window'&&navigator.userAgent.includes('Electron/'))source='live'
     display();panel.showModal();panel.scrollTop=0
   }
   function move(name,v){

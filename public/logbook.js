@@ -1,10 +1,10 @@
 import {rooms} from './engine.js'
 import {byLesson} from './lessons.js'
 
-export const typeNames={decks:'Two-deck set',arcade:'Cue game',freestyle:'Freestyle',file:'Recording',window:'VirtualDJ window',live:'Live input',pattern:'Pad drill'}
+export const typeNames={club:'Desktop decks',decks:'Two-deck set',arcade:'Cue game',freestyle:'Freestyle',file:'Recording',window:'VirtualDJ window',live:'Live input',pattern:'Pad drill'}
 export const metricNames=type=>type==='freestyle'?['Arc','Phrases','Timing','Variety']:
   ['pattern','arcade'].includes(type)?['Timing','Streak','Cues','Variety']:['Arc','Flow','Groove','Changes']
-export const isAudio=kind=>['file','window','live','decks'].includes(kind)
+export const isAudio=kind=>['file','window','live','decks','club'].includes(kind)
 export const lengthPay=(minutes,source)=>isAudio(source)?({10:40,30:110,60:220})[minutes]||0:0
 export const displaySource=type=>typeNames[type]||'Practice'
 const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/gu,' ').trim().slice(0,n):''

@@ -7,7 +7,7 @@ const {floor,round,min,max,abs,log10}=Math
 const valid=Number.isFinite
 export const fps=8,capacity=4*3600*fps,bytes=72,maxDocument=15*1024*1024
 const songLimit=2048,markLimit=4096,midiLimit=18000
-export const tracks=['file','live','window','decks']
+export const tracks=['file','live','window','decks','club']
 export const clocks=['','Estimated','Tapped','Deck','OS2L','Set grid']
 export const moves={
   swap:'Bass trade',transition:'Handoff',mashup:'Layered parts',dip:'Softer entry',
@@ -125,7 +125,7 @@ export class BoothTape{
         a[k+8]=2
         for(let h=0;h<partKeys.length;h++)a[k+9+h]=field(d.parts?.[partKeys[h]]?.value)
       }else if(d.stemReady===false)a[k+8]=1
-      if(this.source==='decks'&&valid(d.crossfader))a[i+11]=field(d.crossfader)
+      if((this.source==='decks'||this.source==='club')&&valid(d.crossfader))a[i+11]=field(d.crossfader)
     }
     for(const id of this.lastDecks.keys())if(!(live&(1<<id)))this.lastDecks.delete(id)
     if(pair.length===2){

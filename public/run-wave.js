@@ -23,7 +23,7 @@ export function sketch({left,right,rate}){
   return v
 }
 export function waveFile(parts,rate,name){
-  const n=parts.reduce((s,v)=>s+v.byteLength,0)
+  const n=parts.reduce((s,v)=>s+(v.byteLength??v.size),0)
   if(!n||!Number.isFinite(rate)||rate<8000)return null
   const header=new ArrayBuffer(44),d=new DataView(header)
   const word=(k,s)=>{for(let i=0;i<s.length;i++)d.setUint8(k+i,s.charCodeAt(i))}

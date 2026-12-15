@@ -1,0 +1,32 @@
+import {writeFile,mkdir,stat} from 'node:fs/promises'
+import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {tracks,crates,cueLabels,songName} from './public/club-crate.js'
+import {clubWave} from './public/club-press.js'
+
+const folder=resolve(fileURLToPath(new URL('Desktop crate/',import.meta.url)))
+await mkdir(folder,{recursive:true})
+const selected=process.argv.slice(2).map(s=>s.toUpperCase())
+if(selected.some(ref=>!tracks.some(s=>s.ref===ref)))throw Error('Pass codes such as C03 C04, or no codes for the whole crate.')
+const stamp=n=>Math.floor(n/60)+':'+(n%60).toFixed(3).padStart(6,'0')
+const list=['#EXTM3U']
+const sheet=['# Nightshift Originals','','Drag the WAV files or playlist into VirtualDJ. Start the grid on the first kick. Check the downbeat by ear. Embedded cue support varies, so each marker is also listed below.','','Try C03 and C04 together. Blend eight bars of drums, trim the incoming lows, then swap basslines on the one. A01 and F04 let you try a double-time cut.','','| Ref | Track | BPM | Key | Length | '+cueLabels.join(' | ')+' |','| --- | --- | --- | --- | --- | '+'--- | '.repeat(cueLabels.length).trimEnd()]
+const cueCsv=[['Ref','Title','Artist','Genre','BPM','Key','Code','Length (s)',...cueLabels.map(s=>s+' (s)')].join(',')]
+for(const song of tracks){
+  const path=join(folder,songName(song))
+  if(selected.length&&!selected.includes(song.ref))continue
+  const exists=await stat(path).catch(e=>{if(e.code!=='ENOENT')throw e})
+  if(!exists){
+    const {data}=clubWave(song.id)
+    await writeFile(path,new Uint8Array(data),{flag:'wx'})
+    console.log('Printed',songName(song))
+  }else console.log('Kept existing',songName(song))
+  list.push('#EXTINF:'+Math.round(song.seconds)+','+song.artist+' - '+song.title,songName(song))
+  sheet.push('| '+[song.ref,song.title+' by '+song.artist,song.bpm,song.key+' / '+song.code,stamp(song.seconds),...song.cues.map(b=>stamp(b*60/song.bpm))].join(' | ')+' |')
+  cueCsv.push([song.ref,song.title,song.artist,crates[song.group].genre,song.bpm,song.key,song.code,song.seconds.toFixed(3),...song.cues.map(b=>(b*60/song.bpm).toFixed(3))].join(','))
+}
+const suffix=selected.length?' '+selected.join(' '):''
+for(const [name,lines] of [['Nightshift'+suffix+'.m3u8',list],['Cue sheet'+suffix+'.md',sheet],['Cue sheet'+suffix+'.csv',cueCsv]]){
+  await writeFile(join(folder,name),lines.join('\r\n')+'\r\n',{flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e})
+}
+console.log('Ready in',folder)

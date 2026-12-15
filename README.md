@@ -1,25 +1,30 @@
 # Nightshift · DJ Lab
 
-Practice a bass swap on two decks, try a long blend in front of a virtual crowd, or take a bedroom DJ career through eight venues. The dancers respond to timing, energy and transitions. After each set, a promoter breaks down what happened and suggests what to try next.
+Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-![Nightshift at Sublevel, with 60 of 68 guests dancing and a two-deck blend in progress](docs/sublevel.png)
+[Download 0.15 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
-[Download the stable ZIP](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/main.zip) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Roadmap](ROADMAP.md)
+![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
 ## Play on your computer
 
-Use **Node.js 22 or later** and a WebGL 2 browser with hardware acceleration. The game includes demo music, a two-deck player and all the browser libraries it needs.
+This is the **desktop/decks** development branch. It also includes Booth Replay and the Night Line city. The [stable 0.12 game](https://github.com/sawyer7x7/nightshift-dj-lab/tree/main) is available separately. Back up your career in **Phone → Saves** before switching versions.
 
-1. Download the archive for this branch and extract the whole folder. You can also clone the repository.
-2. On Windows, double-click **Start Nightshift.cmd**. From a terminal in the extracted folder, run `node server.mjs` instead.
-3. Leave the server running and open [Nightshift at 127.0.0.1:48273](http://127.0.0.1:48273/). Press **Ctrl+C** in that terminal to stop it.
+1. Install **Node.js 22.12 or later**. Download the preview source above and extract the entire folder. The browser edition includes its libraries and needs no npm install.
+2. Double-click **Start Nightshift.cmd** on Windows or run `node server.mjs` from the extracted folder.
+3. Open [Nightshift on this PC](http://127.0.0.1:48273/) in a WebGL 2 browser with hardware acceleration. Keep the server running while you play. Press **Ctrl+C** in the terminal to stop it.
 
-**First spin** · Open **Free play → 32s soundcheck** for a quick look at the crowd. For a hands-on mix, open **Free play → Set builder → Try a short set → Play here**.
+For the **Windows app**, run `npm ci` and `npm run windows` on Windows x64. Launch **Nightshift.exe** in the resulting folder under `release`. This preview is unsigned. Keep the entire folder together. See [the desktop guide](Desktop.md) for controls, sound routing and save locations.
+
+## Your first night
+
+Choose **Desktop decks** in the bedroom. Pick **Four** for a four-channel controller with performance pads or **Link** for two club players and a separate mixer. Select **First handoff** under **Optional drill**, check **Record master WAV** if you want a replay, and enter the booth. Follow the highlighted controls. Press **M** for larger waveforms, **R** to change rigs, and **N** to mark something you want to hear again. On headphones, use **L** to split cue and master between your ears. **O** hides or reveals the live BPM and waveforms.
+
+Open an album cover to swap records. Use the library to preview a hook, sort by musical key or tempo, and export an individual WAV. To render all 30 for your DJ software, run `npm run club`. The playlist, cue sheets and WAVs appear under `Desktop crate`. Try `npm run club -- C03 C04` to make only the opening pair with a separate playlist.
+
+**Quick tour** · Open **Free play → 32s soundcheck** to watch the crowd. To try the guided set builder, open **Free play → Set builder → Try a short set → Play here**.
 
 **Live hardware** · VirtualDJ and DDJ-FLX10 inputs are optional. The integration has been tested with simulated signals. Verify routing, headphone isolation and latency in a private rehearsal before using it at a show. The experimental [Windows Master FX source and build notes](Master%20link/Read%20first.md) are included separately. No compiled plug-in ships in this repository.
-
-> **Experimental preview · 0.14.0**
-> This branch includes Booth Replay and the work-in-progress Night Line city. [Download this preview](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/preview/night-line.zip) to try both. Use [main](https://github.com/sawyer7x7/nightshift-dj-lab) for the tested 0.12.0 game. Back up your career in **Phone → Saves** before switching versions, or use another browser profile for the preview.
 
 ## Explore Night Line
 
@@ -34,6 +39,8 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 
 | I want to… | Start here |
 | --- | --- |
+| Mix without a controller | **Desktop decks → First handoff**. Press **A** to start the left record. Use **How to mix** for the full key guide. |
+| Practice beatmatching | **Desktop decks → Match by ear**. Try **L** on headphones and **O** to cover the beat grids. Check your timing before you mix out. |
 | See the crowd in under a minute | **Free play → 32s soundcheck**. Choose a venue and press Play. Try 7 then V to watch someone dance. |
 | Learn on headphones | **Cue Lab → Warm-up**. After four short listens, work on the suggested skill. |
 | Read a guest’s request | **Cue Lab → Read the floor → Nate**. Choose between three mixes, watch the floor and [compare the exchange](Practice.md#read-the-floor). |
@@ -204,6 +211,7 @@ Listening, analysis, the social simulation and music generation run locally. The
 - `floor-choices.js` describes the listening requests. `choice-music.js` renders the stem automation and comparison clips. `choice-player.js` splits private previews from the floor meter. `pocket.js`, `gestures.js`, `patterns.js` and `contact.js` drive the musical and physical response.
 - `crate-match.js`, `crate-read.js`, `crate-worker.js` and `listening-call.js` compare short exercises to copies of the original Practice crate or the paired exercise for a record you made. The match runs locally.
 - `set-model.js`, `set-import.js`, `set-route.js`, `set-render.js` and `set-follow.js` cover planning, playlist metadata, transition clocks, reference audio and live matching.
+- `club-crate.js` and `club-score.js` hold the 30 track arrangements. `club-press.js` renders the four parts. `club-mixer.js`, `club-deck.js` and `club-worklet.js` handle playback, effects and cue monitoring. `club-board.js` controls the three views. `club-lessons.js` and `club-notes.js` watch the mix for practice milestones and feedback.
 - `set-mixer.js` runs the two-deck player on an AudioWorklet clock. `run-sound.js` feeds it stereo audio and isolated hooks. `run-trace.js` collects the handoff timeline. `run-board.js` and `run-chart.js` show the performance and the report.
 - `booth-tape.js`, `booth-match.js` and `booth-panel.js` capture, line up and display the optional measurement history. `booth-stage.js` creates a separate simulation. `booth-example.js` plays the example through the same two-deck mixer.
 - `storylines.js`, `guestbook.js` and `guestbook-ui.js` contain the return dates. `portrait.js` and `postcard.js` draw the cast and collectibles. `trials.js` tracks confirmed moves and unavailable deck readings.

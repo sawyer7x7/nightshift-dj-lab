@@ -1,17 +1,28 @@
 {
   "name": "nightshift-dj-lab",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
+  "productName": "Nightshift DJ Lab",
+  "main": "nightshift-desktop.mjs",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node server.mjs",
+    "desktop": "electron .",
+    "windows": "node build-windows.mjs",
+    "steam:preview": "node steam-preview.mjs",
     "test": "node --test test/*.test.mjs",
     "records": "node print-records.mjs",
     "practice": "node print-practice.mjs",
     "sets": "node print-sets.mjs",
+    "club": "node print-club.mjs",
     "requests": "node print-requests.mjs"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "electron": "45.7.0",
+    "resedit": "3.1.1"
   }
 }

@@ -1,3 +1,5 @@
+import {openBooth,clubResult} from './club-setup.js'
+import {clubBoard} from './club-board.js'
 import {nightLine} from './city.js'
 import {BoothTape} from './booth-tape.js'
 import {boothWindow} from './booth-panel.js'
@@ -166,7 +168,32 @@ function badge(){
   }
   $('skip').textContent=fresh?'Skip to gigs':career.intro==='played'?'Bedroom mix':'Earn 50 CR at home'
 }
-const playerControls=runBoard()
+const setControls=runBoard(),desktopControls=clubBoard()
+const nativeApp=navigator.userAgent.includes('Electron/')
+if(nativeApp){
+  const windowChoice=$('source').querySelector('[value="window"]')
+  windowChoice.textContent='Window audio · browser only';windowChoice.disabled=true
+  $('useWindow').hidden=true
+  $('feedActions').querySelector('p').textContent='Choose a clean recording input or the optional Master FX bridge. For isolated VirtualDJ window audio, use the browser edition. The app does not listen to system audio.'
+}
+let playerControls=setControls
+function openDesktop(pair,drill){
+  if(session||pending)return
+  const inLobby=page==='booking'
+  const paid=inLobby&&ranked&&!pair
+  openBooth({drill,room,paid,unlocked:career.unlocked,held:reserved(career),pair,
+    minutes:inLobby&&paid?+$('length').value:2,style:$('mode').value,
+    launch:player=>{
+      leavePlanning();endCheck();selectedGuest=null;coachingId=''
+      const plan=player.options
+      $('length').value=Math.max(10,plan.minutes)
+      $('mode').value=plan.style
+      goGigs(plan.paid,plan.room,'club')
+      queueMicrotask(()=>begin(false,'',false,player))
+    }
+  })
+}
+$('decksLink').onclick=()=>openDesktop()
 const gestures=crowdPads(render)
 const lights=lightDesk({s:career,save,warn,playing:()=>!!session})
 const output=showOutput({rack:lights.rack,view:setView,warn,auto:()=>lens.key('0'),tick:()=>{
@@ -223,7 +250,8 @@ function goGigs(scored,index,source){
   if(pending||session)return
   if(scored&&career.intro==='new'){finishBedroom(career,false);save()}
   prepGoal=null;ranked=scored;navigate('booking')
-  const src=source||$('source').value
+  let src=source||$('source').value
+  if(nativeApp&&src==='window'){src='live';warn('Use a live input here. For single-window audio use the browser edition.')}
   if(scored||src==='demo'||selectedGuest)coachingId=''
   $('source').value=scored&&src==='demo'?'arcade':src
   roomSeed=ranked?7821+career.night*109:7821
@@ -235,7 +263,7 @@ function lobby(){
   const r=rooms[room],locked=ranked&&room>career.unlocked,src=$('source').value
   const game=src==='arcade',generated=src==='demo'||game,pair=guestFor(src)
   $('coachStop').hidden=!coachingId
-  $('pairOpen').hidden=!!coachingId
+  $('pairOpen').hidden=!!coachingId||src==='club'
   $('setLink').hidden=!!coachingId
   const following=builder.ready(room,src)
   $('setLink').textContent=following?'Plan on ✓':'Set builder'
@@ -266,6 +294,7 @@ function lobby(){
   $('record').value=personal?.id??(enabled(career.arrangement)?career.arrangement:0)
   const duration=Math.round(pair?128*60/acts[pair.key].bpm:personal?128*60/personal.bpm:lengthOf(false,+$('record').value))
   $('go').textContent=pending?'Checking signal…':locked?'Gig locked':game?(ranked?'Play gig':'Play decks')+' · '+duration+'s ↗':src==='demo'?'Play soundcheck ↗':src==='window'?'Share DJ audio ↗':src==='file'?'Choose a set ↗':!$('device').value?'Select input ↗':'Start set ↗'
+  if(src==='club'&&!locked)$('go').textContent=pending?'Opening…':'Set up decks ↗'
   if(pair&&!locked)$('go').textContent=pending?(game?'Rendering guest…':'Opening input…'):game?'Play B2B · '+duration+'s set ↗':src==='window'?'Share DJ audio ↗':!$('device').value?'Select input ↗':'Listen for guest ↗'
   if(game&&personal&&!locked)$('brief').textContent+='  /  '+personal.title+' · '+(pair?'Radio edit in '+acts[pair.key].key+' at '+acts[pair.key].bpm+' BPM':recordStage(personal)+' · 32-bar edit')
   if(!coachingId||game)prepGoal=null
@@ -310,7 +339,7 @@ function lobby(){
 function launchOffer(o){
   selectedGuest=o.partner?{key:o.partner,short:false}:null
   let input=$('source').value
-  if(input==='demo'||input==='file'&&o.partner)input='arcade'
+  if(input==='demo'||['club','file'].includes(input)&&o.partner)input='arcade'
   goGigs(true,o.room,input)
   if(o.partner)guestPanel.open(selectedGuest,input)
 }
@@ -488,9 +517,10 @@ const city=nightLine({s:career,save,setGain,settings:()=>({still:lens.still,soft
 $('cityLink').onclick=city.open
 const handbook=fieldGuide({s:career,state:()=>({
   busy:pending||!['home','booking'].includes(page),run:session||studio.active()||reads.active(),
-  mode:reads.active()?'reads':studio.active()?'mix':session?.warmup&&session.live?'liveGuest':session?.warmup&&session.game?'guest':session?.game?'game':'audio'
+  mode:session?.player?.desktop?'club':reads.active()?'reads':studio.active()?'mix':session?.warmup&&session.live?'liveGuest':session?.warmup&&session.game?'guest':session?.game?'game':'audio'
 }),launch:(kind,id)=>{
   if(session||pending||studio.active()||reads.active()||!['home','booking'].includes(page))return
+  if(kind==='club'){openDesktop();return}
   if(['demo','window','live','file'].includes(kind)){
     selectedGuest=null;coachingId='';goGigs(false,room,kind);return
   }
@@ -544,7 +574,7 @@ $('quality').onchange();goHome()
 $('career').onclick=()=>goGigs(true,career.unlocked)
 $('free').onclick=()=>goGigs(false,room)
 $('length').onchange=lobby
-$('source').onchange=()=>{if($('source').value==='demo')coachingId='';if(!guestFor($('source').value))selectedGuest=null;if($('source').value==='demo'&&ranked)goGigs(false,room);else select(room)}
+$('source').onchange=()=>{if(['demo','club'].includes($('source').value))coachingId='';if(!guestFor($('source').value))selectedGuest=null;if($('source').value==='demo'&&ranked)goGigs(false,room);else select(room)}
 $('pattern').replaceChildren(...patternsMenu.map(([id,title])=>new Option(title,id)))
 $('pattern').value=career.pattern||'guide'
 $('pattern').onchange=()=>{career.pattern=$('pattern').value;save();lobby()}
@@ -726,14 +756,20 @@ $('midi').onclick=async()=>{
 $('file').onchange=()=>{selected=$('file').files[0];if(selected)begin()}
 $('go').onclick=()=>{
   const src=$('source').value
+  if(src==='club'){openDesktop();return}
   if(src==='file'){$('file').value='';$('file').click();return}
   if(src==='live'&&!$('device').value){$('setup').click();return}
   begin()
 }
 async function begin(lesson=false,friend='',reference=false,player=null){
   if(session||pending||checking)return
-  const src=player?'decks':lesson?'lesson':$('source').value,booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
-  const minutes=+$('length').value,style=$('mode').value
+  if(!player&&!lesson&&$('source').value==='club'){openDesktop();return}
+  if(!player&&!lesson&&nativeApp&&$('source').value==='window'){
+    $('source').value='live';lobby();$('setup').click();return
+  }
+  playerControls=player?.desktop?desktopControls:setControls
+  const src=player?.desktop?'club':player?'decks':lesson?'lesson':$('source').value,booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
+  const minutes=player?.options?.minutes??+$('length').value,style=$('mode').value
   if(booked&&id>career.unlocked)return
   const pick=player?null:guestFor(src),relay=pick?new Relay(pick,src!=='arcade'):null
   const kit=gear(career,booked,relay?.key)
@@ -763,8 +799,8 @@ async function begin(lesson=false,friend='',reference=false,player=null){
     const waiting=!relay&&['live','window'].includes(src)?new SoundStart():null
     session={player,src,skill,onAirRecords,prep:skill&&coach?prepGoal:null,coach,waiting,replay,friend,trial,storyCue,task,relay,listeners,warmup:!!relay,live:src==='window'||src==='live',booked,id,minutes,started:now(),time:0,duration,log:new SetLog(id,duration,style),lastSample:0,game,kit,timeline:new Timeline()}
     if(coach&&isAudio(src))session.booth=new BoothTape(id,src)
-    if(coach&&!skill)session.follow=player?.follow||builder.follow(id,src,reference)
-    if(coach&&!player&&!booked)session.arc=new OpenArc(rooms[id].target)
+    if(coach&&!skill&&!player?.desktop)session.follow=player?.follow||builder.follow(id,src,reference)
+    if(coach&&(!player||player.desktop)&&!booked)session.arc=new OpenArc(rooms[id].target)
     reportReturn=page;reportRoom=id
     lights.rack.controller.reset();render.reset();crowdInfo={};lens.reset()
     pace.reset();beat=0;body=0;tapTempo=0;taps=[];energy=.24;rate=game?.bpm||120;$('moment').textContent=''
@@ -824,7 +860,7 @@ async function finish(){
   const bonus=accomplished&&!visit?finishBedroom(career,true):0
   if(lesson)setView(0)
   if(win||accomplished)save()
-  $('by').textContent=(visit?visit.name+' / Bedroom':lesson?'Zig / Bedroom':r.host+' / '+r.name)+' · '+stamp(time)+(src==='demo'?' · soundcheck':player?' · two-deck set':game?.free?' · freestyle':game?' · timing game':' · audio analysis')
+  $('by').textContent=(visit?visit.name+' / Bedroom':lesson?'Zig / Bedroom':r.host+' / '+r.name)+' · '+stamp(time)+(src==='demo'?' · soundcheck':player?.desktop?' · desktop decks':player?' · two-deck set':game?.free?' · freestyle':game?' · timing game':' · audio analysis')
   $('points').textContent=score+'/100'
   $('verdict').textContent=skill?skill.name:visit?visits[friend].title:lesson?accomplished?'First tape done':'Bedroom practice':win?(win.passed?'You’re rebooked':'Try another night'):'Promoter notes'
   const next=!!win?.next||accomplished&&!visit
@@ -838,7 +874,7 @@ async function finish(){
   const homeResult=accomplished?(bonus?'Your first home mix earned 50 CR. ':'')+'Head to '+rooms[career.unlocked].name+' or check your texts.': 'Play at least two of four cues and finish the bedroom mix for your first bonus.'
   $('outcome').textContent=skill?(game?'Pad timing practice. ':'Cue Lab practice. ')+skill.transfer:visit?visit.copy:lesson?homeResult:win?(win.passed?'I want you back. ':'Give this one another run. ')+invite:
     booked?(game?.free?'Practice result. Play in at least four phrases and finish the mix.':game?'Practice result. Finish the slot, attempt '+game.targets.length/2+' cues in time and match at least one.':'Practice result. Complete the booking with a steady audio input to earn reputation.'):src==='demo'?'Soundcheck only. Use Career to earn reputation on the playable decks or with your own set.':'Free play. This take does not affect your career.'
-  if(playedSet&&!win)$('outcome').textContent=booked?'Practice result. Finish the slot with steady music and complete '+playedSet.required+' or more handoffs.':'Two-deck rehearsal. The promoter heard the master. Use the handoff notes to try a change again.'
+  if(playedSet&&!win)$('outcome').textContent=booked?'Practice result. Finish the slot with steady music and complete '+playedSet.required+' or more handoffs.':playedSet.desktop?'Desktop rehearsal. Practice a pair again or load new music.':'Two-deck rehearsal. The promoter heard the master. Use the handoff notes to try a change again.'
   $('receipts').replaceChildren()
   if(win){
     $('receipts').append(el('strong','+'+score+' REP  /  '+(win.cash>=0?'+':'')+win.cash+' CR  /  +'+win.fans+' fans'))
@@ -929,7 +965,8 @@ async function finish(){
   const jumpToCue=openReview(timeline,floor,report.notes,time,src==='file'?selected:playedSet?.file||null,clips,coach?.transfers?.items,id=>lab.open(id),
     isAudio(src)?{trace:coach?.trace,tempo:coach?.tempo,skill:focus,markers:coach?.marks.map(m=>m.t)||[],note:savedTake?q=>addComparison(savedTake,q,save):null}:null)
   const planNotes=followReview(follow,time,i=>{pauseTake();builder.openAt(playedSet?.run.steps[i]?.i??i)},timeline,jumpToCue)
-  if(playedSet)planNotes.push(...boothResult(playedSet,i=>{pauseTake();builder.openAt(i,playedSet.run.script)},jumpToCue))
+  if(playedSet?.desktop)planNotes.push(...clubResult(playedSet,(pair,drill)=>{pauseTake();$('report').close();openDesktop(pair,drill)},jumpToCue))
+  else if(playedSet)planNotes.push(...boothResult(playedSet,i=>{pauseTake();builder.openAt(i,playedSet.run.script)},jumpToCue))
   $('notes').replaceChildren()
   for(const n of report.notes){
     const li=el('li','');li.append(el('b',(n.t==null?'':stamp(Math.max(0,n.t))+' · ')+n.tag),document.createTextNode(n.copy));$('notes').append(li)
@@ -992,7 +1029,7 @@ window.addEventListener('keydown',e=>{
 function hud(q,s,ds,t,n,kind,tempo){
   const f=crowdInfo||{},mix=!!q.game,lesson=q.src==='lesson'
   const where=lesson?'Bedroom':rooms[q.id].name
-  $('clock').textContent=where+'   /   '+stamp(t)+(q.player||q.booked||mix||q.src==='demo'?' of '+stamp(q.duration):'')+'   ·   '+(s.lost?'Signal lost':kind==='Listening'?'Finding beat':Math.round(tempo)+' BPM · '+kind)
+  $('clock').textContent=where+'   /   '+stamp(t)+(q.player||q.booked||mix||q.src==='demo'?' of '+stamp(q.duration):'')+'   ·   '+(s.lost?'Signal lost':q.player?.byEar?'By ear':kind==='Listening'?'Finding beat':Math.round(tempo)+' BPM · '+kind)
   $('reaction').textContent=s.lost?'Check input':!s.pulse?'Waiting for music':q.friend?visits[q.friend].title:lesson?'Bedroom mix':q.log.waiting?'Holding breath':f.event&&f.line?f.event:
     f.lit>roster*.58?'Full floor':f.moving>roster*.62?'In the groove':energy<.24?'Listening':'Bopping'
   $('floorCount').textContent=q.friend?(f.moving?'Dancing together':'Listening together'):lesson?'Try four cues · Q, W, D, F':(f.moving??0)+' / '+roster+' dancing'+(f.lead&&s.pulse&&f.moving?'   ·   '+f.lead+' are moving most':'')

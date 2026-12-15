@@ -11,8 +11,11 @@ Thumbs.db
 .idea/
 node_modules/
 coverage/
+/release/
+/build-windows/
 
 # Generated practice packs, mixes, photos, recordings and career exports
+/Desktop crate/
 /Guest sets/
 /Practice crate/
 /Practice sets/
@@ -37,6 +40,7 @@ coverage/
 *.webp
 !/docs/sublevel.png
 !/docs/east-line.png
+!/docs/booth.png
 *.csv
 *.json
 !/package.json

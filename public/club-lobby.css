@@ -1,0 +1,111 @@
+/* Large artist-name glyphs can extend above the heading's line box. */
+.bio .studioLaunch{position:relative;z-index:1}
+#decksLink{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:5px;background:#252832e8;color:var(--volt);border:1px solid #d6fc56ab;font-size:14px;white-space:nowrap}
+#decksLink svg,#decksLink [data-icon]{width:18px;height:18px}
+#decksLink:hover{background:var(--volt);color:#0f121c}
+dialog.cbDialog{width:min(920px,95vw);max-width:95vw;max-height:94dvh;position:fixed;inset:0;margin:auto;color:#faf9ff;background:linear-gradient(125deg,#222038,#141320 40%,#171624);border-color:#535169;box-shadow:0 24px 70px #03020ace;padding:23px 26px 21px;overflow:auto;overscroll-behavior:contain;border-radius:14px;text-align:left}
+dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
+.cbDialog .cbClose{position:absolute;top:16px;right:18px;width:31px;height:31px;padding:0;font:400 22px/1 Arial;border-radius:7px;z-index:3}
+.cbDialog .cbTop,.cbPairTitle,.cbActions,.cbTrack,.cbFilters,.cbLibraryFoot,.cbDialog .cbRecord{display:flex;align-items:center;gap:12px}
+.cbDialog .cbTop,.cbPairTitle,.cbLibraryFoot{justify-content:space-between}
+.cbDialog .cbTop{padding-right:42px}
+.cbDialog .caption{font-size:12px;letter-spacing:.1em;line-height:1.3;color:var(--volt)}
+.cbDialog h2{color:#fff;font:1000 italic clamp(24px,3.2vw,42px)/1.08 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.045em;margin:4px 0 0;text-transform:uppercase}
+.cbDialog small,.cbDialog .cbIntro,.cbPairTitle span,.cbDialog .cbAdvice,.cbNotice{display:block;color:#c6c6da;font:400 13px/1.35 'Segoe UI',sans-serif;white-space:normal}
+.cbDialog .cbIntro{padding-top:18px}
+.cbModels,.cbPair,.cbSettings{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.cbModels{margin-top:15px}
+.cbModels button{position:relative;text-align:left;padding:9px 14px 13px;border:1px solid #515365;background:radial-gradient(ellipse at 52% 30%,#393345aa,#14131f 62%);border-radius:9px;color:#f9f4ff}
+.cbModels button[aria-pressed=true]{border-color:var(--volt);box-shadow:inset 0 0 0 .5px var(--volt);background:radial-gradient(ellipse at 52% 30%,#4a5954c4,#20262c 68%)}
+.cbModels button[aria-pressed=true] strong{color:var(--volt)}
+.cbModels strong,.cbPairTitle strong{font-size:16px}
+.cbModels small{margin-top:3px}
+.cbDiagram{width:100%;height:clamp(76px,15vh,142px);object-fit:contain;display:block;margin-bottom:5px}
+.cbTick{position:absolute;bottom:22px;right:15px;color:#16141d;background:var(--volt);width:19px;height:19px;border-radius:50%;text-align:center;font-size:14px}
+.cbModels button[aria-pressed=false] .cbTick{display:none}
+.cbSettings{grid-template-columns:1fr 1.42fr .9fr 1.09fr 1.1fr;gap:8px;margin:17px 0 20px}
+.cbDialog .cbField{display:block;margin:0;font-weight:600;font-size:13px;color:#e2dff2}
+.cbField span{display:block;margin-bottom:5px}
+.cbDialog select,.cbDialog input[type=search]{margin:0;padding:8px 9px;font-size:13px;background:#10101e;color:#f2efff;height:37px;border-radius:5px;border:1px solid #4a495f;min-width:0}
+.cbField select{width:100%}
+.cbPairTitle{margin:0 0 8px}
+.cbPick{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:11px;min-width:0;text-align:left;background:#151624;padding:9px 11px;border-radius:8px}
+.cbArtist strong,.cbArtist small,.cbRef strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbArtist,.cbRef{min-width:0}
+.cbArtist strong{font-size:16px;font-weight:700;margin:1px 0}
+.cbArtist small{font-size:12px}
+.cbDialog .cbPick .cbArtist small:first-child{color:#73eafb;font:bold 11px/1.4 var(--mono);text-transform:uppercase}
+.cbDialog .cbPick+button .cbArtist small:first-child{color:#ff9fc7}
+.cbPick .cbTempo{text-align:right;font:700 14px/1.6 var(--mono)}
+.cbCover{width:54px;height:54px;border-radius:3px;display:block;box-shadow:0 2px 8px #06041455}
+.cbSwap{font-size:18px;color:var(--volt)}
+.cbDialog .cbAdvice{margin:11px 0 0;color:#d0cfe2;font-size:13px}
+.cbActions{gap:24px;margin-top:17px;padding-top:15px;border-top:1px solid #ffffff26}
+.cbDialog .cbActions .cbAdvice{margin:0;flex:1}
+.cbDialog .cbRecord{cursor:pointer;gap:7px;font-size:14px;color:white;margin:0}
+.cbRecord input{accent-color:var(--volt);margin:0;width:17px;height:17px;cursor:pointer}
+.cbActions .primary{white-space:nowrap;padding:12px 19px}
+.cbDialog .cbRef{text-align:right;font:700 14px/1.45 var(--mono);color:var(--mint);padding-top:10px}
+#clubCrate[open]{display:flex;flex-direction:column;max-height:91dvh;height:min(805px,91dvh)}
+.cbFilters{padding:16px 0 12px;gap:8px}
+.cbFilters input{flex:1}
+.cbDialog .cbFilters select{width:auto;min-width:min(150px,30vw)}
+.cbTracks{overflow:auto;overscroll-behavior:contain;scrollbar-color:#706d87 #0c0d17;border-top:1px solid #ffffff23;flex:1;min-height:100px}
+.cbTrack{display:grid;grid-template-columns:44px minmax(100px,1.7fr) 78px 54px 108px 34px 52px 75px;gap:10px;border-bottom:1px solid #ffffff17;padding:9px 8px;border-left:3px solid transparent}
+.cbTrack:hover{background:#f4f8ff09}
+.cbTrack.cbLoaded{background:#99ebfd0f;border-left-color:var(--pick)}
+.cbTrack .cbCover{width:44px;height:44px}
+.cbTrack .cbArtist strong{font-size:15px}
+.cbTrack .cbArtist small{color:#cbcbe0}
+.cbSongGrid{font:700 13px var(--mono)}
+.cbTrack button{padding:7px 2px;font-size:13px}
+.cbTrack .cbLoad{color:var(--volt);background:#d6fc560e;border-color:#d6fc5659}
+.cbTrack .cbAudition{border-radius:50%;font-size:13px;height:34px;width:34px;color:var(--pick)}
+.cbTrack .cbAudition[aria-pressed=true]{color:#171526;background:var(--pick)}
+.cbFit,.cbFit small,.cbSongLen small{font:500 12px/1.4 var(--mono)}
+.cbCompatible{color:var(--mint)}
+.cbTrack .cbEnergy{display:flex;gap:3px;align-items:end;height:13px;margin:0 0 2px}
+.cbEnergy i{width:5px;height:7px;background:#46445b}
+.cbEnergy i:nth-child(2){height:8px}.cbEnergy i:nth-child(3){height:10px}.cbEnergy i:nth-child(4){height:12px}.cbEnergy i:nth-child(5){height:14px}
+.cbEnergy i.lit{background:var(--pick)}
+.cbLibraryFoot{margin-top:9px}
+.cbDialog .cbLibraryFoot .cbField{display:flex;align-items:center;gap:6px}
+.cbLibraryFoot input{width:90px;accent-color:var(--mint);margin:0}
+.cbLibraryFoot .cbField span{margin:0}
+@media(max-width:830px){
+ .cbSettings{grid-template-columns:1fr 1.5fr 1fr;gap:6px 10px}
+ .cbTrack{grid-template-columns:40px minmax(90px,1fr) 69px 85px 34px 44px 58px;gap:7px;padding:8px 4px}
+ .cbTrack .cbSongLen,.cbDialog .cbIntro,.cbTick{display:none}
+ .cbTrack .cbCover{width:38px;height:38px}
+ .cbPick{gap:6px;padding:7px}
+ .cbPick .cbCover{width:38px;height:38px}
+ .cbActions{gap:12px}
+ .cbPick .cbTempo{font-size:12px}
+}
+@media(max-width:650px){
+ dialog.cbDialog{padding:16px 13px;max-height:96dvh}
+ .cbModels button{padding:5px 7px 9px}
+ .cbModels,.cbPair{gap:6px}
+ .cbModels strong,.cbArtist strong{font-size:14px}
+ .cbDialog .cbModels small,.cbDialog .cbPairTitle span{font-size:12px}
+ .cbModels small{display:none}
+ .cbDiagram{height:auto}
+ .cbSettings{grid-template-columns:1fr 1.33fr;margin:12px 0}
+ .cbPair{grid-template-columns:1fr}
+ .cbActions{flex-wrap:wrap}
+ .cbActions .cbAdvice{flex-basis:100%!important}
+ .cbDialog .cbRecord{font-size:12px}
+ .cbActions .primary{flex:1;padding:10px;font-size:14px}
+ .cbFilters{display:grid;grid-template-columns:1fr 1fr}
+ .cbFilters input{grid-column:span 2}
+ .cbTrack{grid-template-columns:1fr 58px 31px 32px 48px}
+ .cbTrack .cbCover,.cbTrack .cbFit,.cbTop .cbRef,.cbLibraryFoot .cbField span{display:none}
+ .cbTrack .cbArtist strong{font-size:13px}.cbSongGrid,.cbTrack button{font-size:11px}
+ .cbTrack .cbAudition{width:29px;height:29px}
+ .cbLibraryFoot input{width:58px}
+}
+.cbDrillPick{display:flex;align-items:center;gap:9px;margin-left:auto}
+.cbDialog .cbDrillPick small{font-size:12px;white-space:nowrap}
+.cbDialog .cbDrillPick select{width:auto;height:32px;padding:4px 8px;color:var(--mint)}
+.cbDialog .cbAdviceLit{color:var(--mint)}
+@media(max-width:680px){.cbPairTitle span,.cbDialog .cbDrillPick small{display:none}}

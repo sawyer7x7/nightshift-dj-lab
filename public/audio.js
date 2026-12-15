@@ -85,7 +85,8 @@ export async function startAudio(kind,input,onEnd,game=null,relay=null,{allowQui
   }else{
     let opened
     if(kind==='window'){
-      if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Window audio needs Chrome or Edge. You can also use Live input.')
+      if(navigator.userAgent.includes('Electron/'))throw Error('For single-window audio use the browser edition. Here, choose a clean recording input or Master FX.')
+    if(!navigator.mediaDevices?.getDisplayMedia)throw Error('Window audio needs Chrome or Edge. You can also use Live input.')
       opened=await navigator.mediaDevices.getDisplayMedia({
         video:{displaySurface:'window'},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
         windowAudio:'window',systemAudio:'exclude',selfBrowserSurface:'exclude',monitorTypeSurfaces:'exclude'

@@ -512,7 +512,7 @@ export function loadCareer(raw){
       reply:safeId(contacts,m.by)?text(m.reply):'',...(safeId(contacts,m.by)?{by:m.by}:{}),...(Number.isInteger(m.room)&&rooms[m.room]?{room:m.room}:{}),...(m.from==='me'&&atGig(s,m).some(f=>f.id===m.photo)?{photo:m.photo}:{})}))
   if(Array.isArray(raw.history))s.history=raw.history.filter(m=>m&&Number.isInteger(m.id)&&rooms[m.id]&&Array.isArray(m.metrics)).slice(0,60)
     .map(m=>({id:m.id,night:cap(m.night),score:cap(m.score,100),cash:cap(m.cash),minutes:[10,30,60].includes(m.minutes)?m.minutes:0,fans:cap(m.fans),moving:cap(m.moving,100),
-      kind:['live','file','arcade','window','freestyle'].includes(m.kind)?m.kind:'arcade',passed:!!m.passed,next:!!m.next,
+      kind:['live','file','arcade','window','freestyle','decks','club'].includes(m.kind)?m.kind:'arcade',passed:!!m.passed,next:!!m.next,
       metrics:m.metrics.slice(0,4).map(n=>cap(n,100)),perks:Array.isArray(m.perks)?m.perks.slice(0,20).map(p=>text(p,110)):[],
       best:safeId(cues,m.best?.kind)?{kind:m.best.kind,lead:text(m.best.lead,50),n:cap(m.best.n,300),t:Math.max(0,Number.isFinite(m.best.t)?m.best.t:0)}:null}))
   if(Array.isArray(raw.drafts))s.drafts=raw.drafts.filter(m=>m&&Number.isInteger(m.room)&&rooms[m.room]).slice(0,12)
