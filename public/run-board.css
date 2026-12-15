@@ -1,0 +1,144 @@
+@media(min-width:1031px){
+ .setPlanTop{grid-template-columns:minmax(132px,1.2fr) minmax(128px,1fr) minmax(98px,.62fr) minmax(118px,.88fr) auto auto auto;gap:8px}
+}
+#setOut>.setTabs{flex-wrap:wrap}
+#setOut .tryChoices{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:9px}
+#setOut .tryChoices .setField select{width:100%}
+#setOut .tryChoices .setField{min-width:0}
+#setOut .tryTalk{padding:12px 13px;border-left:3px solid var(--teal);background:#1c2d39}
+#setOut .tryTalk b{color:var(--teal);font-size:14px}
+#setOut .tryTalk p{margin:4px 0 0}
+#setOut .tryOptions,#setOut .tryBar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#setOut .tryOptions label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;margin:0}
+#setOut .tryBar{padding-top:10px;border-top:1px solid var(--edge);font-size:14px}
+#setOut .tryBar strong{flex:1;min-width:115px}
+#setOut input[type=checkbox]:disabled + span{color:#b7b4cc}
+#setOut .tryOptions input[type=checkbox]{width:17px;flex-shrink:0}
+#setMiniPlan{min-width:145px}
+body.mixingSet main{padding:0;margin:auto auto 5px;max-width:1180px;width:95%}
+body.mixingSet #show{display:flex!important;align-items:center;justify-content:space-between;gap:9px;background:linear-gradient(90deg,#0d0e1cec,#100f23bd);padding:5px 11px;width:100%!important;max-width:none!important;min-width:0}
+body.mixingSet #show #clock{font-size:12px;letter-spacing:.015em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-width:104px}
+body.mixingSet #show #reaction{font-size:18px;margin:0;line-height:1.08}
+body.mixingSet #show #song,body.mixingSet #show #moment,body.mixingSet #show #bands,body.mixingSet #show #fanHello,body.mixingSet #show #tap,body.mixingSet #show #onAir{display:none}
+body.mixingSet #show #floorCount{margin:0;font-size:12px;max-width:22vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+body.mixingSet #show .track{flex:1;min-width:34px;max-width:122px;height:5px;margin:0}
+body.mixingSet #show .showrow{gap:10px;flex-wrap:nowrap}
+body.mixingSet #show .showrow>div{display:flex;gap:4px;white-space:nowrap}
+body.mixingSet #show .showrow button{padding:7px 10px;font-size:12px}
+body.mixingSet #signal{white-space:nowrap;font-size:12px}
+body.mixingSet #bonusGoal{position:absolute;right:4vw;max-width:43vw;bottom:307px}
+#runHelp{font-size:12px}
+#runRepair{color:#f9c396}
+#setPlayer{width:min(1180px,95%);margin:0 auto clamp(9px,1.8vh,24px);padding:11px 13px 10px;border:1px solid #ffffff38;border-radius:10px;background:linear-gradient(140deg,#102632f7,#171429fa 34%,#141427fa 66%,#2a172afa);color:#fffaf3;box-shadow:0 12px 33px #0404124d}
+body.clean #setPlayer{visibility:hidden}
+.runHands{display:grid;grid-template-columns:minmax(0,1fr) minmax(332px,1.47fr) minmax(0,1fr);gap:clamp(10px,1.45vw,21px);align-items:center}
+#runCue,#setPlayer button{font-size:12px;padding:7px 9px;min-width:0;white-space:nowrap;background:#28263d;line-height:1.28}
+#setPlayer button:hover:enabled{border-color:#cdf85b}
+#setPlayer button:disabled{opacity:.48;cursor:default}
+#setPlayer button[aria-pressed=true],#setPlayer #runFire:not(:disabled){background:#dbfc62;color:#141425;border-color:#d7f56d}
+.runTitle,.runDetails,.runTone,.runFade,.runPadKeys,.runTop,.runMenu,.runFoot,.runReceipt,.runResult,.runResultLinks,.runPitch{display:flex;gap:7px;align-items:center;justify-content:space-between}
+.runTitle strong,.runTop strong,.runMixer>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.runTitle strong{flex:1;font-size:16px;letter-spacing:-.02em}
+.runTitle b{display:grid;place-items:center;color:#13162a;background:var(--deck);width:22px;height:22px;border-radius:3px;font:800 15px var(--mono);flex-shrink:0}
+.runTitle small,.runDetails,.runPitch b,.runTop b{font:700 12px var(--mono);flex-shrink:0;color:#bcc2d7}
+.runTitle small{font-size:11px}
+.runTitle small.live,.runDetails span{color:var(--deck)}
+.runCard canvas{width:100%;height:43px;display:block;margin-top:7px;border-radius:4px}
+.runStrip,.runPhase{height:3px;overflow:hidden;background:#ffffff25}
+.runStrip i,.runPhase i{height:100%;display:block;width:0;background:var(--deck)}
+.runDetails{margin:8px 0 9px;font-size:12px}
+.runTone button,.runPadKeys button{flex:1}
+#setPlayer .runTone button[aria-pressed=true]{background:color-mix(in srgb,var(--deck) 11%,#0c0b1d);color:var(--deck);border-color:color-mix(in srgb,var(--deck) 43%,transparent)}
+#runFade{width:100%;height:21px;accent-color:#f0f4fc;cursor:ew-resize}
+.runFade{margin:7px auto 6px;font:800 14px var(--mono);max-width:96%}
+.runFade b{color:#8ee8f1}
+.runFade b:last-child{color:#ffb0dc}
+.runTop strong{font-weight:730;font-size:16px;letter-spacing:-.02em}
+.runTop b{font-size:15px;color:#b0f7ea}
+.runTop b.coming{color:var(--volt)}
+.runPhase{position:relative;margin:6px 0;--deck:#93d5f0;height:5px}
+.runPhase.entered{--deck:#d7f969}
+.runPhase:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff}
+.runMixer>span{font-size:12px;line-height:1.2;color:#d2d0e8;display:block;margin-bottom:6px}
+.runPitch{gap:4px}
+#runPitch{min-width:55px;width:100%;flex:1;accent-color:#a19cfb;cursor:ew-resize}
+.runPitch b{width:46px;text-align:center}
+#runCue{width:auto}
+.runMenu{flex-shrink:0}
+.runMenu small{font-size:12px;color:#c5c3e2}
+.runFoot{margin-top:10px;border-top:1px solid #fdfdfd20;padding-top:8px;gap:12px}
+.runFoot .runHint{padding:0;margin:0;color:#e9e8fa;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#setPlayer .runMenu button,#runCue{padding:6px 9px;font-size:12px}
+#runCue:not(:has(option[value="0"]:checked)){color:#eaff7c;border-color:#dbfb65}
+#setPlayer.runSlim .runCard canvas,#setPlayer.runSlim .runDetails,#setPlayer.runSlim .runTone,#setPlayer.runSlim .runStrip,#setPlayer.runSlim .runPadKeys,#setPlayer.runSlim .runPitch,#setPlayer.runSlim .runMixer>span{display:none}
+.runSlim .runFade,.runSlim .runPhase{margin:4px auto}
+.runResult,.runReceipt{flex-wrap:wrap;gap:6px;margin-top:8px}
+.runResults{border:1px solid #8dbdce80;border-radius:7px;padding:6px 13px 12px;margin:10px auto 12px;background:#191e33}
+.runResults .runResult{border-top:1px solid #ffffff29;padding-top:9px;font-size:13px}
+.runResult>div:first-child{min-width:min(230px,100%);flex:1}
+.runReceipt strong,.runResult b{color:#aff4f5}
+.runResultLinks{flex-wrap:wrap;justify-content:flex-start}
+#study .runResults button{padding:7px 9px;font-size:12px}
+.runResults .runResult p{margin:3px 0 0;font-size:13px;line-height:1.33}
+@media(max-width:1030px){
+ #setPlayer{width:98%;padding:9px}
+ #setPlayer .runHands{gap:9px;grid-template-columns:minmax(0,1fr) minmax(308px,1.54fr) minmax(0,1fr)}
+ body.mixingSet main{width:98%}
+ body.mixingSet #show #floorCount{max-width:15vw}
+ #setPlayer .runTone button,#setPlayer .runPadKeys button{padding:7px 4px;font-size:12px}
+ .runMenu small{display:none}
+ .runDetails{font-size:11px}
+}
+@media(max-width:880px){
+ body.mixingSet #show #signal,body.mixingSet #show #reaction{display:none}
+ body.mixingSet #show #floorCount{max-width:25vw}
+ .runTitle strong,.runTop strong{font-size:14px}
+ .runDetails time{white-space:nowrap;max-width:37px;overflow:hidden}
+ .runTitle small,.runDetails{font-size:10px}
+ .runFoot .runHint{font-size:12px}
+}
+@media(max-width:740px){
+ body.mixingSet #show #floorCount,body.mixingSet #show .track{display:none}
+ body.mixingSet #show #clock{font-size:11px}
+ body.mixingSet #show .showrow button{padding:6px}
+ body.mixingSet #show #bonusGoal{display:none}
+ #setPlayer .runHands{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #setPlayer .runMixer{grid-area:2/1/3/3}
+ .runCard canvas{height:23px;margin-top:4px}
+ .runDetails{margin:3px 0 5px}
+ .runTitle b{font-size:12px;width:17px;height:17px}
+ #setPlayer .runPadKeys button,#setPlayer .runTone button,#setPlayer .runPitch button{font-size:11px;padding:6px 2px}
+ .runTone,.runPitch,.runPadKeys,.runTitle,.runMenu{gap:4px}
+ .runMixer>span,.runPhase{margin-block:4px}
+ .runFade{margin-block:3px}
+ .runFoot{margin-top:6px;padding-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ #setPlayer .runMenu button,#runCue{font-size:11px;padding:6px 5px}
+ .runTitle strong{font-size:12px}
+ .runMenu{justify-content:flex-end;flex-wrap:wrap}
+ .runTop b{font-size:12px}
+ .runPitch b{width:38px;font-size:11px}
+ #setPlayer.runSlim .runCard{display:none}
+ #setPlayer.runSlim .runMixer{grid-row:1}
+}
+@media(max-height:570px) and (min-width:741px){
+ .runCard canvas{height:31px}
+ #setPlayer{padding:7px 9px;margin-bottom:6px}
+ .runFoot{margin-top:5px;padding-top:4px}
+ .runFade{margin-block:4px}
+ .runMixer>span{display:none}
+}
+@media(max-width:550px){
+ #setOut .tryChoices{grid-template-columns:1fr}
+ #setMiniPlan{min-width:124px;padding-inline:6px}
+ #setOut>.setTabs{gap:4px}
+ #setOut>.setTabs button{font-size:12px;padding:7px}
+}
+.traceCard{flex:1 0 100%;max-width:100%;border-radius:6px;color:#cddbe8;background:#111326}
+#study .traceCard summary{padding:7px 9px;color:#cce9fa;font-weight:700;font-size:12px;cursor:pointer}
+#study .traceCard p{margin:1px 9px 9px;color:#f8f7ff}
+.traceCard canvas{display:block;touch-action:pan-y;width:100%;height:169px;cursor:crosshair}
+.traceSeek{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:6px 8px 2px}
+.traceSeek time{color:#deff65;font:bold 13px ui-monospace,monospace}
+.traceSeek input{min-width:94px;flex:1;margin:0;accent-color:#deff65}
+#study .traceCard small{display:block;padding:5px 9px;font-size:12px;line-height:1.32;white-space:normal}
+#study .traceCard small:last-child{font-size:11px;color:#a6b1c9;padding-bottom:9px}

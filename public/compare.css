@@ -1,0 +1,57 @@
+
+#compare{width:min(830px,96vw);max-width:96vw;max-height:94dvh;padding:22px;background:radial-gradient(ellipse 74% 80% at -10% -15%,#393055 0,transparent 90%),#161523;border:1px solid #504860;color:#f7f7f0}
+#compare .labHeader{margin:0 0 14px}
+#compare h2{font-size:clamp(27px,5vw,39px)}
+#compare small,#compare p,#compare .abStatus,#compare label{font-size:12px;line-height:1.46;font-weight:500}
+#compare select,#compare button,#compare input[type=text],#compare input[type=number]{padding:8px 11px;font-size:13px;min-width:0}
+#compare input:not([type=range]):not([type=checkbox]),#compare textarea{background:#12111f;color:#faf9fd;border:1px solid #4a465a;border-radius:5px}
+#compare .abControls,#compare .abVol,#compare .abCommands,#compare .abQuestion,#compare .abTop,#compare .abSeek,#compare .abMatch,#compare .abRate,#compare .abChoices{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#compare .abQuestion{margin-bottom:15px;gap:14px}
+#compare .abQuestion>div{flex:1 1 310px}
+#compare .abQuestion strong{color:#dbfb68;font-size:15px}
+#compare p{margin:4px 0;color:#d2cfdc}
+#compare .abGrid{display:grid;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#compare .abCard{padding:12px 14px;border-radius:7px;background:#1e1b32;border:1px solid #45405b;min-width:0;--accent:#8ef6ed}
+#compare .abCard+.abCard{--accent:#ff87b5}
+#compare .abCard.abActive{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+#compare .abLetter{font:900 italic 24px/1 'Arial Black',sans-serif;color:var(--accent)}
+#compare .abTop{margin-bottom:8px}
+#compare .abPlay{margin-left:auto;color:var(--accent);min-width:100px}
+#compare .abPlay[aria-pressed=true]{background:var(--accent);color:#111120}
+#compare button[aria-pressed=true]{border-color:#90faf2}
+#compare .abSeek{flex-wrap:nowrap}
+#compare .abSources{display:grid;gap:6px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#compare .abSources select{width:100%;max-width:100%;text-overflow:ellipsis}
+#compare .cutTime{width:95px;font-family:Consolas,monospace}
+#compare .abSeek input[type=range]{min-width:0;flex:1;width:auto;accent-color:var(--accent)}
+#compare .abCard canvas{display:block;width:100%;height:auto;margin:9px 0 5px;border-radius:3px}
+#compare .abRate input{width:68px}
+#compare .abReading,#compare .abSourceName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c8c3dc;font:11.5px/1.5 Consolas,monospace}
+#compare .abControls{margin-top:13px}
+#compare .abVol{margin-left:auto}
+#compare .abVol input{width:105px;accent-color:#d6ff6d}
+#compare .abControls select,#compare .abQuestion select{width:auto;max-width:100%}
+#compare .abQuestion .abRate{width:auto}
+#compare .abMatch{justify-content:flex-start;margin-top:11px;color:#c9c9df;letter-spacing:0;text-transform:none}
+#compare .abMatch input{width:auto;margin:0;accent-color:#dcfe66}
+#compare .abMatch b{margin-right:5px;color:#e6f0ff}
+#compare .abCommands{justify-content:space-between;padding:10px 0;border-top:1px solid #393851;margin-top:11px;gap:10px}
+#compare .abStatus{color:#e9e8f7;flex:1 1 240px}
+#compare .abChoices{margin-bottom:10px}
+#compare .abChoices button{flex:1;color:#98ffec}
+#compare .abChoices button+button{color:#ff99c3}
+#compare .abResult:not(:empty){background:#10262a;border-left:3px solid #75f5d2;padding:11px 14px;margin-bottom:9px}
+#compare .abResult strong{display:block;margin-top:6px}
+#compare .abResult textarea{width:100%;padding:9px;resize:vertical;margin:6px 0}
+#compare .abInfo{display:block;font-size:11px;margin-top:4px;color:#bcbacf}
+#compareTransitions{align-self:flex-start;margin:8px 0}
+@media(max-width:665px){
+  #compare{padding:14px}
+  #compare .abGrid{grid-template-columns:1fr}
+  #compare .abCard{padding:10px}
+  #compare .abCard canvas{height:35px}
+  #compare .abVol{margin-left:0}
+  #compare .abSources{gap:4px}
+  #compare .abTop{margin-bottom:4px}
+  #compare .abQuestion{gap:8px}
+}

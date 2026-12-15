@@ -1,0 +1,43 @@
+button#brand{border:0;background:none;padding:0;flex-shrink:0}
+#brand em{letter-spacing:0;font:800 14px/1 var(--mono);padding:4px 6px;border:1px solid #eeeaff70;color:#efeefa;border-radius:50%;transform:skew(13deg)}
+#brand:hover em{color:var(--volt);border-color:currentColor}
+@media(max-width:1100px){#brand em{display:none}}
+#handbook{width:min(794px,95vw);padding:23px 25px;--guideLine:#ffffff23;background:linear-gradient(132deg,#26233f,#141321 38%,#12101d)}
+.bookTop,.bookPages,.bookNext,.bookLinks,.bookSkill,.bookMap>div{display:flex;align-items:center;gap:10px}
+.bookTop,.bookNext,.bookSkill{justify-content:space-between}
+#handbook h2{font-size:clamp(22px,3.3vw,38px);margin:5px 0 0}
+#handbook .x{position:static;align-self:flex-start}
+.bookPages{gap:7px;margin:17px 0}
+.bookPages button{flex:1;padding:10px 5px;background:#141323;color:#c4c6d0}
+.bookPages [aria-pressed=true]{border-color:var(--volt);color:var(--volt);background:#333626}
+.bookTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.bookTile,.bookStep,.bookMap{padding:14px;border:1px solid var(--guideLine);border-radius:7px;background:#222034}
+.bookTile{text-align:left;display:grid;grid-template-columns:30px 1fr;align-content:start;gap:0 10px}
+.bookTile svg{width:26px;height:26px;color:var(--bookAccent)}
+.bookTile>span{grid-column:2;color:var(--bookAccent);font-size:14px}
+.bookTile:hover:not(:disabled){color:inherit;border-color:var(--bookAccent)}
+.guideBlurb strong{font-weight:800;font-size:17px}
+#handbook p{font:400 14px/1.45 'Segoe UI',Arial,sans-serif;margin:4px 0 12px;color:#cbc9d7}
+.bookNext,.bookLive{margin:17px 0 0;padding-top:15px;border-top:1px solid var(--guideLine)}
+#handbook .bookNext p{margin-bottom:0}
+.bookNext button{flex-shrink:0;color:#94f4e5}
+#handbook .bookIntro{margin:12px 0}
+.bookStep{display:flex;flex-direction:column}
+.bookStep small,.bookMap small,.bookLive{color:var(--bookAccent,#c8fd55);font:700 14px/1.35 var(--mono);text-transform:uppercase}
+.bookSkill{padding:8px 0;border:none;background:none;border-top:1px solid var(--guideLine);font-size:14px;text-align:left;border-radius:0}
+.bookSkill strong{color:var(--bookAccent);font-size:13px;text-align:right}
+.bookSkill:first-of-type{margin-top:auto}
+.bookSetup .guideBlurb{border-left:2px solid #83eede;padding-left:13px}
+.bookLinks{flex-wrap:wrap;margin-top:12px}
+.bookKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
+.bookMap{padding:10px 12px}
+.bookMap:nth-child(2){grid-row:span 2}
+.bookMap>div{font-size:13px;color:#d6d7e3;gap:7px;margin:6px 0 0}
+.bookMap kbd{border:1px solid #f8f8fe33;padding:3px 6px;text-align:center;background:#11111f;border-radius:5px;min-width:36px;font:600 13px/1.05 var(--mono);color:#f8fbff}
+@media(max-width:650px){
+  #handbook{padding:18px 15px}.bookTiles,.bookKeys{grid-template-columns:1fr}.bookNext{flex-direction:column;align-items:start}
+  .bookPages{gap:4px}.bookPages button{font-size:12px;min-height:47px;padding:6px 4px}.bookTile{padding:11px}
+  .bookLinks button{padding:11px;font-size:13px}.crowdControl{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+}
+@media(max-width:940px) and (min-width:741px){header{flex-wrap:wrap}.booking #brand{font-size:20px}}
+@media(min-width:741px) and (max-width:1250px){body.playing #brand em{display:none}}

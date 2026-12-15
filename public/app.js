@@ -1,0 +1,1203 @@
+import {runBoard,boothResult} from './run-board.js'
+import {crowdPads,callNote} from './show-controls.js'
+import {setDesk} from './set-desk.js'
+import {followReview} from './set-follow-ui.js'
+import {prepStudio} from './prep-ui.js'
+import {pairs as studyPairs} from './pair-music.js'
+import {pauseReview as pauseTake} from './review.js'
+import {storyDesk} from './guestbook-ui.js'
+import {pendingStory,storyPage,chapters,pinnedCard,guestCue,guestMode,storyTarget,supportedStory} from './guestbook.js'
+import {floorReads} from './floor-reads.js'
+import {recordOnAir} from './sleeve-show.js'
+import {filmEditor} from './film-editor.js'
+import {recordDesk} from './record-ui.js'
+import {blocks} from './composition.js'
+import {OnAirRecords,framedRecord,loadedSong,recordById,recordStage} from './label.js'
+import {FramePace} from './frame-pace.js'
+import {rigCheck} from './deck-check.js'
+import {connectDeckLink} from './deck-link.js'
+import {floorText} from './floor-notes.js'
+import {afterparty} from './afterparty.js'
+import {routeUI} from './series-ui.js'
+import {currentStop,onRoute,canDesign,victory} from './series.js'
+import {headline,evaluatePlan} from './prep-plan.js'
+import {partsSummary} from './stem-watch.js'
+import {masterInput} from './master-link.js'
+import {regulars} from './regulars.js'
+import {fieldGuide} from './field-guide.js'
+import {OpenArc} from './set-arc.js'
+import {loadOffset} from './tap-trainer.js'
+import {flxPanel} from './flx-panel.js'
+import {miniBooth} from './mini-booth.js'
+import {needsSample} from './analysis-clock.js'
+import {mentorClub} from './mentor-ui.js'
+import {markRehearsal,status,teachers} from './workshops.js'
+import {textIndex} from './transfer-view.js'
+import {ConsoleFeed,boothFeed} from './console.js'
+import {showOutput} from './show-output.js'
+import {lightDesk} from './light-desk.js'
+import {viewfinder} from './lens.js'
+import {homeShots,angles} from './director.js'
+import {SoundStart} from './downbeat.js'
+import {tourBook} from './tour-book.js'
+import {journalUI,scoringGuide,addComparison} from './journal.js'
+import {getArc,lengthPay,addTake,energyAdvice,isAudio} from './logbook.js'
+import {routeCheck} from './check-input.js'
+import {mixRoom} from './mix-room.js'
+import {MixCoach,previousTake} from './coach.js'
+import {guidance,summarize} from './guide-ui.js'
+import {academy} from './academy.js'
+import {recommend,byLesson} from './lessons.js'
+import {Listeners,musicToken,vinylCode} from './fans.js'
+import {calendarUI} from './dates.js'
+import {reserved,matchesGig} from './calendar.js'
+import {shopping} from './stores.js'
+import {recordOwned,getProperty} from './market.js'
+import {setupTours} from './estates.js'
+import {guestUI} from './guest-ui.js'
+import {Relay,hasSignal} from './relay.js'
+import {guestState,guestEstimate,beginSlot,watchAudio,hearFloor,crowdVolume} from './audio.js'
+import {acts} from './lineups.js'
+import {DeckState,deckSummary} from './deckstate.js'
+import {Technique,trials,supportsTrial} from './trials.js'
+import {hangout} from './hangout.js'
+import {visits} from './visits.js'
+import {Timeline,closeReview,openReview} from './review.js'
+import {patternsMenu} from './mixmodes.js'
+import {stage} from './stage.js'
+import {SetLog,rooms,repNeeded,clamp,stamp,demo,rehearsalCues} from './engine.js'
+import {inputs,connectDJ,connectMidi,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay} from './audio.js'
+import {Performance,records,lengthOf} from './arcade.js'
+import {cues} from './audience.js'
+import {guests,rivalScore,settle,finishBedroom,loadCareer,storeKey,gear,fee,unread,objective,rank,plans,venues} from './career.js'
+import {designer} from './designer.js'
+import {lifeUI} from './social.js'
+import {controller} from './controller.js'
+import {$,el,group,button} from './ui.js'
+const now=()=>performance.now()/1000
+let studio,pressRoom,movie,reads,restoreGain=40
+function setGain(v){
+  $('volume').value=v;$('gainRead').textContent=v+'%';$('mute').textContent=v?'Sound':'Muted'
+  $('mute').setAttribute('aria-label',v?'Mute playback':'Unmute playback')
+  if(v)restoreGain=v
+  playbackVolume(v/100);studio?.level(v/100);reads?.level(v/100);pressRoom?.level(v/100);movie?.level(v/100)
+  try{localStorage.setItem('nightshift.output',v)}catch{}
+}
+try{setGain(clamp(Number(localStorage.getItem('nightshift.output')??40),0,100))}catch{setGain(40)}
+function setCrowd(v){
+  v=Math.max(0,Math.min(100,Number(v)||0))
+  $('crowdGain').value=v;$('crowdRead').textContent=v?v+'%':'Off'
+  crowdVolume(v/100)
+  try{localStorage.setItem('nightshift.crowdSound',v)}catch{}
+}
+try{setCrowd(localStorage.getItem('nightshift.crowdSound'))}catch{setCrowd(0)}
+$('crowdGain').oninput=e=>setCrowd(e.target.value)
+$('volume').oninput=e=>setGain(+e.target.value)
+$('mute').onclick=()=>setGain(+$('volume').value?0:restoreGain)
+let career=loadCareer()
+try{
+  const current=localStorage.getItem(storeKey)
+  career=loadCareer(JSON.parse(current||localStorage.getItem('nightshift.v1')))
+}catch{$('alert').textContent='Could not read your save. This session will use a fresh career.'}
+const pace=new FramePace()
+let render,room=2,ranked=false,cam=0,beat=0,body=0,last=now(),nextText=0,session=null,pending=false,reportText='',reportName=''
+const decks=new DeckState(),consoleFeed=new ConsoleFeed()
+let offDJ,offMidi,lastDeckView=0,bridgeLost=false,lastMidi='',lastMidiAt=-10,selected,alertTimer,quality=.8
+let taps=[],tapTempo=0,roster=0,energy=.56,rate=120,crowdInfo={},page='home',editor,life,screen=8,roomSeed=7821
+let fullDancer=false,reportReturn='home',reportRoom=0,nextFan=0
+const controllerUI=controller(),guide=guidance(()=>session)
+let selectedGuest=null,coachingId='',prepGoal=null
+const guestPanel=guestUI({
+  getSession:()=>session,
+  configure:(pick,source)=>{
+    coachingId='';selectedGuest=pick
+    if(page==='home')goGigs(career.intro!=='new',career.unlocked,source)
+    else{$('source').value=source;select(room)}
+  },
+  unselect:()=>{selectedGuest=null;if(page==='booking')select(room)}
+})
+function guestFor(src){
+  if(!['live','window','arcade'].includes(src))return null
+  return selectedGuest
+}
+const warn=msg=>{clearTimeout(alertTimer);$('alert').textContent=msg;alertTimer=setTimeout(()=>$('alert').textContent='',6500)}
+const monitor=flxPanel({getSession:()=>session})
+const mini=miniBooth({current:()=>session,warn})
+try{render=stage($('scene'))}catch(e){$('alert').textContent='3D rendering unavailable. Enable WebGL 2 in a hardware-accelerated browser.';throw e}
+function save(){
+  try{localStorage.setItem(storeKey,JSON.stringify(career))}
+  catch{warn('Storage unavailable. Progress remains in this tab only.')}
+  badge()
+}
+function badge(){
+  $('rep').textContent=career.rep+' REP'
+  const num=unread(career)
+  $('unread').textContent=num||'';$('unread').hidden=!num
+  $('night').textContent='Night '+String(career.night).padStart(2,'0')+'   /   '+rank(career)
+  $('alias').textContent=career.name
+  const meeting=career.label.items.some(r=>r.first&&!r.route)
+  $('recordBadge').textContent=meeting?'•':'↗'
+  $('recordsLink').classList.toggle('meeting',meeting)
+  $('recordsLink').title=meeting?'Bea has a release offer on your shelf':'Make music in the bedroom studio'
+  $('alias').style.setProperty('--len',Math.max(career.name.length,7))
+  const wins=career.shows.reduce((a,b)=>a+b,0)
+  $('wallet').replaceChildren(el('span',career.credits+' CR'),el('span',career.fans+' fans'),
+    el('span',career.history.length||career.rep?wins+' rebooking'+(wins===1?'':'s'):getProperty(career).name,'homeWins'),
+    el('span',career.rep+' REP','homeRep'))
+  const fresh=career.intro==='new'
+  $('task').textContent=fresh?'01  /  Your first tape':'Career  /  '+rooms[career.unlocked].name
+  $('hint').textContent=fresh?'Learn four moves in 32 seconds. Your first bedroom mix earns 50 CR.':objective(career)
+  $('continue').textContent=fresh?'Play bedroom mix ↗':'Play career ↗'
+  const held=reserved(career)
+  const stop=currentStop(career)
+  if(stop!=null&&!held&&!fresh){
+    const run=career.series.active
+    $('task').textContent='On tour  /  '+run.name
+    $('hint').textContent='Stop '+(run.shows.length+1)+' of 3 · '+rooms[stop].name+'. Check My tours in Calendar for your goal and tapes.'
+    $('continue').textContent='Play next stop ↗'
+  }
+  if(held&&!fresh){
+    $('task').textContent='Tonight  /  '+held.name
+    $('hint').textContent=rooms[held.room].name+'  ·  '+held.condition+'  ·  +'+held.fee+' CR and +'+held.fans+' fans'
+    $('continue').textContent='Go to booking ↗'
+  }
+  $('skip').textContent=fresh?'Skip to gigs':career.intro==='played'?'Bedroom mix':'Earn 50 CR at home'
+}
+const playerControls=runBoard()
+const gestures=crowdPads(render)
+const lights=lightDesk({s:career,save,warn,playing:()=>!!session})
+const output=showOutput({rack:lights.rack,view:setView,warn,auto:()=>lens.key('0'),tick:()=>{
+  if(now()-last>(document.hidden?.029:.062))frame(true,false)
+}})
+const lens=viewfinder({output,lighting:lights.open,career,get:()=>({room:screen===8?8:venues.indexOf(screen),seconds:session?.waiting?0:session?.time||0,camera:cam,playing:!!session,editing:page==='editing'}),render,warn,save,setView,refresh:()=>{if(page==='home'&&!session)showScreen(8,{},cam)}})
+function setView(n,automatic=false){
+  if(!automatic&&screen!==8)lens.manual()
+  const names=screen===8?homeShots:angles
+  cam=(n+names.length)%names.length;render.view(cam)
+  $('fan').hidden=cam!==6||page==='editing';nextFan=0
+  document.body.classList.toggle('footwork',fullDancer&&cam===6)
+  document.body.classList.toggle('deckLook',cam===8)
+  $('camera').textContent=(lens.enabled?'Auto':'0'+(cam+1))+' · '+names[cam]
+}
+function showScreen(n,opts={},camera=0){
+  screen=n;crowdInfo={};lens.reset();pace.reset()
+  const partner=n!==8&&page==='booking'?guestFor($('source').value)?.key:null
+  lights.close()
+  const venue=n===8?8:venues.indexOf(n)
+  if(n===8)output.close()
+  lights.rack.enter(venue,career.lighting[venue],!!opts.editing)
+  const tour=ranked&&page==='booking'?onRoute(career,venue):null
+  roster=render.load(n,{tour,tapes:career.series.tapes,rack:lights.rack,mat:career.study.mat,look:career.look,name:career.name,property:career.address,shows:career.shows,personalCover:framedRecord(career,opts.property??career.address),card:pinnedCard(career,opts.property??career.address),posterId:career.frames[opts.property??career.address],photo:career.roll.find(f=>f.id===career.projectors[opts.property??career.address])?.image,records:career.active.includes('crate')?[...new Set([...career.records,1,2,3])]:career.records,souvenirs:career.souvenirs,arrangement:career.arrangement,seed:roomSeed,guests:ranked?guests(career,venue).filter(x=>x!==partner):[],cohost:partner||(ranked&&career.plan===4?'ren':''),relay:!!partner,gear:gear(career,ranked&&n!==8,partner),trophies:career.shows.filter(x=>x>0).length,...opts})
+  setView(camera,true)
+}
+function navigate(to){
+  page=to
+  for(const name of ['home','editing','booking','visiting'])document.body.classList.toggle(name,to===name)
+  document.body.classList.remove('clean')
+  $('base').hidden=to!=='home';$('lobby').hidden=to!=='booking'
+  $('homeLink').hidden=to!=='booking'
+  $('visit').hidden=to!=='visiting'
+}
+function goHome(){
+  if(session||pending)return
+  coachingId='';prepGoal=null;selectedGuest=null;navigate('home');badge();showScreen(8);$('camera').hidden=false
+  window.scrollTo(0,0)
+}
+function edit(key,pick,back){
+  if(session||pending)return
+  navigate('editing');editor.open(key,pick,back)
+}
+editor=designer({lighting:lights.open,s:career,render,save,goHome,warn,preview:o=>{
+  $('camera').hidden=o.section==='artist'
+  const id=o.section==='stage'?venues[o.previewRoom??room]:8
+  showScreen(id,o,screen===id&&o.section!=='artist'?cam:0)
+}})
+function select(n){
+  if(session||pending)return
+  room=n;showScreen(venues[n],{},screen===8?0:cam);lobby()
+}
+function goGigs(scored,index,source){
+  if(pending||session)return
+  if(scored&&career.intro==='new'){finishBedroom(career,false);save()}
+  prepGoal=null;ranked=scored;navigate('booking')
+  const src=source||$('source').value
+  if(scored||src==='demo'||selectedGuest)coachingId=''
+  $('source').value=scored&&src==='demo'?'arcade':src
+  roomSeed=ranked?7821+career.night*109:7821
+  select(index??(ranked?career.unlocked:room))
+  window.scrollTo(0,0)
+}
+function lobby(){
+  if(page!=='booking')return
+  const r=rooms[room],locked=ranked&&room>career.unlocked,src=$('source').value
+  const game=src==='arcade',generated=src==='demo'||game,pair=guestFor(src)
+  $('coachStop').hidden=!coachingId
+  $('pairOpen').hidden=!!coachingId
+  $('setLink').hidden=!!coachingId
+  const following=builder.ready(room,src)
+  $('setLink').textContent=following?'Plan on ✓':'Set builder'
+  $('setLink').classList.toggle('paired',following)
+  $('pairOpen').textContent=pair?'B2B · '+acts[pair.key].name+(pair.short?' · closer':' · 3 tracks'):'Back-to-back'
+  $('pairOpen').classList.toggle('paired',!!pair)
+  $('rep').textContent=career.rep+' REP'
+  $('free').classList.toggle('active',!ranked);$('career').classList.toggle('active',ranked)
+  $('lengthRow').hidden=!ranked||generated;$('recordRow').hidden=$('patternRow').hidden=!game;$('styleRow').hidden=generated
+  $('planOpen').hidden=!ranked||locked
+  $('planOpen').textContent='Plan gig  /  '+(supportsTrial(career.trial,src)?trials[career.trial].name:plans[career.plan].title)
+  $('venue').textContent=r.name
+  $('venueInfo').textContent='0'+(room+1)+' / '+r.type+'   ·   '+r.city+'   ·   '+roster+' guests'
+  $('promoterArc').hidden=generated
+  $('promoterArc').textContent='Energy brief  /  '+r.target.map((v,i)=>['Open','Middle','Close'][i]+' '+Math.round(v*100)+'%').join('   ·   ')
+  $('brief').textContent=r.host+' — “'+r.brief+'”'
+  const enabled=i=>recordOwned(career,i,!!gear(career,ranked,pair?.key).crate)
+  $('record').replaceChildren(...records.map((v,i)=>{
+    const opt=new Option(v.name+(!enabled(i)?' · shop':''),i)
+    opt.disabled=!enabled(i);return opt
+  }))
+  const personal=loadedSong(career)
+  if(career.label.items.length){
+    const own=el('optgroup');own.label='My records'
+    for(const r of career.label.items)own.append(new Option(r.title+' · '+r.bpm+' BPM',r.id))
+    $('record').prepend(own)
+  }
+  $('record').value=personal?.id??(enabled(career.arrangement)?career.arrangement:0)
+  const duration=Math.round(pair?128*60/acts[pair.key].bpm:personal?128*60/personal.bpm:lengthOf(false,+$('record').value))
+  $('go').textContent=pending?'Checking signal…':locked?'Gig locked':game?(ranked?'Play gig':'Play decks')+' · '+duration+'s ↗':src==='demo'?'Play soundcheck ↗':src==='window'?'Share DJ audio ↗':src==='file'?'Choose a set ↗':!$('device').value?'Select input ↗':'Start set ↗'
+  if(pair&&!locked)$('go').textContent=pending?(game?'Rendering guest…':'Opening input…'):game?'Play B2B · '+duration+'s set ↗':src==='window'?'Share DJ audio ↗':!$('device').value?'Select input ↗':'Listen for guest ↗'
+  if(game&&personal&&!locked)$('brief').textContent+='  /  '+personal.title+' · '+(pair?'Radio edit in '+acts[pair.key].key+' at '+acts[pair.key].bpm+' BPM':recordStage(personal)+' · 32-bar edit')
+  if(!coachingId||game)prepGoal=null
+  if(coachingId){
+    const unit=byLesson[coachingId]
+    $('brief').textContent=game?'Practice four cues with the playable pads. The pattern works on timing. Use your own decks for the full technique.':prepGoal?headline(prepGoal)+'. Press B as the incoming record starts.':unit.transfer
+    $('patternRow').hidden=$('recordRow').hidden=true
+    if(game&&!pending)$('go').textContent='Play pattern · 32s ↗'
+  }
+  $('go').disabled=locked||pending
+  let goal='Free play   /   All rooms open   ·   No reputation change'
+  if(ranked){
+    const extra=lengthPay(+$('length').value,src)
+    goal=locked?'Rebook at '+rooms[career.unlocked].name+' and reach '+repNeeded[career.unlocked]+' REP to open the next venue.':
+      fee(career,room)+' CR'+(extra?' + '+extra+' CR for length':'')+'   ·   Rebook at '+r.pass+' pts   ·   '+career.shows[room]+(career.shows[room]===1?' win':' wins')+'   ·   Best '+career.best[room]+(room===career.unlocked&&room<rooms.length-1?'   ·   Next at '+repNeeded[room]+' REP':'')
+  }
+  const run=career.series.active
+  $('currentRoute').hidden=!ranked||!run
+  if(ranked&&run)$('currentRoute').textContent=(currentStop(career)===room?run.name+' · Stop '+(1+run.shows.length)+'/3':'On tour · Next at '+rooms[currentStop(career)].name)+' ↗'
+  const held=ranked&&reserved(career)
+  const pageStory=!locked&&ranked&&storyPage(career,room)
+  const wanted=pageStory?pendingStory(career,room):null
+  $('storyLobby').hidden=!pageStory
+  $('cue').hidden=!!pageStory
+  if(pageStory){
+    const status=wanted?(supportedStory(wanted.goal,src)?storyTarget(room,pageStory.steps.length,wanted.goal,guestMode(src,$('pattern').value),$('pattern').value):'Change input for request'):pageStory.steps.length===2?'Postcard':'Invitation'
+    $('storyLobby').textContent=regulars[chapters[room].person].name+' · '+status+' ↗'
+  }
+  const requirements=[wanted?.goal?.key,ranked&&career.trial].filter(k=>k&&trials[k]?.requires)
+  const needs=src==='window'||src==='live'?(!offDJ&&requirements.length?'Connect deck data':requirements.includes('layered')&&!offMidi&&!$('readParts').checked?'Enable stem readings or MIDI':''):''
+  $('storySetup').hidden=!needs
+  if(needs){$('storySetup').textContent=needs+' in Inputs for this challenge ↗';$('cue').hidden=true}
+  $('calendarStatus').hidden=!held
+  if(held)$('calendarStatus').textContent=matchesGig(held,room,pair?.key)?'✓ '+held.name+'  ·  +'+held.fee+' CR / +'+held.fans+' fans':'This gig releases '+held.name+'. Review date ↗'
+  $('goal').textContent=src==='window'&&!locked&&!ranked?'Share only the VirtualDJ window with audio · ASIO may require Live input':goal
+  if(coachingId)$('goal').textContent='Cue Lab   /   '+byLesson[coachingId].name+'   ·   Free practice'
+  ;[...$('venues').children].forEach((b,i)=>{
+    b.classList.toggle('active',room===i);b.setAttribute('aria-pressed',String(room===i))
+    b.firstChild.textContent='0'+(i+1)+(ranked?(career.unlocked<i?' · LOCK':career.shows[i]>=3?' · RES':career.shows[i]?' · ★':' · OPEN'):'')
+  })
+}
+function launchOffer(o){
+  selectedGuest=o.partner?{key:o.partner,short:false}:null
+  let input=$('source').value
+  if(input==='demo'||input==='file'&&o.partner)input='arcade'
+  goGigs(true,o.room,input)
+  if(o.partner)guestPanel.open(selectedGuest,input)
+}
+const circuit=tourBook({s:career,save,refresh:()=>{if(page==='home')showScreen(8,{},cam)},
+  practice:id=>{coachingId='';selectedGuest=null;goGigs(false,id,'arcade')},
+  career:id=>{
+    const offer=reserved(career)
+    if(offer?.room===id){launchOffer(offer);return}
+    selectedGuest=null;goGigs(true,id,$('source').value)
+  },ear:id=>lab.open(id)
+})
+function openStop(id,choose){
+  const held=reserved(career)
+  if(!choose&&held?.room===id){launchOffer(held);return}
+  selectedGuest=null
+  let src=$('source').value
+  if(src==='demo'||choose&&src==='file')src='arcade'
+  goGigs(true,id,src)
+  if(choose)guestPanel.open(null,src)
+}
+let beforeFilm=null
+const reel=afterparty({
+  enter:()=>{
+    beforeFilm={camera:cam,screen,ranked}
+    ranked=false;lights.rack.hideMedia=true
+  },
+  venue:(run,i)=>{
+    const guest=run.shows[i].partner
+    showScreen(venues[run.stops[i]],{tour:run,name:run.artist,cohost:guest,guests:[],relay:false})
+    energy=.51;render.reset()
+  },
+  angle:n=>setView(n,true),
+  still:()=>lens.still,
+  leave:()=>{
+    lights.rack.hideMedia=false
+    ranked=beforeFilm.ranked
+    showScreen(beforeFilm.screen,{},beforeFilm.camera)
+    beforeFilm=null
+  }
+})
+const route=routeUI({s:career,save,film:reel.open,openGig:openStop,ear:id=>lab.open(id),refresh:()=>{
+  if(page==='booking')select(room)
+  if(page==='home')showScreen(8,{},cam)
+}})
+$('currentRoute').onclick=()=>route.open()
+const friends=storyDesk({s:career,save,practice:r=>reads.begin(r),
+  launch:(id,choice)=>{
+    const game=choice==='free'||choice==='guided'
+    if(game)$('pattern').value=choice==='free'?'free':career.pattern==='free'?'guide':career.pattern||'guide'
+    const held=reserved(career)
+    selectedGuest=held?.room===id&&held.partner?{key:held.partner,short:false}:null
+    goGigs(true,id,game?'arcade':choice)
+  },
+  refresh:()=>{
+    badge();life?.refreshBook()
+    if(page==='home'&&!session)showScreen(8,{},cam)
+    if(page==='booking'&&!session)select(room)
+  }
+})
+$('storyLobby').onclick=()=>friends.open(room)
+$('storySetup').onclick=()=>$('setup').click()
+const dates=calendarUI({s:career,guestbook:()=>friends.open(),route:()=>route.open(),booklet:()=>circuit.open(),save:()=>{save();lobby()},launch:launchOffer})
+$('calendarStatus').onclick=()=>dates.open()
+$('dates').onclose=()=>lobby()
+const journal=journalUI({s:career,save,learn:id=>lab.open(id),again:r=>{
+  if(r.type==='decks'){goGigs(false,r.room,'demo');builder.open();return}
+  selectedGuest=null;coachingId=r.type==='pattern'?r.focus:''
+  if(r.type==='freestyle')$('pattern').value='free'
+  if(r.type==='arcade')$('pattern').value=career.pattern==='free'?'guide':career.pattern||'guide'
+  goGigs(false,r.room,isAudio(r.type)?r.type:'arcade')
+}})
+const school=mentorClub({s:career,save,refresh:()=>{if(page==='home'&&!session)showScreen(8,{},cam);if(page==='booking'&&!session)select(room)},
+  learn:id=>lab.open(id),practice:(id,src)=>{coachingId=id;selectedGuest=null;goGigs(false,room,src)},mix:id=>studio.select(id),
+  preview:()=>{selectedGuest=null;coachingId='';goGigs(false,room,'demo');setView(8)}
+})
+function leavePlanning(){
+  for(const id of ['academy','mentors','journal','pairPicker','pairRecap','report']){
+    if($(id).open)$(id).close()
+  }
+}
+const builder=setDesk({s:career,notify:lobby,context:()=>({room,minutes:+$('length').value,source:$('source').value,ranked:ranked&&page==='booking'}),
+  launch:(plan,{source,ranked:booked,reference,player})=>{
+    leavePlanning()
+    if(reference||page!=='booking'||plan.room!==room||source==='file')selectedGuest=null
+    coachingId=''
+    $('length').value=plan.minutes
+    if(player){
+      endCheck();selectedGuest=null
+      goGigs(booked,plan.room,booked?'arcade':'demo')
+      queueMicrotask(()=>begin(false,'',false,player))
+      return
+    }
+    goGigs(booked,plan.room,source)
+    if(reference){
+      queueMicrotask(()=>{selected=reference;begin(false,'',true)})
+    }
+  },
+  hardware:config=>prepStudio(studyPairs[0],(id,card)=>{
+    config.close();leavePlanning()
+    selectedGuest=null;coachingId=id;goGigs(false,room,'live')
+    if(card){prepGoal={...card,names:[]};lobby()}
+  },config)
+})
+$('setLink').onclick=builder.open
+const lab=academy({s:career,planner:builder.open,save,read:r=>reads.begin(r),setGain,mentors:school.open,journal:()=>journal.open(),studio:id=>studio.select(id),practice:(id,src)=>{
+  $('report').close()
+  selectedGuest=null;coachingId=id
+  goGigs(false,room,src)
+}})
+reads=floorReads({s:career,save,menu:()=>lab.rooms(),mix:id=>studio.select(id),
+  enter:r=>{
+    endCheck();selectedGuest=null;coachingId='';ranked=false;navigate('read')
+    showScreen(venues[r.room],{guests:[r.key],cohost:'',relay:false},6)
+    lights.rack.controller.reset();render.reset();lens.manual()
+    energy=.19;beat=body=0
+    $('setup').disabled=true
+  },reset:()=>render.beginSlot(),report:()=>render.report(),focus:r=>{render.followGuest(r.key);setView(6)},
+  leave:()=>{$('setup').disabled=false;goHome()},
+  practice:(r,source)=>{coachingId=r.skill;goGigs(false,r.room,source)}
+})
+studio=mixRoom({s:career,save,learn:id=>lab.open(id),mentors:school.open,enter:performer=>{
+  selectedGuest=null;coachingId='';ranked=false;navigate('mix')
+  const guest=regulars[performer]
+  const opts=guest?{name:guest.name,performer,look:{...career.look,artist:{...career.look.artist,...guest,beard:guest.beard??0,logo:0,
+    face:guest.taste%5,height:(guest.taste+1)%5,art:guest===regulars.zig?3:0,piercing:0,detail:guest.taste%5,phones:1}}}:{}
+  showScreen(venues[room],opts,guest?5:0);lights.rack.controller.reset();render.reset()
+  beat=body=0;energy=.2
+  $('setup').disabled=true
+},leave:()=>{
+  $('setup').disabled=false;goHome()
+},hardware:(id,card)=>{
+  selectedGuest=null;coachingId=id;goGigs(false,room,'live')
+  if(card){prepGoal={...card,names:[]};lobby()}
+}})
+$('coachStop').onclick=()=>{coachingId='';lobby()}
+const shop=shopping({s:career,save,goHome,edit})
+setupTours(career,shop,navigate,showScreen,goHome)
+const hang=hangout({s:career,showScreen,navigate,goHome,start:begin,save})
+movie=filmEditor({s:career,save,setGain,settings:()=>({still:lens.still,soft:lens.soft})})
+pressRoom=recordDesk({s:career,save,setGain,video:movie.open,mix:id=>studio.select({single:id}),refresh:()=>{
+  if(page==='home'&&!session)showScreen(8,{},cam)
+  if(page==='booking'&&!session)lobby()
+},play:(id,booked,src)=>{
+  if($('report').open)$('report').close()
+  selectedGuest=null;coachingId=''
+  const held=reserved(career)
+  if(booked&&held?.room===id&&held.partner)selectedGuest={key:held.partner,short:false}
+  goGigs(booked,id,src)
+}})
+$('recordsLink').onclick=()=>pressRoom.open()
+life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,onRestore:()=>{
+  $('pattern').value=career.pattern||'guide'
+  room=2;ranked=false;roomSeed=7821;goHome()
+},refresh:()=>{badge();lobby()},warn})
+const handbook=fieldGuide({s:career,state:()=>({
+  busy:pending||!['home','booking'].includes(page),run:session||studio.active()||reads.active(),
+  mode:reads.active()?'reads':studio.active()?'mix':session?.warmup&&session.live?'liveGuest':session?.warmup&&session.game?'guest':session?.game?'game':'audio'
+}),launch:(kind,id)=>{
+  if(session||pending||studio.active()||reads.active()||!['home','booking'].includes(page))return
+  if(['demo','window','live','file'].includes(kind)){
+    selectedGuest=null;coachingId='';goGigs(false,room,kind);return
+  }
+  if(kind==='tour')circuit.open()
+  else if(kind==='config')$('setup').click()
+  else if(kind==='guest')$('guestLink').click()
+  else if(kind==='people')friends.open()
+  else if(kind==='journal')journal.open()
+  else if(kind==='studio')studio.select()
+  else if(kind==='set')builder.open()
+  else if(kind==='record')pressRoom.open()
+  else if(kind==='mentor')school.open(id)
+  else if(kind==='reads')lab.rooms()
+  else if(kind==='lab')lab.open(id)
+}})
+$('plans').onclose=()=>{if(ranked&&page==='booking'&&!session)select(room)}
+rooms.forEach((r,i)=>{
+  const b=el('button','');b.append(el('span',''),document.createTextNode(r.type));b.onclick=()=>select(i);$('venues').append(b)
+})
+$('planOpen').onclick=()=>life.showPlans(room)
+$('guestLink').onclick=()=>guestPanel.open(null,'window',true)
+$('pairOpen').onclick=()=>guestPanel.open(selectedGuest,$('source').value)
+$('artistLink').onclick=()=>edit('artist')
+$('stageLink').onclick=()=>edit('stage')
+$('homeStyle').onclick=()=>edit('home')
+const selectedLive=fallback=>['live','window'].includes($('source').value)?$('source').value:fallback
+$('gigsLink').onclick=()=>goGigs(false,2,selectedLive('demo'))
+$('homeLink').onclick=goHome
+$('continue').onclick=()=>career.intro==='new'?begin(true):reserved(career)?launchOffer(reserved(career)):currentStop(career)!=null?openStop(currentStop(career),false):goGigs(true,career.unlocked,selectedLive('arcade'))
+$('skip').onclick=()=>career.intro==='new'?goGigs(true,0,selectedLive('arcade')):begin(true)
+$('camera').onclick=()=>setView(cam+1)
+const resolution=$('quality'),cap=$('frameCap')
+try{
+  const value=localStorage.getItem('nightshift.cap')
+  if([...cap.options].some(o=>o.value===value))cap.value=value
+}catch{}
+cap.onchange=()=>{
+  pace.reset()
+  try{localStorage.setItem('nightshift.cap',cap.value)}catch{}
+}
+try{
+  const value=localStorage.getItem('nightshift.resolution')
+  if([...resolution.options].some(o=>o.value===value))resolution.value=value
+}catch{}
+resolution.onchange=()=>{
+  quality=+resolution.value;render.resolution(quality)
+  try{localStorage.setItem('nightshift.resolution',resolution.value)}catch{}
+}
+$('quality').onchange();goHome()
+$('career').onclick=()=>goGigs(true,career.unlocked)
+$('free').onclick=()=>goGigs(false,room)
+$('length').onchange=lobby
+$('source').onchange=()=>{if($('source').value==='demo')coachingId='';if(!guestFor($('source').value))selectedGuest=null;if($('source').value==='demo'&&ranked)goGigs(false,room);else select(room)}
+$('pattern').replaceChildren(...patternsMenu.map(([id,title])=>new Option(title,id)))
+$('pattern').value=career.pattern||'guide'
+$('pattern').onchange=()=>{career.pattern=$('pattern').value;save();lobby()}
+$('record').onchange=()=>{
+  const value=$('record').value,take=recordById(career,value)
+  career.label.selected=take?.id||''
+  if(!take)career.arrangement=+value
+  save();lobby()
+}
+$('keepClips').checked=false
+function inputIssue(at,message){
+  const issue=$('issue')
+  $(at).after(issue)
+  issue.textContent=message
+  if($('config').open)issue.scrollIntoView({block:'nearest'})
+}
+function feedStatus(){
+  const src=session?.src||$('source').value,fx=src==='live'&&$('device').value===masterInput
+  $('useWindow').setAttribute('aria-pressed',src==='window')
+  $('useMaster').setAttribute('aria-pressed',fx)
+  const label=fx?'VirtualDJ Master FX':src==='live'?$('device').selectedOptions[0]?.textContent:src==='lesson'?'Bedroom mix':$('source').selectedOptions[0]?.textContent
+  $('feedSummary').textContent=(session?'Playing':'Selected')+'  /  '+(label||'Choose device')
+  $('deviceNote').textContent=session?'Finish this set to change audio sources. You can still connect VirtualDJ data and MIDI.':
+    fx?'Turn on Nightshift Master on the MASTER bus, check routing, then turn the effect off after your set. Requires the separate Windows add-on.':
+    src==='window'?'Ready for Free play or a gig. The set clock waits for music.':
+    src==='live'||!$('device').hidden?'Choose a clean master feed. Check that cue and voice stay out.':''
+}
+$('setup').onclick=()=>{
+  $('issue').textContent=''
+  $('rigTest').hidden=$('replayOptions').hidden=$('feedActions').hidden=!!session
+  feedStatus();$('config').showModal();$('config').scrollTop=0
+}
+$('useWindow').onclick=()=>{
+  if(checking||session||pending)return
+  $('source').value='window';$('issue').textContent=''
+  $('device').value='';$('probe').hidden=true
+  feedStatus();lobby()
+}
+$('dropClips').onclick=()=>{
+  if(!session?.replay)return
+  session.replay.finish(true);session.replay=null
+  $('dropClips').hidden=true;warn('Replays stopped. All live clips discarded.')
+}
+$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>warn('Fullscreen unavailable'))}
+let checking=0
+function endCheck(){
+  if(!checking)return
+  clearInterval(checking);checking=0;stopAudio()
+  $('listen').textContent='Check level for 20s';$('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=false;$('detect').disabled=false
+  $('reading').textContent='Stopped';$('meter').value=0
+}
+routeCheck({ready:()=>!pending&&!session&&!checking&&!studio.active()&&!reads.active(),endCheck,choose:src=>{
+  if(page==='booking'){$('source').value=src;select(room)}
+  else if(page==='home')goGigs(false,room,src)
+  else $('source').value=src
+}})
+$('config').addEventListener('close',()=>{endCheck();if(!session&&!pending)lobby()})
+$('listen').onclick=async()=>{
+  if(checking){endCheck();return}
+  if(session||pending||!$('device').value)return
+  $('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=true;$('detect').disabled=true;$('listen').textContent='Stop check';$('reading').textContent='Opening…'
+  $('issue').textContent='';checking=-1
+  try{
+    await startAudio('live',$('device').value,()=>{})
+    if(!checking)return
+    const start=now()
+    $('deviceNote').textContent='Play the master. Then stop it and play only in cue. The meter should drop to silence during cue.'
+    checking=setInterval(()=>{
+      const s=readAudio(now()-start,.05,'live')
+      const db=Math.round(20*Math.log10(Math.max(.00001,s.level)))
+      $('meter').value=clamp(db+72,0,72)
+      $('reading').textContent=s.lost?'Input lost':db<-72?'Silent':db+' dBFS'
+      if(now()-start>=20)endCheck()
+    },50)
+  }catch(e){endCheck();inputIssue('probe','Check failed. '+e.message)}
+}
+$('detect').onclick=async()=>{
+  try{
+    $('issue').textContent='';$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=true;const list=await inputs()
+    if(session||pending||!$('config').open)return
+    const previous=$('device').value
+    $('device').replaceChildren(new Option('Choose a music input',''))
+    for(const dev of list)$('device').add(new Option(dev.label||'Unknown device',dev.deviceId))
+    $('device').add(new Option('Nightshift Master · VirtualDJ FX',masterInput))
+    $('device').hidden=false
+    if(list.some(d=>d.deviceId===previous)||previous===masterInput)$('device').value=previous
+    $('probe').hidden=!$('device').value
+    feedStatus();lobby()
+  }catch(e){inputIssue('probe','Audio unavailable. '+e.message)}
+  finally{$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=false}
+}
+$('useMaster').onclick=()=>{
+  if(checking||session||pending)return
+  $('device').hidden=false;$('device').value=masterInput;$('device').onchange()
+}
+$('device').onchange=()=>{
+  const v=$('device').value
+  if(v)$('source').value='live'
+  $('issue').textContent=''
+  $('probe').hidden=!v;$('reading').textContent='Ready'
+  feedStatus();lobby()
+}
+function audible(){return decks.active(now())}
+const usingFX=()=>$('deckMethod').value==='fx'
+const instructions=$('vdjState').textContent
+let deckIssue=''
+$('deckMethod').onchange=()=>{
+  if(offDJ)return
+  $('vdjState').textContent=usingFX()?'Turn on Nightshift Master beta 2 on the MASTER bus. This reads the on-air decks locally without OSC. Disconnect here after practice. Choose audio separately above.':instructions
+}
+function showConnections(n){
+  if(!offDJ||!$('config').open||n<lastDeckView)return
+  lastDeckView=n+.23
+  const ds=decks.active(n),clock=decks.clock
+  const timing=n-clock.at<1.65?clock.bpm.toFixed(1)+' BPM from OS2L. ':''
+  if(usingFX()){
+    $('vdjState').textContent=deckIssue||(n-decks.last>1.6?'Waiting for the local Master FX deck link…':'Master FX connected · '+ds.length+' on air. No OSC or MIDI needed.')
+  }else $('vdjState').textContent=bridgeLost?'Local server disconnected. Check the launcher.':timing+
+    (n-decks.last>2.5?'Waiting for deck readings on OSC 48275 / return 48276.':ds.length?'Receiving deck data · '+ds.length+' on air':'Connected · no on-air decks reported.')
+  const list=$('deckList')
+  list.replaceChildren(...ds.map(d=>{
+    const name=[d.get_artist,d.get_title].filter(Boolean).join(' — ')||'On air'
+    const row=group('deckSignal',el('strong',name),el('small',deckSummary(d)))
+    if($('readParts').checked)row.append(el('small',partsSummary(d),'partReadout'))
+    if(Number.isFinite(d.get_level)){
+      const bar=el('meter');bar.max=1;bar.value=clamp(d.get_level)
+      bar.setAttribute('aria-label','Deck '+d.id+' signal')
+      row.append(bar)
+    }
+    return row
+  }))
+}
+$('vdj').onclick=()=>{
+  $('readParts').disabled=$('deckMethod').disabled=!offDJ
+  if(offDJ){offDJ();offDJ=null;decks.clear();$('deckList').replaceChildren();$('vdj').textContent='Connect deck data';$('vdjState').textContent=usingFX()?'FX deck link disconnected. Audio can continue separately.':'Disconnected. OSC 48275 / return 48276 · OS2L 127.0.0.1:48274';return}
+  $('vdj').textContent='Disconnect deck data'
+  $('vdjState').textContent='Waiting for VirtualDJ on OSC 48275 / return 48276 and OS2L 127.0.0.1:48274.'
+  bridgeLost=false;lastDeckView=0
+  if(usingFX()){
+    deckIssue=''
+    $('vdjState').textContent='Connecting to Nightshift Master on this PC…'
+    offDJ=connectDeckLink(m=>{
+      deckIssue=m.issue||''
+      decks.read(m,now())
+    },$('readParts').checked)
+    return
+  }
+  offDJ=connectDJ(m=>{
+    bridgeLost=!!m.lost;decks.read(m,now())
+    if(m.oscReady===false||m.beatPort===false)inputIssue('vdjState','A connection port is busy. Check 48274 and 48276.')
+  },$('readParts').checked)
+}
+const deckTest=rigCheck({ready:()=>!pending&&!session&&!studio.active()&&!reads.active(),clock:now,decks,linked:()=>!!offDJ,stopCheck:endCheck})
+function endMidi(lost=false){
+  offMidi?.();consoleFeed.reset();monitor.clear();offMidi=null;lastMidiAt=-10
+  $('midi').textContent='Listen to MIDI'
+  $('midiState').textContent=lost?'FLX10 disconnected. Reconnect to use controller shortcuts.':'Disconnected.'
+  if(lost)warn('Controller data stopped. Audio analysis can continue.')
+}
+$('midi').onclick=async()=>{
+  if(offMidi){endMidi();return}
+  try{
+    $('midi').disabled=true
+    offMidi=await connectMidi(m=>{
+      monitor.motion(m);deckTest.input(m)
+      lastMidiAt=now();if(!m.monitorOnly)consoleFeed.touch(m,lastMidiAt)
+      lastMidi=(m.deck?'Deck '+m.deck+' / ':'')+m.label
+      $('midiState').textContent=lastMidi
+      if(session?.live&&!session.warmup&&!session.waiting)session.log.control(session.time,m,audible().some(d=>d.id===m.deck))
+    },monitor.note,()=>endMidi(true))
+    monitor.connect()
+    $('midiState').textContent='FLX10 connected. Move a fader to test.';$('midi').textContent='Disconnect MIDI'
+  }catch(e){inputIssue('midiState',e.message)}finally{$('midi').disabled=false}
+}
+$('file').onchange=()=>{selected=$('file').files[0];if(selected)begin()}
+$('go').onclick=()=>{
+  const src=$('source').value
+  if(src==='file'){$('file').value='';$('file').click();return}
+  if(src==='live'&&!$('device').value){$('setup').click();return}
+  begin()
+}
+async function begin(lesson=false,friend='',reference=false,player=null){
+  if(session||pending||checking)return
+  const src=player?'decks':lesson?'lesson':$('source').value,booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
+  const minutes=+$('length').value,style=$('mode').value
+  if(booked&&id>career.unlocked)return
+  const pick=player?null:guestFor(src),relay=pick?new Relay(pick,src!=='arcade'):null
+  const kit=gear(career,booked,relay?.key)
+  const skill=!player&&!booked&&!lesson&&!relay&&byLesson[coachingId]||null
+  const game=src==='arcade'||lesson?new Performance(id,{single:loadedSong(career),inputOffset:loadOffset(),lesson:lesson||!!skill,drill:!!skill,guest:relay,routine:skill?.pads||visits[friend]?.pads,pattern:$('pattern').value,deck:kit.deck,record:recordOwned(career,career.arrangement,!!kit.crate)?career.arrangement:0,visit:booked?career.shows[id]:0}):null
+  pending=true;lobby();$('visit').inert=$('lobby').inert=$('base').inert=true;$('setup').disabled=true
+  try{
+    await startAudio(src,src==='file'?selected:$('device').value,finish,game,relay,{player,allowQuietWindow:true,crowdRoom:skill||lesson?-1:venues[id]})
+    const duration=player?.run.duration??game?.duration??(src==='demo'?32:src==='file'&&!booked&&fileDuration()?fileDuration():minutes*60)
+    const coach=game||src==='demo'?null:new MixCoach(skill?.id,src==='window'||src==='live'||!!player)
+    const trial=new Technique(booked?career.trial:'',src)
+    const storyCue=booked?guestCue(career,id,src,game):null
+    const request=storyCue&&pendingStory(career,id)
+    const task=storyCue?regulars[chapters[id].person].name+' · '+storyTarget(id,storyPage(career,id).steps.length,request.goal,guestMode(src,$('pattern').value),$('pattern').value):''
+    $('bonusGoal').hidden=!trial.key&&!task;$('bonusGoal').textContent=[trial.label,task].filter(Boolean).join('  /  ')
+    const known=render.report().regulars?.map(p=>p.key)||[]
+    const book=Object.fromEntries(Object.entries(career.crowdBook).filter(([key])=>known.includes(key)))
+    const onAirRecords=booked&&!game&&career.label.items.length&&['live','window'].includes(src)?new OnAirRecords(career):null
+    const listeners=booked?new Listeners(book,game?game.single?musicToken(game.single.id):vinylCode(game.record):src==='file'?musicToken(selected?.name):''):null
+    let replay=null
+    if(['window','live'].includes(src)&&$('keepClips').checked){
+      $('keepClips').checked=false
+      replay=await armReplay()
+      if(!replay)warn('Short replay is unavailable in this browser. Markers and coaching are still active.')
+    }
+    $('dropClips').hidden=!replay
+    const waiting=!relay&&['live','window'].includes(src)?new SoundStart():null
+    session={player,src,skill,onAirRecords,prep:skill&&coach?prepGoal:null,coach,waiting,replay,friend,trial,storyCue,task,relay,listeners,warmup:!!relay,live:src==='window'||src==='live',booked,id,minutes,started:now(),time:0,duration,log:new SetLog(id,duration,style),lastSample:0,game,kit,timeline:new Timeline()}
+    if(coach&&!skill)session.follow=player?.follow||builder.follow(id,src,reference)
+    if(coach&&!player&&!booked)session.arc=new OpenArc(rooms[id].target)
+    reportReturn=page;reportRoom=id
+    lights.rack.controller.reset();render.reset();crowdInfo={};lens.reset()
+    pace.reset();beat=0;body=0;tapTempo=0;taps=[];energy=.24;rate=game?.bpm||120;$('moment').textContent=''
+    $('visit').hidden=$('lobby').hidden=$('base').hidden=$('homeLink').hidden=true;$('show').hidden=false;$('mix').hidden=session.live;document.body.classList.add('playing')
+    $('device').disabled=$('detect').disabled=$('probe').hidden=true
+    $('tap').hidden=!!player||game||src==='demo';nextText=0
+    $('bands').hidden=!kit.monitor
+    $('bands').replaceChildren(...['LOW','MID','HIGH'].map(name=>group('band',el('span',name),el('i'))))
+    controllerUI.start(relay?null:game)
+    guestPanel.start(relay);guide.reset(session);mini.availability(session)
+    $('forceStart').hidden=!waiting
+    if(waiting){$('end').textContent='Cancel';$('bonusGoal').hidden=true;$('tap').hidden=true}
+    if(relay){$('bonusGoal').hidden=true;render.opener(true)}
+    if(player)playerControls.start(player)
+    if(coach)watchAudio(()=>frame(false))
+    if(lesson&&!friend)setView(1)
+  }catch(e){if(player){player.close();playerControls.finish()}stopAudio();session=null;controllerUI.start(null);warn('Could not start audio. '+e.message)}
+  finally{pending=false;$('visit').inert=$('lobby').inert=$('base').inert=false;$('setup').disabled=false;lobby()}
+}
+// Preserve long real takes against accidental navigation or a reload.
+// Ending the set normally always opens the report immediately.
+window.addEventListener('beforeunload',event=>{
+  if(!session?.coach||session.waiting||session.warmup||session.time<30)return
+  event.preventDefault();event.returnValue=true
+})
+async function finish(){
+  if(!session||session.closing)return
+  const player=session.player
+  if(player){session.closing=true;await player.stop();session.time=player.state.t}
+  const playedSet=player?.end()
+  if(player){player.close();playerControls.finish()}
+  lights.close();handbook.close()
+  const {src,skill,onAirRecords,prep,arm,coach,friend,trial,storyCue,booked,minutes,id,log,duration,game,timeline,relay,waiting,warmup,listeners}=session
+  const time=src==='file'?Math.max(session.time,audioTime()):session.time
+  const follow=session.follow
+  const floor=render.report(),lesson=src==='lesson'
+  if(session.arc&&time>0){Object.assign(log,session.arc.scale(time));log.duration=time}
+  gestures.finish()
+  const clips=session.replay?.finish(warmup||!!waiting);$('forceStart').hidden=true
+  $('dropClips').hidden=true
+  session=null;stopAudio();controllerUI.start(null);guestPanel.start(null);guide.reset(null);mini.availability(null);$('mix').hidden=false
+  document.body.classList.remove('playing','clean');$('show').hidden=true;navigate(reportReturn)
+  $('device').disabled=false;$('detect').disabled=false;$('probe').hidden=!$('device').value
+  if(waiting){lobby();warn('Stopped before the first track. Your booking is unchanged.');return}
+  if(warmup){
+    select(id);warn('Guest warm-up ended. Your booking is still available.');return
+  }
+  const r=rooms[id],report=game?game.report():log.report(),score=report.score
+  const complete=time>=duration-.45&&log.time>=duration*.88
+  const eligible=booked&&complete&&(!playedSet||!playedSet.error&&playedSet.done>=playedSet.required)&&(game?game.played:log.steady>=duration*.35)
+  const prior=eligible?previousTake(career,id,game?.free?'freestyle':src):null
+  const single=game?.single?.id||onAirRecords?.chosen
+  const win=settle(career,{id,eligible,score,single,kind:src,minutes,metrics:report.metrics,floor,played:game?.played,freestyle:game?.free,trial,storyCue,partner:relay?.key,listeners})
+  const accomplished=lesson&&complete&&game.played
+  const visit=friend?hang.finish(game,accomplished):null
+  const bonus=accomplished&&!visit?finishBedroom(career,true):0
+  if(lesson)setView(0)
+  if(win||accomplished)save()
+  $('by').textContent=(visit?visit.name+' / Bedroom':lesson?'Zig / Bedroom':r.host+' / '+r.name)+' · '+stamp(time)+(src==='demo'?' · soundcheck':player?' · two-deck set':game?.free?' · freestyle':game?' · timing game':' · audio analysis')
+  $('points').textContent=score+'/100'
+  $('verdict').textContent=skill?skill.name:visit?visits[friend].title:lesson?accomplished?'First tape done':'Bedroom practice':win?(win.passed?'You’re rebooked':'Try another night'):'Promoter notes'
+  const next=!!win?.next||accomplished&&!visit
+  $('next').hidden=!next;$('next').textContent=lesson?(career.history.length?'To gigs ↗':'First gig ↗'):'Next gig ↗'
+  $('reportPhone').hidden=!win
+  $('reportHome').hidden=lesson
+  $('visitBack').hidden=!visit
+  $('back').textContent=visit?'Back to '+visit.name:lesson?'Home':'Back to gigs'
+  $('back').classList.toggle('primary',!next)
+  const invite=win?.next?'You’re on at '+rooms[career.unlocked].name+'.':win?.passed&&id===7?'The festival wants you back.':win?.passed?objective(career):''
+  const homeResult=accomplished?(bonus?'Your first home mix earned 50 CR. ':'')+'Head to '+rooms[career.unlocked].name+' or check your texts.': 'Play at least two of four cues and finish the bedroom mix for your first bonus.'
+  $('outcome').textContent=skill?(game?'Pad timing practice. ':'Cue Lab practice. ')+skill.transfer:visit?visit.copy:lesson?homeResult:win?(win.passed?'I want you back. ':'Give this one another run. ')+invite:
+    booked?(game?.free?'Practice result. Play in at least four phrases and finish the mix.':game?'Practice result. Finish the slot, attempt '+game.targets.length/2+' cues in time and match at least one.':'Practice result. Complete the booking with a steady audio input to earn reputation.'):src==='demo'?'Soundcheck only. Use Career to earn reputation on the playable decks or with your own set.':'Free play. This take does not affect your career.'
+  if(playedSet&&!win)$('outcome').textContent=booked?'Practice result. Finish the slot with steady music and complete '+playedSet.required+' or more handoffs.':'Two-deck rehearsal. The promoter heard the master. Use the handoff notes to try a change again.'
+  $('receipts').replaceChildren()
+  if(win){
+    $('receipts').append(el('strong','+'+score+' REP  /  '+(win.cash>=0?'+':'')+win.cash+' CR  /  +'+win.fans+' fans'))
+    for(const perk of win.perks)$('receipts').append(el('small',perk))
+    if(win.visit){
+      const v=win.visit
+      const message=v.complete?'View postcard':v.retry?'Try again':v.next?'Final invitation':v.wait?'View request':'New invitation'
+      const btn=button(message+' · '+chapters[id].title+' ↗',()=>friends.open(id),'routeInvite')
+      btn.id='storyReceipt';$('receipts').append(btn)
+      if(v.review)report.notes.push({tag:'Guestbook · '+regulars[v.from].name,t:v.when,copy:v.review})
+    }
+    const take=recordById(career,single)
+    if(take)$('receipts').append(button(recordStage(take)+' · View record ↗',()=>pressRoom.open(take.id),'routeInvite'))
+    if(win.passed&&career.shows[id]===1)$('receipts').append(button('Poster earned · View tour book ↗',()=>circuit.open(id),'posterEarn'))
+    if(win.passed&&career.shows[id]===3)$('receipts').append(el('small','Residency earned · Future fee +60 CR'))
+    const finished=career.series.archive[0]
+    const justEnded=finished?.shows[2]?.night===win.night
+    if(justEnded||career.series.active||canDesign(career)&&win.passed&&career.shows[id]===1){
+      const label=justEnded?victory(finished)?'Tour complete · View cassette ↗':'Tour recap ↗':career.series.active?'My tour · Next stop ↗':'Plan a tour ↗'
+      $('receipts').append(button(label,()=>route.open(justEnded?'past':'book'),'routeInvite'))
+    }
+  }
+  const names=game?.free?['Arc','Phrases','Timing','Variety']:game?['Timing','Streak','Cues','Variety']:['Arc','Flow','Groove','Changes']
+  $('stats').replaceChildren(...report.metrics.map((n,i)=>el('span',names[i]+' '+n)))
+  if(trial.key)report.notes.push({tag:'Mix challenge',t:trial.when??null,copy:trial.done?trials[trial.key].name+' completed.'+(eligible?'':' Finish a booking to collect the bonus.'):trial.gap||trials[trial.key].tip})
+  if(!lesson&&log.time>1){
+    if(floor.best){
+      const {t,kind,lead,n}=floor.best
+      report.notes.unshift({tag:'Floor reaction',t,copy:lead+' led the response to the '+cues[kind].toLowerCase()+'. '+n+' of '+floor.guests+' guests reacted.'})
+    }
+    if(floor.calls)report.notes.push(callNote(floor.calls))
+    const traffic=floor.traffic
+    if(traffic?.hook){
+      const {kind,t,n}=traffic.hook
+      report.notes.push({tag:'Back to the floor',t,copy:'The '+cues[kind].toLowerCase()+' got a response at the '+traffic.spot+'. '+(n===1?'One guest came back.':n+' trips back to the floor followed this kind of change.')})
+    }
+    const other=floor.highlights?.filter(m=>m.kind!==floor.best?.kind&&m.lead!==floor.best?.lead).sort((a,b)=>b.n-a.n)[0]
+    if(other)report.notes.push({tag:'Another crowd',t:other.t,copy:other.lead+' took over on the '+cues[other.kind].toLowerCase()+'. '+other.n+' guests reacted.'})
+    report.notes.push({tag:'Dance floor',t:null,copy:'On average, '+floor.moving+'% of the simulated crowd was dancing while the music played.'})
+  }
+  for(const p of floor.regulars||[])if(p.recognized)report.notes.push({tag:'Returning fan',t:p.recognized.t,copy:p.recognized.copy+'.'})
+  if(relay){
+    const hint=report.notes.find(n=>n.tag==='Try next'&&n.copy.includes('confirm a clear handoff'))
+    if(hint)hint.copy='Your warm-up changeover was separate. During your own set, try a second transition and carry the kick through it.'
+    report.notes.push(relay.note())
+  }
+  if(prep)report.notes.push(evaluatePlan(prep,arm,coach.transfers?.items))
+  const tip=coach?.report(report.notes)
+  const detail=summarize(coach,prior,report,names)
+  if(follow?.reference)$('outcome').textContent='Reference mix · This playback is for listening. The result stays out of your career and practice journal.'
+  const focus=skill?.id||tip||recommend(report.notes,report.metrics,game&&!game.free)
+  $('reportPractice').replaceChildren(el('small',skill?'Revisit the ear test':'Suggested ear test'),button('Cue Lab · '+byLesson[focus].name+' ↗',()=>lab.open(focus)))
+  const type=game?.drill?'pattern':game?.free?'freestyle':src==='lesson'?'arcade':src
+  const arc=getArc(log.phases)
+  const advice=isAudio(src)?energyAdvice(id,arc):''
+  let savedTake=null
+  $('study').replaceChildren()
+  if(src!=='demo'){
+    $('study').append(scoringGuide(id,type,arc,advice,report.shape))
+    if(!follow?.reference&&!lesson&&(game?game.hits||game.slots.size:coach.pulse>=6)){
+      const lead=floor.best
+      const entry=addTake(career,{room:id,type,paid:!!win,night:win?.night||career.night,seconds:time,score,ratings:report.metrics,focus,arc,
+        floor:floor.moving,markers:coach?.marks.map(m=>m.t),at:lead?.t,lead:lead?lead.lead+' · '+cues[lead.kind]:'',
+        advice:advice||report.notes.find(n=>['Level change','Headroom','Grid','Pad timing','Pacing','Try next'].includes(n.tag))?.copy})
+      if(entry){
+        savedTake=entry
+        save()
+        const logButton=button('Mix journal · #'+entry.num+' ↗',()=>journal.open(entry),'journalLink')
+        $('study').append(logButton)
+      }
+    }
+  }
+  if(skill){
+    const goal=markRehearsal(career,skill.id,src,{complete,hits:game?.hits,pulse:coach?.pulse,marks:coach?.marks.length})
+    if(goal)save()
+    const w=teachers[skill.id],p=status(career,skill.id)
+    $('study').append(button((p.signed?'Slipmat':p.ready?'Workshop question':goal?'Workshop · practice done':'Workshop')+'  ·  '+w.name+' ↗',()=>school.open(w.id),'journalLink'))
+  }
+  const top=report.notes.filter(n=>n.tag==='Floor reaction')
+  report.notes=[...top,...report.notes.filter(n=>n.tag!=='Floor reaction').sort((a,b)=>(a.t??Infinity)-(b.t??Infinity))]
+  const jumpToCue=openReview(timeline,floor,report.notes,time,src==='file'?selected:playedSet?.file||null,clips,coach?.transfers?.items,id=>lab.open(id),
+    isAudio(src)?{trace:coach?.trace,tempo:coach?.tempo,skill:focus,markers:coach?.marks.map(m=>m.t)||[],note:savedTake?q=>addComparison(savedTake,q,save):null}:null)
+  const planNotes=followReview(follow,time,i=>{pauseTake();builder.openAt(playedSet?.run.steps[i]?.i??i)},timeline,jumpToCue)
+  if(playedSet)planNotes.push(...boothResult(playedSet,i=>{pauseTake();builder.openAt(i,playedSet.run.script)},jumpToCue))
+  $('notes').replaceChildren()
+  for(const n of report.notes){
+    const li=el('li','');li.append(el('b',(n.t==null?'':stamp(Math.max(0,n.t))+' · ')+n.tag),document.createTextNode(n.copy));$('notes').append(li)
+  }
+  $('tracks').textContent=report.tracks.length?(game?'Record · ':'On air · ')+report.tracks.join(' / '):''
+  reportName=lesson?'Bedroom':r.name
+  reportText=['Nightshift / '+career.name,...['by','verdict','points','outcome'].map(id=>$(id).textContent),
+    ...[...$('receipts').children].filter(n=>!n.classList.contains('routeInvite')).map(n=>n.classList.contains('posterEarn')?'Tour poster earned · '+r.name:n.textContent),
+    [...$('stats').children].map(n=>n.textContent).join('  /  '),
+    ...detail,...planNotes,...floorText(floor,timeline.points),...(report.shape?[report.shape]:[]),...textIndex(coach?.transfers?.items,coach?.trace),...(isAudio(src)?['Average energy by third · '+arc.map(x=>x==null?'—':x+'%').join(' / ')+'   ·   Brief '+rooms[id].target.map(x=>Math.round(x*100)+'%').join(' / '),advice].filter(Boolean):[]),
+    'Cue Lab / '+byLesson[focus].name+' — '+byLesson[focus].transfer,
+    ...[...$('notes').children].map(n=>n.firstChild.textContent+' — '+n.lastChild.textContent),$('tracks').textContent].join('\r\n\r\n')
+  $('config').close();$('report').showModal();$('report').scrollTop=0;badge()
+  if(win){selectedGuest=null;roomSeed=7821+career.night*109;select(room)}else lobby()
+}
+// A dialog's close event can arrive a frame later. Drop private review
+// clips as soon as the report closes, including Escape and practice links.
+new MutationObserver(()=>{
+  if($('report').open)return
+  closeReview();followReview(null,0);$('study').querySelector('.runResults')?.remove();selected=null;$('file').value=''
+}).observe($('report'),{attributes:true,attributeFilter:['open']})
+$('save').onclick=()=>{
+  const link=el('a','');link.href=URL.createObjectURL(new Blob([reportText],{type:'text/plain'}))
+  link.download='Nightshift-'+reportName+'-'+Date.now()+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+$('visitBack').onclick=()=>{$('report').close();goHome()}
+$('back').onclick=()=>$('report').close()
+$('next').onclick=()=>{$('report').close();roomSeed=7821+career.night*109;goGigs(true,career.unlocked,reportReturn==='home'?'arcade':$('source').value)}
+$('reportHome').onclick=()=>{$('report').close();goHome()}
+$('reportPhone').onclick=()=>{$('report').close();goHome();life.openPhone('feed')}
+$('forceStart').onclick=()=>session?.waiting?.start()
+$('end').onclick=finish
+$('tap').onclick=()=>{
+  const n=now();if(n-taps.at(-1)>1.6)taps=[]
+  taps.push(n);taps=taps.slice(-7)
+  if(taps.length>2){tapTempo=clamp(60*(taps.length-1)/(n-taps[0]),50,210);beat=Math.round(beat)}
+}
+window.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||['SELECT','TEXTAREA'].includes(e.target.tagName)||e.target.tagName==='INPUT'&&e.target.type!=='range'||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.key==='?'&&!e.repeat){e.preventDefault();handbook.open();return}
+  if(session?.player&&playerControls.key(e)){e.preventDefault();return}
+  if(!e.repeat&&gestures.key(e)){e.preventDefault();return}
+  if(!e.repeat&&lights.key(e)){e.preventDefault();return}
+  if(reads.key(e)||studio.key(e)||guestPanel.key(e)||controllerUI.key(e)||e.repeat)return
+  if(lens.key(e.key.toLowerCase())||guide.key(e.key.toLowerCase())){e.preventDefault();return}
+  if(cam===6&&['ArrowLeft','ArrowRight'].includes(e.key)&&e.target.type!=='range'){
+    render.followGuest(e.key==='ArrowLeft'?-1:1);nextFan=0;e.preventDefault()
+  }
+  if('123456789'.includes(e.key)&&!$('camera').hidden&&+e.key<=(screen===8?4:9))setView(+e.key-1)
+  if(e.key.toLowerCase()==='v'&&!$('fan').hidden)$('fanFrame').click()
+  if(e.key.toLowerCase()==='h')document.body.classList.toggle('clean')
+  if(e.key==='Escape'){
+    if(document.body.classList.contains('clean'))document.body.classList.remove('clean')
+    else if(editor.active())editor.cancel()
+    else if(!session&&['booking','visiting'].includes(page))goHome()
+  }
+  if(e.code==='KeyT'&&session&&!session.game&&session.src!=='demo')$('tap').click()
+})
+function hud(q,s,ds,t,n,kind,tempo){
+  const f=crowdInfo||{},mix=!!q.game,lesson=q.src==='lesson'
+  const where=lesson?'Bedroom':rooms[q.id].name
+  $('clock').textContent=where+'   /   '+stamp(t)+(q.player||q.booked||mix||q.src==='demo'?' of '+stamp(q.duration):'')+'   ·   '+(s.lost?'Signal lost':kind==='Listening'?'Finding beat':Math.round(tempo)+' BPM · '+kind)
+  $('reaction').textContent=s.lost?'Check input':!s.pulse?'Waiting for music':q.friend?visits[q.friend].title:lesson?'Bedroom mix':q.log.waiting?'Holding breath':f.event&&f.line?f.event:
+    f.lit>roster*.58?'Full floor':f.moving>roster*.62?'In the groove':energy<.24?'Listening':'Bopping'
+  $('floorCount').textContent=q.friend?(f.moving?'Dancing together':'Listening together'):lesson?'Try four cues · Q, W, D, F':(f.moving??0)+' / '+roster+' dancing'+(f.lead&&s.pulse&&f.moving?'   ·   '+f.lead+' are moving most':'')
+  if(!lesson&&!q.friend&&s.pulse&&f.screens+f.lights>=Math.max(2,roster*.038)){
+    $('floorCount').textContent=[f.moving+' / '+roster+' dancing',f.screens===1?'One phone up':f.screens?f.screens+' phones up':'',f.lights===1?'One light stick':f.lights?f.lights+' light sticks':''].filter(Boolean).join('  ·  ')
+  }
+  if(cam===7&&f.spot){
+    const details=[f.coming?f.coming+' heading in':'',f.leaving?f.leaving+' taking a break':'',f.edge?f.edge+' at the '+f.spot:''].filter(Boolean)
+    if(details.length)$('floorCount').textContent=f.moving+' / '+roster+' dancing   ·   '+details.join('   ·   ')
+  }
+  $('song').textContent=(q.src==='demo'?'Soundcheck · ':'')+(s.cue||(q.live?ds.map(d=>[d.get_artist,d.get_title].filter(Boolean).join(' — ')).filter(Boolean).join(' + ')||(q.src==='window'?'Window audio':$('device').selectedOptions[0]?.textContent):selected?.name||''))
+  if(q.game?.single)$('song').textContent=q.game.single.title+'  /  '+blocks[Math.min(7,Math.max(0,Math.floor(q.game.beat(t)/16)))]+'  ·  '+s.cue
+  $('onAir').hidden=!q.live||!ds.length
+  if(q.live&&ds.length)$('onAir').textContent=ds.map(deckSummary).join('   /   ')
+  $('fill').style.width=Math.round(energy*100)+'%'
+  if(q.kit.monitor)for(const [i,band] of Array.from($('bands').children).entries())band.lastChild.style.width=Math.round(100*clamp([s.thump,s.melody,s.shimmer][i]||0))+'%'
+  const rms=q.coach?.current?Math.sqrt(q.coach.current):s.level
+  $('signal').textContent='Energy '+Math.round(energy*100)+'%  ·  '+(q.src==='demo'?'Simulated':q.game?.free?'Freestyle':q.game?'Timing game':rms?Math.round(20*Math.log10(rms))+' dBFS':'—')+(q.live&&n-lastMidiAt<2?'  ·  '+lastMidi:'')
+  $('moment').textContent=!s.pulse?'Check your music source in Inputs.':lesson?'Play each cue as the moving line enters the green zone.':
+    f.line|| (q.booked&&career.plan===5?'Beat Ren’s score · '+rivalScore(career,q.id):t<q.log.until?q.log.reaction:q.booked?'Goal · '+rooms[q.id].pass+' points for a rebooking.':'')
+}
+$('fanHello').onclick=()=>{
+  if($('fanHello').dataset.id==='circle')return setView(4)
+  render.followGuest($('fanHello').dataset.id);setView(6)
+}
+$('previousGuest').onclick=()=>{render.followGuest(-1);nextFan=0}
+$('nextGuest').onclick=()=>{render.followGuest(1);nextFan=0}
+$('fanFrame').onclick=()=>{
+  fullDancer=!fullDancer;render.fanFrame(fullDancer)
+  $('fanFrame').setAttribute('aria-pressed',String(fullDancer))
+  $('fanFrame').textContent=fullDancer?'Close up · V':'Full body · V'
+  document.body.classList.toggle('footwork',fullDancer&&cam===6)
+}
+const likes={break:'breakdowns',return:'bass returns',peak:'big peaks',blend:'long blends',transition:'deck changes',
+  swap:'bass swaps',drums:'drum fills',vocal:'vocal hooks',melody:'melodies',mashup:'mashups'}
+function fanPanel(f){
+  $('fanName').textContent=f.name
+  $('fanType').textContent=f.role+' · '+f.taste
+  $('fav').textContent='Likes '+f.favorites.slice(0,2).map(k=>likes[k]||cues[k].toLowerCase()).join(' and ')+'.'
+  $('move').textContent=f.recognition||f.activity+(f.kind?' · '+cues[f.kind]:f.half?' · Half time':'')
+  $('dancing').style.width=f.energy+'%'
+  for(const [i,id] of ['legAccent','armAccent','topAccent'].entries()){
+    $(id).style.transform='scaleX('+clamp(f.accents?.[i]||0).toFixed(3)+')'
+  }
+}
+function listenForStart(q,s,ds,t,n,dt){
+  if(q.waiting.read(s,dt)){
+    q.waiting=null;q.started=n;q.time=q.lastSample=0
+    beginSlot();lights.rack.controller.reset();render.reset();crowdInfo={};nextText=0
+    $('forceStart').hidden=true;$('end').textContent='End set';$('tap').hidden=false
+    $('bonusGoal').hidden=!q.trial.key&&!q.task
+    guide.reset(q);return
+  }
+  if(n<=nextText)return
+  nextText=n+.12;hud(q,s,ds,0,n,'Listening',0)
+  $('clock').textContent=rooms[q.id].name+'  /  Clock paused'
+  $('reaction').textContent=s.lost?'Check input':'Ready when you are'
+  $('floorCount').textContent=q.booked?q.minutes+' minute booking  ·  Score paused':'Free play  ·  Listening for audio'
+  $('moment').textContent=q.waiting.hint(t,q.src,s)
+  $('forceStart').disabled=!!s.lost
+}
+function handoff(q,n){
+  pace.reset();q.warmup=false;q.started=n;q.time=q.lastSample=0
+  q.replay?.capture(0,'opener')
+  beginSlot();render.opener(false);render.beginSlot()
+  guestPanel.start(null);controllerUI.start(q.game);guide.reset(q)
+  $('bonusGoal').hidden=!q.trial.key&&!q.task
+  tapTempo=0;taps=[];nextText=0
+}
+function guestFrame(q,s,ds,t,n){
+  const r=q.relay
+  if(q.live)r.update({t,now:n,decks:ds,off:decks.silent(n),signal:hasSignal(s),match:guestEstimate()})
+  else r.updateGame(guestState())
+  if(n>nextText){
+    nextText=n+.083;hud(q,s,ds,t,n,'Guest',r.bpm);guestPanel.draw(r)
+    $('clock').textContent=rooms[q.id].name+'  /  Warm-up  ·  Score paused'
+    $('song').textContent=r.mode==='wait'?'Cue the guest mix on one deck':r.act.name+'  /  '+r.act.tracks[r.track]
+    $('reaction').textContent=!s.pulse?'Soundcheck':crowdInfo.event&&crowdInfo.line?crowdInfo.event:crowdInfo.moving>roster*.57?'Floor is warm':'Opening set'
+    $('signal').textContent='Energy '+Math.round(energy*100)+'%  ·  '+(s.lost?'Signal lost':s.level?Math.round(20*Math.log10(s.level))+' dBFS':'Waiting for music')
+  }
+  if(r.done)handoff(q,n)
+  return r.drain()
+}
+function frame(paint=true,reschedule=paint){
+  const n=now()
+  if(session?.player){
+    const bus=session.player,state=bus.state
+    if(paint)playerControls.paint(n)
+    if(bus.error||session.closing||state.waiting>=0||state.hold||!state.ready){
+      last=n
+      if(bus.error&&!session.closing)finish()
+      if(reschedule)requestAnimationFrame(()=>frame())
+      return
+    }
+  }
+  if(movie?.active()){
+    last=n
+    if(reschedule)requestAnimationFrame(()=>frame())
+    return
+  }
+  if(!paint&&(!session?.coach||!needsSample(n-last,document.hidden)))return
+  if(!paint&&lights.rack.visible())paint=true
+  if(paint){
+    const active=session||studio.active()||reads.active()||reel.active()
+    const onStage=active||page==='editing'||lights.rack.visible()||document.body.classList.contains('clean')
+    const rate=reel.active()||studio.active()||session&&screen===8?0:onStage?+cap.value:document.querySelector('dialog[open]')?12:30
+    if(!pace.due(n,rate)){
+      if(!active){
+        if(reschedule)requestAnimationFrame(()=>frame())
+        return
+      }
+      paint=false
+    }
+  }
+  const dt=clamp(n-last,0,.25);last=n
+  showConnections(n)
+  if(offMidi)monitor.update(n,audible())
+  let lift=0,goal=.55,tempo=120,s=null,events=[],ended=false,guestFrameNow=false,audibleForPanel=[]
+  const practice=reel.active()?reel.step(dt):reads.active()?reads.frame(n,dt,crowdInfo):studio.frame(n,dt,crowdInfo)
+  if(practice){
+    s=practice.s;tempo=practice.bpm;events=practice.events
+    goal=practice.paused?0:s.energy
+    beat=practice.c.a;body=beat/(tempo>151?2:1)
+    lift=events.length?.81:0
+  }else if(session){
+    const q=session,t=q.player?q.player.state.t:q.live?n-q.started:audioTime()
+    q.time=t
+    const gap=Math.max(0,t-q.lastSample);q.lastSample=t
+    guestFrameNow=q.warmup||!!q.waiting
+    s=readAudio(t,dt,q.src,q.warmup?null:q.game)
+    const live=q.live,ds=q.player?q.player.readDecks(n):live?audible():[],primary=ds.find(d=>d.get_bpm),clock=decks.clock
+    audibleForPanel=ds
+    if(q.player){s.events=q.player.drain();s.board=playerControls.feed();s.cue=ds.map(d=>d.get_title).join(' + ')||q.player.run.name}
+    else if(live)s.board=consoleFeed.live(n,ds)
+    else if(s.layers)s.board=boothFeed(s.layers.x,!s.layers.bass&&!s.layers.breaking,s.layers.bass&&!s.layers.breaking)
+    else if(q.warmup&&q.game){
+      const g=guestState()
+      s.board=boothFeed(g.share,!g.swapped,g.swapped)
+    }
+    let kind=s.kind
+    if(q.warmup&&q.game){
+      tempo=q.relay.bpm;beat=guestState().beat;body=beat;kind='Guest mix'
+    }else if(q.src==='demo'||q.game){
+      tempo=q.game?.bpm||120;beat=t*tempo/60;body=beat/(tempo>151?2:1)
+    }else if(q.player){
+      const track=primary?.get_bpm?primary:null
+      tempo=track?.get_bpm||s.bpm||rate
+      kind=track?'Set grid':s.kind
+      if(track&&Number.isFinite(track.get_beatpos)){
+        const phase=track.get_beatpos-beat
+        beat+=(phase-Math.round(phase))*.22
+      }
+    }else if(live&&n-clock.at<1.65){
+      kind='OS2L';tempo=clock.bpm
+      const phase=(n-clock.at)*tempo/60
+      beat+=(phase-beat-Math.round(phase-beat))*.29
+    }else if(primary?.get_bpm>0){
+      tempo=+primary.get_bpm;kind='Deck'
+      if(Number.isFinite(primary.get_beatpos)){
+        const phase=primary.get_beatpos+(n-primary.at)*tempo/60
+        beat+=(phase-beat-Math.round(phase-beat))*.16
+      }
+    }else if(tapTempo&&n-taps.at(-1)<45){tempo=tapTempo;kind='Tapped'}
+    else {tempo=s.bpm||rate;if(s.onset&&s.bpm)beat+=(Math.round(beat)-beat)*.19}
+    if(q.waiting){
+      goal=s.energy;listenForStart(q,s,ds,t,n,dt)
+    }else if(q.warmup){
+      events=guestFrame(q,s,ds,t,n);goal=s.energy;lift=events.length?.85:0
+      if(q.warmup&&live&&q.relay.sound&&!q.relay.ended&&(kind==='Estimated'||kind==='Listening')){
+        tempo=q.relay.bpm
+        const phase=q.relay.beat-dt*tempo/60
+        beat+=(phase-beat-Math.round(phase-beat))*.21
+      }
+    }else{
+    if(gap>.3)q.log.update(t,gap-.3,{lost:true})
+    if(!q.player||gap>0)q.log.update(t,Math.min(.3,gap),s,ds)
+    if((live||q.player)&&s.pulse&&!s.lost){
+      q.trial.observe(ds,q.log)
+      q.storyCue?.observe(ds,q.log)
+    }
+    q.follow?.hear(t,hasSignal(s),ds)
+    q.onAirRecords?.hear(t,hasSignal(s),ds)
+    if(q.arc&&!s.lost&&q.log.time>0)q.arc.measure(t,Math.min(.3,gap),s.energy)
+    events=q.log.drain();goal=s.energy;lift=q.log.lift
+    if(q.replay)for(const e of events)q.replay.capture(t,e.kind)
+    if(q.coach){q.coach.step(t,n,s,ds,events,tempo,kind);guide.display(q,t,s,ds)}
+    if(q.listeners)s.recognition=q.listeners.hear(t,s.pulse&&!s.lost,ds,events)
+    if(q.game)controllerUI.update(t)
+    if(n>nextText){nextText=n+.11;hud(q,s,ds,t,n,kind,tempo)}
+    ended=q.player?q.player.state.ended:(q.booked||q.game||q.src==='demo')&&t>=q.duration
+    }
+  }else if(screen===8){
+    goal=.23
+  }else{
+    s=demo(n);events=rehearsalCues(n-dt,n);goal=s.energy;lift=Math.max(0,1-Math.abs(n%32-19)/2)*.55
+  }
+  if(!practice&&session?.src!=='demo'&&!session?.game){
+    rate=tempo;beat+=dt*tempo/60
+    const speed=tempo>151?2:1
+    body+=dt*tempo/60/speed
+    const phase=beat-body*speed
+    body+=(phase-Math.round(phase))*.18/speed
+  }
+  energy+=(goal-energy)*(1-Math.exp(-dt*3))
+  const visibleEvents=pace.lights(n,paint,events,dt)
+  if(paint){
+    if(!reel.active())lens.direct(beat,energy,visibleEvents,!!s?.pulse&&!s.lost&&!session?.waiting,crowdInfo.circle)
+    lights.rack.label.set(recordOnAir(career,session,audibleForPanel,hasSignal(s)),beat)
+    gestures.enable(session)
+    crowdInfo=render.draw(beat,body,energy,lift,n,dt,tempo,s,events,visibleEvents,pace.elapsed)
+    gestures.paint(crowdInfo.call,body,s)
+    lens.expose();output.draw(n);reel.draw(n)
+  }else crowdInfo=render.listen(body,energy,dt,tempo,s,events)
+  if(session?.src==='demo'||session?.src==='arcade')hearFloor(s?.pulse&&!s.lost,events,crowdInfo,body,tempo)
+  if(session?.coach)mini.update(n,session,s,audibleForPanel,energy,crowdInfo.moving,roster)
+  if(session&&!guestFrameNow){
+    const q=session,moving=crowdInfo.moving/Math.max(1,roster)
+    q.timeline.add(q.time,energy,moving,!s.lost,crowdInfo.byTaste)
+    if(q.trial.key||q.task){
+      const moves=q.game?s.events||[]:s.lost?[{kind:'lost'}]:events
+      if(q.trial.key)q.trial.update(q.time,dt,tempo,moves,moving,s.pulse&&!s.lost)
+      const extra=q.storyCue
+      if(extra?.key)extra.update(q.time,dt,tempo,moves,moving,s.pulse&&!s.lost)
+      const line=extra?.key?regulars[chapters[q.id].person].name+' · '+extra.label:q.task
+      const label=q.trial.key&&extra?.key===q.trial.key?line:[q.trial.label,line].filter(Boolean).join('  /  ')
+      if($('bonusGoal').textContent!==label)$('bonusGoal').textContent=label
+    }
+  }
+  const recall=session&&crowdInfo.recognition
+  if(recall){
+    if($('fanHello').dataset.id!==recall.key||$('fanHello').hidden){
+      $('fanHello').dataset.id=recall.key;$('fanHello').textContent=recall.copy+'  ·  Fan cam ↗'
+      $('fanHello').hidden=false
+    }
+  }else if(session&&crowdInfo.circle&&crowdInfo.circle.age<12&&cam!==4&&!guestFrameNow){
+    const c=crowdInfo.circle
+    if($('fanHello').dataset.id!=='circle'||$('fanHello').hidden){
+      $('fanHello').dataset.id='circle'
+      $('fanHello').textContent=c.name+' · '+cues[c.kind]+' · Dance circle ↗'
+      $('fanHello').hidden=false
+    }
+  }else if(!$('fanHello').hidden)$('fanHello').hidden=true
+  if(crowdInfo.focus&&n>nextFan){nextFan=n+.137;fanPanel(crowdInfo.focus)}
+  if(ended)finish()
+  if(reschedule)requestAnimationFrame(()=>frame())
+}
+frame()

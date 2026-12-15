@@ -1,0 +1,148 @@
+#study{margin:11px 0;display:flex;align-items:start;flex-wrap:wrap;justify-content:space-between;gap:8px}
+#study:empty{display:none}
+.weightGuide{font-size:14px;flex:1;min-width:170px}
+.weightGuide[open]{flex-basis:100%}
+.weightGuide summary{cursor:pointer;color:#d3c2ff;padding:6px 0;font-weight:650}
+.weightGuide summary:hover{color:white}
+.weightGuide p{font-size:14px;color:#e3dffa;margin:7px 0}
+.weightGuide small{margin-top:11px}
+.briefBars{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.briefPart{flex:1;min-width:102px}
+.briefPart .labRow{font:12px var(--mono);margin-bottom:7px;flex-wrap:wrap;gap:4px}
+.briefPart strong{color:var(--mint)}
+.briefRail{position:relative;height:8px;background:#403e58;border-radius:3px}
+.briefRail i,.briefRail b{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#65d5c7,#8ef3dc)}
+.briefRail b{position:absolute;top:-2px;bottom:-2px;height:auto;width:3px;background:#f9f2e2}
+#report .journalLink,.journalLink{color:var(--mint);background:#25303c;border-color:#94f4e544;padding:7px 12px;font-size:13px}
+.journalFoot{margin-top:12px;flex-wrap:wrap}
+.journalFoot small{margin:0}
+#journal{width:min(870px,95vw);background:linear-gradient(125deg,#24213a,#141321 68%);max-height:94dvh;padding:clamp(14px,2.45vw,25px)}
+#journal .labHeader h2{font-size:clamp(24px,3vw,36px)}
+.journalPicks,.journalFlags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.journalPicks{margin:15px 0}
+.journalPicks button,.journalFlags button{padding:7px 10px;font-size:13px}
+.journalPicks button[aria-pressed=true],.journalFlags button[aria-pressed=true],.journalFlags button[aria-pressed=true]:hover{background:var(--frost);color:#141321}
+.journalBody{display:grid;grid-template-columns:minmax(180px,28%) 1fr;gap:16px}
+.journalBody>p{grid-column:1/-1;padding:15px 0}
+.journalList{min-width:0;overflow-y:auto;max-height:min(60dvh,550px);padding-right:4px;scrollbar-width:thin}
+.journalList button{width:100%;text-align:left;border-radius:6px;display:block;margin:0 0 6px;padding:11px}
+.journalList button[aria-pressed=true]{border-color:var(--volt);background:#33363a}
+.journalList strong{color:var(--volt)}
+.journalList small{margin-top:4px;font:12px var(--mono)}
+.journalRight{min-width:0;border-radius:6px;border:1px solid var(--hairline);background:#181625ad;display:flex;flex-direction:column;padding:15px;gap:10px}
+.journalRight>.labRow{flex-wrap:wrap}
+.journalRight .caption{font-size:12px}
+.journalHeadline,.journalCompare,.journalRun{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.journalHeadline h4{font-size:21px;margin:0}
+.journalHeadline b{color:var(--volt);font:bold 22px var(--mono)}
+.journalStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.journalStats>div{background:#29263b;text-align:center;padding:6px 2px;border-radius:5px}
+.journalStats small{font-size:12px}
+.journalStats strong{font:bold 18px var(--mono);margin-right:5px}
+.journalStats span{font:11px var(--mono);color:var(--mint)}
+.journalCompare{flex-wrap:wrap;border-bottom:1px solid var(--hairline);padding-bottom:8px}
+.journalCompare strong{font:700 13px var(--mono)}
+.journalRun{align-items:end;gap:3px}
+.journalRun button{padding:0 5px 3px 5px;border:none;background:none;color:var(--mint);font:13px var(--mono)}
+.journalRun button:disabled{color:var(--volt);opacity:1}
+.journalRun button i{display:block;background:currentColor;border-radius:2px;margin-bottom:2px}
+.journalRun button:hover i{background:var(--volt)}
+.journalRun button small{font-size:11px}
+.journalAdvice{padding:10px;background:#212138;border-left:2px solid var(--mint)}
+.journalAdvice strong{font-size:14px;color:var(--mint)}
+.journalAdvice p{margin:4px 0 0;line-height:1.35;font-size:13px}
+.journalRight textarea{background:#100f1b;border:1px solid var(--line);color:white;padding:8px 10px;width:100%;min-height:57px;resize:vertical;font:14px/1.38 'Segoe UI',sans-serif}
+.journalRight textarea:focus{outline:2px solid var(--mint)}
+.journalSave{margin-top:-7px;font-size:11px}
+.journalRight .labRow button{font-size:13px;padding:8px 12px}
+.journalNote{margin-top:14px;font-size:12px}
+@media(max-width:690px){
+ .journalBody{grid-template-columns:100%;gap:8px}
+ .journalList{display:flex;gap:6px;overflow-x:auto;max-height:115px}
+ .journalList button{width:auto;min-width:161px;padding:8px}
+ .journalPicks button,.journalFlags button,.journalRight .labRow button{padding:8px;font-size:12px}
+ .journalRight{padding:10px;gap:7px}
+ .journalStats span{display:block}
+ .journalStats strong{font-size:16px}
+ .journalRight .briefPart{min-width:70px}
+ .journalRight .briefPart .labRow{font-size:11px;flex-direction:column;align-items:start}
+ .journalRight .briefBars{gap:8px}
+ .journalHeadline h4{font-size:18px}
+ .journalHeadline b{font-size:17px}
+}
+#dates .rowTitle>div{flex:1}
+#dates .rowTitle{flex-wrap:wrap}
+#dates .tourLink,#phone .tourLink,.posterEarn{color:var(--mint);font-weight:700;border-color:#94f4e56e;background:#1c2538;padding:9px 14px}
+#report .posterEarn{font-size:13px;display:block;margin-top:8px;padding:7px 11px}
+#circuit{width:min(940px,95vw);max-height:94dvh;padding:clamp(15px,2.3vw,24px);background:radial-gradient(ellipse at 68% -14%,#402752,transparent 60%),#151426}
+#circuit h2{font-size:clamp(26px,3.1vw,38px)}
+.stampCount{text-align:right;margin-right:10px}
+.stampCount strong{color:var(--mint);font:bold 15px var(--mono)}
+.tourCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}
+.tourTile{display:block;padding:0;border-radius:7px;overflow:hidden;text-align:left;background:#1d1c2e;border-color:#514b66}
+.tourTile canvas{width:100%;height:clamp(54px,10.2dvh,104px);display:block;object-fit:cover}
+.tourTile[aria-pressed=true]{border-color:var(--tour);background:#2b2942;box-shadow:inset 0 -3px var(--tour)}
+.venueStrip{display:flex;flex-direction:column;gap:3px;padding:8px 11px 10px}
+.venueStrip span{font:bold 11.5px/1.3 var(--mono);text-transform:uppercase;color:var(--tour)}
+.venueStrip b{font-size:16px;line-height:1.14}
+.venueStrip small{font:12px var(--mono)}
+.tourFeature{display:grid;grid-template-columns:1.34fr 1fr;gap:13px}
+.tourBrief,.tourSouvenir{padding:14px;border-radius:7px;background:#28253b;min-width:0}
+.tourBrief h4{font-size:21px;margin:3px 0}
+.tourBrief p{font-size:14px;margin:4px 0 10px}
+.tourBrief>strong{font:700 13px var(--mono);display:block;margin:13px 0 4px;color:#edebff}
+.tourBrief small{line-height:1.35}
+.tourActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.tourActions button,.tourActions button.primary,.tourSouvenir button{padding:8px 11px;font-size:13px}
+.tourActions button.primary{margin-left:auto}
+.tourSouvenir{display:flex;gap:14px;align-items:center;position:relative}
+.tourSouvenir canvas{width:43%;max-width:159px;transform:rotate(-3deg);border:1px solid #dbcae07a;box-shadow:0 6px 13px #100c20}
+.tourSouvenir .printGhost{filter:grayscale(.8) brightness(.67)}
+.tourSouvenir button{width:100%;margin-top:8px}
+.tourSouvenir small{margin-top:5px}
+.dateAlert{color:#ffba94;margin-top:4px}
+.recapScene canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.75)}
+.recapScene b,.recapScene small{position:relative;z-index:1}
+.recapScene small{background:#0b0b1bca;padding:3px 7px;border-radius:3px}
+@media(max-width:850px){
+ .tourFeature{grid-template-columns:1fr}
+ .tourSouvenir canvas{width:120px}
+ .tourCards{gap:6px}
+ .venueStrip{padding:8px}
+ .venueStrip span{font-size:10px}
+ .venueStrip b{font-size:14px}
+ .venueStrip small{font-size:11px}
+}
+@media(max-width:650px){
+ .tourCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tourTile canvas{height:63px}
+ .tourTile{display:flex;align-items:center}
+ .tourTile canvas{width:38%;height:80px}
+ .stampCount{margin-right:3px}
+ .stampCount strong,.stampCount small{font-size:12px}
+ #circuit h2{font-size:23px}
+ .tourBrief .briefPart{min-width:70px}
+ .tourBrief .briefPart .labRow{flex-direction:column;align-items:start}
+ .tourActions button,.tourActions button.primary{flex:1}
+ #dates .tourLink{font-size:12px;padding:8px}
+}
+@media(max-width:465px){
+ .tourTile{display:block;position:relative}
+ .tourTile canvas{height:100%;width:100%;position:absolute;inset:0;opacity:.4;z-index:0}
+ .venueStrip{position:relative;background:linear-gradient(#100f2180,#100f21b3);text-shadow:1px 2px 3px #110b17}
+ .venueStrip b{font-size:15px}
+ .venueStrip small{font-size:10px;color:#fff}
+ .tourSouvenir{gap:10px}
+ .tourSouvenir canvas{width:40%}
+ .tourTile[aria-pressed=true] canvas{opacity:.74}
+}
+#promoterArc{display:inline-block;background:rgba(13,13,24,.82);border-left:2px solid var(--mint);border-radius:0 4px 4px 0;font:600 12px/1.45 var(--mono);color:var(--mint);padding:6px 10px;margin-top:10px}
+#coachArc{margin:6px 0 10px;color:#f6f4eb;font:600 11px/1.45 var(--mono)}
+#coachArc>div{position:relative;height:6px;margin-top:6px;border-radius:3px;background:#444056}
+#coachArc i{display:block;position:absolute;width:20%;height:100%;background:#4a9a8f;opacity:.86}
+#coachArc b{position:absolute;display:block;width:3px;height:11px;top:-3px;background:#dcff65;box-shadow:0 0 6px #e4ff69;transition:left .18s linear}
+#review .tempoMode{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:1px 0 8px}
+#review .tempoMode button{padding:5px 10px;font-size:12px}
+#review .tempoMode [aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#review .tempoMode small{font:11px/1.45 var(--mono);color:#bbb5d2}
+@media(max-width:680px){#promoterArc{font-size:11px;margin-top:4px;padding:4px}}

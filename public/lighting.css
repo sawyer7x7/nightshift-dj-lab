@@ -1,0 +1,59 @@
+#lightMenu{color:#a6e8fd;width:100%}
+#lightEdit{color:#a6e8fd;margin:2px 0 6px;width:100%}
+#lightDesk{width:min(992px,96vw);padding:clamp(14px,2.5vw,28px);background:linear-gradient(137deg,#242038,#100f1e 67%)}
+#lightDesk h2{font-size:clamp(25px,4vw,38px);margin:0}
+#lightDesk .labHeader{margin-bottom:14px}
+#lightDesk label{display:block;font-size:13px;font-weight:600;color:#d9d5e6;margin:0;min-width:0}
+#lightDesk select{min-width:0;font-size:14px;margin:5px 0 0;padding:7px}
+#lightDesk .labRow{flex-wrap:wrap;gap:8px}
+#lightDesk .enableShow{display:flex;flex-direction:row;justify-content:start;gap:8px;align-items:center;font-size:15px;color:var(--ink);cursor:pointer}
+#lightsAuto{width:20px;height:20px;margin:0;accent-color:var(--volt);flex-shrink:0}
+.deskGrid{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:10px}
+.cueMain{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:16px;border-block:1px solid var(--line);padding:18px 0;margin:15px 0 10px}
+.cueMonitor{display:flex;flex-direction:column;background:#070613;border:1px solid #6f5b91;border-radius:6px;overflow:hidden}
+.cueMonitor canvas{display:block;width:100%;height:auto;image-rendering:pixelated;margin:auto}
+.deskStatus{padding:9px 10px;display:block;border-top:1px solid #ffffff21;background:#1a162a;color:#acdcfa;font:bold 12px/1.35 var(--mono)}
+.cueEditor{min-width:0}
+.cueTitle{font-size:14px}
+#lightDesk .cueTitle button{font-size:12px;padding:7px 11px}
+.deskPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0 13px}
+#lightDesk .deskPads button{display:grid;place-items:center;gap:6px;position:relative;background:#252339;padding:8px 2px 10px;border-color:#4b485e;--c:#87e3ff;border-bottom:3px solid var(--c)}
+#lightDesk .deskPads button:nth-child(2){--c:#bbff78}
+#lightDesk .deskPads button:nth-child(3){--c:#fa83d4}
+#lightDesk .deskPads button:nth-child(4){--c:#ffd479}
+#lightDesk .deskPads button:is(:hover,[aria-pressed=true]){border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 17%,#140d24)}
+#lightDesk .cueTitle button[aria-pressed=true]{color:var(--volt);border-color:currentColor}
+.deskPads kbd{color:var(--c);font:bold 12px var(--mono)}
+.choiceGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.choiceGrid label{grid-column:span 2}
+.choiceGrid label:nth-child(n+4){grid-column:span 3}
+#lightDesk .cueText{display:block;color:var(--fog);font-size:13px;line-height:1.45}
+.cueMedia{border-left:2px solid #8065e4;margin:14px 0 16px;padding:0 13px}
+#lightDesk .cueFile{justify-content:start;margin-bottom:6px;gap:6px}
+.cueFile button{padding:8px 12px}
+.cueFile small{overflow-wrap:anywhere;margin-left:6px;color:#e0d1fb}
+.cueError{color:#ffb799}
+#lightDesk .cueFinish{justify-content:end}
+@media(max-width:840px){
+  .cueMain{grid-template-columns:1fr;gap:10px;padding:12px 0}
+  .cueMonitor canvas{max-width:360px}
+  #lightDesk .enableShow{grid-column:1/-1}
+  .deskGrid:not(.choiceGrid){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+  #lightDesk .deskPads button{font-size:12px}
+  .choiceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .choiceGrid label,.choiceGrid label:nth-child(n+4){grid-column:span 1}
+  .choiceGrid label:last-child{grid-column:span 2}
+  #lightDesk .cueFinish button{font-size:14px;padding:10px 12px}
+  #lightDesk select{font-size:13px}
+  #lightMenu{margin:6px 0 0}
+}
+.showOutput{padding-top:15px}
+.showOutput .camActions{gap:6px}
+.showOutput .camActions button{padding:8px 10px;font-size:13px}
+.screenType{display:flex;gap:3px}
+.screenType button[aria-pressed=true]{color:#a1e7fc;border-color:#80c6ef;background:#193149}
+#screenOut{margin-left:auto}
+#screenBlack{color:#ffcc96}
+@media(max-width:540px){#screenOut{margin-left:0}}

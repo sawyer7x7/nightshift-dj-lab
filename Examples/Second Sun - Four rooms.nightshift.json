@@ -1,0 +1,93 @@
+{
+  "format": "nightshift-song",
+  "version": 1,
+  "id": "NSLPF62A274B",
+  "song": {
+    "title": "Second Sun",
+    "genre": 0,
+    "bpm": 124,
+    "key": 0,
+    "voice": "pluck",
+    "guest": "",
+    "palette": 0,
+    "shape": 0,
+    "riff": [
+      4,
+      -1,
+      -1,
+      6,
+      7,
+      -1,
+      6,
+      -1,
+      4,
+      -1,
+      2,
+      4,
+      -1,
+      -1,
+      1,
+      -1
+    ],
+    "parts": [
+      3,
+      11,
+      31,
+      47,
+      24,
+      63,
+      15,
+      3
+    ]
+  },
+  "video": {
+    "preset": 0,
+    "scenes": [
+      {
+        "venue": 8,
+        "cam": 0,
+        "guest": 0
+      },
+      {
+        "venue": 0,
+        "cam": 0,
+        "guest": 1
+      },
+      {
+        "venue": 1,
+        "cam": 0,
+        "guest": 1
+      },
+      {
+        "venue": 2,
+        "cam": 0,
+        "guest": 3
+      },
+      {
+        "venue": 3,
+        "cam": 0,
+        "guest": 4
+      },
+      {
+        "venue": 7,
+        "cam": 0,
+        "guest": 5
+      },
+      {
+        "venue": 7,
+        "cam": 0,
+        "guest": 6
+      },
+      {
+        "venue": 8,
+        "cam": 0,
+        "guest": 7
+      }
+    ],
+    "from": 2,
+    "length": 4,
+    "shape": 0,
+    "titles": 0,
+    "sleeve": true
+  }
+}

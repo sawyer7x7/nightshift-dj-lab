@@ -1,0 +1,313 @@
+#dock{grid-template-columns:repeat(9,minmax(0,1fr))}
+#dock button{font-size:clamp(12px,1.01vw,18px);gap:6px}
+#dock #learnLink svg{color:var(--mint)}
+@media(max-width:1260px){
+  #dock button{flex-direction:column;position:relative;padding:12px 3px}
+  #dock em{position:absolute;top:4px;left:59%}
+  #dock svg{width:20px;height:20px}
+}
+@media(max-width:860px){
+  #dock{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dock button{flex-direction:row;gap:7px;padding:10px 3px;line-height:1.12;font-size:12px}
+  #dock button:nth-child(n+4){border-top:1px solid var(--hairline)}
+  #dock button:nth-child(3n+1){border-left:none}
+  #dock em{position:static}
+  #dock svg{width:16px;height:16px}
+}
+@media(max-width:430px){#dock button{font-size:11.5px;gap:5px}}
+@media(max-width:353px){#dock svg{display:none}}
+
+#academy{width:min(840px,95vw);padding:clamp(15px,2.5vw,31px);background:radial-gradient(ellipse at 5% -25%,#443465aa,transparent 56%),linear-gradient(145deg,#1c1b30,#13121e 60%);max-height:94dvh;overscroll-behavior:contain}
+#academy h2{font-size:clamp(24px,3.2vw,40px);outline:none;line-height:1;margin:6px 0 1px}
+#academy p{color:#d3d3e2;font-size:14px;line-height:1.46}
+#academy>p{margin-top:15px}
+#academy button{line-height:1.25}
+#academy button svg{pointer-events:none}
+#academy input{cursor:pointer;margin:0;accent-color:var(--volt)}
+.labBar,.labHeader,.labRow,.labNav,.labChoices,.labVol,.clipBox,.earQuestion,.fixRow,.labTransport,.labWave,.tryTrack{
+  display:flex;gap:10px;align-items:center
+}
+.labBar,.labHeader,.labRow,.labNav,.fixRow{justify-content:space-between}
+.labHeader>div:first-child{flex:auto}
+.labHeader .caption{font-size:12px}
+.labCounter{color:var(--volt);font:700 14px var(--mono);margin-right:8px}
+.labClose{padding:4px;width:34px;height:34px;font-size:19px;flex-shrink:0;align-self:flex-start}
+.labBar{margin:21px 0 14px;flex-wrap:wrap}
+.labChoices{border-radius:6px;padding:4px;border:1px solid var(--hairline);background:#100f1e;gap:3px}
+.labChoices button{background:none;border-color:transparent;padding:7px 16px;font-size:13px}
+.labChoices button[aria-pressed=true],.labChoices button[aria-pressed=true]:hover{background:var(--frost);color:var(--deep)}
+.labBar>span{font:12px var(--mono);color:var(--mint)}
+.labCards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+#academy button.labCard{position:relative;display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(150deg,color-mix(in srgb,var(--tone) 13%,#161623),#191826 68%);border-radius:9px;text-align:left;padding:15px 13px;border-color:color-mix(in srgb,var(--tone) 27%,transparent);gap:4px}
+#academy .labCard:hover{border-color:var(--tone);color:var(--tone)}
+.labCard strong{font-size:clamp(15px,1.35vw,18px);letter-spacing:-.024em}
+.labCard small{font:12px var(--mono);margin-top:12px;color:var(--tone)}
+.labCard .labRow:last-child{padding-top:11px;margin-top:auto;border-top:1px solid var(--hairline);gap:6px}
+.labCard strong{margin-bottom:12px}
+.cueBadge{color:var(--tone);display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:color-mix(in srgb,var(--tone) 13%,#181728);border:1px solid color-mix(in srgb,var(--tone) 57%,transparent);flex:none}
+.cueBadge svg{width:25px;height:25px}
+.labNo{font:900 italic 24px 'Arial Black','Segoe UI',sans-serif;letter-spacing:-1.4px;color:var(--tone);opacity:.69}
+.cueStars{white-space:nowrap;line-height:1.1;color:#8f8c9d;font-size:14px}
+.cueStars .earned{color:var(--volt)}
+.labSmall{font:11px var(--mono);color:var(--fog);text-align:right;overflow-wrap:anywhere}
+.labFoot{margin:16px 0 0}
+.labVol{gap:7px;background:#11101f9e;border:1px solid var(--hairline);border-radius:5px;padding:8px}
+.labVol span{font:12px var(--mono);width:30px;text-align:right}
+.labVol input{width:80px}
+.labVol svg{width:16px;height:16px}
+.earQuestion{gap:14px;margin:23px 0 17px}
+.earQuestion strong{font-size:17px}
+.earQuestion p,.labResult p,.cueTry p{margin:4px 0 0}
+.labClips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.clipBox,.fixRow{border:1px solid var(--hairline);border-radius:7px;background:#13121f;padding:9px;gap:6px}
+.labWave{position:relative;flex:1;min-width:100px}
+.labTransport,.pickClip{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.labTransport{width:100%;font-size:16px;background:#39384d;border-color:#5c596b}
+.labTransport svg{width:16px;height:16px;fill:currentColor}
+.labTransport[aria-pressed=true]{color:var(--mint)}
+.pickClip:disabled{opacity:.62}
+.pickClip.correct:disabled{color:var(--volt);opacity:1}
+.pickClip:not(:disabled){color:var(--volt);border-color:#d6fc5688}
+.cueBar{height:3px;position:absolute;bottom:0;left:1px;right:1px;pointer-events:none}
+.cueBar i{display:block;height:100%;width:0;background:var(--mint)}
+.labPrompt{font:13px/1.35 var(--mono);margin:13px 0;color:var(--mint)}
+.labPass{color:var(--volt)}
+.labResult:not(:empty){border-top:1px solid var(--hairline);padding-top:12px;scroll-margin-top:110px}
+.labResult strong{color:var(--volt);font-size:15px}
+.labScope{display:grid;grid-template-columns:auto 1fr;background:#100f1b;border:1px solid var(--hairline);margin-top:10px;padding:20px 16px 8px 10px;border-radius:6px;gap:13px}
+.scopeTracks{position:relative;flex:1}
+.scopeTracks>i{position:absolute;top:0;bottom:0;width:1px;background:#ffffff21}
+.scopeTracks>i.major{background:#ffffff53}
+.scopeTracks small{position:absolute;bottom:100%;font:11px var(--mono)}
+.scopeTracks .lane{height:24px;position:relative}
+.scopeTracks .lane+.lane{border-top:1px dashed #ffffff29}
+.laneNames span{display:block;font:bold 12px/24px var(--mono);color:var(--mint)}
+.laneNames span+span{color:var(--pink)}
+.lane i{position:absolute;min-width:2px;top:50%;border-radius:2px;background:var(--mint);transform:translateY(-50%)}
+.lane+.lane i{background:var(--pink)}
+.scopeNeedle{position:absolute;top:-1px;bottom:0;background:white;width:1px}
+.fixControl{margin:14px 3px}
+.fixControl .labRow{font-size:14px}
+.fixControl input{width:100%;height:25px}
+.fixControl output{font:bold 15px var(--mono);color:var(--volt);white-space:nowrap}
+.fixControl small{font:12px var(--mono)}
+.fixRow button{padding:11px 15px;font-size:15px}
+.fixRow .labWave{flex-basis:50%}
+.fixRow .checkFix{width:42%}
+.labHint:not(:empty){font-size:14px;line-height:1.4;color:var(--volt);margin:9px 0 0}
+.labNav{margin:15px 0 0}
+.labNav button,.cueTry button{padding:8px 14px;font-size:13px}
+.cueTry{margin-top:17px;border-top:1px solid var(--hairline);padding-top:14px}
+.cueTry strong{font-size:15px;color:var(--mint)}
+.cueTry .labRow{justify-content:start;margin-top:10px;flex-wrap:wrap;gap:7px}
+#reportPractice{margin:15px 0 9px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#reportPractice button{color:var(--mint);border-color:#94f4e560}
+#reportPractice small{font:13px var(--mono);color:var(--fog)}
+@media(max-width:740px){
+  .labCards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .labBar{margin:12px 0}
+  .labHeader{flex-wrap:wrap;gap:7px}
+  .labHeader .caption{font-size:10px}
+  .labVol{order:3;width:100%;padding:6px 9px}
+  .labVol input{flex:1}
+  .earQuestion{margin:14px 0}
+  .clipBox{flex-direction:column}
+  .clipBox .labWave,.pickClip{width:100%}
+  .labNav,.fixRow{flex-wrap:wrap}
+  .fixRow button,.labNav button,.cueTry button,.clipBox button{padding:9px;font-size:13px}
+  #academy .cueTry p,#academy .earQuestion p,#academy .labResult p{font-size:13px}
+  .cueTry .labRow{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:430px){
+  #academy button.labCard{padding:11px 10px}
+  .labCards{gap:8px}
+  .labCounter{font-size:12px;margin-right:0}
+  .earQuestion .cueBadge{display:none}
+  .labChoices button{padding:7px 11px}
+  .cueBadge{width:34px;height:34px}
+  .cueBadge svg{width:19px;height:19px}
+  .labCard small{margin-top:7px;font-size:11px}
+  .cueStars{font-size:12px}
+  .labSmall{font-size:10px}
+  .fixRow button{padding:9px 6px}
+  .labScope{padding-inline:7px;gap:6px}
+  .laneNames span{font-size:11px}
+}
+#pads.lesson{grid-template-columns:repeat(var(--columns,4),minmax(0,1fr))}
+#coachStop{color:var(--mint);border-color:#94f4e587}
+@media(max-width:520px){#pads.lesson{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.diagramWrap>small{margin-top:9px;font:bold 12px var(--mono);color:#bfbccd}
+.diagramWrap .labScope{margin-top:5px}
+.labRepair{scroll-margin-bottom:38px}
+#coachOpen[aria-pressed=true]{color:var(--mint);border-color:#94f4e570}
+#coachView{position:fixed;right:3.45vw;top:95px;z-index:3;max-width:calc(100vw - 32px);width:306px;padding:12px 15px;border:1px solid #d0bcff42;border-left:3px solid var(--mint);border-radius:6px;background:linear-gradient(110deg,#1a1935f5,#110f24eb);box-shadow:0 4px 16px #100b2945}
+.coachHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#coachTitle,#coachMeter,#markCount{font:700 13px/1.4 var(--mono)}
+#coachTitle{letter-spacing:.085em;text-transform:uppercase;color:var(--mint)}
+#coachHide,#markAnchor{padding:4px 9px;font-size:13px}
+#coachMeter{margin-top:8px;color:var(--volt)}
+#coachData{font:12px/1.45 var(--mono);margin:4px 0 8px;color:var(--frost)}
+#coachTip{font-size:14px;line-height:1.45;margin:9px 0}
+#markCount{font-weight:400;color:var(--fog)}
+body.clean #coachView{display:none}
+#coachSummary:not(:empty){padding:11px 12px;border-radius:5px;background:#242638;margin:10px 0}
+#coachSummary b,#coachSummary strong{display:block;color:var(--mint);font:700 13px/1.45 var(--mono)}
+#coachSummary strong{color:var(--frost)}
+#coachSummary b+strong{margin-top:8px}
+@media(max-width:880px),(max-height:620px){
+  #coachView{width:246px;top:99px;right:14px;padding:8px 10px}
+  #coachTitle,#coachData,#coachMeter,#markCount{font-size:11px}
+  #coachTip{font-size:12px;margin:4px 0 7px}
+}
+@media(max-width:600px){
+  #coachView{top:115px;max-width:59vw}
+  #coachOpen,body.playing header button{font-size:12px;padding:7px 8px}
+  body:has(#coachView:not([hidden])) #fan{display:none}
+}
+@media(max-height:550px){
+  #coachView{top:76px;max-height:33vh;overflow:auto}
+}
+#replayOptions{border:1px solid var(--hairline);padding:11px;background:#201e32;border-radius:6px}
+.keepClips{color:var(--mint);cursor:pointer;display:flex;align-items:center;justify-content:flex-start;flex-direction:row;gap:9px;font-weight:bold}
+.keepClips input{accent-color:var(--mint);width:16px;height:16px}
+#replayOptions p{font-size:13px;margin-bottom:0}
+#dropClips{font-size:13px;color:var(--pink);border-color:#fa7cae70}
+body.playing header .right{flex-wrap:wrap}
+#review canvas{cursor:crosshair}
+.timelineSeek,.replayActions,.replayVolume{display:flex;align-items:center;gap:8px}
+.timelineSeek{padding-top:3px}
+.timelineSeek output,.replayVolume, .pointDetail,.replayStatus{font:12px/1.5 var(--mono)}
+.timelineSeek input{width:100%;min-width:0;accent-color:var(--pink);cursor:pointer}
+.pointDetail{color:#b9cbec}
+.pointDetail:empty{display:none}
+#report .moments .hasReplay{border-color:#94f4e552;color:var(--mint)}
+#report .moments .hasReplay[aria-pressed=true]{color:var(--pink);border-color:var(--pink)}
+#report .replayActions button,#report .replayActions select{width:auto;margin:0;padding:7px 12px;font-size:13px}
+.replayActions{flex-wrap:wrap;gap:7px}
+.replayVolume{margin-left:auto;gap:5px}
+.replayVolume input{width:72px;accent-color:var(--volt)}
+.replayVolume output{min-width:32px}
+#report .replayActions button[aria-pressed=true],#report .replaying{background:var(--mint);color:#141225}
+.listenBack{border:1px solid var(--hairline);background:#201f33;padding:9px 12px;margin-top:8px;border-radius:6px}
+.replayStatus{margin-top:5px}
+.clipInfo{font-size:12px;margin-top:5px}
+@media(max-width:540px){
+  .replayVolume{margin:0 2px;flex:1}
+  .replayVolume input{flex:1;min-width:60px}
+  #report .replayActions button,#report .replayActions select{padding:6px 9px;font-size:12px}
+}
+:is(.tape,.lowTrace){margin-top:13px;background:#100f20b3;border:1px solid #b4a0ed38;border-radius:6px;padding:11px 14px}
+:is(.tape,.lowTrace) summary{cursor:pointer;font-weight:700;color:#afeae8}
+:is(.tape,.lowTrace) summary:focus-visible{outline:2px solid var(--volt)}
+.changeMenu,.takeTargets{display:flex;align-items:center;gap:6px;margin-top:13px}
+.changeMenu button{font-size:20px;padding:4px 12px}
+.changeMenu select{flex:1;min-width:0;font-size:14px;padding:7px}
+.takeTargets{flex-wrap:wrap;margin-top:9px}
+.takeTargets button{padding:7px 10px;color:#c8f3f0;font-size:13px}
+.takeTargets button:last-child{color:var(--volt)}
+.takeCard b{margin:12px 0 5px;display:block;font-size:16px;overflow-wrap:anywhere}
+.takeCard span{color:#ff94c7;font:700 12px/1.36 var(--mono)}
+#review .takeCard p{margin-top:7px;font-size:14px;color:#eeedf5}
+#review :is(.tape,.lowTrace) small{display:block;padding-top:10px;color:#bbb8d0;font-size:12px;line-height:1.4}
+#pocket{width:min(700px,95vw);padding:clamp(16px,2.6vw,28px);background:radial-gradient(ellipse at 0 -10%,#2d294ccc,transparent 60%),#141321;max-height:94dvh}
+#pocket h2{font-size:clamp(26px,4vw,38px);margin-top:4px}
+#pocket .labRow{flex-wrap:wrap;gap:7px}
+.tapNav,.tapScores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 9px}
+.tapNav button{font-size:13px;padding:10px 4px}
+.tapNav button[aria-pressed=true]{color:#110f1e;background:var(--train)}
+.tapHint,.tapResult p{font-size:14px;color:#eae6f4;line-height:1.5}
+#pocket .abVol,.trainRate,.tapDistance,.tapPips{display:flex;align-items:center;justify-content:start;gap:8px}
+#pocket .abVol input{width:90px}
+#pocket input{accent-color:#dbff58}
+#pocket input[type=number]{width:68px;padding:6px 9px;background:#100f1e;color:#fff;border-radius:4px;border:1px solid #51516e}
+.tapSurface{background:#22203a;border-radius:6px 6px 0 0;padding:13px;margin-top:13px}
+#pocket .tapSurface .labRow{min-height:27px}
+#pocket .tapPips i{font:700 12px/25px Consolas,monospace;text-align:center;color:#c1b9d6;height:25px;width:25px;border-radius:50%;background:#11111c}
+#pocket .tapPips .on{background:#dfed64;color:#140f1d}
+#pocket .tapPips .on:first-child{background:#82ecec}
+#pocket .trainerPad{background:linear-gradient(110deg,#1e3d4d,#2a2e51);border-color:#47999d;box-shadow:0 4px #163037;width:100%;min-height:66px;font-size:clamp(16px,2vw,22px);text-transform:uppercase;font-style:italic;margin:10px 0;touch-action:none}
+#pocket .trainerPad.lit{background:#94fae6;color:#151223;transform:translateY(3px)}
+#pocket canvas{display:block;width:100%;margin:0 0 13px}
+#pocket .tapDistance,#pocket small{font:500 12px/1.52 "Segoe UI",sans-serif;color:#cec9db;letter-spacing:0;text-transform:none}
+#pocket .tapDistance{cursor:pointer}
+.tapScores>div{background:#242137;border-radius:5px;padding:9px}
+.tapScores b{display:block;color:#a6f7ef;font-size:18px}
+.tapOffset{margin-top:14px;padding-top:11px;border-top:1px solid #3e3b5a}
+.tapOffset button{font-size:12px;padding:6px 10px}
+.tapOffset small,.tapResult small{display:block;margin-top:5px}
+#academy .journalFoot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#academy .journalFoot button{margin:0;white-space:normal;font-size:13px;padding:8px 5px}
+#academy .journalFoot small{grid-column:1/-1}
+@media(min-width:701px) and (max-height:820px){
+  #academy{padding:20px 24px}
+  #academy .labBar{margin-top:12px}
+  #academy button.labCard{padding:12px 11px}
+  #academy .openPractice{margin-top:12px;padding:8px 14px}
+}
+@media(max-width:690px){#academy .journalFoot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#academy .journalFoot small{flex-basis:100%}
+@media(max-width:560px){.tapNav,.tapScores{grid-template-columns:repeat(2,minmax(0,1fr))}#pocket .abVol .caption{display:none}}
+.earStart{display:flex;padding:12px 14px;margin-top:16px;border:1px solid #9be7d645;border-radius:6px;align-items:center;background:linear-gradient(98deg,#23505a60,#1c1c35);gap:14px}
+.earStart svg{width:26px;height:26px;color:#94f4e5;flex:none}
+.earStart div{flex:1}
+.earStart small,.earSession small{display:block;color:#bfbfd6;font-size:13px;line-height:1.4}
+.earStart small{margin-top:2px}
+.roundStrip,.callPicks{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:7px;margin:21px 0}
+.roundPoint{border-top:4px solid #535465;color:#a3a1b9;padding:8px 0 0}
+.roundPoint span{font:bold 14px var(--mono);padding-right:8px}
+.roundPoint strong{font-size:13px}
+.roundPoint.currentCall,.rightCall,.callPicks .rightCall:disabled{color:var(--volt);border-color:currentColor;opacity:1}
+.retryCall,.callPicks .retryCall:disabled{color:#ff9ccc;border-color:currentColor;opacity:1}
+.earSession{padding:13px 0 16px}
+.callQuestion{font-size:clamp(18px,2.6vw,24px);line-height:1.23;margin:13px 0 17px;display:block}
+.callBar{height:7px;background:#090919}
+.callBar i{display:block;height:100%;background:#87f6db}
+.earTools,.callAgain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.callAgain{justify-content:space-between}
+.hearOne{font-size:17px;color:#94f4e5;min-width:145px;border-color:#94f4e598}
+.earTools [aria-pressed=true]{background:#94f4e5;color:#161422}
+.callPicks button{padding:16px 6px;font-size:16px;white-space:normal;min-width:0}
+.callResult{background:#29243d;padding:14px;border-radius:5px}
+#academy .callResult p{margin:4px 0 8px}
+.callRecap{display:grid;gap:6px}
+.callRecap button{display:flex;gap:12px;text-align:left;align-items:center}
+.callRecap small{margin-left:auto}
+@media(max-width:580px){
+  .earStart{gap:8px;flex-wrap:wrap}
+  .earStart svg{display:none}
+  .earStart div{min-width:180px}
+  .roundStrip{grid-template-columns:1fr 1fr;grid-auto-flow:row}
+  .roundPoint{padding-top:6px}
+  .roundPoint strong{font-size:11.4px}
+  .callPicks{grid-auto-flow:row;margin:13px 0}
+  .callPicks button{padding:9px 5px;font-size:14px}
+  .callRecap button{padding:9px 8px;font-size:13px}
+}
+@media(min-width:701px) and (max-height:888px){
+  #academy:has(.earStart){padding:17px 22px}
+  #academy .earStart{margin-top:11px;padding:8px 13px}
+  #academy .labBar{margin:11px 0 12px}
+  #academy .labCards{gap:9px}
+  #academy button.labCard{padding:10px 12px;gap:2px}
+  #academy .labCard small{margin-top:7px}
+  #academy .labCard strong{margin-bottom:7px}
+  #academy .labCard .cueBadge{width:34px;height:34px}
+  #academy .labCard .cueBadge svg{width:22px;height:22px}
+  #academy .labCard .labRow:last-child{padding-top:7px}
+  #academy>p{margin:10px 0}
+  #academy .journalFoot{margin:0}
+  #academy .journalFoot .labFoot{margin:9px 0 1px}
+}
+@media(min-width:701px) and (max-height:738px){
+  #academy .earStart{padding:6px 11px}
+  #academy .labCard .cueBadge{width:29px;height:29px}
+  #academy button.labCard{padding:8px 10px}
+  #academy .labCard small{margin-top:4px}
+  #academy .labCard .labRow:last-child{padding-top:5px}
+  #academy .openPractice{padding:6px 11px;margin-top:9px}
+  #academy .labCard strong{margin-bottom:4px}
+}
+@media(max-width:570px){
+  #academy .openPractice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #academy .openPractice div{grid-column:1/-1}
+}

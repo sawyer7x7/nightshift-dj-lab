@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightshift · DJ career</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="life.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="series.css">
+<link rel="stylesheet" href="shops.css">
+<link rel="stylesheet" href="learn.css">
+<link rel="stylesheet" href="read-floor.css">
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="floor-reads.css">
+<link rel="stylesheet" href="prep.css">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="lighting.css">
+<link rel="stylesheet" href="mentors.css">
+<link rel="stylesheet" href="compare.css">
+<link rel="stylesheet" href="scan.css">
+<link rel="stylesheet" href="field-guide.css">
+<link rel="stylesheet" href="inputs.css">
+<link rel="stylesheet" href="crate.css">
+<link rel="stylesheet" href="records.css">
+<link rel="stylesheet" href="film.css">
+<link rel="stylesheet" href="guestbook.css">
+<link rel="stylesheet" href="set.css">
+<link rel="stylesheet" href="showtime.css">
+<link rel="stylesheet" href="run-board.css">
+</head>
+<body class="home">
+<canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
+<div id="vignette"></div>
+<header>
+  <button id="brand" title="? · Open the field guide" aria-label="Nightshift field guide and controls" aria-haspopup="dialog"><i></i><b>NIGHTSHIFT</b><em>?</em></button>
+  <button id="homeLink" hidden><span data-icon="home"></span> Home</button>
+  <div class="right">
+    <span id="rep">0 REP</span>
+    <div id="mix">
+      <button id="mute" aria-label="Mute playback">Sound</button>
+      <input type="range" id="volume" min="0" max="100" value="40" aria-label="Nightshift playback volume">
+      <output id="gainRead" for="volume">40%</output>
+    </div>
+    <button id="dropClips" title="Stop replay and discard the clips in memory" hidden>Replays on ×</button>
+    <button id="miniOpen" hidden aria-pressed="false" title="Float the mini booth above VirtualDJ">Mini ↗</button>
+    <button id="coachOpen" hidden title="C · Show or hide your practice coach">Coach</button>
+    <div class="camGroup"><button id="camera" title="Next angle">01 · Stage</button><button id="camMenu" title="Camera, photo roll and lighting" aria-label="Camera, photo roll and lighting">⌄</button></div><button id="setup">Inputs</button><button id="full" aria-label="Toggle fullscreen">⛶</button></div>
+</header>
+<div id="alert" role="status"></div>
+<button id="cleanExit" aria-label="Restore controls">Show controls</button>
+<dialog id="handbook" aria-label="Nightshift field guide"></dialog>
+<dialog id="lightDesk" aria-label="Lighting desk"></dialog>
+<dialog id="lens" aria-label="Camera settings and photo roll"></dialog>
+<aside id="fan" hidden aria-label="Fan camera">
+  <div class="fanLine">
+    <button id="previousGuest" aria-label="Previous guest">‹</button>
+    <div><div id="fanType"></div><strong id="fanName"></strong></div>
+    <button id="nextGuest" aria-label="Next guest">›</button>
+  </div>
+  <p id="fav"></p><div id="move"></div><div class="track"><div id="dancing"></div></div>
+  <div class="fanBands" title="How this guest moves to the sound. Bass bends knees, mids lead the hands and treble lifts the shoulders." role="img" aria-label="Live movement to bass, mids and treble">
+    <span>Low <i>· Knees</i><b><em id="legAccent"></em></b></span>
+    <span>Mid <i>· Hands</i><b><em id="armAccent"></em></b></span>
+    <span>High <i>· Shoulders</i><b><em id="topAccent"></em></b></span>
+  </div>
+  <button id="fanFrame" aria-pressed="false" title="V · Change fan camera framing">Full body · V</button>
+</aside>
+<aside id="coachView" hidden aria-label="Practice coach">
+  <div class="coachHeader"><b id="coachTitle">Mix coach</b><button id="coachHide" aria-label="Hide practice coach">×</button></div>
+  <div id="setFollow" hidden></div>
+  <div id="coachMeter"></div>
+  <div id="coachArc"><span></span><div><i></i><b></b></div></div><div id="coachData"></div><p id="coachTip"></p>
+  <div id="countTutor">
+    <div class="coachHeader">
+      <button id="phraseAnchor" title="B · Press on beat 1 of a musical phrase">B · Set the one</button>
+      <select id="phraseLength" aria-label="Length of four-beat phrases"><option value="8">8 bars</option><option value="16" selected>16 bars</option><option value="32">32 bars</option></select>
+    </div>
+    <div id="phraseGuide">Tap B on beat 1 of a phrase · 4/4</div>
+    <div id="phrasePips" hidden><i></i><i></i><i></i><i></i></div>
+    <button id="countOff" hidden>Clear count</button>
+  </div>
+  <div class="coachHeader"><button id="markAnchor" title="M · Save a timestamp for your review">M · Mark</button><span id="markCount"></span></div>
+</aside>
+<aside id="pairAdvice" hidden aria-label="Mixing instructions"></aside>
+<main>
+<section id="readDesk" hidden aria-label="Floor reads"></section>
+<section id="pairDesk" hidden aria-label="Mix room controls"></section>
+<section id="base">
+  <div class="atHome">
+    <div class="bio">
+      <div class="studioLaunch"><div class="caption" id="night"></div><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button></div>
+      <h1 id="alias"></h1>
+      <div class="wallet" id="wallet"></div>
+    </div>
+    <div class="nextBox">
+      <div class="caption" id="task"></div><p id="hint"></p>
+      <div class="actionLine"><button class="primary" id="continue">Play bedroom mix ↗</button><button id="skip">Skip to gigs</button></div>
+    </div>
+  </div>
+  <div id="dock" aria-label="Home menu">
+    <button id="artistLink"><span data-icon="artist"></span>Artist</button>
+    <button id="stageLink"><span data-icon="stage"></span>Stage &amp; vibe</button>
+    <button id="homeStyle"><span data-icon="sofa"></span>Decorate</button>
+    <button id="shopLink"><span data-icon="shop"></span>Shop</button>
+    <button id="phoneLink"><span data-icon="phone"></span>Phone <em id="unread"></em></button>
+    <button id="datesLink"><span data-icon="date"></span>Calendar</button>
+    <button id="guestLink"><span data-icon="deck"></span>Back-to-back</button>
+    <button id="learnLink"><span data-icon="learn"></span>Cue Lab</button>
+    <button id="gigsLink"><span data-icon="vinyl"></span>Free play</button>
+  </div>
+</section>
+<section id="tourCard" hidden>
+  <div class="caption" id="tourNote"></div>
+  <h2 id="tourName"></h2><button id="tourBack" class="primary">Back to properties</button>
+</section>
+<section id="visit" hidden aria-label="Bedroom visit">
+  <div id="visitCard">
+    <div class="caption" id="visitStatus"></div>
+    <h2 id="visitName"></h2>
+    <p id="visitLine"></p>
+    <div id="visitOptions"></div>
+    <div id="visitHint"></div>
+  </div>
+</section>
+<section id="lobby" hidden>
+  <div class="upper">
+    <div>
+      <div class="caption" id="venueInfo"></div><button id="currentRoute" hidden></button>
+      <h1 id="venue"></h1>
+      <p id="brief"></p><small id="promoterArc" hidden></small>
+    </div>
+    <div class="options">
+      <div class="pick"><button id="free" class="active">Free play</button><button id="career">Career</button></div>
+      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="arcade">Playable decks</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
+      <label id="styleRow">Style<select id="mode"><option value="open">Open format</option><option value="blend">Long blends</option></select></label>
+      <label id="patternRow" hidden>Game<select id="pattern"></select></label>
+      <label id="recordRow" hidden>Record<select id="record"></select></label>
+      <button id="coachStop" hidden>Leave practice</button>
+      <div class="setLinkGroup"><button id="pairOpen">Back-to-back</button><button id="setLink">Set builder</button></div>
+      <button id="calendarStatus" hidden></button>
+      <button id="planOpen" hidden>Manage gig</button>
+      <label id="lengthRow" hidden>Booking<select id="length"><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+    </div>
+  </div>
+  <div class="foot"><nav id="venues" aria-label="Select venue"></nav><button class="primary" id="go">Play soundcheck ↗</button></div>
+  <div class="sub"><span id="goal"></span><button id="storySetup" hidden>Connect deck data ↗</button><button id="storyLobby" hidden>Guestbook ↗</button><span id="cue">1–9 Camera &nbsp; 0 Auto &nbsp; L Lights &nbsp; P Photo &nbsp; H Hide</span></div>
+</section>
+<section id="show" hidden>
+  <div class="caption" id="clock"></div><h2 id="reaction"></h2>
+  <p id="song"></p><div id="onAir" hidden></div>
+  <div class="floorCount" id="floorCount"></div>
+  <button id="fanHello" hidden></button>
+  <div id="bands" hidden></div>
+  <div class="track"><div id="fill"></div></div>
+  <div class="showrow"><span id="signal"></span><div><button id="forceStart" hidden>Start now</button> <button id="callOpen" hidden aria-expanded="false" aria-controls="crowdPads" title="J · Lead a crowd gesture">Crowd <kbd>J</kbd></button> <button id="tap">Tap BPM</button> <button id="end" class="primary">End set</button></div></div>
+  <aside id="crowdPads" aria-label="Crowd gestures" hidden></aside>
+  <div id="moment" aria-live="polite"></div><div id="bonusGoal" hidden></div>
+</section>
+</main>
+<dialog id="setDesk" aria-label="Set builder"></dialog>
+<dialog id="prep" aria-label="Prep a blend"></dialog>
+<dialog id="pairPicker" aria-label="Mix room"></dialog>
+<dialog id="pairRecap" aria-label="Mix room results"></dialog>
+<dialog id="journal" aria-label="Mix journal"></dialog>
+<dialog id="pocket" aria-label="Beat trainer"></dialog>
+<dialog id="scan" aria-label="Recorded set review"></dialog>
+<dialog id="compare" aria-label="Compare two mixes"></dialog>
+<dialog id="mentors" aria-label="DJ workshops"></dialog>
+<dialog id="academy" aria-label="Cue Lab · ear training"></dialog>
+<dialog id="circuit" aria-label="Tour book"></dialog>
+<dialog id="encore" aria-label="Tour film"></dialog>
+<dialog id="itinerary" aria-label="My tours"></dialog>
+<dialog id="guestbook" aria-label="Guestbook · return invitations"></dialog>
+<dialog id="dates" aria-label="Booking calendar"></dialog>
+<dialog id="lineup" aria-label="Back-to-back setup"></dialog>
+<section id="guestConsole" hidden aria-label="Back-to-back controls">
+  <div class="guestHeader">
+    <div id="guestArt"></div>
+    <div><div class="caption" id="guestName"></div><b id="guestNow"></b><div id="guestPos"></div></div>
+  </div>
+  <div class="guestReel"><div id="guestProgress"></div></div>
+  <p id="guestTip"></p>
+  <div id="blendDrill" hidden>
+    <div class="guestTicker"><div id="guestCount"></div><span id="guestDots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></span></div>
+    <div class="guestActions">
+      <select id="guestBars" aria-label="Count a blend"><option value="8">8 bars</option><option value="16">16 bars</option><option value="32">32 bars</option></select>
+      <button id="guestBlend">B · Count blend</button><button id="guestBass">M · Mark lows</button>
+    </div>
+  </div>
+  <div id="guestLive" class="guestActions">
+    <button id="startGuest">Start guest clock</button>
+    <button id="lastGuest">Last track now</button>
+    <button id="takeGuest" class="primary">My mix is in ↗</button>
+  </div>
+  <div id="guestGame">
+    <button id="skipGuest">Jump to last track →</button>
+    <div id="guestMix">
+      <div class="guestFade"><span>Guest</span><input type="range" min="0" max="100" value="0" id="guestFader" aria-label="Guest to player crossfader" title="Comma and period adjust the fader"><span>You</span><b id="guestLow"></b></div>
+      <div class="guestActions"><button id="fastBlend">Q · 8-bar blend</button><button id="tradeLow">W · Swap</button><button id="fastCut">R · Cut</button></div>
+    </div>
+  </div>
+</section>
+<section id="setPlayer" hidden aria-label="Two-deck set"></section>
+<section id="playable" hidden aria-label="Playable decks">
+  <div class="timing"><span id="cueTotal"></span><span id="streak"></span></div>
+  <div class="target"><strong id="padGoal"></strong><output id="countIn"></output></div>
+  <div id="timingBar"><i id="hitZone"></i><i id="cursor"></i></div>
+  <p id="moveHint"></p>
+  <div id="freemix" hidden>
+    <output id="mixA">A · Keys</output>
+    <input type="range" aria-label="Melody crossfader" id="cross" value="0" min="0" max="100" step="1" title="Blend with the slider or use comma and period. W swaps the bass.">
+    <output id="mixB">Plucks · B</output>
+    <span id="lowSide"></span>
+  </div>
+  <div id="pads"></div>
+  <div id="padExtra"><button id="throw" hidden>Space · Echo</button><span id="ahead"></span></div>
+</section>
+<aside id="designer" hidden aria-label="Customize">
+  <div class="customTop"><h2>Customize</h2><button class="x" id="cancelLook" aria-label="Cancel changes">×</button></div>
+  <div class="pick" id="tabs"></div>
+  <div id="choices"></div>
+  <div id="cartInfo"></div>
+  <div class="customBottom">
+    <button id="shuffleLook">Shuffle</button><button id="presetOpen">Presets</button><button class="primary" id="applyLook">Save look</button>
+  </div>
+</aside>
+<div id="rotate" hidden>
+  <button id="ccw" aria-label="Rotate left">↶</button><button id="zoom">Face view</button><button id="cw" aria-label="Rotate right">↷</button>
+  <select id="runway" aria-label="Audition a dance or stage gesture" title="Preview moves on your character"></select>
+</div>
+<dialog id="presets"><form method="dialog"><button class="x" aria-label="Close presets">×</button></form><div class="caption">Artist / stage / room</div><h2>My looks</h2><p>Store all three together. Load a look to preview, then save your changes in Customize.</p><div id="slots"></div></dialog>
+<dialog id="checkout" aria-label="Purchase confirmation"></dialog>
+<dialog id="shop" aria-label="Shopping district">
+  <div class="rowTitle"><div><div class="caption">Shopping district</div><h2 id="storeName">Shop</h2></div>
+    <div class="shopBalance"><b id="balance"></b><form method="dialog"><button class="x" aria-label="Close shop">×</button></form></div></div>
+  <div id="shopTabs" aria-label="Stores"></div>
+  <div id="storeTools"></div>
+  <div id="stock"></div>
+  <div id="shopHint" role="status"></div>
+</dialog>
+<dialog id="phone">
+  <div class="phoneTop"><div><div id="phoneName"></div><div id="phoneStatus"></div></div><button id="saves">Saves</button><form method="dialog"><button class="x" aria-label="Put phone away">×</button></form></div>
+  <div id="phoneView"></div>
+  <div id="apps"></div>
+</dialog>
+<dialog id="plans">
+  <form method="dialog"><button class="x" aria-label="Close gig plan">×</button></form>
+  <div class="caption">One night only</div><h2>Manage gig</h2>
+  <p id="planBrief"></p>
+  <label id="trialLabel">Optional mix challenge<select id="trial"></select></label>
+  <p id="trialTip"></p><h3>Booking plan</h3><div id="planList"></div><div id="commitments"></div>
+  <form method="dialog"><button class="primary">Back to booking</button></form>
+</dialog>
+<dialog id="deckDrill" aria-label="Deck change rehearsal"></dialog>
+<dialog id="routing" aria-label="Audio isolation check"></dialog>
+<dialog id="config" aria-labelledby="cfgTitle">
+  <div class="inputHead">
+    <h2 id="cfgTitle">Inputs</h2>
+    <p>Music drives the crowd. Deck data and MIDI add detail to the coach.</p>
+    <form method="dialog"><button class="x" aria-label="Close">×</button></form>
+  </div>
+  <div class="inputGrid">
+  <section>
+    <h3>01 / Music feed</h3>
+    <div id="feedActions">
+      <div class="setupActions"><button id="useWindow" aria-pressed="false">VirtualDJ window</button><button id="useMaster" aria-pressed="false">Use Master FX · beta</button><button id="isolate">Check routing ↗</button></div>
+      <p>For a window, share just VirtualDJ with audio at set start. Video is discarded. If ASIO is silent, try a clean master feed or the Windows add-on.</p>
+      <div class="setupActions"><button id="detect">Allow audio &amp; list devices</button><span>Briefly opens the default input.</span></div>
+      <select aria-label="Live music source" id="device" hidden><option value="">Choose a music input</option><option value="nightshift:master-fx">Nightshift Master · VirtualDJ FX</option></select>
+      <div id="probe" hidden>
+        <button id="listen">Check level for 20s</button>
+        <meter id="meter" min="0" max="72" value="0" aria-label="Input level"></meter>
+        <output id="reading">Ready</output>
+      </div>
+    </div>
+    <p id="deviceNote" role="status"></p>
+    <div id="replayOptions">
+      <label class="keepClips"><input id="keepClips" type="checkbox" autocomplete="off"> Keep short replays for my next live set</label>
+      <p>Keep 12s around M marks, the B2B handoff and early highlights. The selected feed includes any mic on it. Mono clips stay in memory until discarded or the report closes. No uploads.</p>
+    </div>
+  </section>
+  <section>
+    <h3>02 / VirtualDJ Pro</h3>
+    <div class="inputLine"><label for="deckMethod">Deck readings</label>
+    <select id="deckMethod" autocomplete="off"><option value="osc">OSC &amp; OS2L</option><option value="fx">Master FX · Windows beta 2</option></select></div>
+    <p id="vdjState">Set oscPort to 48275, oscPortBack to 48276 and os2lDirectIp to 127.0.0.1:48274 for beat events in VirtualDJ. Use a trusted network.</p>
+    <label class="keepClips"><input id="readParts" type="checkbox" autocomplete="off"> Include on-air stem controls · beta</label>
+    <p>Vocal, instruments, kick, hats and bass. Verify with a stem button before relying on these readings. Disconnect to change.</p>
+    <div class="setupActions"><button id="vdj">Connect deck data</button> <button id="rigTest">Guided deck check ↗</button></div>
+    <div id="deckList"></div>
+  </section>
+  <section>
+    <h3>03 / DDJ-FLX10</h3>
+    <div class="setupActions"><button id="midi">Listen to MIDI</button><p id="midiState">Optional. Only use if your controller supports sharing. Disconnect if it interferes with VirtualDJ.</p></div>
+  <details id="flxPanel" hidden>
+    <summary>Control check &amp; shortcuts</summary>
+    <p>Last positions received. A dot means VirtualDJ reports the deck on air. Dashes mean no reading yet. A press shows activity, even if that channel is quiet.</p>
+    <output id="flxScreen"></output>
+    <div id="flxChannels"></div>
+    <div class="flxRow">Crossfader <meter id="flxCross" min="0" max="1" value="0" aria-label="Crossfader"></meter><span id="flxCrossValue">—</span></div>
+    <p>Use an unused button for live practice. VirtualDJ will still receive the press and perform its normal action. Nightshift observes only. Shortcuts clear on disconnect.</p>
+    <p>On a guest’s last track, Set the one starts your blend count and Mark the mix marks the bass swap. Your usual shortcuts return after the handoff.</p>
+    <div id="flxBinds"></div><div hidden id="flxWaiting"></div><small id="flxResult" role="status"></small>
+  </details>
+  </section>
+  <section>
+    <h3>04 / Sound &amp; graphics</h3>
+    <label class="crowdControl">Crowd <input type="range" id="crowdGain" min="0" max="100" value="0" aria-label="Crowd volume"><output id="crowdRead" for="crowdGain">Off</output></label>
+    <p>Cheers for Soundcheck and playable gigs only. The top volume slider controls all game audio.</p>
+    <div class="inputLine graphics"><label for="quality">Resolution</label>
+    <select id="quality" aria-label="Resolution"><option value=".8">Balanced · 80%</option><option value="1">Full · 100%</option><option value=".55">Low load · 55%</option></select>
+    <label for="frameCap">Limit</label><select id="frameCap" aria-label="Frame rate limit during sets" title="30 fps leaves more processing time for VirtualDJ. Audio analysis continues at the usual rate."><option value="0">Display</option><option value="60">60 fps</option><option value="30">30 fps · DJ</option></select></div>
+  </section>
+  </div>
+  <div id="issue" role="status"></div>
+  <form method="dialog" class="inputFoot"><output id="feedSummary"></output><button class="primary">Done</button></form>
+</dialog>
+<input type="file" id="file" accept="audio/*" hidden>
+<dialog id="report">
+  <div id="by" class="caption"></div><div class="scoreline"><h2 id="verdict"></h2><strong id="points"></strong></div>
+  <p id="outcome"></p><div id="receipts"></div><div id="stats"></div><div id="coachSummary"></div><div id="setReview" hidden></div><div id="study"></div><div id="review"></div><ol id="notes"></ol>
+  <p id="tracks"></p><div id="reportPractice"></div>
+  <div class="right"><button id="visitBack" hidden>Home</button><button id="reportHome">Home</button><button id="reportPhone" hidden>Post recap</button><button id="save">Save report</button><button id="next" class="primary" hidden>Next gig ↗</button><button class="primary" id="back">Back to gigs</button></div>
+</dialog>
+<dialog id="recordsDesk" aria-label="Make and release a record"></dialog>
+<dialog id="musicFilm" aria-label="Direct a music video">
+  <div class="mvHead">
+    <span class="mvBrand">NS<span>TV</span></span>
+    <div class="mvRecord"><h2 id="mvTitle"></h2><span id="mvArtist"></span></div>
+    <label class="mvVolume"><span>Sound</span><input type="range" aria-label="Preview volume" id="mvGain" min="0" max="100"><output id="mvGainRead" for="mvGain"></output></label>
+    <button id="mvClose" aria-label="Close video studio">×</button>
+  </div>
+  <div class="mvStage">
+    <div class="mvMonitor">
+      <div class="mvFrame">
+        <canvas id="mvCanvas" role="img" aria-label="Music video preview" width="768" height="432"></canvas>
+        <span id="mvLoad">Preparing the track…</span>
+      </div>
+      <div class="mvTransport">
+        <button id="mvPlay">Play</button>
+        <button id="mvStart" title="Rewind to start" aria-label="Rewind to start">|◀</button>
+        <input id="mvSeek" aria-label="Song position" type="range" min="0" max="1" step="0.001" value="0">
+        <output id="mvClock" for="mvSeek"></output>
+      </div>
+      <div class="mvDisplay"><span id="mvBeat"></span><span id="mvAngle"></span></div>
+      <nav id="mvTimeline" aria-label="Pick a section to edit or extend the clip"></nav>
+      <div class="mvDetail"><span id="mvTip"></span></div>
+    </div>
+    <div class="mvControls">
+      <div class="mvBar"><h3>Cut list</h3><button id="mvUndo">Undo</button><button id="mvRedo">Redo</button></div>
+      <label class="mvField">Shot list<select id="mvPreset"></select></label>
+      <div class="mvPair">
+        <label class="mvField">Start<select id="mvFrom"></select></label>
+        <label class="mvField">Length<select id="mvLength"></select></label>
+        <label class="mvField">Frame<select id="mvShape"></select></label>
+        <label class="mvField">Graphics<select id="mvTitles"></select></label>
+      </div>
+      <div class="mvToggles">
+        <label><input type="checkbox" id="mvScreen">Sleeve on LEDs</label>
+        <label><input type="checkbox" id="mvRepeat">Loop clip</label>
+      </div>
+      <div class="mvScene">
+        <div class="mvBar"><h3 id="mvPart"></h3><span id="mvBars"></span></div>
+        <label class="mvField">Location<select id="mvVenue"></select></label>
+        <div class="mvPair">
+          <label class="mvField">Camera<select id="mvCam"></select></label>
+          <label class="mvField">Featured fan<select id="mvGuest"></select></label>
+        </div>
+        <span id="mvNotes"></span>
+      </div>
+    </div>
+  </div>
+  <div class="mvFoot">
+    <div class="mvRender"><span id="mvSpec"></span><span id="mvStatus" role="status"></span><progress id="mvMeter" hidden></progress></div>
+    <div class="mvTools">
+      <button id="mvCancel" hidden>Cancel export</button>
+      <button id="mvStill">Save still</button>
+      <select id="mvFormat" aria-label="Movie format" title="Automatic tries MP4, then WebM"><option value="">Auto</option><option value="mp4">MP4</option><option value="webm">WebM</option></select>
+      <button id="mvMake" class="primary">Make video</button>
+      <button id="mvSave" hidden>Save again</button>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body></html>

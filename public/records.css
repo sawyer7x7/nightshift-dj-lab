@@ -1,0 +1,289 @@
+.studioLaunch,#recordsLink,.pressLink,.rdHeader,.rdVolume,.rdTools,.rdShelfHead,.rdPlay,.rdControls,.rdShelfActions,.rdLaunch,.rdConfirm{display:flex;align-items:center}
+.studioLaunch{gap:18px;flex-wrap:wrap}
+#recordsLink{gap:7px;border-radius:5px;background:#141025d9;border-color:#85729a;color:#f7eaff;padding:6px 10px;font-size:14px;white-space:nowrap}
+#recordsLink svg,#recordsLink [data-icon]{display:block;width:18px;height:18px;color:var(--pink)}
+#recordsLink:hover,#recordsLink.meeting{color:var(--volt);border-color:var(--volt)}
+#recordBadge{color:var(--pink);line-height:.9}
+#recordsLink.meeting #recordBadge{font-size:20px}
+.pressLink{width:100%;gap:13px;text-align:left;margin:7px 0;padding:9px 10px}
+.pressLink canvas{width:68px;height:68px}
+.pressLink small{display:block;margin:5px 0 0;color:var(--mint)}
+#recordsDesk{
+  width:min(94vw,1130px);max-height:94dvh;padding:0;border-color:#726482;
+  background:radial-gradient(ellipse at left top,#322744 0,transparent 49%),#131124;
+  color:#f9f6ef;box-shadow:0 12px 90px #07051599;
+  --pad:clamp(15px,2vw,26px);--gap:13px;--edge:#ffffff22;--cyan:#87f9e2;--rose:#ff98d0
+}
+#recordsDesk button,#recordsDesk input,#recordsDesk select{font:600 14px/1.2 "Segoe UI",Arial,sans-serif;min-width:0}
+#recordsDesk button,#recordsDesk select,#recordsDesk input:not([type=range]){border:1px solid #554e68;border-radius:5px;background:#25213b;color:#faf7fc;padding:10px 12px}
+#recordsDesk :is(button,select):hover:not(:disabled){border-color:var(--cyan);color:var(--cyan)}
+#recordsDesk :is(button,select,input):focus-visible{outline:2px solid #fffca0;outline-offset:1px}
+#recordsDesk button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);background:#213d46}
+#recordsDesk button.primary{background:var(--volt);color:#121124;border-color:var(--volt);font-weight:800;white-space:nowrap}
+#recordsDesk button.primary:hover:not(:disabled){background:white;color:#141223}
+#recordsDesk svg{width:20px;height:20px;flex:none}
+.rdHeader{padding:14px var(--pad);gap:11px;border-bottom:1px solid var(--edge)}
+#recordsDesk .rdHeader>svg{width:30px;height:30px;color:var(--volt)}
+#recordsDesk h2{margin:0;font:italic 1000 29px/.95 "Arial Black","Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:-1.35px}
+.rdCaption,.rdClock,.rdSub,.rdVolume output,.rdMeta{font:700 12px/1.35 var(--mono);color:var(--cyan);letter-spacing:.015em}
+.rdCaption{text-transform:uppercase;letter-spacing:.075em}
+.rdHeader .rdCaption{color:var(--rose);margin:3px 0 0 4px}
+.rdVolume{margin:0 6px 0 auto;gap:8px;font:700 13px var(--mono)}
+#recordsDesk .rdVolume input{width:101px;margin:0;accent-color:var(--volt)}
+.rdVolume output{min-width:33px;color:var(--ink)}
+#recordsDesk .rdClose{font-size:23px;line-height:.95;padding:4px 8px}
+.rdMain{display:grid;grid-template-columns:27% 1fr;padding:21px var(--pad) 16px;gap:var(--pad);align-items:start}
+.rdSide,.rdEditor,.rdField,.rdTitleArea,.rdName{min-width:0}
+.rdSide{min-height:0}
+.rdArt{position:relative;box-shadow:0 9px 26px #0705187a;margin:5px 8px 18px 0;isolation:isolate}
+.rdArt:before{content:"";position:absolute;inset:0 -4px 1px 3px;z-index:-1;border-right:4px solid #c99ee2;transform:rotate(1.3deg);background:#715c85}
+.rdArt canvas{display:block;width:100%;height:auto}
+.rdField,.rdName{display:flex;flex-direction:column;gap:5px}
+.rdField .rdCaption,.rdName .rdCaption{color:#c9c4df;font-size:11.5px;letter-spacing:.06em}
+#recordsDesk :is(select,input:not([type=range])){margin:0;width:100%;background:#141125;text-overflow:ellipsis}
+#recordsDesk #rdTitle,.rdName strong{font-size:21px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.rdMeta{font-size:14px;margin:10px 0 3px}
+.rdSub{font-size:12px;color:#c9c3df}
+.rdTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #534667}
+#recordsDesk .rdTabs button{border:none;border-radius:0;background:none;padding:10px 1px 13px;color:#c9c4df;font-size:15px}
+#recordsDesk .rdTabs button[aria-pressed=true]{color:var(--volt);box-shadow:inset 0 -3px var(--volt)}
+.rdPage{display:flex;flex-direction:column;gap:var(--gap);padding-top:16px}
+.rdSettings{display:grid;grid-template-columns:1.4fr 1.35fr 1.18fr .65fr;gap:10px}
+.rdTools{gap:7px;flex-wrap:wrap}
+.rdTools .rdCaption{margin-right:auto}
+#recordsDesk :is(.rdTools,.rdShelfActions) button{font-size:13px;padding:7px 11px}
+.rdNotes,.rdTable{display:grid;gap:3px}
+.rdNotesRow{display:grid;grid-template-columns:44px repeat(16,minmax(0,1fr));gap:3px}
+.rdNotesRow b,.rdPartsRow>b{align-self:center;text-align:center;font:700 12px/1.31 var(--mono);color:#9f98b8}
+.rdNotesRow b:nth-child(4n+2){color:var(--ink)}
+#recordsDesk :is(.rdCell,.rdPiano){height:clamp(19px,3.45vh,28px);padding:0;border-radius:3px;border-color:transparent;background:#2e2947}
+#recordsDesk .rdCell:nth-child(4n+2){background:#443a5c}
+#recordsDesk .rdPiano{background:#433454;font:700 12px/1.1 var(--mono);color:#eae6f1}
+#recordsDesk .rdCell[aria-pressed=true]{background:var(--rose)}
+#recordsDesk .rdNotesRow:nth-child(2) .rdCell[aria-pressed=true],#recordsDesk .rdNotesRow:last-child .rdCell[aria-pressed=true]{background:var(--cyan)}
+#recordsDesk .rdCell.sounding,#recordsDesk .rdLayer.sounding{box-shadow:inset 0 0 0 1.5px var(--volt)}
+.rdNotesRow b.sounding{color:var(--volt);background:#403f30}
+.rdHelp,.rdStory,.rdAdvice{padding:11px 14px;border-left:2px solid var(--rose);background:#271e39}
+.rdHelp strong,.rdStory strong{display:block;font-size:15px;line-height:1.3}
+#recordsDesk .rdNote{font-size:13px;line-height:1.45;margin:0;color:#d1cce0}
+#recordsDesk :is(.rdHelp,.rdStory) .rdNote{margin-top:3px}
+.rdPartsRow{display:grid;grid-template-columns:82px repeat(8,minmax(0,1fr));gap:4px;align-items:center}
+.rdPartsRow .rdCaption{font-size:11px;text-align:center}
+#recordsDesk .rdBlock{font-size:12px;padding:6px 1px;border-color:transparent}
+.rdBlock span{display:block;font:11px/1.3 var(--mono);margin-top:2px}
+#recordsDesk .rdBlock.sounding{color:var(--volt);border-color:var(--volt)}
+.rdPartsRow>b{text-align:left;color:#e1dcef}
+#recordsDesk .rdLayer{height:clamp(20px,3.67vh,29px);padding:0;border-radius:3px;background:#2a2640;border-color:transparent}
+#recordsDesk .rdLayer[aria-pressed=true]{background:#8cefdc}
+#recordsDesk .rdLayer[data-lane="1"][aria-pressed=true]{background:#469bbb}
+#recordsDesk .rdLayer[data-lane="2"][aria-pressed=true]{background:#c8f551}
+#recordsDesk .rdLayer[data-lane="3"][aria-pressed=true]{background:#a78ee8}
+#recordsDesk .rdLayer[data-lane="4"][aria-pressed=true]{background:#f493d3}
+#recordsDesk .rdLayer[data-lane="5"][aria-pressed=true]{background:#ff9562}
+#recordsDesk :is(.rdLayer,.rdCell):hover:not(:disabled){border-color:white}
+.rdAdvice{display:grid;grid-template-columns:auto 1fr;gap:2px 16px}
+.rdAdvice b{grid-row:1/5;color:var(--rose);font-size:14px}
+.rdDesigns,.rdInks,.rdGuests,.rdDeals,.rdStamps{display:grid;gap:9px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#recordsDesk .rdDesigns button{font-size:12px;padding:4px 4px 7px}
+.rdDesigns canvas{display:block;width:100%;margin-bottom:6px}
+#recordsDesk .rdInks button{font-size:12px;padding:7px 2px}
+.rdInks button:before{content:'';display:block;background:linear-gradient(115deg,var(--base) 30%,var(--shade) 30%,var(--shade) 66%,var(--color) 66%);margin:0 4px 7px;height:23px;border-radius:2px}
+.rdGuests{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rdGuests button,.rdDeals button{text-align:left}
+.rdGuests b,.rdGuests small,.rdDeals b,.rdDeals small{display:block}
+.rdGuests small,.rdDeals small{color:#e2dbee;margin-top:4px;font-size:12px}
+.rdShelfHead,.rdLaunch,.rdShelfActions,.rdConfirm{gap:8px;align-items:flex-end}
+.rdShelfHead .rdField,.rdLaunch .rdField{flex:1}
+.rdStory{border-color:var(--cyan)}
+.rdStory strong{margin-top:4px}
+.rdDeals{grid-template-columns:1fr 1fr}
+#recordsDesk .rdDeals .rdNote{font-weight:400;margin:6px 0}
+.rdLaunch{padding-top:8px;border-top:1px solid var(--edge)}
+.rdStamps{grid-template-columns:repeat(3,1fr)}
+.rdStamp{background:#42385655;border:1px dashed #9c97a86b;color:#aaa6bd;padding:14px}
+.rdStamp.on{background:#27251f;color:#ffdb7a;border-color:#ffdb7a}
+.rdStamp b{font-size:15px;display:block;margin-top:6px}
+#recordsDesk #rdRemove{margin-left:auto;background:transparent;color:#d6b2ce}
+.rdConfirm:empty{display:none}
+#recordsDesk .confirmDo{color:var(--rose);border-color:var(--rose)}
+.rdEmpty{align-items:flex-start;justify-content:center;min-height:290px}
+.rdControls{gap:16px;padding:12px var(--pad);background:#1c1830;border-block:1px solid var(--edge)}
+.rdPlay{gap:6px}
+#recordsDesk .rdPlay button{align-items:center;gap:7px;display:flex;padding:11px;font-size:13px}
+#recordsDesk .rdPlay svg{width:16px;height:16px}
+.rdControls .rdField{width:121px}
+.rdControls .rdCaption{position:absolute;clip-path:inset(100%);white-space:nowrap}
+.rdClock{margin-right:auto}
+.rdStatus{padding:11px var(--pad) 14px;color:#d7d1e9;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+#recordsDesk .rdField,#recordsDesk .rdName{align-items:stretch;text-align:left;color:var(--ink)}
+#recordsDesk .rdVolume{color:var(--ink);font-size:13px}
+@media (min-width:851px) and (max-height:826px){
+  #recordsDesk{--gap:9px}
+  .rdHeader{padding-block:10px}
+  .rdMain{padding-block:12px}
+  .rdPage{padding-top:10px}
+  .rdControls,.rdStatus{padding-block:8px}
+  .rdHelp,.rdStory,.rdAdvice{padding:8px 11px}
+  #recordsDesk :is(.rdCell,.rdPiano){height:clamp(18px,3.2vh,26px)}
+  #recordsDesk .rdLayer{height:clamp(19px,3.42vh,27px)}
+}
+@media(max-width:1040px){
+  #recordsDesk{--pad:16px;--gap:8px;width:96vw}
+  .rdMain{grid-template-columns:24% 1fr}
+  .rdTools{gap:5px}
+  .rdSettings{gap:6px}
+  .rdControls{gap:9px}
+  .rdPlay{gap:4px}
+  #recordsDesk :is(.rdTools,.rdShelfActions) button{font-size:12px;padding:7px}
+  #recordsDesk button,#recordsDesk input,#recordsDesk select{font-size:13px}
+  #recordsDesk button,#recordsDesk select,#recordsDesk input:not([type=range]){padding:9px 7px}
+  #recordsDesk .rdPlay button{font-size:12px;padding:10px 7px;gap:4px}
+  .rdControls .rdField{width:92px}
+  #recordsDesk .rdDesigns button,#recordsDesk .rdInks button{font-size:11px;padding:4px 1px}
+  .rdInks,.rdDesigns,.rdGuests{gap:5px}
+  .rdGuests small{font-size:11px}
+  .rdPartsRow{grid-template-columns:64px repeat(8,minmax(0,1fr));gap:3px}
+  #recordsDesk .rdBlock{font-size:11px;padding-inline:0}
+  .rdHelp strong,.rdStory strong{font-size:14px}
+  .rdAdvice{gap:3px 11px}
+}
+@media(min-width:851px) and (max-height:685px){
+  #recordsDesk{--gap:7px;max-height:97dvh}
+  #recordsDesk h2{font-size:23px}
+  .rdMain{padding-block:9px}
+  .rdHeader{padding-block:6px}
+  #recordsDesk .rdTabs button{padding:6px 0 9px}
+  #recordsDesk .rdNote{font-size:12.5px;line-height:1.3}
+  .rdArt{max-width:230px}
+  .rdStatus{padding-block:7px}
+}
+@media(max-width:850px){
+  #recordsDesk{--pad:13px;width:min(96vw,650px);max-height:96dvh}
+  #recordsDesk .rdHeader{position:sticky;top:0;padding-block:8px;background:#221c35;z-index:2}
+  #recordsDesk h2{font-size:22px}
+  .rdHeader .rdCaption{display:none}
+  .rdMain{display:block;padding-block:13px}
+  .rdSide{display:grid;grid-template-columns:105px 1fr;gap:15px;margin-bottom:10px}
+  .rdArt{margin:0;align-self:start}
+  #recordsDesk #rdTitle,.rdName strong{font-size:18px}
+  #recordsDesk .rdTabs button{font-size:14px;padding-block:10px}
+  .rdMeta{margin-top:6px}
+  .rdPage{padding-top:10px}
+  #recordsDesk .rdCell,#recordsDesk .rdPiano{height:clamp(22px,3vh,30px)}
+  #recordsDesk .rdNote{font-size:13px;line-height:1.34}
+  .rdHeader{gap:7px}
+  .rdControls{flex-wrap:wrap;padding-block:8px;gap:7px}
+  .rdPlay{order:1;flex-basis:100%}
+  #recordsDesk .rdPlay button{padding:10px 4px;flex:1;justify-content:center}
+  #recordsDesk #rdStop{max-width:45px}
+  .rdControls .rdField{order:2}
+  .rdClock{order:3}
+  .rdControls>button{order:4}
+  .rdStatus{padding-block:7px}
+  .rdDeals button,.rdStamp{padding:7px}
+  .rdDeals small{font-size:11px}
+}
+@media(max-width:645px){
+  .studioLaunch{gap:6px 11px}
+  #recordsLink{font-size:12px;padding:4px 7px;gap:5px}
+  #recordsLink [data-icon],#recordsLink svg{width:14px;height:14px}
+  .rdPartsRow{grid-template-columns:55px repeat(8,minmax(0,1fr))}
+  .rdPartsRow>b{font-size:11px}
+  #recordsDesk .rdBlock{font-size:10px}
+  .rdBlock span{font-size:10px}
+  .rdNotesRow{grid-template-columns:35px repeat(16,minmax(0,1fr));gap:2px}
+  .rdNotes,.rdTable{gap:2px}
+  .rdAdvice{display:flex;flex-direction:column}
+  .rdSettings{grid-template-columns:1fr 1fr}
+  .rdDesigns,.rdInks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rdGuests{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rdVolume{font-size:12px;gap:4px}
+  #recordsDesk .rdVolume input{width:68px}
+  .rdTools .rdCaption{width:100%}
+  .rdTools button{flex:1}
+  #recordsDesk .rdTools button{white-space:nowrap;padding:7px 3px}
+}
+@media(max-width:500px){
+  #recordsDesk{--pad:10px}
+  #recordsDesk .rdHeader>svg{display:none}
+  #recordsDesk .rdTabs button{font-size:12px}
+  .rdVolume{margin:0 0 0 auto}
+  .rdSide{grid-template-columns:84px 1fr;gap:13px}
+  .rdSub{font-size:10px}
+  .rdMeta{font-size:12px}
+  #recordsDesk #rdTitle,.rdName strong{font-size:16px;padding:6px 8px}
+  .rdTable{overflow-x:auto;padding-bottom:4px}
+  .rdPartsRow{min-width:465px}
+  .rdPartsRow>b,.rdPartsRow .rdCaption{position:sticky;left:0;z-index:1;background:#161329;padding:7px 2px}
+  .rdLaunch{flex-wrap:wrap}
+  .rdLaunch .rdField{flex-basis:100%}
+  #recordsDesk .rdLaunch button{flex:1}
+  .rdShelfActions{flex-wrap:wrap}
+  .rdClock{font-size:11px}
+  .rdClock:not(:empty){flex:1}
+  #recordsDesk .rdPlay button:not(#rdStop) svg{display:none}
+  .rdHeader .rdVolume output{min-width:29px}
+  .rdControls{position:sticky;bottom:0;z-index:1;background:#211b32}
+}
+@media(max-width:370px){
+  .studioLaunch{gap:6px}
+  #recordsLink{font-size:11px;padding:4px 6px}
+  .rdHeader .rdVolume input{max-width:54px}
+  .rdSide{grid-template-columns:77px 1fr;gap:9px}
+  .rdSub{font-size:9px}
+  #recordsDesk .rdPlay button{font-size:11px}
+  #recordsDesk .rdShelfHead button{white-space:normal;max-width:108px}
+  .rdNotesRow{grid-template-columns:28px repeat(16,minmax(0,1fr));gap:1px}
+}
+#recordsDesk .rdVolume{flex-direction:row;flex-wrap:nowrap}
+.rdStatus.important{background:#282238;color:#fffab5}
+@media(min-width:851px) and (max-height:805px){
+  #recordsDesk .rdDeals button{padding:7px 9px}
+  #recordsDesk .rdDeals .rdNote{margin:3px 0;line-height:1.3}
+  .rdLaunch{padding-top:6px}
+  .rdPage:has(.rdDeals){gap:7px}
+}
+@media(max-width:850px){
+  .rdFooter{position:sticky;bottom:0;z-index:2}
+  .rdFooter .rdControls{position:static}
+  .rdStatus:not(.important){display:none}
+  .rdStatus.important{max-height:4.9em;overflow-y:auto}
+  #recordsDesk{scroll-padding-bottom:156px}
+}
+@media(max-width:500px){
+  #recordsDesk .rdHeader{padding-block:7px}
+  .rdTable{padding-right:20px;background:linear-gradient(to left,#58487155,transparent 19px)}
+  .rdTable:after{content:'Slide for the next sections →';color:#bdb4d2;font:11px var(--mono);position:sticky;left:0;width:220px;padding-top:5px}
+}
+@media(max-width:380px){
+  #recordsDesk .rdVolume{font-size:11px}
+  #recordsDesk .rdVolume input{width:45px}
+  #recordsDesk h2{font-size:19px}
+}
+#recordsDesk #rdPair{color:var(--cyan);border-color:#4c7075}
+@media(max-width:455px){#recordsDesk .rdShelfActions{gap:5px}#recordsDesk #rdRemove{margin-left:0}}
+@media(max-width:500px){
+ .rdShelfHead:has(#rdLed){flex-wrap:wrap}
+ .rdShelfHead:has(#rdLed) .rdField{flex-basis:100%}
+}
+.rdFiles{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#recordsDesk .rdFiles button{font-size:12px;padding:6px 9px}
+#recordsDesk #rdPack{margin-left:auto;color:var(--cyan);border-color:#70aeaf}
+#recordsDesk .rdIncoming{padding:min(4vw,22px);color:#fff7f8;width:min(560px,94vw);max-height:90dvh;background:#19152b;border-color:#8c8397}
+.rdIncoming::backdrop{background:#050415d6}
+.rdSongInfo{display:grid;grid-template-columns:29% 1fr;gap:20px;align-items:center;margin-bottom:18px}
+.rdSongInfo canvas{width:100%}
+.rdSongBrief{min-width:0}
+.rdSongBrief h3{font-size:22px;overflow-wrap:anywhere;margin:6px 0}
+.rdSongBrief p{font-size:14px;margin:9px 0 0;line-height:1.4}
+.rdIncoming .rdShelfActions{justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:1040px){
+  #recordsDesk .rdFiles button{padding:6px;font-size:11px}
+  .rdFiles{gap:4px;margin-top:6px}
+}
+@media(max-width:500px){
+  .rdDelivery{flex-wrap:wrap}
+  #recordsDesk #rdPack{margin-left:0}
+  .rdSongInfo{grid-template-columns:1fr;gap:10px}
+  .rdSongInfo canvas{width:106px}
+}

@@ -1,0 +1,78 @@
+.camGroup{display:flex;align-items:stretch}
+.camGroup #camera{border-radius:5px 0 0 5px;border-right:none;min-width:96px;padding-inline:11px}
+#camMenu{font:bold 18px/14px 'Segoe UI',sans-serif;border-radius:0 5px 5px 0;padding:8px 10px 12px}
+#camera[hidden]+#camMenu{display:none}
+#lens{width:min(648px,94vw);padding:24px;max-height:89dvh;background:linear-gradient(145deg,#231f35,#11101f);border:1px solid #78718c}
+.lensHead,.camChecks,.camActions,.discardRoll{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.lensHead{justify-content:space-between;align-items:flex-start;margin-bottom:17px}
+.lensHead h2{font-size:clamp(24px,5vw,38px);margin-bottom:0;overflow-wrap:anywhere}
+.lensHead>div{flex:1;min-width:0}
+.lensHead .x{float:none}
+#lens p{font-size:14px;line-height:1.45;color:#cec9df;margin:12px 0}
+#lens p:last-child{margin-bottom:0}
+.shotGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.shotGrid button{display:flex;align-items:center;text-align:left;gap:11px;padding:11px 9px;background:#ffffff04}
+.shotGrid kbd{color:var(--volt);font:13px var(--mono);border:1px solid var(--line);padding:.24em .42em;border-radius:3px}
+.shotGrid .selected,.postFrames .selected,#lens .lensOn{border-color:var(--volt);background:#d6fc561a;color:var(--volt)}
+.shotGrid+button{width:100%;margin-bottom:5px}
+.camChecks{gap:19px;margin:13px 0 20px}
+.camChecks label{font-size:14px;display:inline-flex;flex-direction:row;gap:7px;align-items:center;color:var(--ink);cursor:pointer}
+.camChecks input{width:17px;height:17px;margin:0;accent-color:var(--volt)}
+.camActions{border-top:1px solid var(--line);padding-top:15px}
+#lens .camActions button{flex:1 1 auto;padding:11px 13px;font-size:14px}
+.rollGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.rollGrid button{padding:6px;text-align:left;display:block}
+.rollGrid b,.rollGrid small{display:block;padding:4px 5px 0}
+.rollGrid small{font:12px var(--mono);color:var(--volt);padding-bottom:4px}
+.rollGrid img,.fullShot,.postFrames img{display:block;width:100%;aspect-ratio:16/9;image-rendering:auto;border-radius:2px}
+.emptyRoll{margin:13px 0;padding:34px 10px;text-align:center;color:var(--fog);border:1px dashed var(--line)}
+.discardRoll p{width:100%}
+#phone .postFrames{display:flex;overflow-x:auto;gap:8px}
+#phone .postFrames button{flex:none;width:104px;padding:3px;font-size:13px}
+#phone .postFrames:empty{display:none}
+#phone .openRoll{width:100%;margin-bottom:12px;color:var(--volt)}
+#phone .recapScene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+#cleanExit{display:none}
+body.clean #cleanExit{display:block;position:fixed;top:1rem;right:1rem;opacity:0;transition:opacity .15s;z-index:15}
+body.clean #cleanExit:hover,body.clean #cleanExit:focus-visible{opacity:1}
+@media(max-width:940px){
+  header .right{flex-wrap:wrap}
+  #camMenu{padding:5px 8px 9px}
+}
+@media(max-width:580px){
+  .shotGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lens{padding:15px}
+  .camChecks,.rollGrid{gap:10px}
+  .camChecks label{font-size:12px}
+  .camGroup #camera{padding-inline:8px}
+  .lensHead{margin-bottom:12px}
+}
+@media(min-width:581px){.shotGrid:has(>button:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+#countTutor{margin:9px 0;padding:8px 0;border-block:1px solid #c0eaff25}
+#phraseAnchor,#countOff,#phraseLength{font-size:12px;padding:5px 8px}
+#phraseLength{width:88px}
+#phraseGuide{font:700 12px/1.5 var(--mono);color:#e6e3f9;margin-top:5px}
+#phrasePips{display:flex;gap:4px;margin-top:5px}
+#phrasePips i{flex:1;height:6px;background:#383855;border-radius:2px}
+#phrasePips i.bright{background:#87c9ff}
+#phrasePips i.bright:first-child{background:var(--volt)}
+#countOff{margin-top:5px;background:transparent;border:0;text-decoration:underline;padding:1px 0;color:var(--fog)}
+#coachView{max-height:calc(100dvh - 107px);overflow-y:auto}
+@media(min-width:890px) and (min-height:610px){
+  body.deckLook.playing:not(.arcade):not(.relay) main{padding-bottom:13px}
+  body.deckLook.playing:not(.arcade):not(.relay) #show{display:grid;grid-template-columns:minmax(200px,1fr) minmax(272px,1.65fr) minmax(260px,1.1fr);column-gap:13px;align-items:center;width:100%;max-width:none;padding:9px 13px 5px;background:#0d0b1de6}
+  .deckLook #show #clock{font-size:11px}
+  .deckLook:not(.arcade):not(.relay) #show #reaction{font-size:clamp(21px,2vw,32px);grid-area:2/1}
+  .deckLook:not(.arcade):not(.relay) #song{grid-area:1/2;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .deckLook:not(.arcade):not(.relay) #onAir{grid-area:2/2;font-size:12px}
+  .deckLook:not(.arcade):not(.relay) #show .showrow{grid-area:1/3/3/4;gap:7px}
+  .deckLook #show .showrow>div{white-space:nowrap}
+  .deckLook #show .showrow button{padding:8px;font-size:13px}
+  .deckLook #signal{font-size:11px}
+  .deckLook:not(.arcade):not(.relay) #show .track{grid-area:4/1/5/4;margin:7px 0 2px;height:4px}
+  .deckLook:not(.arcade):not(.relay) #moment{grid-area:3/2/4/4;font-size:13px;margin:0}
+  .deckLook:not(.arcade):not(.relay) #floorCount{grid-area:3/1;font-size:12px;margin:0}
+  .deckLook:not(.arcade):not(.relay) #bonusGoal{grid-area:5/2/6/4}
+  .deckLook:not(.arcade):not(.relay) #bands{grid-area:5/1}
+}
+@media(max-width:740px),(max-height:609px){#coachView{max-height:39dvh}#phraseAnchor,#phraseLength{font-size:11px;padding:5px}#phraseLength{width:73px}#phraseGuide{font-size:11px}}

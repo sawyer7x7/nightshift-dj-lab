@@ -1,0 +1,70 @@
+#config{width:min(1060px,96vw);max-width:96vw;max-height:95dvh;background:linear-gradient(143deg,#25243d,#131323 43%,#141427);padding:0;overscroll-behavior:contain;color:#f8f7ff;border-color:#555570;scroll-padding-block:75px}
+#config .inputHead,#config .inputFoot{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:13px 20px;position:sticky;background:#17172a;z-index:2}
+#config .inputHead{top:0;border-bottom:1px solid var(--hairline)}
+#config .inputHead h2{margin:0;line-height:1.08}
+#config .inputHead p{flex:1;color:var(--fog);margin:0;font-size:14px}
+#config .inputFoot{bottom:0;border-top:1px solid var(--hairline)}
+#config .inputFoot .primary{margin:0;width:auto;padding:9px 36px;font-size:15px}
+#feedSummary{color:var(--mint);font:700 13px/1.4 var(--mono);overflow-wrap:anywhere}
+#config .inputGrid{display:grid;grid-template-columns:1.08fr 1fr;gap:12px;padding:16px}
+#config .inputGrid>section{min-width:0;border-radius:8px;padding:16px;background:#1f1f35;border:1px solid var(--hairline)}
+#config .inputGrid h3{margin:0 0 12px;color:var(--volt);font:700 14px/1.2 var(--mono);letter-spacing:.08em}
+#config .inputGrid>section:nth-child(2) h3{color:#80fefa}
+#config .inputGrid>section:nth-child(3) h3{color:#ffadda}
+#config .inputGrid>section:nth-child(4) h3{color:#ffcd74}
+#config p,#config .setupActions span{font-size:13px;line-height:1.43;margin:9px 0 12px;color:#d5d6e8}
+#config .setupActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#config .setupActions span,#config .setupActions>p{flex:1 1 150px;margin:0}
+#config button:not(.x),#config select{font-size:13px;padding:9px 12px}
+#config .setupActions [aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--volt);border-color:var(--volt);color:var(--volt);background:#282e27}
+#config .inputLine{display:grid;grid-template-columns:auto minmax(140px,1fr);align-items:center;gap:12px}
+#config label{font-size:13px}
+#config .inputLine select{margin:0;min-width:0}
+#config .crowdControl{margin:0}
+#config .keepClips{margin:0;line-height:1.36}
+#config .keepClips input{flex:none;margin:1px 0}
+#config #replayOptions{margin-top:11px;background:#18182a;padding:12px}
+#config #replayOptions p,#config .inputGrid p:last-child{margin-bottom:0}
+#config #deviceNote:empty,#config #issue:empty{display:none}
+#config #deviceNote,#config #vdjState{overflow-wrap:anywhere}
+#config #issue{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+#config #flxPanel{margin:10px 0 0}
+#config #flxPanel p{font-size:12px}
+#config .deckSignal{font-size:13px;border-radius:4px;background:#14142b;padding:8px 12px}
+#config #rigTest,#config #isolate{color:var(--mint);border-color:#8cf4e77a}
+@media(min-width:861px) and (max-height:780px){
+ #config .inputGrid{gap:10px;padding:10px}
+ #config .inputGrid>section{padding:13px}
+ #config .inputHead,#config .inputFoot{padding:10px 15px}
+ #config p,#config .setupActions span{margin-block:7px;line-height:1.35}
+ #config .setupActions span,#config .setupActions>p{margin:0}
+}
+@media(max-width:1010px){
+ #config button:not(.x),#config select{padding:9px 10px;font-size:12px}
+ #config .inputGrid>section{padding:13px}
+}
+@media(max-width:860px){
+ #config .inputGrid{grid-template-columns:1fr;padding:10px}
+ #config{width:min(590px,97vw);max-height:96dvh}
+ #config .inputHead,#config .inputFoot{gap:12px;padding:10px 14px}
+ #config .inputHead p{font-size:12px}
+ #config .inputHead h2{font-size:25px}
+ #config .inputFoot .primary{padding:9px 18px}
+ #config .flxRow{flex-wrap:wrap}
+ #feedSummary{font-size:12px}
+}
+@media(max-width:480px){
+ #config .inputHead{display:grid;grid-template-columns:1fr auto;row-gap:0}
+ #config .inputHead p{grid-column:1/-1;margin-top:6px}
+ #config .inputHead form{grid-area:1/2}
+ #config .setupActions{gap:7px}
+ #config .inputLine{gap:6px}
+}
+@media(max-height:480px){
+ #config .inputHead,#config .inputFoot{position:static}
+ #config{scroll-padding-block:0}
+}
+#config .graphics{grid-template-columns:auto minmax(149px,1fr) auto minmax(115px,.74fr);gap:8px}
+@media (max-width:995px) and (min-width:861px),(max-width:470px){
+  #config .graphics{grid-template-columns:auto minmax(123px,1fr);gap:6px}
+}

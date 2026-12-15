@@ -1,0 +1,136 @@
+#recordsDesk #rdVideo{padding:7px 12px;color:var(--cyan);background:#173743;border-color:#387576;white-space:nowrap}
+#recordsDesk #rdVideo:hover{color:var(--volt);border-color:var(--volt)}
+@media(max-width:490px){
+  #recordsDesk .rdHeader>svg,#recordsDesk .rdVolume output{display:none}
+  #recordsDesk #rdVideo{padding:6px}
+}
+@media(max-width:390px){
+  #recordsDesk .rdVolume{font-size:0}
+  #recordsDesk .rdHeader{gap:5px}
+  #recordsDesk h2{font-size:18px}
+}
+
+#musicFilm{
+  --mint:#78f7de;--rose:#ff93d4;--faint:#c2bfd9;--rim:#514964;
+  --pad:clamp(14px,1.6vw,24px);--gap:12px;
+  color:#fbf7ff;width:min(1190px,96vw);max-height:95dvh;padding:0;border:1px solid #7c6f93;
+  background:linear-gradient(152deg,#2e2545,#151225 46%,#1e1a32);
+  box-shadow:0 24px 120px #080619cc;
+}
+#musicFilm::backdrop{background:#080714c9;backdrop-filter:blur(4px)}
+#musicFilm :is(button,select){font:650 14px/1.2 'Segoe UI',Arial,sans-serif;min-width:0;padding:9px 12px;background:#302942;color:var(--ink);border:1px solid #5c5276;border-radius:5px}
+#musicFilm button.primary{background:var(--volt);border-color:var(--volt);color:#16132a;font-weight:850}
+#musicFilm button:hover:not(:disabled){border-color:var(--mint);color:var(--mint);background:#223945}
+#musicFilm :is(button,select,input):focus-visible{outline:2px solid #ffefaa;outline-offset:1px}
+#musicFilm select{padding:9px 6px;background:#141123;width:100%;margin:0;text-overflow:ellipsis}
+#musicFilm input{margin:0;accent-color:var(--volt);min-width:0;cursor:pointer}
+#musicFilm [hidden]{display:none!important}
+#musicFilm [inert]{opacity:.63}
+.mvHead,.mvBar,.mvStage,.mvVolume,.mvTransport,.mvDisplay,.mvToggles,.mvFoot,.mvTools{display:flex;align-items:center;gap:var(--gap)}
+.mvHead,.mvFoot{padding:14px var(--pad);background:#1b172aa6}
+.mvHead{border-bottom:1px solid var(--rim)}
+.mvBrand{flex:none;white-space:nowrap;color:var(--volt);font:italic 1000 29px/1 'Arial Black','Segoe UI',sans-serif;letter-spacing:-2px;padding-right:2px}
+.mvBrand span{color:#1d1732;background:var(--rose);font-size:.59em;display:inline-block;transform:skewX(-11deg) translate(2px,-1px);padding:3px 5px 3px 3px;letter-spacing:-1px}
+.mvRecord{min-width:0;flex:auto}
+#musicFilm h2,#musicFilm h3{color:#fff;margin:0;font-weight:800;letter-spacing:-.015em}
+#musicFilm h2{font-size:21px;line-height:1.14;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#musicFilm h3{font-size:18px;flex:auto}
+#mvArtist,.mvDisplay,#mvBars,#mvSpec,#mvClock,.mvVolume{color:var(--mint);font:700 12px/1.35 var(--mono)}
+#mvArtist{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.mvVolume{color:var(--ink);gap:7px}
+.mvVolume input{width:95px}
+#mvGainRead{width:32px}
+#musicFilm #mvClose{font-size:23px;line-height:1;padding:5px 9px}
+.mvStage{align-items:start;gap:var(--pad);padding:var(--pad)}
+.mvMonitor{min-width:0;flex:1 1 auto}
+.mvFrame{position:relative;width:100%;aspect-ratio:16/9;max-height:max(220px,48dvh);display:grid;place-items:center;background:#060510;border-radius:5px;overflow:hidden;outline:1px solid #4c405f}
+#mvCanvas{position:absolute;width:100%;height:100%;object-fit:contain;display:block}
+#mvLoad{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--mono);background:linear-gradient(150deg,#161128,#292244);color:var(--mint)}
+.mvTransport{margin:13px 0 9px}
+#musicFilm #mvPlay{color:var(--volt);width:76px;padding:8px 5px}
+#musicFilm #mvStart{padding:8px 9px}
+#mvSeek{flex:auto;min-width:0;width:0}
+#mvClock{white-space:nowrap;color:var(--ink)}
+.mvDisplay{justify-content:space-between;min-height:18px;margin:0 0 11px;flex-wrap:wrap;row-gap:5px}
+#mvAngle{color:var(--faint)}
+#mvTimeline{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#musicFilm #mvTimeline button{padding:7px 5px 9px;background:#303047;border:1px solid #544f6b;font-size:13px;display:grid;text-align:left;gap:2px}
+#musicFilm #mvTimeline .outside{color:#bbb5cd;background:#19172a;border:1px dashed var(--rim)}
+#musicFilm #mvTimeline button:hover{border-color:var(--mint)}
+#musicFilm #mvTimeline button[aria-pressed=true]{background:#293c48;border-color:var(--mint);color:var(--mint)}
+#mvTimeline button span{font:inherit;text-transform:none;color:inherit}
+#mvTimeline small{font:700 10px var(--mono);color:var(--rose)}
+.mvParts{margin-top:4px;display:flex;gap:2px}
+.mvParts i{background:#534c6b;flex:1;height:4px;border-radius:1px}
+.mvParts i.lit{background:var(--mint)}
+.mvParts i.lit:nth-child(1),.mvParts i.lit:nth-child(3){background:var(--volt)}
+.mvParts i.lit:nth-child(n+5){background:var(--rose)}
+.outside .mvParts{opacity:.5}
+.mvDetail{padding-top:12px;min-height:44px}
+#mvTip,#mvNotes,#mvStatus{font:500 13.5px/1.35 'Segoe UI',Arial,sans-serif;color:var(--faint)}
+.mvControls{flex:0 0 clamp(300px,30vw,355px);display:grid;gap:var(--gap);align-content:start;min-width:0}
+.mvBar{gap:7px}
+#musicFilm .mvBar button{font-size:13px;padding:6px 10px}
+.mvField{display:flex;align-items:stretch;flex-direction:column;gap:5px;min-width:0;text-transform:uppercase;font:700 11.5px/1.2 var(--mono);letter-spacing:.06em;color:#ddd8f2}
+.mvField select{text-transform:none;letter-spacing:0}
+.mvPair{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.mvToggles{justify-content:space-between;padding-block:3px}
+.mvToggles label{font-size:13px;color:var(--ink);gap:6px;cursor:pointer}
+.mvScene{display:grid;gap:var(--gap);padding:14px;border:1px solid var(--rim);background:#2a253f;border-radius:6px;min-width:0}
+#musicFilm #mvPart{color:var(--rose)}
+#mvNotes{font-size:13px}
+.mvFoot{justify-content:space-between;border-top:1px solid var(--rim)}
+.mvRender{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+#mvMeter{accent-color:var(--volt);width:100%;height:8px}
+.mvTools{gap:8px;flex:none;flex-wrap:wrap}
+#musicFilm #mvFormat{width:auto}
+@media(max-height:780px) and (min-width:891px){
+  #musicFilm{--pad:14px;--gap:9px;max-height:97dvh}
+  .mvHead,.mvFoot{padding-block:9px}
+  .mvScene{padding:11px}
+  .mvFrame{max-height:43dvh}
+  .mvDetail{padding-top:9px;min-height:28px}
+}
+@media(max-height:678px) and (min-width:891px){
+  #musicFilm{--pad:11px;--gap:7px}
+  #musicFilm select{padding-block:6px}
+  .mvHead,.mvFoot{padding-block:7px}
+  .mvFrame{max-height:39dvh}
+  .mvField{gap:3px}
+  .mvDisplay{margin-bottom:6px}
+  .mvTransport{margin:8px 0 6px}
+  .mvScene{padding:9px}
+}
+@media(min-width:891px) and (max-width:1040px){
+  #musicFilm #mvTimeline button{font-size:11.5px;padding-inline:3px}
+}
+@media(max-width:890px){
+  #musicFilm{--pad:13px;--gap:9px;width:min(97vw,725px);max-height:97dvh}
+  .mvHead{position:sticky;top:0;background:#251f39;z-index:3;padding-block:9px}
+  .mvStage{display:block}
+  .mvControls{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .mvControls>.mvBar,.mvControls>.mvField,.mvControls>.mvPair,.mvControls>.mvToggles{grid-column:1}
+  .mvControls>.mvBar{grid-row:1}
+  .mvControls>.mvField{grid-row:2}
+  .mvControls>.mvPair{grid-row:3}
+  .mvControls>.mvToggles{grid-row:4}
+  .mvScene{grid-column:2;grid-row:1/5;padding:11px}
+  .mvFoot{align-items:start;flex-direction:column;padding-block:11px}
+  .mvTools{width:100%}
+}
+@media(max-width:620px){
+  #musicFilm{--pad:10px;--gap:8px}
+  #musicFilm h2{font-size:17px}
+  .mvBrand{font-size:22px}
+  .mvVolume span,.mvVolume output{display:none}
+  .mvVolume input{width:59px}
+  .mvControls{display:flex;flex-direction:column;align-items:stretch}
+  .mvScene{margin-top:6px}
+  #mvTimeline{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #musicFilm #mvTimeline button{padding:6px;display:block;text-align:center}
+  #mvTimeline small{margin-right:4px}
+  #mvArtist,#mvClock,.mvDisplay{font-size:11px}
+  #musicFilm #mvPlay{width:57px}
+  #musicFilm .mvTools :is(button,select){font-size:13px;padding:9px 7px}
+  .mvFrame{max-height:48dvh}
+}

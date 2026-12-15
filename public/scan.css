@@ -1,0 +1,109 @@
+.openPractice #scanLink{margin-left:0;color:#d8deff;border-color:#8b8cb5}
+.reviewActions{flex-wrap:wrap;gap:8px;margin:12px 0}
+.reviewActions button.duoLink{margin:0}
+#scan{width:min(1040px,96vw);padding:20px 24px 22px;max-height:94dvh;overscroll-behavior:contain}
+#scan.overMix{border-color:var(--volt)}
+#scan .labHeader{margin-bottom:9px}
+#scan h2{font-size:30px}
+#scan small{display:block;color:#bfc0d6;font-size:12px;line-height:1.5}
+#scan button:not(.labClose),#scan button.primary,#scan select,#scan input:not([type=range]){font-size:13px;padding:8px 11px;min-height:36px;line-height:1.26;border-radius:5px}
+#scan button[aria-pressed=true]{background:#363357;color:#b6ffe9;border-color:#94f4e58a}
+#scan input:not([type=range]),#scan select{background:#0f0e19;color:#fff;border:1px solid #535261}
+#scan input[type=range]{min-width:0;margin:0}
+#scan select{max-width:100%;width:auto}
+.scanSource{display:flex;flex-wrap:wrap}
+.scanSource small{margin-left:auto}
+.scanHint,.mixFilename{overflow-wrap:anywhere;display:block}
+#scan .scanHint{font-size:12px;margin-top:5px;line-height:1.35}
+.mixFilename{font-size:16px;margin:13px 0 3px}
+.scanWarning{color:#ffbb9f}
+.mixFilename:empty,.scanWarning:empty,#scan .scanHint:empty{display:none}
+.scanLoading{padding:30px 0}
+.scanLoading .labRow{justify-content:space-between}
+.scanLoading .progressBar{margin:15px 0}
+.scanWelcome{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.scanWelcome>div{padding:19px 17px 8px;border-top:2px solid #8ed9ef;background:linear-gradient(#26263d,#1b1b2a);border-radius:4px}
+.scanWelcome>div:nth-child(2){border-color:var(--volt)}
+.scanWelcome>div:last-child{border-color:#fc85bc}
+.scanWelcome .caption{margin-bottom:11px}
+.scanWelcome p{color:#c7c5df}
+.scanHeader,.mapExport,.mapPlay,.plotControls,.cueAdjust,.mapSeek{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.scanHeader{font-size:13px;color:var(--mint);justify-content:space-between;margin:7px 0 4px}
+.mapMain{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(240px,1fr);gap:15px;margin:10px 0}
+.mapPlayer{min-width:0}
+.plotControls{justify-content:space-between;margin:0 0 7px}
+.plotControls .labRow{gap:6px}
+.plotLegend{font-size:12px;display:flex;gap:10px;font-weight:700;align-items:center}
+.plotLegend span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#ba63bc}
+.plotLegend span:nth-child(2):before{background:#68c9de}
+.plotLegend span:last-child:before{background:#d5fa56}
+.plotLegend.pace span:last-child:before{background:#ffbd79}
+.mixPlot{position:relative;overflow:hidden;border-radius:5px;border:1px solid #454358}
+.mixPlot canvas{display:block;width:100%;height:clamp(92px,14dvh,165px);cursor:crosshair;touch-action:pan-y}
+.soundCursor{position:absolute;top:0;height:100%;width:2px;background:#ffb879;box-shadow:0 0 8px #ffa451;pointer-events:none}
+.plotLabels{font:11px/1.6 Consolas,monospace;color:#a3a5c0;display:flex;justify-content:space-between}
+.mapSeek{margin:4px 0 7px}
+#scan #mapTime{width:110px;text-align:center;font-family:Consolas,monospace}
+.mapSeek input[type=range]{flex:1;accent-color:var(--volt)}
+.mapPlay{gap:5px}
+#scan .mapPlay small{font:11.5px/1.4 Consolas,monospace;white-space:normal}
+#scan .scanGain{display:flex;align-items:center;gap:6px;font-size:11px;font-family:Consolas,monospace;margin-left:auto}
+.scanGain input[type=range]{width:70px}
+.mapPair.labRow{gap:6px;margin-top:7px;flex-wrap:wrap}
+.mapPair button{font-size:12px;flex:1;white-space:nowrap}
+.mapPair button:first-child{color:#90ffe9}
+.mapPair button:nth-child(2){color:#ff9fc3}
+.mapFindings{display:flex;flex-direction:column;border:1px solid #3f3e54;border-radius:6px;overflow:hidden;background:#0f101c;min-width:0}
+.scanTabs{display:grid;grid-template-columns:1.26fr 1fr 1.1fr;text-align:center;gap:4px;padding:6px;background:#212135}
+#scan .scanTabs button{font-size:12px;padding:6px 3px;min-height:32px}
+.scanResults{overflow:auto;min-height:185px;height:0;flex:1;scrollbar-width:thin;overscroll-behavior:contain}
+#scan .scanResults button{border-radius:0;background:none;width:100%;padding:10px;text-align:left;border:0;border-bottom:1px solid #282937;display:grid;gap:5px;align-items:center;grid-template-columns:74px minmax(0,1fr)}
+#scan .scanResults button[aria-pressed=true]{background:#2a3345;box-shadow:inset 3px 0 var(--mint);color:#fff}
+#scan .scanResults button:hover{background:#323142}
+.scanResults button span{overflow-wrap:anywhere;white-space:normal}
+.scanResults time{color:#b4bcdc;font:12px Consolas,monospace;font-variant-numeric:tabular-nums}
+.scanResults p{padding:9px 12px;color:#bcbfdd}
+#scan .cueAdjust{margin:9px 0}
+#scan .cueAdjust input{width:85px}
+.cueAdjust button{margin-left:auto}
+.mapPoint{padding:10px 15px;background:#202035;border-radius:0 5px 5px 0;border-left:3px solid var(--volt);overflow-wrap:anywhere}
+.mapPoint strong{font-size:15px}
+#scan .mapPoint p{margin:3px 0 6px;color:#e4e3ed}
+.mapPoint output{display:block;color:var(--mint);font:13px/1.4 Consolas,monospace}
+.mapMemo.labRow{margin-top:9px;flex-wrap:wrap}
+#scan .mapMemo input{flex:1;min-width:135px}
+#scan .mapMemo input::placeholder{color:#adaec8}
+.mapExport{margin:10px 0}
+.mapExport small{margin-right:auto;flex:1;min-width:130px}
+#scan .saveScan{max-width:min(420px,93vw);color:white}
+#scan .saveScan .labRow{flex-wrap:wrap}
+@media(max-width:850px){
+  .mapMain{grid-template-columns:minmax(0,1fr);gap:10px}
+  .scanResults{min-height:117px;max-height:155px}
+  .scanSource small{margin-left:0}
+  .mapPlay small{order:2;flex-basis:100%}
+  .scanHeader{gap:3px}
+}
+@media(max-width:600px){
+ .openPractice{flex-wrap:wrap}
+ .openPractice>div{width:100%}
+ .openPractice .duoLink{flex:1}
+ #scan{padding:16px 13px}
+ .scanWelcome{grid-template-columns:minmax(0,1fr);gap:9px}
+ .scanWelcome>div{padding:10px 12px 1px}
+ .scanWelcome .caption{margin-bottom:4px}
+ #scan button:not(.labClose),#scan button.primary,#scan select{padding:7px 8px;font-size:12px}
+ #scan .scanTabs button{padding:5px 2px;font-size:12px}
+ .mapSeek input[type=range]{flex-basis:100%}
+ .mapExport small{flex-basis:100%}
+ .mapMemo input{flex-basis:100%}
+ .scanGain{margin-right:auto}
+ .reviewActions button.duoLink{white-space:normal;flex:1}
+ .plotControls .labRow{width:100%;justify-content:space-between}
+}
+.alignMarks{background:#211f38;padding:9px 12px;margin:9px 0;border:1px solid #454263;border-radius:6px;color:var(--mint);font-weight:700;font-size:13px}
+.alignMarks summary{cursor:pointer;overflow-wrap:anywhere}
+.alignMarks[open] summary{margin-bottom:5px}
+.alignMarks small{font-weight:400}
+.matchLine{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}
+#scan .matchLine select{margin:0;min-width:0;flex:1 1 190px}

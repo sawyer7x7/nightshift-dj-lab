@@ -1,0 +1,31 @@
+.roomReadout{border:1px solid #3d3850;border-radius:6px;padding:11px 13px;margin-top:13px;background:#101020}
+.roomReadout summary{color:var(--mint,#9af5ea);font-weight:700;cursor:pointer}
+.roomReadout summary:focus-visible{outline:2px solid var(--volt,#dcfc69)}
+.roomReadout[open] summary{margin-bottom:9px}
+#review .roomReadout small{color:#c1bcd7;font-size:12px;line-height:1.36;display:block}
+.roomReadout .heatKey{display:flex;align-items:center;justify-content:space-between;margin:10px 4px 5px;color:#aaa6c3;letter-spacing:.02em;font:12px var(--mono)}
+.roomReadout .profiles{position:relative;display:grid;gap:3px;--label:130px;--stat:42px}
+#review button.roomLine{padding:4px;background:transparent;border:1px solid transparent;display:grid;grid-template-columns:var(--label) 1fr var(--stat);align-items:center;gap:5px;width:100%;font-size:13px;font-weight:500;text-align:left;color:#e5e2f6;line-height:1.12;min-height:29px;box-shadow:none}
+#review button.roomLine:hover{background:#29263c}
+#review button.roomLine[aria-pressed=true]{background:#28243b;border:1px solid #7b7298;color:#fff}
+.roomLine b{font:600 12px var(--mono);text-align:right;color:var(--foam)}
+.roomLine .heatStrip{position:relative;display:flex;align-self:stretch;gap:1px;cursor:crosshair}
+.roomLine i{height:100%;flex:1;background:#221f38}
+.roomLine .heatStrip:after{content:"";position:absolute;top:-3px;bottom:-3px;border-left:2px solid #fff;box-shadow:0 0 4px #15111e;left:var(--marker);pointer-events:none}
+.roomReadout .heatTools{display:flex;align-items:center;gap:7px;margin-top:6px;font:13px var(--mono);color:#f4f0fe}
+.roomReadout .heatTools input{margin:0;padding:0;width:auto;min-width:0;flex:1;height:24px;accent-color:var(--mint)}
+.roomStudy{margin:8px 0;padding:12px 12px 10px;background:#1f1c32;border-radius:5px;border-left:3px solid var(--foam)}
+.roomStudy strong{font-size:15px;display:block;overflow-wrap:anywhere}
+#review .roomStudy p{margin:5px 0 7px;font-size:14px;line-height:1.39;color:#e4e3ef}
+#review .roomStudy .responseFact{color:#a7f1ef}
+.roomStudy .heatActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+#review .heatActions button{padding:8px 10px;font-size:13px;line-height:1.3;text-align:left;white-space:normal}
+#review .heatActions .drill{color:var(--volt,#cbfc59)}
+@media(max-width:530px){
+  .roomReadout{padding:11px 8px}
+  .roomReadout .profiles{--label:87px;--stat:34px}
+  #review button.roomLine{font-size:12px;gap:3px}
+  .roomLine b{font-size:11px}
+  .roomLine .heatStrip{gap:0}
+  .roomReadout .heatKey{font-size:11px}
+}

@@ -1,0 +1,17 @@
+{
+  "name": "nightshift-dj-lab",
+  "version": "0.12.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "records": "node print-records.mjs",
+    "practice": "node print-practice.mjs",
+    "sets": "node print-sets.mjs",
+    "requests": "node print-requests.mjs"
+  }
+}

@@ -1,0 +1,63 @@
+#callOpen{font-size:13px;padding:9px 12px;color:#c7f4ff;border-color:#6f99b882;background:#131729cb}
+#callOpen kbd{font:700 10px monospace;margin-left:3px;color:#99c9e3}
+#callOpen:hover,#callOpen[aria-expanded=true],#callOpen.leading{background:#bcf7fb;color:#161522}
+#callOpen[aria-expanded=true] kbd,#callOpen.leading kbd,#callOpen:hover kbd{color:#34354c}
+#show #crowdPads{position:fixed;top:94px;left:clamp(12px,3.45vw,60px);width:min(366px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;z-index:4;padding:12px 15px 11px;border-radius:12px;background:linear-gradient(145deg,#171731f9,#100f20f7 67%,#24112bf9);border:1px solid #bcf7fb5a;box-shadow:0 13px 22px #05031266;box-sizing:border-box;text-shadow:none}
+#crowdPads .padTitle,#crowdPads .padLine{display:flex;align-items:center;gap:8px;color:#fffbf1}
+#crowdPads .padTitle strong{font-size:16px;letter-spacing:-.02em}
+#crowdPads .padTitle span{font-size:11px;color:#b3b6d1;flex:1}
+#crowdPads .padTitle button{padding:6px 8px;font-size:11px}
+#crowdPads .padTitle button.padClose{font:20px/1 system-ui;padding:2px 6px;border:0}
+#crowdPads .padKeys,#crowdPads .padTime{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
+#crowdPads .padKeys button{--tint:#9dfdec;display:grid;justify-items:center;gap:4px;padding:8px 0 5px;border-radius:6px;color:var(--tint);letter-spacing:0;font-size:12px;font-weight:700;background:#25253d;border-color:#ffffff1b}
+#crowdPads .padKeys button:nth-child(2){--tint:#9da8ff}
+#crowdPads .padKeys button:nth-child(3){--tint:#ffaceb}
+#crowdPads .padKeys button:nth-child(4){--tint:#ffcb9f}
+#crowdPads .padKeys kbd{font:600 11px monospace;opacity:.85}
+#crowdPads svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#crowdPads .padKeys button[aria-disabled=false]:hover{border-color:var(--tint)}
+#crowdPads .padKeys button[aria-pressed=true]{background:var(--tint);color:#0f1422}
+#crowdPads .padKeys button[aria-disabled=true][aria-pressed=false]{opacity:.65;cursor:default}
+#crowdPads .padTitle [aria-pressed=true]{background:#a4fbed;color:#121129}
+#crowdPads .padLine{font-size:13px;line-height:1.22;justify-content:space-between}
+#crowdPads .padLine span{font-size:12px;color:#aff9ff}
+#crowdPads .padTime{grid-template-columns:repeat(8,1fr);gap:4px;margin:7px 0}
+#crowdPads .padTime i{font:600 12px/18px monospace;border-radius:3px;text-align:center;color:#9fa5c7;background:#ffffff12}
+#crowdPads .padTime i.accent{color:#ffafe7;background:#ff76d529}
+#crowdPads .padTime i.here{background:#c5f4fc;color:#11111f}
+#crowdPads .padTime i.here.accent{background:#ffaceb}
+#crowdPads p{margin:0;min-height:2.64em;font:12px/1.32 system-ui;color:#c1c4df;letter-spacing:0}
+@media(max-width:1000px){
+  #show #callOpen{padding:7px;font-size:12px}
+  #callOpen kbd{display:none}
+  #show .showrow{flex-wrap:wrap;gap:5px}
+}
+@media(max-height:640px),(max-width:480px){
+  #show #crowdPads{padding:8px 10px 6px;left:12px}
+  #crowdPads .padKeys{margin:5px 0}
+  #crowdPads .padKeys button{padding:6px 0}
+  #crowdPads .padKeys kbd,#crowdPads .padTitle span{display:none}
+  #crowdPads .padTitle strong{flex:1}
+}
+@media(max-width:520px){
+  body.playing.arcade #show .showrow{position:static;justify-content:flex-end}
+}
+@media(max-height:520px){
+ #show #crowdPads{padding:6px 9px}
+ #crowdPads .padKeys button{display:flex;justify-content:center;align-items:center;font-size:11px}
+ #crowdPads .padTitle strong{font-size:14px}
+ #crowdPads .padTime{margin:4px 0 0}
+ #crowdPads svg{width:16px;height:16px}
+ #crowdPads .padKeys{margin:3px 0}
+ #crowdPads p{display:none}
+}
+@media(max-width:860px) and (max-height:590px){
+ body.playing.arcade #crowdPads{width:min(346px,48vw)}
+}
+#rotate #runway{background:#161122f7;border:1px solid #7d7796;border-radius:6px;padding:9px 12px;line-height:1.1;max-width:150px;width:auto;color:#b8fff3;font-weight:700;font-size:13px}
+#rotate #runway.on{background:#c7fbef;color:#110d1e}
+@media(max-width:890px){
+ #rotate #runway{max-width:min(127px,31vw);padding:7px 4px;font-size:12px}
+ #rotate button{padding:7px 10px}
+}
+@media(max-width:370px){#rotate button{padding:7px}}

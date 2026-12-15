@@ -1,0 +1,91 @@
+#checkCrate{margin:0;color:#191626;background:#91f4e7;border-color:#91f4e7}
+#checkCrate:hover{background:#d0fffa;color:#171827}
+#crateCheck{width:min(992px,96vw);max-width:96vw;max-height:94dvh;padding:22px;background:linear-gradient(135deg,#24223c,#121222 52%);overscroll-behavior:contain}
+#crateCheck .labHeader{margin-bottom:11px}
+#crateCheck h2{font-size:clamp(24px,4.2vw,34px);margin:4px 0;letter-spacing:-.045em}
+#crateCheck h3{margin:19px 0 9px}
+#crateCheck p{font-size:14px}
+#crateCheck small{display:block;line-height:1.46;font-size:13px;color:#cbcbe2}
+#crateCheck button:not(.labClose),#crateCheck select{font-size:13px;padding:10px 14px}
+#crateCheck .crateNotice:empty{display:none}
+#crateCheck .crateNotice{color:#ffc29d;overflow-wrap:anywhere}
+.crateBrief,.crateCards{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.crateStep,.crateCards button{display:flex;flex-direction:column;padding:15px;gap:6px;align-items:flex-start;color:#f4f4fb;background:#28263d;border-radius:6px;border-top:2px solid var(--mint);font-size:14px;text-align:left;line-height:1.42;overflow-wrap:anywhere}
+.crateStep:nth-child(2){border-color:#ff92c1}
+.crateStep:nth-child(3){border-color:var(--volt)}
+.crateStep b,.crateCards b{font:700 13px/1.4 var(--mono);color:var(--mint)}
+.crateStep:nth-child(2) b{color:#ff9cc4}
+.crateStep:nth-child(3) b{color:var(--volt)}
+.crateRow,.crateSource,.crateSeek,.crateLegend,.crateVolume{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.crateActions,.crateResult,.crateSource{margin:13px 0 0}
+.crateSource>div,.crateRow small{flex:1 1 200px;overflow-wrap:anywhere}
+.crateSource{background:#25233c;padding:15px;border-radius:5px}
+#crateCheck .crateMeter{display:grid;gap:10px;padding:17px;background:#211e36;border-radius:5px;margin:13px 0}
+.crateMeter strong{font:800 24px/1 var(--mono)}
+.crateMeter meter{width:100%;height:22px}
+#crateCheck .crateCards button{background:#212035;padding:13px}
+#crateCheck .crateCards [aria-pressed=true]{background:#303047;box-shadow:inset 0 0 0 1px var(--mint);border-color:var(--mint)}
+#crateCheck .crateCards strong{font-size:16px;line-height:1.18;color:#fdfcfe}
+#crateCheck .crateCards small{font-size:12px;font-weight:400}
+.crateCards button[data-met=false] b{color:#ffbd84}
+.crateCards button[data-met=null] b{color:#b5b0da}
+.crateDeck{border-radius:6px;border:1px solid #474560;padding:12px;background:#121120}
+.crateLegend{font:700 13px var(--mono);color:#75ffed}
+#crateCheck .crateLegend button:not(.labClose){padding:6px 10px;font-size:12px}
+.crateLegend b:last-of-type{color:#ff96cb}
+#crateCheck .crateLegend small{margin-left:auto;font:12px 'Segoe UI',sans-serif}
+.crateDeck canvas{display:block;width:100%;height:106px;cursor:pointer;margin-top:8px}
+.crateSeek{padding:7px 0;font:12px/1.2 var(--mono)}
+.crateSeek output{width:68px;color:var(--volt)}
+.crateSeek input{min-width:100px;flex:1;accent-color:var(--volt)}
+#crateCheck .crateSeek small{font-size:12px}
+.crateVolume{margin-left:auto}
+.crateVolume input{width:86px;accent-color:var(--volt)}
+.crateVolume span{font:12px var(--mono);min-width:35px}
+#crateCheck .crateDeck button[aria-pressed=true]{background:#dffe7a;color:#131224}
+#crateCheck .crateDeck button:first-of-type{border-color:var(--mint)}
+#crateCheck select{width:auto;margin:0}
+#crateCheck .crateResult small{font-size:12px}
+@media(max-width:790px){
+ #crateCheck{padding:16px}
+ .crateCards,.crateBrief{grid-template-columns:1fr}
+ .crateStep{padding:11px}
+ .crateVolume{margin-left:0}
+ #crateCheck .crateDeck select,#crateCheck button:not(.labClose){padding:8px 11px}
+ .crateDeck canvas{height:89px}
+ #crateCheck .crateLegend small{margin-left:0}
+}
+@media(max-width:530px){
+ .printCuts{flex-wrap:wrap}
+ .printCuts #checkCrate{flex:1 0 100%}
+ .crateRow small{flex-basis:100%}
+ #crateCheck .crateDeck button{flex:1 0 auto}
+ .crateVolume{margin-left:auto}
+ #crateCheck .crateSeek small{width:100%}
+}
+.crateVolume{flex-wrap:nowrap}
+#crateCheck .crateVolume small{flex:none}
+.countAlong{padding:14px 0 19px;border-top:1px solid #3d3b57;border-bottom:1px solid #3d3b57;margin-bottom:14px}
+.countMain{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.countMain span{font:700 15px var(--mono);color:var(--mint)}
+.countMain strong{font-size:21px}
+.countGuide.on strong{color:var(--volt)}
+.countGuide{margin-bottom:8px}
+.countGuide small{margin-top:5px}
+#crateCheck .callToggle{display:flex;align-items:center;gap:7px;font-size:13px;color:#f4f4fa;cursor:pointer}
+.callToggle input{accent-color:var(--volt);width:17px;height:17px}
+.callIntro{background:#172731;border:1px solid #375963;border-radius:6px;padding:12px 16px;margin-top:13px;justify-content:space-between}
+.callIntro b{color:#9ff6ef;font-size:15px}
+#crateCheck .callIntro small{margin-top:4px}
+.callBlind canvas,.callBlind .crateLegend{display:none}
+.calls{display:grid;gap:10px;margin:18px 0}
+.calls b{min-width:138px;font:700 14px/1.2 var(--mono);color:var(--mint)}
+#crateCheck .calls button[aria-pressed=true]{background:#85ebdf;border-color:#85ebdf;color:#111124}
+#crateCheck .callScore,#crateCheck .creditLine{color:var(--mint);font:700 13px/1.3 var(--mono);margin:9px 0;padding:7px 12px;background:#1c2d36;border-radius:5px}
+.callFinish{border-top:1px solid #353451;padding-top:14px}
+@media(max-width:740px){
+ .calls b{flex-basis:100%;margin:4px 0}
+ .calls button{flex:1 0 auto}
+ #crateCheck .callToggle{flex-basis:100%;margin:4px 0}
+ .callIntro{padding:10px}
+}

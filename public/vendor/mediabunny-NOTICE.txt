@@ -1,0 +1,9 @@
+Nightshift uses the browser distribution of Mediabunny 1.66.7 by Vanilagy and contributors.
+The unmodified mediabunny.min.mjs bundle is served as mediabunny.min.js.
+The Mozilla Public License 2.0 accompanies this file in mediabunny-LICENSE.txt.
+The exact source code and package containing this release are available in the src directory at
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz
+Upstream project and build information
+https://github.com/Vanilagy/mediabunny
+Package SHA-512 (base64)
+5/3j+YXAq0/SfF8jkaCNC9GMoukCGe/hPZxlzGYDubp275Tn3SE8OqfvcESXc5eWCEMBISYz8rSDXCUzfjEJiA==

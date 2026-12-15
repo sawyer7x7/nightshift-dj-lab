@@ -1,0 +1,99 @@
+#itinerary{width:min(980px,95vw);max-height:94dvh;padding:clamp(14px,2vw,26px);background:linear-gradient(140deg,#202139,#15111f);--run:#d2edff}
+#itinerary h2{margin:1px 0}
+#itinerary small{font-size:13px;color:var(--fog);line-height:1.4}
+#itinerary p{font-size:14px;line-height:1.43;margin:6px 0 9px;color:#e2deeb}
+#itinerary button{font-size:14px;padding:9px 13px}
+#itinerary button.labClose{font-size:20px;padding:0}
+#itinerary button[aria-pressed=true]{color:var(--run);border-color:var(--run);background:#45475e52}
+#itinerary button:disabled{opacity:.59}
+.runTabs,.runRow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.runRow{justify-content:space-between}
+.runTabs{margin:15px 0 11px}
+.runTabs button{flex:1}
+#itinerary .runIntro{margin:10px 0 15px}
+.runChoices,.routePicker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#itinerary .runChoices button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px 12px;border-bottom:3px solid var(--run)}
+.runChoices strong,.runChoices b{color:var(--run)}
+.runChoices b{font:700 13px var(--mono);margin-top:auto}
+#itinerary .routePlace{padding:0;overflow:hidden;display:grid;align-content:start;background:#ffffff06;border-radius:5px;text-align:left}
+.routePlace canvas{width:100%;aspect-ratio:2.25/1;object-fit:cover}
+.routePlace b{font-size:14px;padding:7px 7px 2px}
+#itinerary .routePlace small{padding:0 7px 7px;font-size:12px}
+#itinerary .routePlace[aria-pressed=true] small{color:var(--volt)}
+.runLock{margin:18px 0 13px;border-left:3px solid var(--volt);padding-left:12px}
+.routeColumns{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:21px;margin-top:18px}
+.routeEditor,.routeBudget,.costChoices,.routeQuote,.routeAccounts,.tapeItem>div,.runConfirm,.routeShow>div{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px}
+.routeEditor>label{display:flex;flex-direction:row;justify-content:space-between;font-weight:700}
+#runName{min-width:0;flex:1;font-size:16px;background:#100f1b;color:var(--ink);border:1px solid #797387;border-radius:4px;padding:9px}
+.routeEditor .routePicker{grid-template-columns:repeat(3,minmax(0,1fr))}
+.routeBudget canvas{width:100%;max-width:365px;margin:auto}
+.runStops{font-size:15px;color:var(--volt);margin-top:6px}
+.routeQuote,.routeAccounts,.runConfirm{border-top:1px solid var(--line);padding-top:12px;font-size:14px;gap:4px}
+.routeQuote strong{color:#99e9fb}
+#itinerary .routeQuote p{margin:0}
+.costChoices{gap:5px}
+#itinerary .costChoices button{padding:7px 10px;text-align:left}
+#itinerary .costChoices small{font-weight:400;font-size:12px}
+#itinerary .routeAccounts b{color:#a5ebf5}
+#itinerary .routeAccounts small{font-size:12px}
+.routeShow{display:flex;gap:10px;padding:8px;align-items:center;background:#ffffff05;border:1px solid #373445;border-radius:5px}
+.routeShow.current{border-color:var(--run)}
+.routeShow.current b,.activeRoute .caption{color:var(--run)}
+.routeShow canvas{width:30%;height:auto;border-radius:4px}
+.routeShow>div{gap:3px;flex:1}
+#itinerary .routeShow p{font-size:13px;margin:0}
+.runShelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tapeItem{border:1px solid var(--line);border-radius:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:13px;gap:12px}
+.tapeItem canvas{width:100%}
+.tapeLocked{filter:grayscale(1);opacity:.37}
+.tapeItem>div{gap:3px;overflow-wrap:anywhere}
+.tapeItem .routeAccounts{grid-column:1/-1}
+#itinerary .tapeItem small{font-size:12px}
+#itinerary .tapeItem button{padding:7px 9px;margin-top:4px}
+#itinerary .caption,.tapeItem strong{overflow-wrap:anywhere}
+#currentRoute,.routeInvite,#receipts .routeInvite{color:#9de4ff;font-size:13px;border-color:#628898;padding:7px 10px}
+#currentRoute{margin:8px 0 0}
+#receipts .routeInvite{justify-self:start}
+#options .routeInvite{width:100%}
+@media(max-width:815px){
+  .routeColumns,.runShelf{grid-template-columns:1fr}
+  .runChoices,.routePicker{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .routeEditor .routePicker{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #itinerary button{padding:8px 9px;font-size:12px}
+  #itinerary .runChoices button{padding:9px}
+  #itinerary .runChoices strong{font-size:14px}
+  #itinerary .runChoices small{font-size:12px}
+  .routeEditor .routePicker{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tapeItem{padding:9px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.26fr)}
+  .tapeItem strong{font-size:14px}
+  .routeShow canvas{width:22%}
+}
+body.showingTape>dialog:not(#encore),body.showingTape>:is(main,header,aside,#alert,#cleanExit){display:none!important}
+body.showingTape>dialog:not(#encore)::backdrop{display:none!important;background:transparent;backdrop-filter:none}
+#encore{padding:0;border:none;background:transparent;color:var(--ink);width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+#encore[open]{display:flex;flex-direction:column;justify-content:space-between}
+#encore::backdrop{background:transparent;backdrop-filter:none}
+.filmHeader,.filmVol,.filmButtons{display:flex;align-items:center;gap:10px}
+.filmHeader,.filmFooter{padding:clamp(14px,2.7vw,36px);background:linear-gradient(#080716cf,transparent)}
+.filmHeader{align-items:flex-start}
+.filmHeader>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.filmHeader strong{font:italic 900 clamp(20px,3.1vw,44px)/1 'Segoe UI',sans-serif;display:block;margin-top:5px}
+.filmVol{font-size:13px;background:#0a0912a6;border-radius:5px;padding:11px}
+.filmVol input{margin:0;accent-color:var(--volt);width:clamp(58px,12vw,136px)}
+.filmButtons{flex-wrap:wrap}
+.filmButtons b{font:bold 16px var(--mono);color:var(--volt);margin-right:auto}
+.filmFooter{background:linear-gradient(transparent,#080716b3 30%,#080716ed)}
+.filmBar{height:5px;margin-bottom:15px;background:#e5e3f733}
+.filmBar div{background:var(--volt);height:100%;width:0}
+.filmFooter small{display:block;font-size:14px;color:#dddbe7;margin-top:11px}
+#filmMake{color:#ffb79f;border-color:currentColor}
+@media(max-width:570px){
+  .filmHeader{flex-wrap:wrap}
+  .filmHeader>div:first-child{min-width:100%}
+  .filmVol{margin-right:auto}
+  .filmButtons{gap:5px}
+  .filmButtons button,.filmButtons button.primary{font-size:12px;padding:8px 9px}
+  .filmFooter small{font-size:12px}
+}

@@ -1,0 +1,92 @@
+/* A local high street, with prices and purchases kept separate from feedback. */
+#shop{width:min(925px,95vw);padding:23px 25px 15px;background:linear-gradient(146deg,#201d33,#111021 63%);color:var(--ink)}
+#shop[open]{display:flex;flex-direction:column;height:min(735px,91dvh);overflow:hidden}
+#shop .caption,#shop #balance{color:var(--inkShop)}
+#shop #balance{background:none;font:800 20px var(--mono);position:static;flex:none;padding:0}
+#shop form .x{float:none;margin:0}
+.shopBalance,#storeTools,.marketRow,.costLine{display:flex;align-items:center;gap:13px}
+#shop .rowTitle{margin-bottom:13px}
+#shopTabs{display:grid;grid-template-columns:repeat(8,1fr);margin:0 0 10px;background:#100f20;gap:3px;border-radius:6px}
+#shopTabs button{display:grid;justify-items:center;gap:5px;padding:10px 3px;background:transparent;border:1px solid transparent;border-radius:5px;font-size:13px}
+#shopTabs svg{width:22px;height:22px}
+#shopTabs button[aria-pressed=true]{background:var(--inkShop);color:#151327}
+#shopTabs button:hover:not([aria-pressed=true]){color:var(--inkShop);border-color:var(--inkShop)}
+#storeTools{min-height:52px;border-bottom:1px solid var(--line);padding-bottom:9px}
+#storeTools p{flex:1;line-height:1.4;font-size:14px;margin:0}
+#storeTools select{flex:0 0 auto;margin:0;padding:9px 12px;font-size:13px;width:auto;max-width:41%}
+#stock{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:13px 6px 15px 0;overflow:auto;align-content:start;scrollbar-color:#51496b transparent;overscroll-behavior:contain}
+.marketRow{min-width:0;background:linear-gradient(120deg,#2e2b42aa,#201d31b3);border:1px solid #ffffff18;padding:13px 14px;border-radius:6px}
+.tileArt{display:grid;place-items:center;width:54px;height:54px;flex-shrink:0;color:var(--inkShop);border-radius:5px;background:radial-gradient(ellipse at 66% 9%,#9c90b42b,transparent 90%),#111020;box-shadow:inset 0 0 0 1px #ffffff0d}
+.tileArt svg{width:32px;height:32px}
+.tileArt.paintSample{position:relative;box-shadow:inset 0 0 0 1px #ffffff44}
+.tileArt.paintSample:before{content:"";position:absolute;inset:0;background:linear-gradient(132deg,#ffffff48,#ffffff0f 58%,#21004516 59%);border-radius:inherit}
+.itemDetails{flex:1;min-width:0;overflow-wrap:anywhere}
+.itemDetails b,.itemDetails small{display:block}
+.itemDetails b{font-size:17px;line-height:1.18;margin-top:3px}
+.itemDetails small,#stock.book small,.checkItems small{font:700 12px/1.42 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--inkShop)}
+#stock small.short,#cartInfo.short{color:#ffc382}
+.itemDetails p{font-size:13px;margin:5px 0 1px;line-height:1.47}
+#stock .marketRow button{padding:9px 12px;min-width:78px;font-size:13px}
+.marketRow .purchase:not(:disabled){background:var(--inkShop);color:#16132a}
+.marketRow .purchase:hover:not(:disabled){opacity:.94;border-color:#fff;color:#121023}
+.recordItem .sleeve{width:79px}
+.recordActions{display:grid;gap:4px;flex-shrink:0}
+#stock.estate,#stock.book{grid-template-columns:1fr}
+#stock.estate .marketRow{gap:19px}
+.estateCard{width:min(22%,156px);height:auto;border-radius:4px;box-shadow:0 7px 13px #08061155}
+#shop #shopHint{margin-top:2px;padding:10px 0 0;position:static;background:none;border-top:1px solid var(--line);line-height:1.5;font-size:13px;color:var(--fog)}
+.costLine{padding:10px 0;border-bottom:1px solid var(--hairline);justify-content:space-between}
+.costLine small,.costLine strong{display:block}
+#stock.book{gap:0}
+#stock.book small,.checkItems small{color:var(--fog)}
+.tx{text-align:right;font:700 15px var(--mono)}
+.tx b.incoming{color:var(--mint)}
+#checkout{width:min(474px,94vw);padding:24px}
+#checkout h2{font-size:26px;margin:11px 0 9px}
+#checkout .caption{font-size:12px}
+#checkout .guestActions button{font-size:15px}
+.checkItems{max-height:38vh;overflow-y:auto}
+.costLine>b,.checkoutTotal{color:var(--volt);font:700 14px var(--mono);flex:none}
+.checkoutTotal{padding:15px 0 7px;flex-wrap:wrap}
+.checkoutTotal span{color:var(--ink)}
+.clearCart{width:100%;margin-top:7px;border-color:transparent;color:var(--fog)}
+#cartInfo{font:700 12px/1.2 var(--mono);color:var(--mint);text-align:center}
+.swatches button.unbought{position:relative}
+.swatches button.unbought:after{content:"+";position:absolute;right:-2px;bottom:-2px;border:1px solid #c6beda78;font:700 11px/10px var(--mono);width:10px;color:#fff;background:#191724;border-radius:7px}
+#tourCard{width:fit-content;padding:12px 21px 16px;border-left:3px solid var(--volt);background:linear-gradient(105deg,#100f21df,#110e22ad)}
+@media(max-width:890px){
+ #shop{padding:16px}
+ #shopTabs button{padding:9px 4px;font-size:12px}
+ #stock{grid-template-columns:1fr}
+ #shop .rowTitle h2{font-size:28px}
+ #storeTools{flex-wrap:wrap;gap:8px}
+ #storeTools p{font-size:13px}
+ .marketRow{padding:11px 13px}
+}
+@media(max-width:600px){
+ #shop[open]{padding:12px;height:95dvh;max-height:95dvh}
+ #shopTabs{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+ #shopTabs svg{display:none}
+ #shopTabs button{font-size:12px}
+ #shop .caption{font-size:11px}
+ #shop .rowTitle{gap:6px;margin-bottom:8px}
+ #shop .rowTitle h2{font-size:22px}
+ .shopBalance{gap:8px}
+ #shop #balance{font-size:14px}
+ #storeTools{min-height:auto}
+ #storeTools p{flex:1 1 100%;font-size:12px}
+ #storeTools select{padding:7px;font-size:12px;max-width:55%}
+ #stock{gap:7px;padding:9px 2px 12px 0}
+ #stock .marketRow,#stock.estate .marketRow{display:flex;gap:8px;padding:9px 7px}
+ #stock .marketRow button{min-width:65px;padding:8px 6px;font-size:12px}
+ .tileArt{width:36px;height:36px}
+ .tileArt svg{width:23px;height:23px}
+ .recordItem .sleeve{width:52px}
+ .itemDetails b{font-size:14px}
+ .itemDetails small{font-size:11px}
+ .itemDetails p,#shop #shopHint{font-size:12px}
+ #cartInfo{font-size:10px}
+ #checkout{padding:16px}
+ .customBottom #applyLook{font-size:13px;padding-inline:2px}
+ .estateCard{width:20%}
+}

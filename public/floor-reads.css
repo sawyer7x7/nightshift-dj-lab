@@ -1,0 +1,162 @@
+/* Headphone practice keeps the featured listener and the musical question
+   on screen at once, with a wide view reserved for the dancer's silhouette. */
+#readLink {color:#e0fc82;border-color:#deed8855}
+.readList{margin-top:18px}
+.readList p{color:var(--fog);line-height:1.5;max-width:72ch}
+.readList small,#readDesk small{font-size:13px;color:#bfbdd3;line-height:1.45}
+.readSplit,.readPair{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.readPair>*{flex:1}
+.readGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.readGrid .readCard{min-width:0;text-align:left;padding:14px 13px;display:flex;flex-direction:column;align-items:stretch;gap:5px;border:1px solid color-mix(in srgb,var(--guest) 44%,#151426);background:radial-gradient(95% 117% at top right,color-mix(in srgb,var(--guest) 17%,transparent),transparent),#19192c}
+.readCard .readSplit{color:var(--guest);margin:0 0 5px;font-size:19px}
+.readCap,#readDesk .readClock{font:bold 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--guest,#8deadd)}
+.readCard strong{font-size:17px;line-height:1.17;font-weight:800}
+.readCard small{font-weight:400}
+.readGrid .readTag{margin-top:auto;padding-top:11px;color:var(--guest);font-weight:700}
+.readingFloor.clean #readDesk{display:none}
+#readDesk{position:fixed;right:clamp(20px,3.45vw,60px);top:94px;width:clamp(304px,28.5vw,440px);max-height:calc(100dvh - 114px);overflow:auto;overscroll-behavior:contain;padding:16px 18px 18px;border:1px solid #beacff4f;border-radius:8px;background:linear-gradient(140deg,#201d37f7,#100d22fa 78%);box-shadow:0 8px 38px #07031f55;scrollbar-width:thin;scrollbar-color:#818398 #1e1c2e;z-index:2}
+#readDesk .readCap{color:#91f2e3}
+#readDesk h2{font-weight:900;letter-spacing:-.038em;font-size:clamp(22px,1.91vw,32px);line-height:1.1;margin:7px 0 5px}
+#readDesk button{padding:8px 11px;font-size:13px}
+#readDesk button.primary{font-size:14px;padding-block:11px}
+#readDesk .readX{background:transparent;color:#dbd4e7;padding:0 9px;line-height:27px;font-size:21px}
+#readDesk p{color:#e3e2ef;line-height:1.42;font-size:14px;margin:11px 0}
+#readDesk .readTask{font-size:clamp(15px,1.1vw,18px);font-weight:600;line-height:1.38}
+#readDesk .readHint{margin:11px 0;border:1px solid #d9e3ff29;background:#7067ad14;border-radius:5px;padding:9px 11px}
+.readHint summary{font-weight:700;font-size:13px;color:#c4b8ff;cursor:pointer}
+.readHint summary:hover{color:var(--volt)}
+#readDesk .readHint p{font-size:14px;margin-block:8px 2px}
+#readDesk .readHint small{font-size:12px}
+#readDesk .readClock{margin:16px 0 7px;color:#dafa6a}
+.readClock output{font-size:12px;color:var(--ink)}
+.readBars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:13px}
+.readBars span{display:block;text-align:center;border-radius:3px;background:#f1edff14;color:#cdc6f4;font:bold 12px/2.1 var(--mono)}
+.readBars span.past{background:#325450;color:#a5eae9}
+.readBars span.current{background:#dcfd76;color:#12181a}
+.readBank{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}
+#readDesk .readBank button{display:flex;justify-content:center;align-items:center;gap:8px;border-color:#9f8ef994;background:#8980d81a;padding:9px 4px}
+.readBank b{font-size:19px;line-height:1.3}
+#readDesk .readBank button[aria-pressed=true]{color:#fff;border-color:#9bebda;background:#2a625b}
+#readDesk .readBank button small{font-weight:600;color:inherit}
+#readPlay{width:100%;margin:8px 0}
+#readDesk>small{display:block}
+#readDesk>.readSplit:last-child,#readDesk>.readPair:last-child,.readHint .readPair{margin-top:12px}
+#readDesk>.readSplit:last-child button{font-size:12px;border:0;padding:6px 8px;background:#ffffff0b}
+.readAside{border-left:2px solid #9de9e1;padding:4px 0 4px 12px;margin-block:12px}
+#readDesk .readAside p{margin-block:5px 0;font-size:13px}
+#readDesk .readCount{display:block;font-size:21px;margin-top:18px}
+.readMap{table-layout:fixed;font:700 12px/1.6 var(--mono);width:100%;margin:9px 0 4px}
+.readMap th{font-weight:400;color:#cfcce1}
+.readMap th:first-child{text-align:left;width:52px}
+.readMap td{text-align:center;border-radius:2px;color:#938fae;background:#282639;line-height:1.8}
+.readMap .hasA{background:#4e3659;color:#ffb69e}
+.readMap .hasB{background:#284b55;color:#a1fff0}
+.readMap .hasB.hasA{background:#48466e;color:white}
+@media(max-width:960px),(max-height:620px){
+  #readDesk{right:16px;top:auto;bottom:16px;padding:12px 14px;max-height:calc(100dvh - 106px)}
+  #readDesk .readHint{padding:7px 10px}
+  #readDesk .readClock{margin-top:10px}
+  .readBars{margin-bottom:9px}
+  .readBars span{line-height:1.65}
+}
+@media(max-width:840px){
+  .readGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .readGrid .readCard{padding:11px 12px;gap:3px}
+  .readGrid .readTag{padding-top:7px}
+  .readCard strong{font-size:16px}
+  .readList .readSplit>small{text-align:right}
+  .readList .readSplit>button{flex:none}
+}
+@media(max-width:700px){
+  .earStart:has(#readLink) button{flex:auto;padding-inline:9px}
+  .earStart:has(#readLink)>div{flex-basis:100%}
+  .readingFloor #fan{top:99px;width:137px;left:9px}
+  .readingFloor #fan #fav,.readingFloor #fan #fanFrame{display:none}
+  #readDesk{width:calc(100% - 20px);right:10px;padding:11px 13px 12px;bottom:10px;max-height:54dvh}
+  #readDesk h2{font-size:20px;margin-block:1px 3px}
+  #readDesk button{font-size:12px;padding:6px 8px}
+  #readDesk button.primary{padding:9px}
+  #readDesk .readTask,#readDesk p{font-size:14px;margin-block:6px}
+  #readDesk small{font-size:12px}
+  #readDesk .readHint{margin:6px 0}
+  #readDesk>.readSplit:last-child{margin-top:6px}
+  #readDesk .readBank button{padding-block:5px}
+  #readDesk .readClock{margin-top:7px}
+  #readPlay{margin-block:7px}
+}
+@media(max-width:480px){
+  .readList .readCard{padding:10px 8px}
+  .readList .readCard strong{font-size:15px}
+  .readCard .readCap,.readList small{font-size:11px}
+  .readGrid{gap:7px}
+}
+@media(max-height:650px){
+  .readingFloor #fan .fanBands,.readingFloor #fan #fav{display:none}
+}
+@media(max-height:480px){
+  .readingFloor #fan{display:none}
+  #readDesk{max-height:calc(100dvh - 81px);bottom:8px;right:8px;max-width:46vw}
+}
+#readDesk #readPause{margin-left:auto;padding:5px 9px;color:#d3e3ff;background:#fff1}
+#readDesk>.readEnd{justify-content:flex-end}
+.readingFloor #setup{display:none}
+@media(max-width:400px){
+  .readingFloor #full{display:none}
+  .readingFloor header .right{justify-content:space-between;width:100%;gap:4px}
+  .readingFloor #fan{top:89px}
+  .readingFloor .camGroup #camera{min-width:80px;padding-inline:7px}
+  #readDesk>small:last-of-type{font-size:11px;line-height:1.35}
+  #readDesk>.readEnd{margin-top:3px!important}
+  #readDesk .readBank button{padding-block:4px}
+  #readDesk .readTask{font-size:13.5px}
+}
+@media(max-height:640px) and (min-width:701px){
+  #readDesk{width:min(38vw,386px)}
+  #readDesk .readClock{margin-top:9px}
+  #readDesk h2{font-size:19px;margin-block:4px 3px}
+  #readDesk .readTask{font-size:14px;margin-block:7px}
+  #readDesk button{padding:6px 8px}
+  #readDesk .readHint{margin-block:6px}
+  #readDesk .readBank button{padding-block:5px}
+  #readDesk>small{font-size:12px}
+  #readDesk>.readEnd{margin-top:4px!important}
+}
+@media(max-height:480px) and (orientation:landscape){
+  .readingFloor #brand{display:none}
+  .readingFloor header{padding:7px 12px 0}
+  .readingFloor header .right{margin:0 auto;justify-content:space-between}
+  #readDesk{width:43vw;max-height:calc(100dvh - 64px);padding:8px 11px 10px}
+  #readDesk:has(#readPlay){display:flex;flex-direction:column}
+  #readDesk[hidden]:has(#readPlay){display:none}
+  #readDesk:has(#readPlay)>h2,#readDesk:has(#readPlay)>small:first-of-type{display:none}
+  #readDesk:has(#readPlay) .readHint{order:3}
+  #readDesk .readClock{margin:0 0 4px;font-size:11px}
+  #readDesk .readClock output{font-size:11px}
+  #readDesk .readTask{font-size:13px;line-height:1.35;margin-block:5px 7px}
+  #readDesk button{padding-block:4px}
+  #readDesk .readBank button{padding-block:1px}
+  .readBars,.readBank{margin-bottom:6px}
+  #readPlay.primary{margin-block:5px;padding-block:6px}
+  #readDesk .readCap{font-size:11px}
+  #readDesk>.readEnd{order:4}
+}
+@media(max-width:420px){
+  #academy:has(.readList){padding:14px}
+  #academy:has(.readList) .readList{margin-top:9px}
+  #academy:has(.readList) .readList p{font-size:13px;line-height:1.35}
+  #academy:has(.readList) .readCard{padding:8px 9px}
+  #academy:has(.readList) .readGrid{margin-block:10px}
+  #academy:has(.readList) .readCard .readTag{padding-top:3px}
+  .readCard .readSplit{margin:0}
+}
+.readCompare{border-radius:5px;background:#26223c;border:1px solid #c0b4ff48;padding:10px 12px}
+#readDesk .readNow{display:block;font:bold 12px/1.25 var(--mono);letter-spacing:.04em;color:#dacfff;text-transform:uppercase;margin-bottom:7px}
+#readDesk .readCompare select{min-width:0;padding:7px 6px;font-size:13px}
+#readDesk .readCompare button{color:#acf1f4;flex-shrink:0}
+@media(max-height:640px){
+ .readCompare{padding:8px}
+ #readDesk .readCompare select{padding:5px}
+ #readDesk .readCompare button{padding:5px}
+}
+#readDesk .readCompare .readExplain{font-size:13px;line-height:1.42;margin-block:9px 0}
+#readDesk #readWindow{margin-top:7px;width:100%}

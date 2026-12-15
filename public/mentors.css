@@ -1,0 +1,47 @@
+.classLink{color:var(--mint);font-size:13px;border-color:#65fae755;padding:9px 13px}
+#phone .classLink{margin:10px 0;width:100%}
+#mentors{background:linear-gradient(145deg,#211b32,#0e0f1c 66%);width:min(895px,95vw);max-width:96vw;max-height:92dvh;padding:22px}
+#mentors h2{font-size:clamp(27px,4vw,44px)}
+#mentors .labHeader{margin-bottom:14px}
+#mentors small{font-size:12px;line-height:1.44;color:#c7c6d8}
+#mentors .tapeLabel{font:700 12px/1.4 var(--mono);letter-spacing:.045em;text-transform:uppercase;color:var(--stamp,var(--volt))}
+.mentorGrid{display:grid;grid-template-columns:224px 1fr;align-items:start;gap:19px}
+.mentorList{display:grid;gap:6px}
+.mentorPick{display:flex;width:100%;align-items:center;text-align:left;gap:11px;padding:5px 9px;background:#ffffff03;border-color:#bda8e32e}
+.mentorPick b,.mentorPick small{display:block}
+.mentorPick canvas{width:39px;height:39px}
+.mentorPick>span{margin-left:auto;color:var(--stamp);font:700 13px var(--mono)}
+.mentorPick[aria-pressed=true]{border-color:var(--stamp);background:#ffffff0c}
+.mentorPick[aria-pressed=true] b{color:var(--stamp)}
+.mentorDesk{display:grid;gap:11px;min-width:0}
+.mentorSleeve{padding:15px;display:flex;align-items:center;gap:18px;background:linear-gradient(146deg,color-mix(in srgb,var(--stamp) 19%,transparent),transparent 76%),#131126;border:1px solid color-mix(in srgb,var(--stamp) 40%,transparent);border-radius:8px}
+.mentorSleeve canvas{width:24%;height:auto;filter:drop-shadow(2px 6px 6px #0e0d16b0)}
+#mentors .mentorSleeve h3{font:1000 italic clamp(22px,2.25vw,32px)/1 'Segoe UI',sans-serif;letter-spacing:-.04em;color:#fff6ec;margin:4px 0 9px}
+#mentors p{font-size:14px;line-height:1.46;color:#e7e4ef}
+.mentorStep,.mentorRoute,.doLesson,.mentorSources{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mentorStep,.matNote,.mentorQuiz{border:1px solid #bba5fa38;padding:11px 14px;border-radius:6px;background:#0706194f}
+.mentorStep button,.mentorQuiz button,.doLesson button,#mentors .primary,.nextMentor{font-size:13px;padding:9px 11px}
+.mentorStep button{min-width:131px}
+.practicePaths,.mentorQuiz,.matNote{display:grid;justify-content:stretch;gap:8px}
+.mentorRoute{justify-content:flex-start;gap:13px}
+.mentorSources,.doLesson{justify-content:flex-start;flex-wrap:wrap}
+.mentorQuiz button{text-align:left}
+#mentors .quizReply{color:#ffcc79}
+.quizReply:empty{display:none}
+#mentors .matDone{color:var(--volt)}
+@media (max-width:759px){
+  #mentors{padding:14px}
+  .mentorGrid{grid-template-columns:1fr;gap:12px}
+  .mentorList{display:flex;min-width:0;overflow-x:auto;padding-bottom:6px}
+  .mentorPick{flex-shrink:0;width:139px;gap:6px;font-size:13px}
+  .mentorPick canvas{width:22px;height:22px}
+  #mentors .mentorPick small{font-size:10px}
+  .mentorPick>span{font-size:11px}
+  #mentors .tapeLabel{font-size:11px}
+  .mentorStep button{min-width:107px;padding:7px 8px;font-size:12px}
+  .mentorSleeve{gap:12px;padding:10px}
+  .mentorRoute{align-items:start;gap:10px}
+  .mentorRoute button{flex-shrink:0}
+  .mentorStep{padding:9px}
+  .mentorDesk{gap:7px}
+}
