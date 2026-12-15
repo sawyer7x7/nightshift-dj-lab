@@ -74,7 +74,37 @@ export function jacket(cut){
   return c
 }
 
-// These are small vector diagrams of the two playable layouts.
+// A thumbnail of the waveform layout, in deck order.
+export function mixDiagram(){
+  const c=surface(720,230,'cbDiagram'),g=c.getContext('2d')
+  g.scale(2,2)
+  const box=(x,y,w,h,ink,r=1)=>{
+    g.fillStyle=ink;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()
+  }
+  box(5,8,350,103,'#080912',6)
+  box(5,4,350,103,'#515966',6)
+  box(6,5,348,101,'#181c27',5)
+  for(let i=0;i<2;i++){
+    const y=10+i*36,ink=i?'#ff87bf':'#50e3fc'
+    box(12,y,336,33,'#070b16',3)
+    box(17,y+5,23,23,ink,2)
+    arc(g,28,y+16,9,i?'#47255e':'#154461')
+    arc(g,28,y+16,5,ink)
+    for(let k=0;k<134;k++){
+      const m=(k+14*i)%17
+      const v=2+Math.abs(sin(k*2.62+i*3.5)*cos(k*.195))*(18+10*Math.cos(k*.44))+18*Math.exp(-m*.6)
+      const h=Math.min(v,28)
+      box(48+k*1.76,y+16-h/2,1.46,h,ink,.32)
+    }
+    for(let k=0;k<16;k++)box(291+k*3.35+(k>>2),y+10,2.3,12,k<4+i*6?ink:'#353745')
+    box(175,y,1.5,33,'#fff')
+    for(let k=0;k<5;k++)box(13+204*i+k*25.8,84,23,16,k?'#384151':ink,2)
+  }
+  box(150,91,60,4,'#06080e');box(165,85,9,15,'#b6bed5')
+  return c
+}
+
+// Small vector diagrams of the two hardware layouts.
 export function diagram(club){
   const c=surface(720,230,'cbDiagram'),ctx=c.getContext('2d')
   ctx.scale(2,2)

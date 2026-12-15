@@ -1,5 +1,6 @@
+import {clubBeat} from './beat-count.js'
 import {el,group} from './ui.js'
-import {tracks,fmtTime,landmark,lanes,cueLabels} from './club-crate.js'
+import {tracks,fmtTime,lanes,cueLabels} from './club-crate.js'
 import {loopSizes,jumpSizes,fxNames} from './club-deck.js'
 import {audible} from './club-notes.js'
 import {jacket} from './club-art.js'
@@ -37,7 +38,7 @@ function title(ctx,side,id){
   })
   return row
 }
-function pads(ctx,id){
+export function pads(ctx,id){
   const strip=group('dbModes'),bank=group('dbBank')
   const deck=()=>ctx.bus.state.decks[id]
   const run=(n,e)=>{
@@ -84,7 +85,7 @@ function transport(ctx,id){
   })
   return group('dbTransport',cue,go)
 }
-function parts(ctx,id){
+export function parts(ctx,id){
   const box=group('dbParts',el('small','STEMS'))
   const buttons=lanes.map((name,j)=>{
     const button=named(pad(name,'Toggle '+name+' · Shift-click to solo',e=>ctx.bus.send(e.shiftKey?'solo':'stem',id,j),'dbStem'),'stem'+j,id)
@@ -103,7 +104,7 @@ function parts(ctx,id){
   })
   return box
 }
-function speed(ctx,id){
+export function speed(ctx,id,across=false){
   const read=()=>ctx.bus.state.decks[id]
   const sync=named(pad('Sync','Beat sync · Shift-click to realign',e=>ctx.bus.send(e.shiftKey?'align':'sync',id),'dbSync'),'sync',id)
   const lock=named(pad('Key','Key lock · preserve pitch when changing tempo',()=>ctx.bus.send('keys',id)),'keys',id)
@@ -112,7 +113,7 @@ function speed(ctx,id){
   const range=pad('±8','Cycle tempo range',()=>{ctx.ranges[id]=({8:16,16:50,50:8})[ctx.ranges[id]]})
   const bpm=()=>tracks[read().cut]?.bpm||120
   const tempo=v=>bpm()*(1+(v-.5)*ctx.ranges[id]/50)
-  const fader=slider(ctx,{id,key:'tempo',kind:'vertical',name:'Tempo',step:.003125,
+  const fader=slider(ctx,{id,key:'tempo',kind:across?'across':'vertical',name:'Tempo',step:.003125,
     value:()=>read().cut<0?.5:.5+(read().tempo/bpm()-1)*50/ctx.ranges[id],
     send:v=>ctx.bus.send('tempo',id,tempo(v)),format:v=>tempo(v).toFixed(2)+' BPM'})
   const text=el('small')
@@ -126,31 +127,15 @@ function speed(ctx,id){
   })
   return group('dbSpeed',group('dbToggles',sync,lock),group('dbPitch',range,fader,text),group('dbNudge',minus,plus))
 }
-function numbers(ctx,id){
-  const beat=el('strong'),label=el('small'),until=el('span'),bpm=el('b')
-  const pips=Array.from({length:4},()=>el('i'))
-  const box=group('dbDigits',label,bpm,beat,group('dbBeats',...pips),until)
-  ctx.paint.push(()=>{
-    const d=ctx.bus.state.decks[id],s=tracks[d.cut]
-    const at=!!s&&landmark(s,d.beat)
-    const pulse=Math.floor(d.beat)%4
-    setText(bpm,s?d.tempo.toFixed(2):'—')
-    setText(beat,s?'Bar '+(1+Math.floor(d.beat/4))+' · '+(pulse+1):'Deck '+(id+1))
-    setText(label,s?at.label+'  /  BPM':'NO TRACK')
-    setText(until,!s?'Load a record':d.loop?d.loop+' beats looped':at.next+' in '+Math.ceil(at.left/4)+' bars')
-    pips.forEach((p,i)=>p.classList.toggle('lit',!!s&&i===pulse))
-  })
-  return box
-}
 export function face(ctx,side){
-  const id=ctx.slots[side],wide=ctx.bus.options.view==='mix',club=ctx.bus.options.rig==='club'&&!wide
+  const id=ctx.slots[side],club=ctx.bus.options.rig==='club'
   const unit=group('dbUnit',title(ctx,side,id))
   unit.style.setProperty('--lamp',lamps[id])
   unit.dataset.unit=id
-  const wheels=wide?numbers(ctx,id):turntable(ctx,id)
+  const wheels=turntable(ctx,id)
   const bar=group('dbCenter',parts(ctx,id),wheels,speed(ctx,id))
   const bank=pads(ctx,id),controls=transport(ctx,id)
-  if(!wide)unit.append(waves(ctx,id))
+  unit.append(waves(ctx,id),clubBeat(ctx,id))
   if(club){
     const column=group('dbCdxTransport',controls)
     const belt=group('dbCdxBelt',bar.firstChild)

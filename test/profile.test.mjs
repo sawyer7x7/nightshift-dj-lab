@@ -24,7 +24,8 @@ test('wardrobe presets keep body and face, room presets keep the cat',()=>{
 test('local save transfers a career, retains a recovery point and leaves the current career alone on failure',()=>{
   const a=newCareer(),b=newCareer()
   b.name='Astra';b.look.artist.hair=4;respond(b,b.messages[0].id,0);snapshot(b,1)
-  equipment(b,'crate',true)
+  b.credits=180
+  assert.ok(equipment(b,'crate',true))
   settle(b,{id:0,kind:'arcade',played:true,score:88,eligible:true,metrics:[88,81,100,90],freestyle:true})
   const current=JSON.stringify(a)
   const db=new Map([[storeKey,current]])

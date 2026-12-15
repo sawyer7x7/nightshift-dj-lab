@@ -51,10 +51,10 @@ const server=http.createServer(async (req,res)=>{
     clients.add(res);res.on('close',()=>clients.delete(res));return
   }
   const file=req.url==='/'?'index.html':req.url.slice(1)
-  if(!/^(?:vendor\/)?[a-zA-Z0-9_.-]+\.(?:js|html|css|txt)$/.test(file))return fail(404)
+  if(file!=='shop-previews.webp'&&!/^(?:vendor\/)?[a-zA-Z0-9_.-]+\.(?:js|html|css|txt)$/.test(file))return fail(404)
   try{
     const data=await readFile(new URL('public/'+file,import.meta.url))
-    res.writeHead(200,{'Content-Type':mime[file.split('.').pop()]+'; charset=utf-8'});res.end(data)
+    res.writeHead(200,{'Content-Type':file==='shop-previews.webp'?'image/webp':mime[file.split('.').pop()]+'; charset=utf-8'});res.end(data)
   }catch{fail(404)}
 })
 let started,failed,poll

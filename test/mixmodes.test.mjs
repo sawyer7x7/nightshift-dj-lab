@@ -50,7 +50,7 @@ test('one optional supporter, no fee, no penalty for passing a challenge and no 
   assert.equal(saved.support,'ara');assert.equal(saved.credits,start)
   settle(saved,{...gig,eligible:false});assert.equal(saved.support,'ara')
   const settled=settle(saved,gig)
-  assert.equal(settled.cash,85);assert.equal(saved.support,'');assert.equal(gear(saved,true).prism,undefined)
+  assert.equal(settled.cash,65);assert.equal(saved.support,'');assert.equal(gear(saved,true).prism,undefined)
   assert.equal(saved.rep,gig.score)
 })
 test('battles, co-bills and support are independent of the promoter score',()=>{
@@ -65,7 +65,7 @@ test('battles, co-bills and support are independent of the promoter score',()=>{
   s.plan=5;settle(s,{...gig,score:56});assert.equal(s.duels.losses,1)
   s.plan=4;assert.equal(guests(s).includes('ren'),false)
   const c=settle(s,gig)
-  assert.equal(c.cash,64);assert.ok(c.perks.some(n=>n.includes('Co-bill')))
+  assert.equal(c.cash,49);assert.ok(c.perks.some(n=>n.includes('Co-bill')))
   assert.equal(s.rep,value+1+56+88)
 })
 test('regulars respond with the same taste that the camera shows, and can introduce themselves after the gig',()=>{

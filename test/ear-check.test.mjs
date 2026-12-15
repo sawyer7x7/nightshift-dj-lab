@@ -48,7 +48,7 @@ test('A new mix leads the next round. The following rounds include forgotten ski
   assert.equal(s.listening.length,16)
   assert.equal(seen.size,8)
   assert(planCheck(s).every(x=>x.level===2))
-  assert.equal(s.credits,180)
+  assert.equal(s.credits,40)
 })
 test('Checks only persist complete, distinct skill summaries',()=>{
   const valid={take:7,checks:syllabus.slice(0,4).map(x=>({id:x.id,level:0,correct:true,phrase:'not saved'}))}

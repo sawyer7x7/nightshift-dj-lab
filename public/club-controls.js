@@ -63,7 +63,7 @@ export function slider(ctx,{id,key,name,kind='knob',reset=.5,value,send,step=.01
     changed=performance.now()
     if(send)send(n)
     else ctx.bus.send(key,id??0,n)
-    ctx.info(label+'   /   '+read(n),1.2)
+    if(!hiddenTempo&&key!=='x')ctx.info(label+'   ·   '+read(n),.85)
   }
   const move=e=>{
     if(holding!==e.pointerId)return

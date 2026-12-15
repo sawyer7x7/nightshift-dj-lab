@@ -1,4 +1,5 @@
-import {fields,hex} from './look.js'
+import {previewCard} from './stock-art.js'
+import {fields,hex,palettes} from './look.js'
 import {gear,price,products,equipment} from './career.js'
 import {getProperty,properties,move,product,unlocked,recordOwned,addRecord,revenue} from './market.js'
 import {catalog} from './lineups.js'
@@ -9,6 +10,12 @@ import {icon,$,el,button,group} from './ui.js'
 import {estateCard} from './estates.js'
 
 import {stores} from './store-list.js'
+const perks={
+  mini:'Starter decks',link:'Echo · +6 CR / gig',pro:'Cue preview · +12 CR / gig',gold:'Voice chops · +18 CR / gig',
+  monitor:'Three-band meter',crate:'Three records',pads:'Sampler & keys',rack:'Studio meters',
+  stream:'+50% recap fans',merch:'+12–32 CR / gig',passes:'+9–23 CR / gig',press:'+22 CR / gig',broadcast:'+16 CR / gig',
+  mirror:'Disco reflections',marbles:'Moving planets',prism:'Animated lights',halo:'Bass-reactive rings',confetti:'Confetti bursts'
+}
 const equipmentFilters={equipment:['Deck','Studio'],stage:['Stage'],home:['Home'],business:['Business','Social'],records:['Records']}
 const groups={artist:['outfit','fabric','pants','hat','accessory','art','liner','lip','piercing','ears','phones','shoeType','wrist','logo','shirt','trim','trouser','shoe'],
   stage:['palette','mural','frame','beams','booth','font','mark','floor'],
@@ -57,18 +64,43 @@ export function shopping({s,save,goHome,edit}){
     return b
   }
   function matches(owned,cost){return limit==='all'||(limit==='owned'?owned:!owned&&cost<=s.credits)}
+  function card(art,name,label,button,cost,description,key){
+    const info=group('itemDetails',el('b',name),el('small',label))
+    const row=group('marketRow productCard',art,info,button)
+    row.dataset.sku=key
+    row.title=description
+    button.setAttribute('aria-label',name+' · '+button.textContent)
+    if(cost>s.credits){
+      const meter=el('span','','saveLine')
+      meter.setAttribute('role','meter')
+      meter.setAttribute('aria-label','Credits saved toward '+name)
+      meter.setAttribute('aria-valuemin','0')
+      meter.setAttribute('aria-valuemax',cost)
+      meter.setAttribute('aria-valuenow',s.credits)
+      meter.style.setProperty('--saved',s.credits/cost*100+'%')
+      const shortfall=(cost-s.credits)+' CR short'
+      row.title=shortfall+' · '+description
+      meter.title=shortfall
+      row.append(meter)
+      row.classList.add('saving')
+    }
+    items.append(row)
+    return row
+  }
   function merch(item){
     const {id,name,type}=item,cost=price(s,item),owned=s.owned.includes(id),on=s.active.includes(id)
     if(!matches(owned,cost))return
-    const pic=group('tileArt',icon(type==='Deck'?'deck':({monitor:'monitor',stream:'phone',mirror:'mirror',prism:'stage',halo:'stage',marbles:'mirror',crate:'vinyl',pads:'deck',rack:'monitor',passes:'history',merch:'artist',press:'vinyl',broadcast:'feed'})[id]||'stage'))
+    const saves=item.price-cost
+    const tip=!owned&&saves>0?(type==='Deck'?'Upgrade':'Bundle')+' discount · '+saves+' CR. ':''
     const b=owned?button(on?(type==='Deck'?'Equipped':'Store'):'Equip',()=>{
       if(equipment(s,id))saved(name+(s.active.includes(id)?' equipped.':' stored.'))
-    }):action(cost+' CR',cost,()=>accept(name,cost,type,()=>cost===price(s,item)&&equipment(s,id,true),'Equips now. Store and equip again here for free.'))
+    }):action(cost+' CR',cost,()=>accept(name,cost,type,()=>cost===price(s,item)&&equipment(s,id,true),tip+item.what))
     b.disabled||=type==='Deck'&&on
-    const tag=type+(on?' / Equipped':owned?' / Owned':item.price>cost?' / Deal':'')
-    const info=group('itemDetails',el('small',tag),el('b',name),el('p',item.what))
-    if(cost>s.credits&&!owned)info.append(el('small',(cost-s.credits)+' more CR needed','short'))
-    items.append(group('marketRow gearItem',pic,info,b))
+    const pic=previewCard(id)
+    if(tip)pic.append(el('span','−'+saves+' CR','storeDeal'))
+    const row=card(pic,name,perks[id],b,owned?0:cost,tip+item.what,id)
+    row.classList.add('gearItem')
+    row.classList.toggle('inUse',on)
   }
   function records(){
     for(const [i,v] of catalog.entries()){
@@ -99,21 +131,14 @@ export function shopping({s,save,goHome,edit}){
     for(const [i] of names.entries()){
       const v=product(part,slot,i),owned=unlocked(s,v),on=s.look[part][slot]===i
       if(!matches(owned,v.cost))continue
-      const art=group('tileArt',icon(stores[part][2]))
-      if(colors){
-        art.classList.add('paintSample')
-        art.style.background=hex(colors[i][1])
-        art.replaceChildren()
-      }
-      const category=fields[part][slot][0]
-      const info=group('itemDetails',el('small',category+'  /  '+(on?'Wearing':owned?'Owned':v.cost+' CR')),el('b',v.name))
-      if(on)info.firstChild.textContent=category+'  /  In use'
-      if(v.swatch&&!owned)info.append(el('p','Unlock this color for your room and clothes.'))
-      if(v.cost>s.credits&&!owned)info.append(el('small',(v.cost-s.credits)+' more CR needed','short'))
-      const b=button(on?'In use':owned?'Use':'Try on',()=>changeLook(part,slot,i))
-      if(!owned&&part!=='artist')b.textContent='Preview'
+      const art=colors?el('div','','productShot paintSample'):previewCard(v.sku)
+      if(colors)art.style.background=slot==='palette'?'linear-gradient(120deg,'+palettes[i][1].map(hex).join(',')+')':hex(colors[i][1])
+      const label=on?'Equipped':owned?'Owned':v.cost+' CR'
+      const b=button(on?'In use':owned?'Use':part==='artist'?'Try on':'Preview',()=>changeLook(part,slot,i))
       b.disabled=on
-      items.append(group('marketRow fashionItem',art,info,b))
+      const description=v.swatch?'This swatch works on clothes and in every home.':fields[part][slot][0]+' · '+v.name
+      const row=card(art,v.name,label,b,owned?0:v.cost,description,v.sku)
+      row.classList.add('fashionItem');row.classList.toggle('inUse',on)
     }
   }
   function residences(){
@@ -144,10 +169,10 @@ export function shopping({s,save,goHome,edit}){
       b.append(icon(glyph),el('span',short));b.setAttribute('aria-pressed',store===id)
       return b
     }))
-    const blurb=({equipment:'Gear changes your setup and perks. Promoter grades stay independent.',artist:'Try everything in 3D. Confirm the price in Customize.',home:'Furnish '+getProperty(s).name+'. Decor stays with each home.',
-      estate:'Keep every property. Switch homes at no charge.',records:'Preview 16 beats. Collect sleeves for your room.',
-      business:'Current extras  /  +'+revenue(kit,s.fans,s.unlocked).cash+' CR per gig at your highest venue. Maximum 95 CR.',
-      stage:'Build a signature light show. Preview it in any venue.',book:'Your last 64 payments and purchases.'})[store]
+    const blurb=({equipment:'Gear never changes your score',artist:'Try on before buying',home:getProperty(s).name,
+      estate:'Move between owned homes for free',records:'16-beat previews',
+      business:'Current extras  +'+revenue(kit,s.fans,s.unlocked).cash+' CR / gig',
+      stage:'Preview on stage',book:'Recent transactions'})[store]
     const heading=el('p',blurb);tools.replaceChildren(heading)
     if(groups[store]){
       const picker=el('select');picker.setAttribute('aria-label','Category');picker.id='storeSection'
@@ -166,7 +191,10 @@ export function shopping({s,save,goHome,edit}){
     }
     items.replaceChildren();items.className=store
     if(store==='estate')residences()
-    if(!filter||filter==='gear')for(const p of products)if(equipmentFilters[store]?.includes(p.type))merch(p)
+    if(!filter||filter==='gear'){
+      const types=equipmentFilters[store]||[]
+      for(const type of types)for(const p of products)if(p.type===type)merch(p)
+    }
     if(store==='records')records()
     if(groups[store]&&filter!=='gear')fashion(store,filter)
     if(store==='book'){
@@ -178,7 +206,7 @@ export function shopping({s,save,goHome,edit}){
     }
     if(!items.childElementCount)items.append(el('p','Nothing in this filter yet. Try All items.'))
     items.scrollTop=0
-    hint(store==='book'?'Credits are earned in the game.':store==='records'?'The Rare grooves bundle credits past single purchases.':'Career gigs pay credits. Free play is for practice.')
+    hint(store==='business'?'Business income caps at 95 CR per gig.':store==='records'?'Singles count toward the Rare grooves bundle.':'')
   }
   function open(id=store,reset=true){
     store=id

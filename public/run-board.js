@@ -1,3 +1,4 @@
+import {beatStrip,setBeat} from './beat-count.js'
 import {traceCard} from './run-chart.js'
 import {$,el,button,group} from './ui.js'
 import {action,saveAs} from './set-tools.js'
@@ -68,13 +69,15 @@ export function runBoard(){
       const hook=playButton('Hook'+i,'Hook',go('hook',i),'Toggle the isolated hook on '+names[i]+' · '+(i?'X':'Z'))
       const line=el('canvas');line.width=714;line.height=74
       line.setAttribute('aria-hidden','true')
-      const badge=group('runTitle',chip,title,role)
+      const count=beatStrip(i+1)
+      const badge=group('runTitle',chip,title,count.node,role)
       const node=group('runCard',badge,line,group('runStrip',level),group('runDetails',bpm,time),group('runTone',low,hook))
       node.style.setProperty('--deck',colors[i])
       let old=null
       function paint(row){
         const s=row&&run.steps[row.j]
         node.classList.toggle('runEmpty',!row)
+        count.paint(s?setBeat(row.pos,s.cue,s.bpm):null,!!row?.playing&&!row.pending&&!bus.state?.hold)
         if(!s){
           if(old!==null){waveform(line);text(title,'Deck clear');text(role,'');text(time,'—');text(bpm,'—');level.style.width='0%';old=null}
           low.disabled=hook.disabled=true;return

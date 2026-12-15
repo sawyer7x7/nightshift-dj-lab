@@ -38,6 +38,7 @@ coverage/
 *.jpg
 *.jpeg
 *.webp
+!/public/shop-previews.webp
 !/docs/sublevel.png
 !/docs/east-line.png
 !/docs/booth.png

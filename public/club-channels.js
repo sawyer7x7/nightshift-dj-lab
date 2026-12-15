@@ -1,3 +1,4 @@
+import {beat16} from './beat-count.js'
 import {group,el} from './ui.js'
 import {pad,press,lamps,slider,named,setText} from './club-controls.js'
 import {audible} from './club-notes.js'
@@ -38,11 +39,14 @@ function strip(ctx,id){
   const knobs=['trim','high','mid','low','filter'].map(key=>slider(ctx,{key,id,name:key.toUpperCase()}))
   const phone=named(pad('CUE','Deck '+(id+1)+' · Headphone cue before the fader',()=>ctx.bus.send('phone',id),'dbPhone'),'phone',id)
   const fader=slider(ctx,{id,key:'vol',name:'Channel volume',kind:'vertical',reset:1})
-  const channel=group('dbChannel',group('dbAssignment',slot,side),...knobs,phone,group('dbVca',meter(ctx,id),fader))
+  const indicator=el('span','','auxBeat');indicator.hidden=true
+  const channel=group('dbChannel',group('dbAssignment',slot,side,indicator),...knobs,phone,group('dbVca',meter(ctx,id),fader))
   channel.style.setProperty('--lamp',lamps[id])
   channel.classList.toggle('dbDim',!ctx.slots.includes(id))
   ctx.paint.push(()=>{
     const d=read()
+    indicator.hidden=d.cut<0||ctx.slots.includes(id)||ctx.bus.byEar
+    if(!indicator.hidden)setText(indicator,String(beat16(d.beat)))
     setText(side,['A','B','THRU'][d.side])
     press(phone,d.phone)
     press(slot,ctx.slots.includes(id))

@@ -33,6 +33,10 @@
 <link rel="stylesheet" href="city.css">
 <link rel="stylesheet" href="club-lobby.css">
 <link rel="stylesheet" href="club-board.css">
+<link rel="stylesheet" href="beat-count.css">
+<link rel="stylesheet" href="club-focus.css">
+<link rel="stylesheet" href="lobby.css">
+<link rel="stylesheet" href="results.css">
 </head>
 <body class="home">
 <canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
@@ -94,9 +98,13 @@
 <section id="base">
   <div class="atHome">
     <div class="bio">
-      <div class="studioLaunch"><div class="caption" id="night"></div><button id="decksLink" title="Mix with a mouse and keyboard"><span data-icon="level"></span> Desktop decks ↗</button><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button><button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span> City ↗</button></div>
+      <div class="caption" id="night"></div>
       <h1 id="alias"></h1>
       <div class="wallet" id="wallet"></div>
+      <div class="studioLaunch">
+        <button id="decksLink" title="Mix with a mouse and keyboard"><span data-icon="deck"></span> Desktop decks</button>
+        <button id="gigsLink" title="All venues and inputs"><span data-icon="play"></span> Free play</button>
+      </div>
     </div>
     <div class="nextBox">
       <div class="caption" id="task"></div><p id="hint"></p>
@@ -104,15 +112,14 @@
     </div>
   </div>
   <div id="dock" aria-label="Home menu">
-    <button id="artistLink"><span data-icon="artist"></span>Artist</button>
-    <button id="stageLink"><span data-icon="stage"></span>Stage &amp; vibe</button>
-    <button id="homeStyle"><span data-icon="sofa"></span>Decorate</button>
+    <button id="artistLink" title="Artist, stage and home"><span data-icon="artist"></span>Customize</button>
     <button id="shopLink"><span data-icon="shop"></span>Shop</button>
+    <button id="recordsLink"><span data-icon="vinyl"></span>Records <span id="recordBadge"></span></button>
+    <button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span>City</button>
     <button id="phoneLink"><span data-icon="phone"></span>Phone <em id="unread"></em></button>
     <button id="datesLink"><span data-icon="date"></span>Calendar</button>
-    <button id="guestLink"><span data-icon="deck"></span>Back-to-back</button>
+    <button id="guestLink" title="Play a back-to-back set"><span data-icon="deck"></span>B2B</button>
     <button id="learnLink"><span data-icon="learn"></span>Cue Lab</button>
-    <button id="gigsLink"><span data-icon="vinyl"></span>Free play</button>
   </div>
 </section>
 <section id="tourCard" hidden>
@@ -137,7 +144,7 @@
     </div>
     <div class="options">
       <div class="pick"><button id="free" class="active">Free play</button><button id="career">Career</button></div>
-      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks · 30 tracks</option><option value="arcade">Playable decks</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
+      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks</option><option value="arcade">Arcade pads</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
       <label id="styleRow">Style<select id="mode"><option value="open">Open format</option><option value="blend">Long blends</option></select></label>
       <label id="patternRow" hidden>Game<select id="pattern"></select></label>
       <label id="recordRow" hidden>Record<select id="record"></select></label>
@@ -149,7 +156,7 @@
     </div>
   </div>
   <div class="foot"><nav id="venues" aria-label="Select venue"></nav><button class="primary" id="go">Play soundcheck ↗</button></div>
-  <div class="sub"><span id="goal"></span><button id="storySetup" hidden>Connect deck data ↗</button><button id="storyLobby" hidden>Guestbook ↗</button><span id="cue">1–9 Camera &nbsp; 0 Auto &nbsp; L Lights &nbsp; P Photo &nbsp; H Hide</span></div>
+  <div class="sub"><span id="goal"></span><button id="storySetup" hidden>Connect deck data ↗</button><button id="storyLobby" hidden>Guestbook ↗</button><button type="button" id="cue" title="1–9 Camera · 0 Auto · L Lights · P Photo · H Hide">? &nbsp; Shortcuts</button></div>
 </section>
 <section id="show" hidden>
   <div class="caption" id="clock"></div><h2 id="reaction"></h2>
@@ -238,7 +245,7 @@
 <dialog id="presets"><form method="dialog"><button class="x" aria-label="Close presets">×</button></form><div class="caption">Artist / stage / room</div><h2>My looks</h2><p>Store all three together. Load a look to preview, then save your changes in Customize.</p><div id="slots"></div></dialog>
 <dialog id="checkout" aria-label="Purchase confirmation"></dialog>
 <dialog id="shop" aria-label="Shopping district">
-  <div class="rowTitle"><div><div class="caption">Shopping district</div><h2 id="storeName">Shop</h2></div>
+  <div class="rowTitle"><h2 id="storeName">Shop</h2>
     <div class="shopBalance"><b id="balance"></b><form method="dialog"><button class="x" aria-label="Close shop">×</button></form></div></div>
   <div id="shopTabs" aria-label="Stores"></div>
   <div id="storeTools"></div>
@@ -325,9 +332,17 @@
 <input type="file" id="file" accept="audio/*" hidden>
 <dialog id="report">
   <div id="by" class="caption"></div><div class="scoreline"><h2 id="verdict"></h2><strong id="points"></strong></div>
-  <p id="outcome"></p><div id="receipts"></div><div id="stats"></div><div id="coachSummary"></div><div id="boothOffer"></div><div id="setReview" hidden></div><div id="study"></div><div id="review"></div><ol id="notes"></ol>
-  <p id="tracks"></p><div id="reportPractice"></div>
-  <div class="right"><button id="visitBack" hidden>Home</button><button id="reportHome">Home</button><button id="reportPhone" hidden>Post recap</button><button id="save">Save report</button><button id="next" class="primary" hidden>Next gig ↗</button><button class="primary" id="back">Back to gigs</button></div>
+  <p id="outcome"></p><div id="receipts"></div><div id="stats"></div>
+  <div id="takeActions"></div>
+  <div id="reportTabs" role="group" aria-label="Report sections"></div>
+  <div id="recapSummary">
+    <div id="focusNote"></div><div id="quickGraph"></div>
+    <div class="recapLinks"><div id="boothOffer"></div><div id="reportPractice"></div></div>
+  </div>
+  <div id="recapTimeline" hidden><div id="review"></div></div>
+  <div id="recapMix" hidden><div id="study"></div><div id="setReview" hidden></div></div>
+  <div id="recapNotes" hidden><ol id="notes"></ol><p id="tracks"></p><div id="coachSummary"></div></div>
+  <div class="right"><button id="visitBack" hidden>Home</button><button id="reportHome">Home</button><button id="reportPhone" hidden>Recap</button><button id="save">Save report</button><button id="next" class="primary" hidden>Next gig ↗</button><button class="primary" id="back">Back to gigs</button></div>
 </dialog>
 <dialog id="recordsDesk" aria-label="Make and release a record"></dialog>
 <dialog id="musicFilm" aria-label="Direct a music video">

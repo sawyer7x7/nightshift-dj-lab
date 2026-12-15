@@ -1,0 +1,41 @@
+.beatStrip{--bc:var(--lamp,var(--deck,#80e5ff));display:inline-flex;align-items:center;justify-content:flex-start;gap:10px;flex:none;color:var(--bc);font-variant-numeric:tabular-nums;line-height:1;user-select:none}
+.beatDigit{width:1.35em;flex:none;text-align:center;font:900 28px/1 var(--mono);letter-spacing:-.06em;color:var(--bc)}
+.beatLamps,.beatQuad{display:flex;align-items:center;gap:5px}
+.beatQuad{gap:2px}
+.beatQuad i{display:block;flex:none;width:5px;height:12px;background:#373949;border-radius:1.5px}
+.beatQuad i.lit{background:color-mix(in srgb,var(--bc) 62%,#1d2638)}
+.beatQuad i.hit{background:var(--bc);height:18px;box-shadow:0 0 9px color-mix(in srgb,var(--bc) 75%,transparent)}
+.beatStrip.down .beatDigit{color:#fbfdff;text-shadow:0 0 12px var(--bc)}
+.beatHold{opacity:.73}
+.dbEar .beatStrip{visibility:hidden}
+.dbUnit>.beatStrip{height:24px;width:100%;justify-content:center;gap:8px}
+.dbUnit>.beatStrip .beatDigit{font-size:23px}
+.dbUnit>.beatStrip .beatQuad i{width:clamp(5px,.69vw,12px);height:7px}
+.dbUnit>.beatStrip .beatQuad i.hit{height:12px}
+.dbCompact>.beatStrip .beatDigit,.runTitle .beatDigit{font-size:19px}
+.dbCompact>.beatStrip,.runTitle .beatStrip{gap:5px}
+.dbCompact .beatQuad i,.runTitle .beatQuad i{width:3px;height:8px}
+.dbCompact .beatQuad i.hit,.runTitle .beatQuad i.hit{height:11px}
+.dbCompact .beatLamps,.runTitle .beatLamps{gap:4px}
+.dbCompact .beatQuad,.runTitle .beatQuad{gap:1px}
+.dbAssignment .auxBeat{font:bold 12px/1 var(--mono);color:var(--lamp);width:1.3em;text-align:center}
+@media(max-width:1140px){
+  .dbCompact .beatLamps,.runTitle .beatLamps{display:none}
+  .dbAssignment .auxBeat{display:none}
+}
+@media(max-height:760px){
+  .dbUnit>.beatStrip{height:19px}
+  .dbUnit>.beatStrip .beatDigit{font-size:20px}
+}
+#show #onAir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,217px),1fr));gap:5px;margin:7px 0;min-width:0}
+#show .liveCount{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 8px;background:#0b0f1cd1;color:var(--deck);border:1px solid #d1daf22b;border-radius:7px;min-width:0}
+#show .liveCount b{font:bold 15px/1 var(--mono)}
+#show .liveCount small{font:600 11px/1 var(--mono);color:#ccd0df;white-space:nowrap}
+#show .liveCount .beatDigit{font-size:22px}
+#show .liveCount .beatStrip{gap:4px}
+#show .liveCount .beatLamps{gap:4px}
+#show .liveCount .beatQuad{gap:1px}
+.deckLook.playing #show #signal{text-wrap:balance}
+#show .liveCount .beatQuad i{width:4px;height:9px}
+#show .liveCount .beatQuad i.hit{height:13px}
+#show .liveCount:disabled{opacity:.75}

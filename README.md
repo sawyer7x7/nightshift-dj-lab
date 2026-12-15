@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.15 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.16 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -18,9 +18,13 @@ For the **Windows app**, run `npm ci` and `npm run windows` on Windows x64. Laun
 
 ## Your first night
 
-Choose **Desktop decks** in the bedroom. Pick **Four** for a four-channel controller with performance pads or **Link** for two club players and a separate mixer. Select **First handoff** under **Optional drill**, check **Record master WAV** if you want a replay, and enter the booth. Follow the highlighted controls. Press **M** for larger waveforms, **R** to change rigs, and **N** to mark something you want to hear again. On headphones, use **L** to split cue and master between your ears. **O** hides or reveals the live BPM and waveforms.
+Choose **Desktop decks → Mix** in the bedroom. Select **First handoff** under **Practice**, check **Record WAV** for a replay and enter the booth. Follow the highlighted controls. Each deck counts 1–16 in four groups of four. Two passes give you eight bars of 4/4.
 
-Open an album cover to swap records. Use the library to preview a hook, sort by musical key or tempo, and export an individual WAV. To render all 30 for your DJ software, run `npm run club`. The playlist, cue sheets and WAVs appear under `Desktop crate`. Try `npm run club -- C03 C04` to make only the opening pair with a separate playlist.
+- **M** switches between Mix and the last detailed setup. **R** changes between Controller and Club players. **H** hides the booth.
+- **L** splits cue and master in headphones. **O** covers BPM, counts and waveforms to practice by ear. **N** marks a moment.
+- **End set** opens a summary. Select the graph to explore the timeline, **Mix** for handoffs and **Notes** for all feedback. Save the WAV before closing the report.
+
+Click the cover of a paused deck to swap records. In the library, click a cover to preview the hook, sort by musical key or tempo, and export an individual WAV. To render all 30 for your DJ software, run `npm run club`. The playlist, cue sheets and WAVs appear under `Desktop crate`. Try `npm run club -- C03 C04` to make only the opening pair with a separate playlist.
 
 **Quick tour** · Open **Free play → 32s soundcheck** to watch the crowd. To try the guided set builder, open **Free play → Set builder → Try a short set → Play here**.
 
@@ -28,7 +32,7 @@ Open an album cover to swap records. Use the library to preview a hook, sort by 
 
 ## Explore Night Line
 
-From home, select **City ↗**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
+From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
 
 Meet Zig on East Line and compare two short takes. Earn a part from each of eight neighbors and arrange them in **City tape**. Choose a column to hear the mix from that point. **Mix WAV** exports your 64-second arrangement. **Loop pack** includes the collected parts and a cue sheet.
 
@@ -39,7 +43,7 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 
 | I want to… | Start here |
 | --- | --- |
-| Mix without a controller | **Desktop decks → First handoff**. Press **A** to start the left record. Use **How to mix** for the full key guide. |
+| Mix without a controller | **Desktop decks → First handoff**. Press **A** to start the left record. Use **?** in the booth for the full key guide. |
 | Practice beatmatching | **Desktop decks → Match by ear**. Try **L** on headphones and **O** to cover the beat grids. Check your timing before you mix out. |
 | See the crowd in under a minute | **Free play → 32s soundcheck**. Choose a venue and press Play. Try 7 then V to watch someone dance. |
 | Learn on headphones | **Cue Lab → Warm-up**. After four short listens, work on the suggested skill. |
@@ -56,15 +60,15 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 | Run visuals on another screen | **Camera ⌄ → Open output**. Move that window to the second display. Double-click for fullscreen. |
 | See keys or find a feature | Click the **Nightshift** name or press **?**. The field guide has a practice path and VirtualDJ checklist. |
 
-## First night
+## Life in the bedroom
 
-1. Choose an artist name. DJ SOY is the default for new careers. Drag your character to rotate. Use Face view for hair, eyes, liner, lip color, skin detail, art and jewelry. **See eyes** hides eyewear in the preview while leaving it equipped. Try fabric prints in the wardrobe. The **First light** collection uses only starter items. Try a look and check the cost before committing. Appearance, motion preferences and purchases have no input into the audio grade.
+1. Open **Customize** to choose an artist name. DJ SOY is the default for new careers. Drag your character to rotate. Use Face view for hair, eyes, liner, lip color, skin detail, art and jewelry. **See eyes** hides eyewear in the preview while leaving it equipped. Try fabric prints in the wardrobe. The **First light** collection uses only starter items. Try a look and check the cost before committing. Appearance, motion preferences and purchases have no input into the audio grade.
 2. **Crowd → Lead the room** opens during soundcheck, freestyle, timing games, recordings and live sets. The next dance beat starts an eight-count call. Very fast sets use half-time. Look at your character on camera 6, then the room on 2. Some guests keep doing their own thing. Watch for phones, pair dances and rests. Voluntary stage calls have a separate count in the report. They do not add points or change the dance simulation. **Auto** starts off each night. Enabling it lets your character cue an occasional gesture on a detected musical change. Optional crowd sound adds two return claps and cheers in generated gigs only. No controls go to VirtualDJ. See [an eight-count exercise](Practice.md#lead-the-room).
 
-**Artist → Try moves…** lets you see how an outfit moves without buying anything. Rotate the model, set a dance, then try the four calls. **My groove** uses your selected booth style. The dance preview resets on close. **Moon patrol**, **Peach club** and **Courtside** include matching artist, stage and room styles. Each tab applies separately. Preview freely and check the itemized price before saving. New hats, shoes, eyewear, tops and bottoms are in Side A. Hair, build and signature moves are free.
+**Customize → Artist → Try moves…** lets you see how an outfit moves without buying anything. Rotate the model, set a dance, then try the four calls. **My groove** uses your selected booth style. The dance preview resets on close. **Moon patrol**, **Peach club** and **Courtside** include matching artist, stage and room styles. Each tab applies separately. Preview freely and check the itemized price before saving. New hats, shoes, eyewear, tops and bottoms are in Side A. Hair, build and signature moves are free.
 
-In **Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **Decorate**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers get one or two basics per paid category and 180 credits. You can change physical traits for free.
-3. **Play bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn 50 CR once. **Skip to gigs** leaves the lesson available.
+In **Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with 40 CR and one or two basics per paid category. Earlier saves keep their balance and purchases. You can change physical traits for free.
+3. **Bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn 50 CR once. **Career** leaves the lesson available.
 4. **Phone → Texts → Zig → Invite over** starts a conversation or a practice routine. One visit each night can gain hearts. Try three correct cues for two hearts. Mentor workshops offer a longer path and collectible slipmats.
 5. **Play career** opens a booking. Take the standard fee, choose a challenge, or plan the gig with a helper. **Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
 6. Afterward, read the promoter's notes and look at **Read the room**. A regular may remember a record or favorite move on another night. Open **Post recap** for a fan highlight, thank-you or gear feature. Attach a picture from the gig. Pulse and texts are fictional and stay in the game.
@@ -86,9 +90,10 @@ A completed, eligible gig earns its score in REP. Meet the current venue's reboo
 
 ### Life between sets
 
-- **Shop** includes Signal Lab for gear, Second Spin for records, Side A for fashion, Prism Works for stage pieces, Soft Goods for decor, Night Keys for homes and On Tour for business. The Wallet ledger shows the transactions. Clothing, hair accessories, jewelry, room colors and LED shows can be previewed before purchase. You can win every venue with the starter rig.
+- **Shop** includes Signal Lab for gear, Second Spin for records, Side A for fashion, Prism Works for stage pieces, Soft Goods for decor, Night Keys for homes and On Tour for business. **Ledger** shows the transactions. The bar under a locked item shows your progress toward its price. Clothing, hair accessories, jewelry, room colors and LED shows can be previewed before purchase. You can win every venue with the starter rig.
+- **Deck upgrades** give a single discount of 40% of the list price of the most expensive cheaper deck you own, rounded to the nearest credit. For example, Link 4 costs 295 CR. Once you own it, Vision 4 costs 592 CR. You keep both. Changing gear never buys a higher grade.
 - **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft (620 CR), Sunset bungalow (1,150), Pine lodge (1,800) or Orbital studio (2,950). Display signed records, a poster, a picture from a set or your tour cassettes.
-- **Money and support.** Business perks pay at most 95 CR per eligible booking. Full audio bookings add 40, 110 or 220 CR for 10, 30 or 60 minutes. Some upgrades unlock another instrument, an extra display or a way to earn fans. Friends can help once per booking after two hearts. The person playing the guest set has a separate role.
+- **Money and support.** Business perks pay at most 95 CR per eligible booking. Full audio bookings add 75, 210 or 420 CR for 10, 30 or 60 minutes. With a successful opening gig at Velvet Room and no other bonuses, that works out to 140, 275 or 485 CR. A short arcade rebooking pays 65 CR. Some upgrades unlock another instrument, an extra display or a way to earn fans. Friends can help once per booking after two hearts. The person playing the guest set has a separate role.
 - **Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs 60 CR up front and returns 30 per rebooking. Merch truck costs 150 and returns 70. Both add fans. Win each challenge for its cassette.
 - **Tour films.** Open a winning tour, play its three-scene film, or export the soundtrack as a WAV. **Make video** runs the reel in real time for a 720p WebM. Keep the tab visible while rendering. The reel uses an original track and recreated scenes. Your live mix, private backdrop and camera feed stay out of the film.
 

@@ -16,7 +16,7 @@ function record(){
 }
 test('A first demo is free, immutable on the shelf and portable in a career save',()=>{
   const [s,r]=record()
-  assert.equal(s.credits,230)
+  assert.equal(s.credits,90)
   assert.equal(loadedSong(s),r);assert.equal(framedRecord(s),r)
   s.label.draft.title='New name'
   assert.match(cutDemo(s).error,/already/)

@@ -1,16 +1,19 @@
+import {clubBeat} from './beat-count.js'
 import {$,group,el,button} from './ui.js'
-import {tracks,match,landmark} from './club-crate.js'
+import {tracks} from './club-crate.js'
 import {audible,onAir} from './club-notes.js'
 import {openCrate,modal} from './club-library.js'
 import {saveBooth} from './club-setup.js'
 import {face} from './club-face.js'
 import {channels,crossfader,swapBass,splitCue} from './club-channels.js'
 import {pad,press,named,lamps,setText} from './club-controls.js'
-import {waves} from './club-wave.js'
+import {focus,tools,drillTray} from './club-focus.js'
 
 function guide(){
   const box=modal('clubKeys','Booth guide')
   const pairs=[
+    ['Art / number','Click a paused track’s cover to load another. Click the deck number to switch layers.'],
+    ['1 to 16','Each counter follows its deck. The lamps mark four groups of four beats.'],
     ['A / D','Play or pause the left / right deck.'],
     ['Q / E','Return to cue. Shift-click CUE on a deck to set its start.'],
     ['S / F','Sync left / right to a partner. Shift-click Sync to realign.'],
@@ -20,77 +23,88 @@ function guide(){
     ['Z / X','Cut or restore the left / right low EQ. W exchanges the two basslines.'],
     ['[  /  ]','Nudge left back / ahead. Hold Shift for the right player.'],
     ['Shift + Q–I','Fire hot cues 1–8 on the left using Q W E R T Y U I. Use Shift + A S D F G H J K on the right.'],
-    ['B / N','Set phrase one / mark the current time for replay.'],
-    ['M / R','Toggle Large mix or change the hardware layout.'],
+    ['B / N','Set the coach’s phrase start / mark a moment for replay.'],
+    ['M / R','Switch between Mix and full gear / change the rig.'],
     ['Space','Pause the full session, including the clock.'],
     ['1–9 / 0','Choose a camera / automatic. C opens the coach. H hides the booth.']
   ]
   const list=el('dl','','dbShortcuts')
   for(const [key,tip]of pairs)list.append(el('dt',key),el('dd',tip))
-  box.append(el('div','NIGHTSHIFT   /   BOOTH MANUAL','caption'),el('h2','First blend'),
-    el('p','1. Start deck 1. Leave the crossfader at A. Sync deck 2 and press Play on it. Use its mixer CUE button to listen. Switch CUE off once you hear a single kick.'),
-    el('p','2. Cut the incoming lows with X. Bring the crossfader halfway over. Listen through eight bars. On the next one, press W to trade basslines.'),
-    el('p','3. Finish the fade to B. Leave deck 2 playing alone for two seconds, then pause deck 1 and load a new track. Keep going or end for promoter notes.'),list,
-    el('p','Drag a knob vertically or scroll it. Double-click to reset. Spin a jog wheel to scrub, drag the main waveform to move or click the thin waveform to seek. Shift-click a stem to solo it.'),
-    el('p','Shift-click a hot cue to save its position in this browser. Alt-click restores the original. Choose Loop, Jump or FX for other pads. Tap a lit loop or effect again to release it.'),
-    el('p','Choose 3 or 4 for extra layers. Raise their channel faders from zero. A / B / THRU assigns each channel to the crossfader or bypasses it. Key locks pitch while changing speed. Grid snaps seeks and cue stamps to the beat.'),
-    el('p','With headphones, press L for split cue and center MAIN / CUE for equal levels. With all CUE buttons off, you hear the stereo master. The crowd and the saved WAV only hear the master. The clock starts when the first record reaches the master.'),
-    button('Back to the booth',()=>box.close(),'primary'))
-  box.showModal()
-}
-function hint(ctx){
-  const {state,status}=ctx.bus
-  const [a,b]=ctx.slots.map(i=>state.decks[i])
-  const air=onAir(state)
-  if(state.hold)return 'Session paused   /   Press Space to resume music and scoring.'
-  if(status.some(Boolean))return status.map((s,i)=>s?'Deck '+(i+1)+' · '+s.song.title+'  '+Math.round(s.value*100)+'%':null).filter(Boolean).join('   /   ')
-  if(!+$('volume').value)return 'Sound muted   /   Raise the top volume slider to hear the mix.'
-  if(state.split&&state.decks.some(d=>d.phone))return 'Split cue   /   Left ear receives CUE, right ear receives the master. Center MAIN / CUE for equal levels.'
-  if(state.decks.some(d=>d.phone))return 'Cue monitoring   /   '+Math.round(state.monitor*100)+'% cue in your speakers. The crowd and WAV hear only the master.'
-  if(state.attenuated)return 'Master limiter   /   Lower the channel trim a little.'
-  if(ctx.bus.byEar)return 'By ear   /   Use CUE, tempo and nudges to line up the kicks. Press O to reveal the grid.'
-  if(!state.started)return 'Press A to play the left track. Press F to sync the right deck, then D to start it.'
-  if(!air.length)return 'Check faders and stems. The clock is running. Space pauses the whole booth.'
-  if(air.length===1){
-    const other=air[0]===a?b:a
-    const s=tracks[air[0].cut]
-    const at=landmark(s,air[0].beat)
-    if(at.i===7&&!air[0].loop)return 'Mix out now   /   Loop the last rhythm if you need more time.'
-    if(other.playing&&!audible(other))return 'The next deck is rolling. Cue it, trim its bass, then move the crossfader toward the center.'
-    return s.title+'   /   '+at.label+'   ·   '+at.next+' in '+Math.ceil(at.left/4)+' bars   /   '+(other.cut<0?'Load your next record.':'Sync deck '+(other.id+1)+' or match by ear.')
+  const tips=el('div','','blendSteps')
+  for(const [keys,label,line] of [
+    ['A','Start','Leave the fader on A. Play the left track.'],
+    ['F D I','Cue','Sync and start the right deck. Listen in cue. Press I again when the kicks match.'],
+    ['X /','Blend','Cut the right bass and center the fader. Count to 16 twice for eight bars.'],
+    ['W','Swap','Trade the lows on the next one. Fade to B and let it lead for two seconds.']]){
+    const caps=group('blendKeys',...keys.split(' ').map(key=>el('kbd',key)))
+    tips.append(group('blendStep',caps,group('',el('b',label),el('span',line))))
   }
-  const d1=air[0],d2=air[1],fit=match(tracks[d1.cut],tracks[d2.cut],d1.tempo)
-  const phase=d1.beat*fit.factor-d2.beat,offset=Math.round((phase-Math.round(phase))*100)
-  const label=Math.abs(d2.tempo-fit.bpm)>2?'Tempo change':Math.abs(offset)<=5?'Beats aligned':'Grid offset '+Math.abs(offset)+'% of a beat'
-  return label+'   /   '+(a.low>.34&&b.low>.34?'Both lows are up. Z or X cuts one side.':'W trades basslines. Fade to one lead to finish the change.')
+  const keys=el('details'),more=el('details')
+  keys.append(el('summary','Keyboard & deck controls'),list)
+  more.append(el('summary','Pads, layers & headphones'),
+    el('p','Drag or scroll a knob. Double-click to reset. Drag the large wave to scrub or tap the thin one to seek. Grid snaps to beats. Key locks pitch.'),
+    el('p','Shift-click a stem to solo. Shift-click a hot cue to save it and Alt-click to restore it. Tap a lit loop or effect to release.'),
+    el('p','Raise the level on decks 3 and 4 from zero in EQ. A or B routes a channel to the crossfader. THRU bypasses it.'),
+    el('p','L splits cue and master. Center the cue mix. Switch off all cue buttons for stereo. Only the master goes to the crowd and WAV.'))
+  const close=button('Back to booth',()=>box.close(),'primary')
+  box.append(el('h2','First blend'),tips,keys,more,close)
+  box.showModal()
+  close.focus({preventScroll:true})
+}
+function warning(ctx,now){
+  const {state,status}=ctx.bus
+  if(state.hold)return 'Paused · Space to resume'
+  if(!+$('volume').value)return 'Muted · Raise Sound to hear the mix'
+  if(state.attenuated)return 'Limiter · Reduce the trim'
+  if(!state.started||status.some(Boolean)||onAir(state).length){ctx.quietAt=null;return ''}
+  ctx.quietAt??=now
+  return now-ctx.quietAt>2?'No master · Check faders and stems':''
 }
 function toolbar(ctx){
   const {bus}=ctx,opt=bus.options
   const change=(key,value)=>{opt[key]=value;if(key==='rig')opt.view='rig';ctx.folded=false;saveBooth(opt);ctx.build()}
   const four=named(pad('Controller','All-in-one controller · R',()=>change('rig','four')),'four')
-  const club=named(pad('Club players','Club players with separate mixer · R',()=>change('rig','club')),'club')
-  const mix=named(pad(opt.view==='mix'?'Gear view':'Large mix','Toggle detailed / enlarged mix · M',()=>change('view',opt.view==='mix'?'rig':'mix'),'dbView'),'view')
-  press(four,opt.rig==='four');press(club,opt.rig==='club');press(mix,opt.view==='mix')
+  const club=named(pad('Players','Club players with separate mixer · R',()=>change('rig','club')),'club')
+  const mix=named(pad('Mix','Large mix view · M',()=>change('view','mix'),'dbView'),'view')
+  press(four,opt.view==='rig'&&opt.rig==='four');press(club,opt.view==='rig'&&opt.rig==='club');press(mix,opt.view==='mix')
   const grid=named(pad('Grid','Snap seeks and cue stamps to beats',()=>bus.send('quantize')),'grid')
   const zoom=pad(ctx.span+' beats','Cycle waveform zoom',()=>{ctx.span=({8:16,16:32,32:8})[ctx.span];zoom.textContent=ctx.span+' beats'})
   const ear=named(pad('By ear','Hide tempo and waveforms · O',ctx.toggleEar),'ear')
   ctx.paint.push(()=>press(ear,bus.byEar))
   const count=el('strong','','dbCount')
-  const how=named(pad('How to mix','Open first blend walkthrough and key guide',guide,'dbHow'),'help')
+  const how=named(pad('?','Open first blend walkthrough and key guide',guide,'dbHow'),'help')
   const hold=named(pad('Pause','Pause the session · Space',()=>bus.send('hold')),'hold')
-  const fold=named(pad(ctx.folded?'Open':'Fold','Collapse to transport only',()=>{ctx.folded=!ctx.folded;ctx.build()}),'fold')
+  const fold=named(pad(ctx.folded?'▴':'▾',ctx.folded?'Open mixer':'Fold mixer',()=>{ctx.folded=!ctx.folded;ctx.build()}),'fold')
   ctx.paint.push(()=>{
     press(grid,bus.state.quantize)
-    press(hold,bus.state.hold);setText(hold,bus.state.hold?'Resume':'Pause')
+    press(hold,bus.state.hold);setText(hold,bus.state.hold?'▶':'Ⅱ')
     const n=bus.changes.done
-    setText(count,(bus.run.tape?'● REC    ':'')+n+(bus.required?' / '+bus.required:'')+' handoff'+(n===1&&!bus.required?'':'s'))
+    if(count.dataset.handoffs===String(n))return
+    setText(count,(bus.run.tape?'● REC   ':'')+(n||bus.required?'⇄ '+n+(bus.required?' / '+bus.required:''):''))
+    count.title=n+' handoff'+(n===1?'':'s')+(bus.required?' of '+bus.required:'')
+    count.dataset.handoffs=n
+    count.setAttribute('aria-label',(bus.run.tape?'Recording · ':'')+count.title)
   })
-  return group('dbToolbar',group('dbTypes',four,club),mix,group('dbZoom',grid,zoom,ear),count,how,hold,fold)
+  const select=opt.view==='mix'&&!ctx.folded?tools(ctx):group('dbSelect')
+  const more=group('dbExtra',grid,zoom,ear)
+  count.setAttribute('role','status')
+  const options=named(pad('···','Grid, waveform zoom and ear training',()=>{
+    more.hidden=!more.hidden;options.setAttribute('aria-expanded',String(!more.hidden))
+  }),'options')
+  more.hidden=true;options.setAttribute('aria-expanded','false')
+  const toolbar=group('dbToolbar',group('dbTypes',mix,four,club),select,count,group('dbUtility',options,how,hold,fold),more)
+  const close=()=>{more.hidden=true;options.setAttribute('aria-expanded','false')}
+  toolbar.onfocusout=e=>{if(e.relatedTarget!==options&&!more.contains(e.relatedTarget))close()}
+  toolbar.onkeydown=e=>{
+    if(e.key==='Escape'&&!more.hidden){e.stopPropagation();e.preventDefault();close();options.focus()}
+  }
+  ear.addEventListener('click',close)
+  return toolbar
 }
 function compact(ctx,id){
   const name=el('strong')
   const go=pad('▶','Play deck '+(id+1),()=>ctx.bus.send('play',id))
-  const node=group('dbCompact',go,name)
+  const node=group('dbCompact',go,name,clubBeat(ctx,id))
   node.style.setProperty('--lamp',lamps[id])
   ctx.paint.push(()=>{
     const d=ctx.bus.state.decks[id]
@@ -109,7 +123,7 @@ export function clubBoard(){
   }
   function info(message,seconds=3){
     ctx.message=message;ctx.until=performance.now()+seconds*1000
-    setText(notice,message)
+    if(notice){notice.parentElement.hidden=false;setText(notice,message)}
   }
   function toggleEar(){
     ctx.bus.byEar=!ctx.bus.byEar
@@ -131,23 +145,14 @@ export function clubBoard(){
     root.classList.toggle('dbEar',!!ctx.bus.byEar)
     root.replaceChildren(toolbar(ctx))
     if(ctx.folded)root.append(group('dbTiny',compact(ctx,ctx.slots[0]),crossfader(ctx),compact(ctx,ctx.slots[1])))
-    else{
-      if(wide){
-        const big=group('dbWide')
-        for(const id of ctx.slots){
-          const line=group('dbBigRow',el('strong',String(id+1)),waves(ctx,id,true))
-          line.style.setProperty('--lamp',lamps[id]);big.append(line)
-        }
-        root.append(big)
-      }
-      root.append(group('dbGear',face(ctx,0),channels(ctx),face(ctx,1)))
-    }
+    else if(wide)root.append(...focus(ctx))
+    else root.append(group('dbGear',face(ctx,0),channels(ctx),face(ctx,1)))
     notice=el('span','','dbTips')
-    root.append(group('dbLine',notice,el('span','A   /   D    PLAY     ·     M    VIEW','dbHint')))
+    root.append(group('dbLine',notice))
     size();last=-1;paint(performance.now()/1000)
   }
   function start(bus){
-    ctx={bus,slots:[0,1],banks:[0,0,0,0],ranges:[8,8,8,8],span:16,paint:[],build,crate,info,toggleEar,until:0,folded:false}
+    ctx={bus,slots:[0,1],banks:[0,0,0,0],ranges:[8,8,8,8],span:16,paint:[],build,crate,info,toggleEar,until:0,folded:false,drawer:''}
     $('markAnchor').textContent='N · Mark'
     $('markAnchor').title='N · Save a timestamp for your review'
     bus.notify=info
@@ -164,14 +169,23 @@ export function clubBoard(){
     const target=drill&&lesson.goal?lesson.goal.name:''
     if(target!==ctx.tip){
       ctx.tip=target
+      if(target&&ctx.bus.options.view==='mix'&&!ctx.folded){
+        const tab=lesson.goal.keys.map(k=>drillTray(k.split(':')[0])).find(Boolean)
+        if(tab)ctx.panel(tab)
+      }
       for(const el of root.querySelectorAll('.dbLit'))el.classList.remove('dbLit')
       if(target)for(const key of lesson.goal.keys){
         const [cmd,id]=key.split(':')
-        root.querySelector('[data-cmd="'+cmd+'"]'+(id?'[data-deck="'+id+'"]':''))?.classList.add('dbLit')
+        const q='[data-cmd="'+cmd+'"]'+(id?'[data-deck="'+id+'"]':'')
+        for(const v of root.querySelectorAll(q))v.classList.add('dbLit')
       }
     }
     notice.classList.toggle('drill',!!drill)
-    setText(notice,performance.now()<ctx.until?ctx.message:drill?lesson.label():hint(ctx))
+    const flash=performance.now()<ctx.until
+    const alert=warning(ctx,now)
+    const text=state.hold?alert:flash?ctx.message:drill?lesson.label():alert
+    notice.parentElement.hidden=!text
+    if(text)setText(notice,text)
   }
   function key(e){
     if(!ctx)return false

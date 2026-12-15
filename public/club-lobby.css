@@ -45,13 +45,14 @@ dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
 .cbDialog .cbRecord{cursor:pointer;gap:7px;font-size:14px;color:white;margin:0}
 .cbRecord input{accent-color:var(--volt);margin:0;width:17px;height:17px;cursor:pointer}
 .cbActions .primary{white-space:nowrap;padding:12px 19px}
-.cbDialog .cbRef{text-align:right;font:700 14px/1.45 var(--mono);color:var(--mint);padding-top:10px}
+.cbDialog .cbRef{text-align:right;font:700 14px/1.45 var(--mono);color:var(--mint);padding-top:0}
+#clubCrate h2{font-size:clamp(23px,2.6vw,34px);margin:0}
 #clubCrate[open]{display:flex;flex-direction:column;max-height:91dvh;height:min(805px,91dvh)}
 .cbFilters{padding:16px 0 12px;gap:8px}
 .cbFilters input{flex:1}
 .cbDialog .cbFilters select{width:auto;min-width:min(150px,30vw)}
 .cbTracks{overflow:auto;overscroll-behavior:contain;scrollbar-color:#706d87 #0c0d17;border-top:1px solid #ffffff23;flex:1;min-height:100px}
-.cbTrack{display:grid;grid-template-columns:44px minmax(100px,1.7fr) 78px 54px 108px 34px 52px 75px;gap:10px;border-bottom:1px solid #ffffff17;padding:9px 8px;border-left:3px solid transparent}
+.cbTrack{display:grid;grid-template-columns:44px minmax(100px,1.7fr) 85px 70px 111px 50px 69px;gap:10px;border-bottom:1px solid #ffffff17;padding:9px 8px;border-left:3px solid transparent}
 .cbTrack:hover{background:#f4f8ff09}
 .cbTrack.cbLoaded{background:#99ebfd0f;border-left-color:var(--pick)}
 .cbTrack .cbCover{width:44px;height:44px}
@@ -60,8 +61,12 @@ dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
 .cbSongGrid{font:700 13px var(--mono)}
 .cbTrack button{padding:7px 2px;font-size:13px}
 .cbTrack .cbLoad{color:var(--volt);background:#d6fc560e;border-color:#d6fc5659}
-.cbTrack .cbAudition{border-radius:50%;font-size:13px;height:34px;width:34px;color:var(--pick)}
-.cbTrack .cbAudition[aria-pressed=true]{color:#171526;background:var(--pick)}
+.cbTrack .cbAudition{position:relative;color:white;border-radius:4px;border:none;padding:0;display:grid;place-items:center;isolation:isolate}
+.cbTrack .cbAudition:after{content:'▶';position:absolute;display:grid;place-items:center;bottom:2px;right:2px;width:22px;height:22px;border-radius:50%;background:#0a0918de;font-size:11px}
+.cbTrack .cbAudition[aria-pressed=true]:after{content:'■';color:#141320;background:var(--mint)}
+.cbTrack .cbAudition:is(:focus-visible,:hover,[aria-pressed=true]):after{inset:0;margin:auto;width:28px;height:28px;font-size:14px}
+.cbTrack .cbWaveDownload{font:700 12px var(--mono);background:transparent;border-color:transparent;color:#b8bbd4}
+.cbTrack .cbWaveDownload:is(:hover,:focus-visible){color:var(--ink);border-color:#babbd590}
 .cbFit,.cbFit small,.cbSongLen small{font:500 12px/1.4 var(--mono)}
 .cbCompatible{color:var(--mint)}
 .cbTrack .cbEnergy{display:flex;gap:3px;align-items:end;height:13px;margin:0 0 2px}
@@ -74,7 +79,7 @@ dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
 .cbLibraryFoot .cbField span{margin:0}
 @media(max-width:830px){
  .cbSettings{grid-template-columns:1fr 1.5fr 1fr;gap:6px 10px}
- .cbTrack{grid-template-columns:40px minmax(90px,1fr) 69px 85px 34px 44px 58px;gap:7px;padding:8px 4px}
+ .cbTrack{grid-template-columns:40px minmax(90px,1fr) 69px 85px 44px 58px;gap:7px;padding:8px 4px}
  .cbTrack .cbSongLen,.cbDialog .cbIntro,.cbTick{display:none}
  .cbTrack .cbCover{width:38px;height:38px}
  .cbPick{gap:6px;padding:7px}
@@ -98,14 +103,48 @@ dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
  .cbActions .primary{flex:1;padding:10px;font-size:14px}
  .cbFilters{display:grid;grid-template-columns:1fr 1fr}
  .cbFilters input{grid-column:span 2}
- .cbTrack{grid-template-columns:1fr 58px 31px 32px 48px}
- .cbTrack .cbCover,.cbTrack .cbFit,.cbTop .cbRef,.cbLibraryFoot .cbField span{display:none}
+ .cbTrack{grid-template-columns:33px minmax(62px,1fr) 54px 36px 46px;gap:5px;padding-inline:2px}
+ .cbTrack .cbFit,.cbTop .cbRef,.cbLibraryFoot .cbField span{display:none}
  .cbTrack .cbArtist strong{font-size:13px}.cbSongGrid,.cbTrack button{font-size:11px}
- .cbTrack .cbAudition{width:29px;height:29px}
+ .cbTrack .cbCover{width:33px;height:33px}
+ .cbTrack .cbWaveDownload{font-size:11px}
+ .cbTrack .cbAudition:after{width:19px;height:19px;font-size:10px}
  .cbLibraryFoot input{width:58px}
 }
-.cbDrillPick{display:flex;align-items:center;gap:9px;margin-left:auto}
-.cbDialog .cbDrillPick small{font-size:12px;white-space:nowrap}
-.cbDialog .cbDrillPick select{width:auto;height:32px;padding:4px 8px;color:var(--mint)}
-.cbDialog .cbAdviceLit{color:var(--mint)}
-@media(max-width:680px){.cbPairTitle span,.cbDialog .cbDrillPick small{display:none}}
+#clubSetup .cbTop{padding-right:48px;align-items:center}
+#clubSetup .cbTop h2{font-size:clamp(24px,2.4vw,34px);margin:0}
+#clubSetup .cbClose{top:25px}
+#clubSetup .cbModels{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+#clubSetup .cbModels button{display:grid;place-items:center;gap:7px;padding:14px 10px}
+#clubSetup .cbDiagram{height:auto;aspect-ratio:720/230;margin:0}
+#clubSetup .cbTick{bottom:15px;right:13px}
+#clubSetup .cbSettings{grid-template-columns:1.35fr .82fr 1fr 1.15fr;gap:12px;margin:18px 0 22px}
+#clubSetup .cbSettings span{color:#cac7dc;font-weight:500}
+#clubSetup .cbPairTitle{justify-content:flex-start}
+#clubSetup .cbPairTitle span{font-size:12px}
+#clubSetup .cbAdvice:empty{margin:0}
+#clubSetup #clubFormat{border-color:#656177;font-size:14px;color:var(--volt);width:auto}
+#clubSetup .cbPick{padding:11px}
+#clubSetup .cbPick .cbCover{width:60px;height:60px}
+#clubSetup .cbTempo b{font-size:14px}
+#clubSetup .cbAdvice:not(.cbActions p){color:var(--mint)}
+#clubSetup .cbActions{padding-top:17px;margin-top:18px}
+@media(max-width:775px){
+ #clubSetup .cbPick .cbCover{width:43px;height:43px}
+ #clubSetup .cbPick{padding:7px}
+ #clubSetup .cbSettings{grid-template-columns:1fr 1fr;gap:9px}
+ #clubSetup .cbArtist strong{font-size:14px}
+ #clubSetup .cbModels button{padding:11px 8px}
+}
+@media(max-width:650px){
+ #clubSetup .cbClose{top:15px;right:11px}
+ #clubSetup .cbTop{padding-right:33px;gap:7px}
+ #clubSetup .cbTop h2{font-size:clamp(17px,4.7vw,24px)}
+ #clubSetup #clubFormat{font-size:12px;height:30px;padding:5px}
+ #clubSetup .cbModels{gap:6px;margin-top:15px}
+ #clubSetup .cbModels button{padding:9px 3px;gap:6px}
+ #clubSetup .cbModels strong{font-size:12px}
+ #clubSetup .cbSettings{margin:14px 0}
+ #clubSetup .cbActions{margin-top:12px;padding-top:12px}
+ #clubSetup .cbActions .cbAdvice:empty{display:none}
+}

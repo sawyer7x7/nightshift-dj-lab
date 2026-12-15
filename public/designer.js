@@ -47,6 +47,7 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
     $('tabs').replaceChildren()
     for(const [key,name] of Object.entries(categoryNames)){
       const b=button(name,()=>{tab=key;show()},key===tab?'active':'')
+      b.id=key==='stage'?'stageLink':key==='home'?'homeStyle':'artistStyle'
       b.setAttribute('aria-pressed',String(tab===key));$('tabs').append(b)
     }
     const root=$('choices')

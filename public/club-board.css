@@ -20,16 +20,16 @@ body.inBooth.clean #clubBoard{visibility:hidden}
 #clubBoard .dbButton:active:not(:disabled){transform:translateY(1px)}
 #clubBoard .dbButton[aria-pressed=true]{color:#080f19;border-color:var(--lamp,var(--mint));background:var(--lamp,var(--mint));box-shadow:inset 0 -2px 0 #14274324,0 0 9px color-mix(in srgb,var(--lamp,var(--mint)) 17%, transparent)}
 #clubBoard .dbButton:focus-visible,#clubBoard [role=slider]:focus-visible{outline:2px solid #edff77;outline-offset:1px;z-index:5}
-.dbToolbar,.dbTypes,.dbZoom,.dbLine,.dbGear,.dbBottom,.dbModes,.dbPitch,.dbAssignment,.dbBus,.dbNudge,.dbCompact,.dbBigRow,.dbBeats,.dbToggles,.dbCdxLine,.dbCdxBelt .dbParts,.dbCross,.dbVca,.dbTitle,.dbWet,.dbTiny{display:flex;align-items:center}
+.dbToolbar,.dbTypes,.dbLine,.dbGear,.dbBottom,.dbModes,.dbPitch,.dbAssignment,.dbBus,.dbNudge,.dbCompact,.dbToggles,.dbCdxLine,.dbCdxBelt .dbParts,.dbCross,.dbVca,.dbTitle,.dbWet,.dbTiny{display:flex;align-items:center}
 .dbToolbar,.dbLine{justify-content:space-between;gap:7px;padding:5px 9px 6px}
 .dbToolbar{background:linear-gradient(180deg,#20212e,#161723);border:1px solid #49495e;border-bottom:0}
-.dbTypes,.dbZoom,.dbNudge,.dbToggles{gap:4px}
+.dbTypes,.dbNudge,.dbToggles{gap:4px}
 #clubBoard .dbToolbar .dbButton{padding:5px 12px;margin:0;font:650 12px/1.15 'Segoe UI',sans-serif;border-radius:4px}
 #clubBoard .dbTypes .dbButton[aria-pressed=true]{background:#e3dfef;color:#11141c;border-color:transparent}
 #clubBoard .dbToolbar .dbView{color:var(--volt);border-color:#badd57b3}
 #clubBoard .dbToolbar .dbView[aria-pressed=true]{color:#17181a;background:var(--volt)}
-#clubBoard .dbZoom{margin-left:7px}
-#clubBoard .dbZoom .dbButton[aria-pressed=true]{background:#1a3540;border-color:#4fc9df75;color:var(--ice)}
+
+
 #clubBoard .dbToolbar .dbHow{color:#a6f3ff}
 .dbCount{color:#f7d2e1;font:700 12px var(--mono);white-space:nowrap;text-align:center;flex:1}
 .dbLine{padding:6px 10px 7px;background:#151520;color:#f0eff8;font-weight:500;border-radius:0 0 8px 8px;font-size:13px}
@@ -98,7 +98,7 @@ body.inBooth.clean #clubBoard{visibility:hidden}
 .dbSpin .dbRing{box-shadow:0 0 11px color-mix(in srgb,var(--lamp) 42%,transparent),inset 0 0 0 3px var(--lamp)}
 .dbNeedle{inset:0;box-shadow:none}
 .dbNeedle:before{content:"";position:absolute;left:calc(50% - 2px);top:-12%;height:24%;width:4px;background:white;border-radius:1px;box-shadow:0 0 5px white}
-.dbDial,.dbDigits{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dbDial{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .dbDial{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 50% -20%,color-mix(in srgb,var(--lamp) 27%,#131a29),#0c101b 70%);font:700 clamp(16px,1.65vw,26px)/1.18 var(--mono);color:var(--lamp)}
 #clubBoard .dbDial small{font-size:clamp(9px,.87vw,13px)}
 .dbBus{justify-content:space-between;gap:16px;height:21px}
@@ -168,22 +168,7 @@ body.inBooth.clean #clubBoard{visibility:hidden}
 .dbCd .dbCdxBelt{height:23px}
 .dbCd .dbCdxBelt .dbParts{width:100%;height:100%;flex-direction:row;align-items:stretch;gap:4px}
 #clubBoard.dbCd .dbCdxBelt .dbParts small{display:none}
-.dbWide{padding:5px 8px;display:grid;gap:4px}
-.dbBigRow{gap:8px;color:var(--lamp);font:bold 21px var(--mono)}
-.dbBigRow>strong{width:24px;text-align:center}
-.dbBigRow .dbWaves{flex:1;height:clamp(56px,8.1dvh,100px)}
-.dbMix .dbUnit{padding:12px 14px}
-.dbMix .dbCenter{grid-template-columns:1.08fr 1.9fr 1fr}
-.dbMix .dbParts,.dbMix .dbSpeed{padding-block:2px}
 #clubBoard.dbMix .dbParts .dbButton,#clubBoard.dbMix .dbSpeed .dbButton{font-size:13px}
-.dbDigits{height:100%;gap:5px;background:linear-gradient(160deg,color-mix(in srgb,var(--lamp) 14%,#090c14),#0c0f1a);border:1px solid #070910;border-radius:7px;box-shadow:0 1px #ffffff18}
-.dbDigits strong{font:700 16px var(--mono);letter-spacing:-.04em}
-#clubBoard .dbDigits b{color:var(--lamp);font:800 clamp(24px,3vw,54px)/1 var(--mono);letter-spacing:-.08em}
-#clubBoard .dbDigits small{font-size:12px;text-transform:uppercase}
-.dbDigits span{font:500 12px/1.1 'Segoe UI',sans-serif;color:var(--lamp)}
-.dbBeats{width:72%;height:12px;gap:4px}
-.dbBeats i{display:block;flex:1;height:7px;border-radius:2px;background:#333d4f}
-.dbBeats i.lit{background:var(--lamp);box-shadow:0 0 8px color-mix(in srgb,var(--lamp) 38%,transparent)}
 .dbTiny{gap:8px;padding:5px 10px}
 .dbCompact,.dbTiny .dbCross{gap:9px;flex:1;color:var(--lamp)}
 .dbCompact:last-child{flex-direction:row-reverse}
@@ -201,19 +186,21 @@ body.inBooth.clean #clubBoard{visibility:hidden}
 .dbCd .dbCenter{align-self:stretch}
 .dbFour .dbParts,.dbFour .dbSpeed{gap:3px}
 .dbFour .dbParts{padding-block:1px}
+@container (max-height:144px){
+  #clubBoard .dbParts small{display:none}
+  #clubBoard .dbParts .dbButton{min-height:16px}
+}
+@container (max-height:118px){
+  #clubBoard .dbParts{gap:2px;padding:0}
+}
 .dbFour .dbCenter,.dbCd .dbCenter{min-height:0}
 #clubBoard .dbWet .dbSwap{padding:1px 3px}
 #clubBoard .dbTransport .dbPlay{padding-left:1px}
 body.inBooth:not(.clean) #vignette{background:linear-gradient(#090818b8,transparent 18%,transparent 52%,#0b0a12bf)}
-@media(min-width:1000px) and (max-height:800px){
- #clubBoard.dbMix{--bar:321px;--wheel:24px}
- #clubBoard.dbMix .dbBigRow .dbWaves{height:51px}
- #clubBoard.dbMix .dbGear{padding:2px}
- #clubBoard.dbMix .dbUnit{padding:8px 12px}
-}
+
 @media(max-width:1120px){
  .dbHint,.dbCover{display:none}
- .dbUnit,.dbMixer,#clubBoard.dbMix .dbUnit{padding-inline:7px}
+ .dbUnit,.dbMixer{padding-inline:7px}
  .dbGear{padding-inline:2px}
  .dbCd .dbGear{gap:4px}
  #clubBoard .dbTitle{gap:5px}
@@ -233,7 +220,7 @@ body.inBooth:not(.clean) #vignette{background:linear-gradient(#090818b8,transpar
  .dbModes,.dbBank{gap:3px}
  #clubBoard .dbModes button{font-size:10px}
  #clubBoard .dbDial small{font-size:9px}
- #clubBoard .dbZoom,.dbRemaining small,#clubBoard .dbParts small{display:none}
+ .dbRemaining small,#clubBoard .dbParts small{display:none}
  .dbName strong{font-size:12px}
  #clubBoard .dbRemaining strong{font-size:11px}
  .dbSpine{padding:1px}
@@ -248,8 +235,8 @@ body.inBooth:not(.clean) #vignette{background:linear-gradient(#090818b8,transpar
  #clubBoard .dbVca .dbSlider.vertical{width:24px}
  #clubBoard .dbVca .dbSlider.vertical i{width:22px}
  #clubBoard .dbMonitor{flex:1.55}
- #clubBoard .dbDigits span,#clubBoard .dbDigits small{font-size:10px}
- #clubBoard.dbMix .dbCenter{grid-template-columns:1fr 1.5fr 1fr}
+
+
  body.inBooth #rep,body.inBooth #miniOpen{display:none}
  .dbCd .dbCdxBelt .dbParts{gap:2px}
 }
@@ -298,9 +285,8 @@ body.inBooth:not(.clean) #vignette{background:linear-gradient(#090818b8,transpar
 #clubBoard .dbReveal{display:none}
 #clubBoard.dbEar .dbReveal{display:block;width:100%;height:100%;background:linear-gradient(115deg,#0e1520,#181d2d);color:var(--lamp);font:700 12px/1.3 var(--mono);letter-spacing:.06em;border:0}
 #clubBoard.dbEar .dbWaves canvas{display:none}
-.dbEar .dbDial>*,.dbEar .dbDigits>*,.dbEar .dbNeedle{visibility:hidden}
-.dbEar .dbDigits{position:relative}
-.dbEar .dbDigits:after,.dbEar .dbDial:after{content:"EAR";position:absolute;inset:0;display:grid;place-items:center;color:var(--lamp);font:700 clamp(13px,1.45vw,24px)/1 var(--mono);letter-spacing:.08em}
+.dbEar .dbDial>*,.dbEar .dbNeedle{visibility:hidden}
+.dbEar .dbDial:after{content:"EAR";position:absolute;inset:0;display:grid;place-items:center;color:var(--lamp);font:700 clamp(13px,1.45vw,24px)/1 var(--mono);letter-spacing:.08em}
 @media(min-width:801px) and (max-width:950px){
   #clubBoard .dbSpine .dbSplit{font-size:9px;padding-inline:1px}
 }

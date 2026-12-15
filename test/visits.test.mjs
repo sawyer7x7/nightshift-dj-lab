@@ -31,7 +31,7 @@ test('visits give each of the eight friends a playable routine matching their ta
     assert.ok(invite(revived,id))
     assert.equal(revived.intro,'new')
     assert.equal(revived.rep,0)
-    assert.equal(revived.credits,180)
+    assert.equal(revived.credits,40)
   }
 })
 

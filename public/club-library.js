@@ -24,21 +24,21 @@ export function modal(id,title){
   box.addEventListener('close',()=>box.remove(),{once:true})
   return box
 }
-const label=s=>s.same?'Same key':s.related?'Neighbor key':s.factor!==1?'Tempo flip':s.close?'Close BPM':'Open cut'
+const label=s=>s.same?'Same key':s.related?'Near key':s.factor!==1?'Tempo flip':s.close?'Close BPM':'Open cut'
 export function openCrate({deck,from,tempo,selected,choose,status}){
   if($('clubCrate'))return
   const box=modal('clubCrate','Practice library')
   const reference=tracks[from]
   const bpm=tempo||reference?.bpm
-  const head=group('cbTop',group('',el('div','NIGHTSHIFT ORIGINALS   /   30 TRACKS','caption'),el('h2','Load deck '+(deck+1))),
+  const head=group('cbTop',el('h2','Load deck '+(deck+1)),
     group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+'  ·  '+(+bpm.toFixed(1))+' BPM  /  '+reference.code:'Six crates')))
-  const search=el('input');search.type='search';search.placeholder='Search by track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
+  const search=el('input');search.type='search';search.placeholder='Track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
   const genre=selectBox('clubGenre',[[ -1,'All genres'],...crates.map((c,i)=>[i,c.genre])],-1)
   genre.setAttribute('aria-label','Genre')
   const sort=selectBox('clubSort',[['match','Best match'],['bpm','BPM ↑'],['key','Key'],['energy','Energy ↓'],['name','Title']],reference?'match':'bpm')
   sort.setAttribute('aria-label','Sort')
   const grid=group('cbTracks')
-  const notice=el('span','Preview the hook locally. The floor only hears the master.','cbNotice')
+  const notice=el('span','','cbNotice')
   notice.setAttribute('role','status')
   const volume=el('input');volume.type='range';volume.min=0;volume.max=100;volume.value=$('volume').value
   volume.setAttribute('aria-label','Preview volume')
@@ -51,7 +51,7 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
   const stop=()=>{
     pre?.abort();pre=null
     if(player){player.onended=null;player.stop();player.disconnect();player=null}
-    if(previewButton){previewButton.textContent='▶';previewButton.setAttribute('aria-pressed','false')}
+    if(previewButton)previewButton.setAttribute('aria-pressed','false')
     previewButton=null
   }
   const hear=async(song,node)=>{
@@ -59,7 +59,7 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
     stop()
     if(same){notice.textContent='Preview stopped.';return}
     previewButton=node
-    node.textContent='■';node.setAttribute('aria-pressed','true')
+    node.setAttribute('aria-pressed','true')
     const ctrl=pre=new AbortController()
     try{
       if(!speaker){
@@ -99,11 +99,15 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
     const cost=({song,fit})=>song.id===from?10000:fit?.cost||0
     filtered.sort((a,b)=>sort.value==='match'?cost(a)-cost(b):sort.value==='name'?a.song.title.localeCompare(b.song.title):
       sort.value==='energy'?b.song.energy-a.song.energy:sort.value==='key'?parseInt(a.song.code)-parseInt(b.song.code):a.song.bpm-b.song.bpm)
+    if(!download)notice.textContent=filtered.length+' of '+items.length+' tracks'
     grid.replaceChildren()
     for(const {song:s,fit} of filtered){
-      const preview=button('▶',()=>hear(s,preview),'cbAudition')
+      const preview=button('',()=>hear(s,preview),'cbAudition')
+      preview.append(jacket(s))
+      preview.setAttribute('aria-pressed','false')
+      preview.title='Preview '+s.title+' · Only you can hear it'
       preview.setAttribute('aria-label','Preview '+s.title)
-      const load=button(s.id===selected?'Reload':'Load '+(deck+1),()=>{
+      const load=button(s.id===selected?'Reload':'Load',()=>{
         const blocked=status?.()
         if(blocked){notice.textContent=blocked;return}
         choose(s.id);box.close()
@@ -118,8 +122,8 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
       const energy=el('span','','cbEnergy')
       for(let i=0;i<5;i++)energy.append(el('i','',i<s.energy?'lit':''))
       energy.title='Energy '+s.energy+' of 5';energy.setAttribute('aria-label',energy.title)
-      const row=group('cbTrack',jacket(s),group('cbArtist',el('strong',s.title),el('small',s.artist+'  ·  '+s.genre)),
-        group('cbSongGrid',el('b',s.bpm+' BPM'),el('small',s.code+' / '+s.key)),group('cbSongLen',energy,el('small',fmtTime(s.seconds))),badge,preview,wav,load)
+      const row=group('cbTrack',preview,group('cbArtist',el('strong',s.title),el('small',s.artist+'  ·  '+s.genre)),
+        group('cbSongGrid',el('b',s.bpm+' BPM'),el('small',s.code+' / '+s.key)),group('cbSongLen',energy,el('small',fmtTime(s.seconds))),badge,wav,load)
       row.style.setProperty('--pick',s.color)
       row.classList.toggle('cbLoaded',s.id===selected)
       grid.append(row)

@@ -5,7 +5,7 @@ export const typeNames={club:'Desktop decks',decks:'Two-deck set',arcade:'Cue ga
 export const metricNames=type=>type==='freestyle'?['Arc','Phrases','Timing','Variety']:
   ['pattern','arcade'].includes(type)?['Timing','Streak','Cues','Variety']:['Arc','Flow','Groove','Changes']
 export const isAudio=kind=>['file','window','live','decks','club'].includes(kind)
-export const lengthPay=(minutes,source)=>isAudio(source)?({10:40,30:110,60:220})[minutes]||0:0
+export const lengthPay=(minutes,source)=>isAudio(source)?({10:75,30:210,60:420})[minutes]||0:0
 export const displaySource=type=>typeNames[type]||'Practice'
 const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/gu,' ').trim().slice(0,n):''
 const int=(n,max=100)=>Number.isFinite(n)?Math.max(0,Math.min(max,Math.round(n))):0

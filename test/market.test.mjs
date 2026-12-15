@@ -11,7 +11,7 @@ const complete={eligible:true,id:0,kind:'arcade',score:88,played:true,metrics:[8
 test('Fresh careers have at most two choices per cosmetic slot, with physical features free',()=>{
   const s=newCareer()
   assert.equal(basket(s,s.look).total,0)
-  assert.equal(s.credits,180)
+  assert.equal(s.credits,40)
   for(const [part,slots] of Object.entries(basic))for(const id of Object.keys(slots)){
     const free=fields[part][id][1].filter((item,i)=>!costOf(s,part,id,i)).length
     assert.ok(free>=1&&free<=2,part+'.'+id)
@@ -26,6 +26,8 @@ test('Checkout is explicit, affordable and atomic. Paint is shared across rooms 
   assert.equal(saveOutfit(s,draft),false)
   assert.equal(saveOutfit(s,draft,126),false)
   assert.equal(s.closet.length,0)
+  assert.equal(saveOutfit(s,draft,125),false);assert.equal(s.credits,40)
+  s.credits=180
   assert.ok(saveOutfit(s,draft,125));assert.equal(s.credits,55)
   assert.equal(costOf(s,'home','walls',4),0)
   assert.equal(saveOutfit(s,draft,125),false)
@@ -36,7 +38,7 @@ test('Checkout is explicit, affordable and atomic. Paint is shared across rooms 
 })
 test('Old equipped and saved looks migrate. New careers cannot bypass prices with presets or invalid values',()=>{
   const old=newCareer()
-  old.version=2;old.look.home.walls=9;old.look.artist.hat=3;snapshot(old,1);old.look.artist.hat=4
+  old.version=2;old.credits=180;old.look.home.walls=9;old.look.artist.hat=3;snapshot(old,1);old.look.artist.hat=4
   const a=loadCareer(old)
   assert.equal(a.version,3);assert.equal(a.look.artist.hat,4);assert.equal(a.presets[1].look.artist.hat,3)
   assert.equal(costOf(a,'artist','hat',3),0);assert.equal(a.credits,180)
@@ -67,6 +69,7 @@ test('Moving never repurchases a home or changes the previous decoration',()=>{
 })
 test('Singles count toward a bundle, a loan expires, owned vinyl stays',()=>{
   const s=newCareer()
+  assert.equal(addRecord(s,1),false);s.credits=180
   assert.equal(addRecord(s,0),false);assert.equal(addRecord(s,1),true)
   assert.equal(addRecord(s,1),false);assert.equal(cratePrice(s),95)
   assert.ok(equipment(s,'crate',true));assert.equal(s.credits,10);assert.equal(recordOwned(s,3),true)
@@ -138,6 +141,7 @@ test('Economy benchmark affords first move in 4–6 nights and all 5 homes in 16
 })
 test('Print and makeup purchases survive backup and the free collection is available on a legacy save',()=>{
   const old=newCareer()
+  old.credits=180
   for(const key of ['lip','liner','fabric'])delete old.look.artist[key]
   const state=loadCareer(JSON.parse(JSON.stringify(old)))
   const look=normalizeLook(state.look)

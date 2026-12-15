@@ -1,7 +1,7 @@
 import {drills} from './club-lessons.js'
 import {$,button,el,group} from './ui.js'
 import {tracks,match,fmtTime} from './club-crate.js'
-import {diagram,jacket} from './club-art.js'
+import {diagram,jacket,mixDiagram} from './club-art.js'
 import {modal,labeled,selectBox,openCrate} from './club-library.js'
 import {ClubSession} from './club-live.js'
 import {takesFor} from './club-notes.js'
@@ -10,48 +10,57 @@ import {saveAs} from './set-tools.js'
 
 export function saveBooth(options){
   const {rig,view,pair}=options
-  try{localStorage.setItem('nightshift.club.v1',JSON.stringify({rig,view,pair}))}catch{}
+  try{localStorage.setItem('nightshift.club.v1',JSON.stringify({rig,view,pair,compact:1}))}catch{}
 }
-export function openBooth({room,paid,minutes,unlocked,style,launch,pair,held,drill}){
+export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,held,drill}){
   if($('clubSetup'))return
   const box=modal('clubSetup','Desktop decks')
   let saved
   try{saved=JSON.parse(localStorage.getItem('nightshift.club.v1'))}catch{}
   const picks=pair?.slice()||(Array.isArray(saved?.pair)&&saved.pair.length===2&&saved.pair.every(k=>Number.isInteger(k)&&tracks[k])?saved.pair:[12,13])
   let rig=saved?.rig==='club'?'club':'four'
-  const heading=group('cbTop',group('',el('div','NIGHTSHIFT   /   PRACTICE & CAREER','caption'),el('h2','Desktop decks')),
-    el('span','Mouse + keyboard   ·   No hardware needed','cbIntro'))
+  let view=saved?.compact&&saved?.view==='rig'?'rig':'mix'
+  const heading=group('cbTop',el('h2','Desktop decks'))
   const models=group('cbModels')
+  models.setAttribute('aria-label','Deck layout')
   const buttons=[]
-  for(const [key,name,description] of [['four','Four • Controller','FLX10 style  /  Dual layers, RGB performance pads'],['club','Link • Club players','CDJ style  /  Deck screens, cue bank, separate mixer']]){
-    const b=button('',()=>{rig=key;paint()})
-    b.id=key==='club'?'clubPlayers':'clubFour'
-    b.append(diagram(key==='club'),group('',el('strong',name),el('small',description)),el('span','✓','cbTick'))
+  for(const [key,id,name,tip] of [
+    ['mix','clubMix','Mix','Large waveforms and essential controls · M'],
+    ['four','clubFour','Controller','Four channels, two deck layers and RGB pads'],
+    ['club','clubPlayers','Club players','Separate players and a four-channel mixer']]){
+    const b=button('',()=>{
+      view=key==='mix'?'mix':'rig'
+      if(view==='rig')rig=key
+      paint()
+    })
+    b.id=id;b.dataset.layout=key;b.title=tip
+    b.append(key==='mix'?mixDiagram():diagram(key==='club'),el('strong',name),el('span','✓','cbTick'))
     buttons.push(b);models.append(b)
   }
   const lesson=selectBox('clubLesson',[['','Free mix'],...Object.entries(drills).map(([key,d])=>[key,d.name])],drill||'')
   lesson.setAttribute('aria-label','Optional practice drill')
   const play=selectBox('clubFormat',[[0,'Free play'],[1,'Career gig']],paid?1:0)
-  const venue=selectBox('clubRoom',rooms.map((r,i)=>[i,'0'+(i+1)+' · '+r.name]),room)
-  const time=selectBox('clubMinutes',[[2,'2 min sprint'],[10,'10 minutes'],[30,'30 minutes'],[60,'60 minutes']],minutes)
-  const view=selectBox('clubView',[['rig','Detailed gear'],['mix','Large mix']],saved?.view==='mix'?'mix':'rig')
+  play.setAttribute('aria-label','Session')
+  heading.append(play)
+  const venue=selectBox('clubRoom',rooms.map((r,i)=>[i,r.name]),room)
+  const time=selectBox('clubMinutes',[[2,'2 min'],[10,'10 min'],[30,'30 min'],[60,'60 min']],minutes)
   const mode=selectBox('clubStyle',[['open','Open format'],['blend','Long blends']],style)
   const tape=el('input');tape.type='checkbox';tape.id='clubTape'
   const record=el('label','','cbRecord')
-  record.append(tape,document.createTextNode('Record master WAV'))
-  const fields=group('cbSettings',labeled('Session',play),labeled('Venue',venue),labeled('Length',time),labeled('Scoring',mode),labeled('Start in',view))
+  record.append(tape,document.createTextNode('Record WAV'))
+  const fields=group('cbSettings',labeled('Venue',venue),labeled('Time',time),labeled('Scoring',mode),labeled('Practice',lesson))
   const crate=group('cbPair')
   const guide=el('p','','cbAdvice')
   const terms=el('p','','cbAdvice')
   const start=button('Enter booth  ↗',()=>{
-    const options={rig,pair:picks,drill:lesson.value,view:view.value,paid:!!+play.value,room:+venue.value,minutes:+time.value,tape:tape.checked,style:mode.value}
+    const options={rig,pair:picks,drill:lesson.value,view,paid:!!+play.value,room:+venue.value,minutes:+time.value,tape:tape.checked,style:mode.value}
     saveBooth(options);box.close();launch(new ClubSession(options))
   },'primary')
   start.id='clubStart'
-  const pairTitle=group('cbPairTitle',el('strong','Opening pair'),el('span','30 originals  ·  Choose a track to change it'),group('cbDrillPick',el('small','Optional drill'),lesson))
+  const pairTitle=group('cbPairTitle',el('strong','Tracks'),el('span',tracks.length+' in crate'))
   const actions=group('cbActions',terms,record,start)
   function paint(){
-    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String((rig==='club')===!!i)))
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String((view==='mix'?view:rig)===b.dataset.layout)))
     const scored=!!+play.value
     for(const o of venue.options)o.disabled=scored&&+o.value>unlocked
     if(scored&&+venue.value>unlocked)venue.value=unlocked
@@ -60,27 +69,27 @@ export function openBooth({room,paid,minutes,unlocked,style,launch,pair,held,dri
     if(!time.value)time.value=paid?10:2
     const needed=takesFor(+time.value)
     const r=rooms[+venue.value]
-    const date=held&&scored&&(held.room!==+venue.value||held.partner)?' This gig releases the reserved date for '+held.name+'.':''
-    terms.textContent=(scored?'Finish with steady music and '+needed+' handoffs. '+r.pass+' points for rebooking.':'All rooms open. End anytime for promoter notes.')+date
+    const date=held&&scored&&(held.room!==+venue.value||held.partner)?' · Releases '+held.name+' reservation':''
+    const base=payAt?.(+venue.value,+time.value)
+    terms.textContent=scored?(base?'Base '+base+' CR  ·  ':'')+needed+' handoffs  ·  '+r.pass+' pts to rebook'+date:''
+    terms.title=scored?'Complete the booking with steady music and enough handoffs. Final pay depends on your score, plan and bonuses.':''
     start.textContent=scored?'Enter gig  ↗':'Enter booth  ↗'
     crate.replaceChildren()
     picks.forEach((id,i)=>{
       const s=tracks[id]
       const b=button('',()=>openCrate({deck:i,from:picks[1-i],selected:id,choose:cut=>{picks[i]=cut;lesson.value='';paint()}}),'cbPick')
-      b.id='clubPick'+i
-      b.append(jacket(s),group('cbArtist',el('small','DECK '+(i+1)+'  /  '+s.genre),el('strong',s.title),el('small',s.artist+'   ·   '+fmtTime(s.seconds))),
-        group('cbTempo',el('b',s.bpm+' BPM'),el('small',s.key+'  /  '+s.code)),el('span','↗','cbSwap'))
+      b.id='clubPick'+i;b.title='Change deck '+(i+1)+' · '+s.genre+' · '+s.key+' · '+fmtTime(s.seconds)
+      b.append(jacket(s),group('cbArtist',el('small','Deck '+(i+1)),el('strong',s.title),el('small',s.artist)),
+        group('cbTempo',el('b',s.bpm+' BPM'),el('small',s.code)),el('span','↗','cbSwap'))
       crate.append(b)
     })
     const fit=match(tracks[picks[0]],tracks[picks[1]])
-    const tip=picks[0]===picks[1]?'Double up for juggling. Load a different record to earn a handoff.':
-      fit.factor!==1&&fit.close?'Half-time pair. Count the slower kick against every other beat of the faster track.':
-      fit.close&&fit.related?'Blend pair. Start deck 1, sync 2, then bring in the second rhythm with the crossfader.':
-      fit.close?'Rhythm pair. Trim a melody on one deck to make space before the two leads overlap.':
-      'Open-format cut. Try an echo on the outgoing deck and start the next song on the one.'
+    const tip=picks[0]===picks[1]?'Load another track for a handoff':fit.factor!==1&&fit.close?'Half time':
+      fit.close&&fit.related?'Blend pair':fit.close?'Rhythm pair':'Open format'
     const picked=drills[lesson.value]
-    guide.textContent=picked?picked.tip+'   ·   Follow the highlighted controls. Your score stays independent.':tip
-    guide.classList.toggle('cbAdviceLit',!!picked)
+    pairTitle.lastChild.textContent=tip+'   ·   '+tracks.length+' in crate'
+    guide.hidden=!picked
+    guide.textContent=picked?.tip||''
   }
   lesson.onchange=()=>{
     const pick=drills[lesson.value]

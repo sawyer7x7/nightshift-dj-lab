@@ -4,11 +4,19 @@ This is a local, unsigned development build for Windows x64. It runs without Nod
 
 ## Your first blend
 
-1. In the bedroom, choose **Desktop decks**. Pick **Four** for the all-in-one controller or **Link** for two club players and a separate mixer. Select the two-minute sprint and enter the booth.
+1. Choose **Desktop decks → Mix**. Leave it on **Free play** for a two-minute practice. Choose **First handoff** under **Practice** for step-by-step cues or **Free mix** to play your own way.
 2. Start the left record with **A**. Once the right deck finishes loading, press **F** to sync, then **D** to start it. With the crossfader on A, use **I** to hear the right channel locally. Press **I** again to return to the master.
 3. Press **X** to remove incoming bass. Move the crossfader halfway over. Listen for a single kick through eight bars, then press **W** on beat one to trade the lows. Finish the fade to B. Keep a different track in front for two seconds to log a handoff.
-4. Press **M** to alternate between detailed gear and big stacked waveforms. **R** changes the rig. **How to mix** lists more controls. **Space** pauses the whole session. **F11** toggles fullscreen.
-5. Choose **End set** for promoter feedback. To hear your transitions in the recap, enable **Record master WAV** before starting. Save the WAV before closing the report. The microphone is never needed for desktop decks.
+4. Press **M** to alternate between detailed gear and big stacked waveforms. **R** changes the rig. **?** in the booth lists more controls. **Space** pauses the whole session. **F11** toggles fullscreen.
+5. Choose **End set** for promoter feedback. To hear your transitions in the recap, enable **Record WAV** before starting. Save the WAV before closing the report. The microphone is never needed for desktop decks.
+
+## Reading the booth
+
+Each deck has its own **1–16** count. One group of four lights is a bar of 4/4. At 120 BPM, all 16 beats take eight seconds. The count follows the actual deck position. A loop repeats its beats, a hot cue jumps to the target beat, and a paused deck holds its number. **O** hides counts, tempo and waves for ear practice. Sync matches beats. Use the arrangement and your ears to match phrases.
+
+**Mix** keeps the waveforms, crossfader and frequently used buttons visible. Tap **EQ**, **Stems**, **Pads** or **Tempo** to open one set of controls. Tap again to close. Click the colored deck number for layers 3 and 4. Turn up the new channel in **EQ**. Use **Controller** for an all-in-one setup or **Club players** for two players and a four-channel mixer.
+
+**Summary** shows one coaching note and the energy and dancing graph. Choose **Timeline** to inspect moments, **Mix** to retry a handoff or **Notes** to read all the feedback. **Save report** keeps the full text whatever tab is open.
 
 ## Guided drills
 
@@ -37,15 +45,15 @@ Press **,** or **.** to move the crossfader, **/** to center it, and **W** to sw
 
 ## More ways to practice
 
-The library has five original arrangements per genre, across hip-hop, nu disco, melodic house, tech house, UK garage and drum & bass. The instruments, percussion and voice-like chops are synthesized. Select a record before the set or pause a deck and select **Load**. Preview its hook, change the sort order, or save a WAV with eight embedded cues for your DJ software. A tempo adjustment also changes pitch unless **Key** is on. Key lock uses short overlapping audio windows and can sound less natural at extreme speeds.
+The library has five original arrangements per genre, across hip-hop, nu disco, melodic house, tech house, UK garage and drum & bass. The instruments, percussion and voice-like chops are synthesized. Select a record before the set or pause a deck and click its cover in Mix or **Load** on a full player. Select a cover in the library to preview its hook, change the sort order, or save a WAV with eight embedded cues for your DJ software. A tempo adjustment also changes pitch unless **Key** is on. Key lock uses short overlapping audio windows and can sound less natural at extreme speeds.
 
 The top sound control adjusts local playback. **MAIN / CUE** blends headphone monitoring into the same speakers. For beatmatching in headphones, press **L** or click **Split** on the mixer. With CUE on, the left ear gets the cue mix and the right ear gets the master. Center **MAIN / CUE** for equal levels. Turn off every CUE button for normal stereo. Press **O** to hide the live tempo and waveforms. Adjust the incoming track until you hear one kick, then press **O** again or click a covered waveform to compare.
 
 Only the master drives scoring and the saved mix. This is a software cue bus. It does not route a separate physical headphone jack.
 
-The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset. **Grid** snaps cue positions and seeks to beats. **Sync** aligns beats to a playing partner. Listen for phrases yourself.
+The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset. Open **··· → Grid** to snap cue positions and seeks to beats. **Sync** aligns beats to a playing partner. Listen for phrases yourself.
 
-In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
+In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays 140, 275 or 485 CR on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
 
 ## Live input and saves
 
@@ -53,4 +61,4 @@ For hardware practice, use a clean recording input or the separately built exper
 
 The app listens on this PC at 127.0.0.1 port 48283 and uses its own local save profile. To transfer a career between editions, use **Phone → Saves** to export and import it. Keep a backup before changing versions. Hot cues and device settings are specific to the local profile. Recordings are only kept if you save them.
 
-For the source build, install Node.js 22.12 or newer on Windows x64, run `npm ci`, then `npm run desktop` to launch or `npm run windows` to create an unsigned folder under `release`. Run the packaged executable with `--self-test` for a muted, isolated check of the two players, mixer, recording and recap. The first run downloads the pinned Electron runtime. The browser game still works with `node server.mjs` and no npm install.
+For the source build, install Node.js 22.12 or newer on Windows x64, run `npm ci`, then `npm run desktop` to launch or `npm run windows` to create an unsigned folder under `release`. Run the packaged executable with `--self-test` for a muted, isolated check of the two players, mixer, recording and recap. The first run downloads the pinned Electron runtime. To regenerate shop pictures from the game models, run `npm run shop`. Use `npm run shop -- --check` for a dry run. The browser game still works with `node server.mjs` and no npm install.

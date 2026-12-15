@@ -15,6 +15,7 @@ test('Each new fashion item costs credits while hairstyles and signature motion 
       const p=product('artist',id,i)
       assert.ok(!p.standard&&p.cost>0&&p.cost<=160)
       const state=newCareer(),draft=normalizeLook()
+      state.credits=180
       Object.assign(draft.artist,{[id]:i,hair:24,performance:7})
       assert.equal(basket(state,draft).total,p.cost)
       assert.ok(saveOutfit(state,{name:state.name,look:draft},p.cost))
@@ -30,7 +31,7 @@ test('Each new fashion item costs credits while hairstyles and signature motion 
     const price=basket(s,look).total
     assert.ok(price>s.credits)
     assert.equal(saveOutfit(s,{name:s.name,look},price),false)
-    assert.equal(s.credits,180)
+    assert.equal(s.credits,40)
   }
 })
 test('Twelve outfit collections and every audition fit the home viewer without malformed matrices',()=>{

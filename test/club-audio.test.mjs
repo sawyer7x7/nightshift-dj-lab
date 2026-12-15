@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {beat16,setBeat,livePosition} from '../public/beat-count.js'
 import {ClubMixer} from '../public/club-mixer.js'
 import {tracks,match} from '../public/club-crate.js'
 import {Changes,onAir,takesFor} from '../public/club-notes.js'
@@ -191,7 +192,7 @@ test('short layers, duplicate titles, silence and real handoffs stay distinct',(
   hear(4);hear(3,a)
   assert.equal(c.done,1);assert.equal(c.log.length,2);assert.equal(c.log[1].ok,false)
   assert.deepEqual([10,30,60].map(takesFor),[2,6,12])
-  assert.ok(isAudio('club'));assert.equal(lengthPay(30,'club'),110)
+  assert.ok(isAudio('club'));assert.equal(lengthPay(30,'club'),210)
   assert.ok(supportsTrial('layered','club'))
   assert.equal(new BoothTape(0,'club').source,'club')
 })
@@ -241,4 +242,59 @@ test('split cue isolates each ear, preserves stereo master and returns to stereo
   assert.notDeepEqual(out[0],out[1])
   bus.command('split')
   assert.equal(bus.state().split,false)
+})
+
+test('16-count wraps on the next downbeat, including the grid before a cue',()=>{
+  for(let start=-64;start<=1024;start+=16){
+    const row=Array.from({length:16},(_,i)=>i+1)
+    for(const fraction of [0,.0001,.5,.999]){
+      assert.deepEqual(row.map((_,i)=>beat16(start+i+fraction)),row)
+    }
+    assert.equal(beat16(start+16),1)
+  }
+  assert.equal(beat16(15.99999999999),1)
+  assert.equal(beat16(64,1),16)
+  for(const value of [NaN,null,undefined,Infinity,-Infinity,'4'])assert.equal(beat16(value),null)
+  assert.equal(setBeat(20,8,0),null)
+  assert.equal(setBeat(20,8,NaN),null)
+  assert.equal(setBeat(null,8,122),null)
+  assert.equal(beat16(setBeat(2.25,2.25,126)),1)
+  assert.equal(beat16(setBeat(1.875,2.25,120)),16)
+  assert.equal(beat16(setBeat(10.25,2.25,120)),1)
+})
+test('Independent counters follow all four audio transports through hold, cue, jog and looping',()=>{
+  const m=new ClubMixer(rate,30)
+  for(let id=0;id<4;id++)m.load(id,sample(12+id,14))
+  const counts=()=>m.state().decks.map(d=>beat16(d.beat))
+  for(let i=0;i<4;i++){
+    m.command('tempo',i,120)
+    m.command('seek',i,[15,5,9,13][i])
+  }
+  assert.deepEqual(counts(),[16,6,10,14])
+  m.command('play',0);m.command('play',3)
+  render(m,rate*.55)
+  assert.deepEqual(counts(),[1,6,10,15])
+  m.command('hold')
+  render(m,rate)
+  assert.deepEqual(counts(),[1,6,10,15])
+  m.command('hold')
+  m.command('scrub',1,-3);m.command('release',1)
+  assert.deepEqual(counts(),[1,3,10,15])
+  m.command('cue',1)
+  m.command('loop',0,4)
+  render(m,rate*2)
+  assert.deepEqual(counts(),[1,1,10,3])
+  m.command('jump',2,8)
+  assert.equal(counts()[2],2)
+  m.command('cue',3)
+  assert.equal(counts()[3],1)
+})
+test('Live decks use only current independent grid data. Missing positions never inherit a global count',()=>{
+  const a={get_beatpos:15.75,at:4,get_bpm:120},b={get_beatpos:7.2,at:4,get_bpm:90}
+  assert.equal(beat16(livePosition(a,4)),16)
+  assert.equal(beat16(livePosition(a,4.125)),1)
+  assert.equal(beat16(livePosition(b,4.125)),8)
+  assert.equal(beat16(livePosition({...a,get_bpm:null},4.2)),16)
+  for(const d of [null,{},b,{...a,at:6},{...a,get_beatpos:null},{...a,get_beatpos:Infinity}])
+    assert.equal(livePosition(d,5),null)
 })

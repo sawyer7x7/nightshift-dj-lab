@@ -21,7 +21,7 @@ const keys=[
   ['Booth replay',[['← →','Step a bar or two seconds'],['M','Tag to retry'],['Shift + M','Tag to keep'],['Space','Answer in Listen first']]],
   ['Set builder · Play here',[['Q','Ride fader'],['W','Trade bass'],['E','Carry or release hook'],['R','Cut'],['F / S','Start / Sync'],['[ ]','Nudge 0.05 beat'],['Z / X','Hooks A / B'],['U','Cue both / master'],[', .','Crossfader'],['Space','Pause practice']]],
   ['Live B2B · closer',[['B','Start a blend count'],['M','Mark your bass trade']]],
-  ['Desktop decks',[['A / D','Play left / right'],['Q / E','Return to cue'],['S / F','Sync left / right'],['Z / X','Cut bass'],['W','Swap bass'],['U / I','Headphone cue'],['L','Split cue'],['O','Hide or reveal tempo and waveforms'],['N','Mark a moment'],[', .','Move fader'],['M / R','Change view / gear'],['Space','Pause set']]],
+  ['Desktop decks',[['A / D','Play left / right'],['Q / E','Return to cue'],['S / F','Sync left / right'],['Z / X','Cut bass'],['W','Swap bass'],['U / I','Headphone cue'],['L','Split cue'],['O','Hide tempo, count and waveforms'],['N','Mark a moment'],[', .','Move fader'],['M / R','Change view / gear'],['Space','Pause set']]],
   ['Read the floor',[['Z X C','Private cue 1, 2 or 3'],['Space','Pause or resume'],['Enter','Play selected take'],['Esc','All requests']]]
 ]
 const pages=['Start here','Practice path','VirtualDJ','Controls']
@@ -68,7 +68,7 @@ export function fieldGuide({s,state,launch}){
       area.append(cards,last?
         group('bookNext',copy('Last take · '+rooms[last.room].name,byLesson[last.focus].transfer),link(byLesson[last.focus].name,'lab',last.focus)):
         group('bookNext',copy('Playing with a guest?','Try a three-track opener and mix out of the last record, in the game or on your decks.'),link('Back-to-back','guest')))
-      area.append(group('bookNext',copy('Mix without hardware','Pick a four-channel controller or club players. Start two originals, sync the next beat and take a bassline across. M changes the view.'),link('Desktop decks','club')))
+      area.append(group('bookNext',copy('Mix without hardware','Start in Mix. Count to 16 twice. Trade the bass on one. M shows the detailed controls.'),link('Desktop decks','club')))
       area.append(group('bookNext',copy('Try a short set','Choose Try a short set → Play here. Blend three originals, inspect your fader moves and replay one change.'),link('Set builder','set')))
       area.append(group('bookNext',copy('Hear the switch','In Mix journal, open Booth replay → Try Trade places. Spot the bass exchange by ear and compare both decks.'),link('Mix journal','journal')))
       area.append(group('bookNext',copy('Collect the city','Walk to Zig or use the map. Earn eight parts by ear, then arrange your own four-bar loops into a practice track.'),link('Explore city','city')))

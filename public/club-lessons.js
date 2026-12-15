@@ -10,6 +10,13 @@ export const drills={
   layer:{name:'Vocal mashup',pair:[16,17],tip:'Mix a vocal chop from the right over the left instrumental. Then switch which track owns the rhythm.'},
   double:{name:'Double time',pair:[0,28],tip:'Move from 86 to 172 BPM. Count two fast kicks to one slow beat and carry a short echo across.'}
 }
+const after={
+  blend:'You held four bars and traded basslines. Try eight bars before the swap next time.',
+  long:'You kept both decks together for 16 bars. Try starting the incoming hook as the first melody ends.',
+  ears:'You matched the kicks without Sync. Try a new pair and check again after eight bars.',
+  layer:'You isolated the vocal and changed the rhythm. Try the same swap during a break in the lead.',
+  double:'You matched two fast beats to one slow beat. Try the return cut on a new phrase.'
+}
 const step=(name,text,keys,ok,seconds=0)=>({name,text,keys,ok,seconds})
 const enter=step('Start deck 1','Press A. Let deck 1 lead with the crossfader on A.',['play:0','A'],q=>q.aLive&&!q.bLive,.6)
 const exchange=step('Pass the bass','Press W while both are up. Deck 1 lows off, deck 2 lows in.',['swap','low:0','low:1'],q=>q.aLive&&q.bLive&&q.a.low<.15&&q.b.low>.39,.38)
@@ -83,6 +90,6 @@ export class BoothLesson{
   summary(){
     if(!this.kind)return null
     return {kind:this.kind,name:drills[this.kind].name,done:this.done,progress:this.marks.length,total:this.plan.length,
-      steps:this.marks.map(p=>({...p})),advice:this.done?this.label():'Next step  ·  '+this.goal.text}
+      steps:this.marks.map(p=>({...p})),advice:this.done?(this.assisted?this.label():after[this.kind]):'Next step  ·  '+this.goal.text}
   }
 }

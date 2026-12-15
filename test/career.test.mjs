@@ -20,7 +20,7 @@ test('old saves keep 5- and 8-venue progress, and invalid fields default',()=>{
   const b=loadCareer({rep:80,best:[80,0,0,0,0,0,0,0],shows:[1,0,0,0,0,0,0,0],unlocked:1})
   assert.equal(b.rep,80);assert.equal(b.shows[0],1);assert.equal(b.unlocked,1)
   assert.equal(normalizeLook({artist:{hair:829}}).artist.hair,defaults.artist.hair)
-  assert.equal(loadCareer(null).credits,180)
+  assert.equal(loadCareer(null).credits,40)
 })
 test('all customization controls persist, presets copy independently and do not rewind career',()=>{
   const a=newCareer();a.name='DJ ABC';a.version=2 // existing unrestricted wardrobe is grandfathered
@@ -36,11 +36,13 @@ test('shop prices, mutually exclusive decks, unequip, bought crate and affordabl
   const s=newCareer()
   assert.ok(canPlan(s,1));assert.equal(canPlan(s,3),false)
   assert.equal(equipment(s,'gold',true),false)
+  assert.equal(equipment(s,'crate',true),false)
+  s.credits=180
   assert.equal(equipment(s,'crate',true),true);assert.equal(gear(s).crate,true)
   assert.equal(canPlan(s,1),false);assert.equal(equipment(s,'crate',true),false)
   assert.equal(s.credits,10);s.arrangement=2
   equipment(s,'crate');assert.equal(s.arrangement,0)
-  for(let i=0;i<6;i++)settle(s,{...result,id:i})
+  for(let i=0;i<7;i++)settle(s,{...result,id:s.unlocked})
   assert.equal(equipment(s,'pro',true),true);assert.equal(gear(s).deck,2)
   equipment(s,'mini');assert.equal(gear(s).deck,0);assert.equal(s.active.includes('pro'),false)
   const old=s.credits;equipment(s,'pro');assert.equal(gear(s).deck,2);assert.equal(s.credits,old)

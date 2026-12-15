@@ -90,3 +90,37 @@
  .customBottom #applyLook{font-size:13px;padding-inline:2px}
  .estateCard{width:20%}
 }
+/* Use one pre-rendered sheet, including on low-power laptops during playback. */
+#shop #storeName{font-size:clamp(23px,2.63vw,35px);margin:0}
+#shop #shopHint:empty{display:none}
+#shop #storeTools{min-height:42px}
+#shop #storeTools p{font-size:13px}
+#shop #stock:is(.equipment,.artist,.home,.stage,.business){grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content}
+#shop #stock .productCard{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:11px 6px;overflow:hidden;background:#211f33;border:1px solid #ffffff14;padding:0 0 12px;border-radius:9px}
+#shop #stock .productCard.inUse{border-color:var(--inkShop)}
+#shop #stock .productCard:hover{border-color:#aaa4c4}
+#shop .productShot{position:relative;width:100%;grid-column:1/-1;aspect-ratio:15/8;overflow:hidden;background-image:url('shop-previews.webp');background-color:#171526;background-repeat:no-repeat;image-rendering:auto}
+#shop .paintSample{aspect-ratio:2.73}
+#shop .productShot .storeDeal{color:#1a102a;position:absolute;top:7px;right:7px;background:var(--inkShop);border-radius:4px;padding:4px 6px;font:700 12px/1 var(--mono)}
+#shop .productCard .itemDetails{padding-left:12px}
+#shop .productCard .itemDetails b{font-size:15px;margin:0 0 3px}
+#shop .productCard .itemDetails small{font:500 12px/1.2 'Segoe UI',sans-serif;color:#c7c5d8;text-transform:none;letter-spacing:0}
+#shop #stock .productCard button{margin-right:11px;min-width:64px;padding:8px 10px;font-size:13px}
+#shop #stock .productCard button:disabled{color:#cfcbde;opacity:1;background:#191827;border-color:#494659}
+#shop .productCard.fashionItem .itemDetails small,#shop #stock .productCard.inUse button:disabled{color:var(--inkShop)}
+#shop .saveLine{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--inkShop) var(--saved),#3e3b51 var(--saved))}
+#shop .productCard.saving .itemDetails small{color:#c3bfd5}
+#shop .productCard.saving.fashionItem .itemDetails small{color:#fecdb6}
+@media(max-width:760px){
+ #shop #stock:is(.equipment,.artist,.home,.stage,.business){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shop #stock.records{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+ #shop #stock .productCard{grid-template-columns:1fr;gap:8px;padding:0 0 8px}
+ #shop .productCard .itemDetails{display:flex;flex-direction:column;gap:1px;padding-inline:8px;align-self:start}
+ #shop .productCard .itemDetails b{font-size:14px}
+ #shop .productCard .itemDetails small{font-size:11px}
+ #shop #stock .productCard button{margin:0 7px;align-self:end}
+ #shop #storeTools p{display:none}
+ #shop #storeTools select{min-width:0;flex:1}
+}

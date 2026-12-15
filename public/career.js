@@ -57,7 +57,7 @@ export function rank(s){return ranks.findLast(([name,n])=>s.rep>=n)[0]}
 export const plans=[
   {title:'Keep it simple',cost:0,desc:'Take the standard fee. No extra pressure.'},
   {title:'Print flyers',cost:35,desc:'Spend 35 CR to attract 24 additional followers.'},
-  {title:'Back yourself',cost:0,desc:'Score 85+ for 90 bonus CR. Earn half the basic fee if you miss.'},
+  {title:'Back yourself',cost:0,desc:'Score 85+ for 50% extra base pay (up to 90 CR). Miss and earn half the base fee.'},
   {title:'Film with Zig',cost:0,need:'zig',desc:'Zig films the set for 15 extra followers. Requires 2 hearts with Zig.'},
   {title:'Co-bill',cost:0,need:'ren',desc:'Ren joins the stage. Double organic followers for 75% pay. Requires 2 hearts with Ren.'},
   {title:'DJ battle',cost:0,need:'ren',desc:'Play against Ren’s ghost score. Win 110 CR or give up a quarter of the fee. Requires 2 hearts with Ren.'}
@@ -156,7 +156,7 @@ export function line(s,from,body,reply=''){
 const post=(s,from,body,likes)=>{s.feed.unshift({id:unique(s,'p'),from,body,likes,at:date(s),liked:false,reply:''});s.feed.length=Math.min(s.feed.length,48)}
 export function newCareer(){
   const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
-    night:1,credits:180,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
+    night:1,credits:40,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
   s.series=restoreSeries(s)
   s.label=catalogState(s)
   line(s,'zig','I heard that bass through the wall. Jo needs an opener tonight. Want a camera in the room?','invite')
@@ -222,7 +222,11 @@ export function finishBedroom(s,played){
   return 0
 }
 export function price(s,item){
-  return item.id==='crate'?cratePrice(s):item.price
+  if(item.id==='crate')return cratePrice(s)
+  if(item.type!=='Deck'||s.owned.includes(item.id))return item.price
+  // Apply only the best lower tier. Switching the equipped deck never changes a quote.
+  const owned=products.filter(p=>p.type==='Deck'&&p.deck<item.deck&&s.owned.includes(p.id))
+  return item.price-Math.round(.4*Math.max(0,...owned.map(p=>p.price)))
 }
 export function gear(s,booked=false,pair=null){
   const items=products.filter(p=>s.owned.includes(p.id)&&s.active.includes(p.id))
@@ -253,7 +257,7 @@ export function canPlan(s,i){
   return !!p&&p.cost<=s.credits&&(!p.need||((s.hearts[p.need]||0)>=2&&s.support!==p.need))
 }
 export function fee(s,id){
-  return 85+id*28+(s.shows[id]>=3?60:0)
+  return 65+id*20+(s.shows[id]>=3?60:0)
 }
 export function objective(s){
   const i=s.unlocked,next=repNeeded[i],room=rooms[i]
@@ -322,7 +326,11 @@ export function settle(s,result){
   let cash=Math.round(base*(passed?1:.65)),fans=4+Math.round(score*.13)+id*3+(passed?6:0)
   const perks=[]
   if(plan===1){cash-=35;fans+=24;perks.push('Flyers · −35 CR, +24 fans')}
-  if(plan===2){cash=score>=85?cash+90:Math.round(cash*.5);perks.push(score>=85?'High stakes · +90 CR':'High stakes · half fee')}
+  if(plan===2){
+    const bonus=Math.min(90,Math.round(base*.5))
+    cash=score>=85?cash+bonus:Math.round(cash*.5)
+    perks.push(score>=85?'High stakes · +'+bonus+' CR':'High stakes · half fee')
+  }
   if(plan===3){fans+=15;perks.push('Zig’s clip · +15 fans')}
   if(plan===4){cash=Math.round(cash*.75);fans*=2;perks.push('Co-bill · double fans, 75% fee')}
   const opposition=plan===5?rivalScore(s,id):null

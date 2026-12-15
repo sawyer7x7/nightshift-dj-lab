@@ -28,6 +28,8 @@ This checks for signal across three short passages. It cannot identify speech, p
 
 ## Optional deck readings
 
+With live audio and deck readings connected, every reported on-air deck has its own **1–16** count. The count uses the deck’s grid position. Click on the first beat of a phrase to align that deck to one. Shift-click to restore the source grid. The count goes blank if the grid is stale or unavailable. A shared BPM or MIDI movement alone cannot supply deck positions. Verify downbeats against your actual music before relying on them.
+
 Choose one under **Inputs → Deck readings**. For either option, tick **Include on-air stem controls** before connecting if you want to test vocal, instrumental, kick, hi-hat and bass readings. This is experimental. Check what changes in the app when you change a stem on an audible deck. Disconnect to change methods.
 
 ### VirtualDJ Pro OSC and OS2L
