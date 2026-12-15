@@ -10,7 +10,7 @@ Practice a bass swap on two decks, try a long blend in front of a virtual crowd,
 
 Use **Node.js 22 or later** and a WebGL 2 browser with hardware acceleration. The game includes demo music, a two-deck player and all the browser libraries it needs.
 
-1. Download the ZIP above and extract the whole folder. You can also clone the repository.
+1. Download the archive for this branch and extract the whole folder. You can also clone the repository.
 2. On Windows, double-click **Start Nightshift.cmd**. From a terminal in the extracted folder, run `node server.mjs` instead.
 3. Leave the server running and open [Nightshift at 127.0.0.1:48273](http://127.0.0.1:48273/). Press **Ctrl+C** in that terminal to stop it.
 
@@ -18,7 +18,19 @@ Use **Node.js 22 or later** and a WebGL 2 browser with hardware acceleration. Th
 
 **Live hardware** · VirtualDJ and DDJ-FLX10 inputs are optional. The integration has been tested with simulated signals. Verify routing, headphone isolation and latency in a private rehearsal before using it at a show. The experimental [Windows Master FX source and build notes](Master%20link/Read%20first.md) are included separately. No compiled plug-in ships in this repository.
 
-**Stable build · 0.12.0**
+> **Experimental preview · 0.14.0**
+> This branch includes Booth Replay and the work-in-progress Night Line city. [Download this preview](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/preview/night-line.zip) to try both. Use [main](https://github.com/sawyer7x7/nightshift-dj-lab) for the tested 0.12.0 game. Back up your career in **Phone → Saves** before switching versions, or use another browser profile for the preview.
+
+## Explore Night Line
+
+From home, select **City ↗**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
+
+Meet Zig on East Line and compare two short takes. Earn a part from each of eight neighbors and arrange them in **City tape**. Choose a column to hear the mix from that point. **Mix WAV** exports your 64-second arrangement. **Loop pack** includes the collected parts and a cue sheet.
+
+![Zig, Bea and the player outside the record shop in East Line](docs/east-line.png)
+
+For a set review, open **Mix journal → Booth replay → Try Trade places**. Practice identifying the bass handoff by ear, then compare the deck and crowd timelines.
+
 
 | I want to… | Start here |
 | --- | --- |
@@ -27,6 +39,7 @@ Use **Node.js 22 or later** and a WebGL 2 browser with hardware acceleration. Th
 | Read a guest’s request | **Cue Lab → Read the floor → Nate**. Choose between three mixes, watch the floor and [compare the exchange](Practice.md#read-the-floor). |
 | Check my bass swap on the FLX10 | **Cue Lab → Mix room → Check my mix**. Choose **Afterglow** and try the [two-deck drill](Practice.md#check-my-mix). |
 | Mix a whole set on headphones | **Set builder → Try a short set → Play here**. [Use both decks](Practice.md#play-here), then inspect the fader, bass exchange and grid timing. |
+| See what I did on two decks | **Mix journal → Booth replay**. Try **Trade places** for a [listening challenge](Practice.md#booth-replay), then open a replay from a live set. |
 | Train my ears on a whole handoff | Choose **Mystery mix** in the same drill. Listen to the example before calling the timing and low end. |
 | Rehearse a ten-minute slot | **Cue Lab → Set builder → One more sunrise → Listen**. [Build a reference mix](Practice.md#plan-a-set) or take the seven tracks to VirtualDJ. |
 | Use my own music right now | **Cue Lab → Scan a set** for a recording, or **Inputs → Check routing** for a live master. |
@@ -152,6 +165,12 @@ A set can use your own attached music, Nightshift songs and Practice crate track
 
 Choose **VirtualDJ window**, **Live input** or **Local audio file**. Follow [Soundcheck](Soundcheck.md) to test whether private cue and speech stay out. Input setup is optional. For a paid set, use enough music for the full booking. Free play uses your actual time to judge the opening, middle and close. You can stop early for a review. The [practice guide](Practice.md) explains the grades, phrase coach, blind comparison and journal.
 
+### Booth replay
+
+After a live set, local recording or Set builder performance, choose **Booth replay** in Promoter notes. Scrub the meters, inspect the low EQ and stem controls where reported, and compare movement on either side of a marker. Use **Floor view** to animate a new audience in that venue. The percentages above it represent the original simulated room. **Listen first** hides the evidence and lets you tap when you hear a change.
+
+A replay file keeps the measurements, tags and selected controller movements. Track names are optional. Audio is separate. Keep a VirtualDJ master recording if you want full playback. **Find start** compares level changes to suggest a file offset. Verify the result with your ears. [Try the example](Practice.md#booth-replay) · [Using live clips and matching recordings](Soundcheck.md#review-the-booth)
+
 ## Show controls
 
 | Key | During a set |
@@ -186,6 +205,7 @@ Listening, analysis, the social simulation and music generation run locally. The
 - `crate-match.js`, `crate-read.js`, `crate-worker.js` and `listening-call.js` compare short exercises to copies of the original Practice crate or the paired exercise for a record you made. The match runs locally.
 - `set-model.js`, `set-import.js`, `set-route.js`, `set-render.js` and `set-follow.js` cover planning, playlist metadata, transition clocks, reference audio and live matching.
 - `set-mixer.js` runs the two-deck player on an AudioWorklet clock. `run-sound.js` feeds it stereo audio and isolated hooks. `run-trace.js` collects the handoff timeline. `run-board.js` and `run-chart.js` show the performance and the report.
+- `booth-tape.js`, `booth-match.js` and `booth-panel.js` capture, line up and display the optional measurement history. `booth-stage.js` creates a separate simulation. `booth-example.js` plays the example through the same two-deck mixer.
 - `storylines.js`, `guestbook.js` and `guestbook-ui.js` contain the return dates. `portrait.js` and `postcard.js` draw the cast and collectibles. `trials.js` tracks confirmed moves and unavailable deck readings.
 - `composition.js`, `arrange-track.js` and `single-print.js` create and export songs. `label.js` handles saved records and deals.
 - `film-sound.js` measures the studio print. `video-scene.js` drives a separate 3D scene. `film-export.js` uses [WebCodecs](https://www.w3.org/TR/webcodecs/) with [Mediabunny](https://mediabunny.dev/guide/writing-media-files) to write a movie frame by frame. The library loads from `public/vendor` on export. Its MPL 2.0 license, version and source link are alongside it.

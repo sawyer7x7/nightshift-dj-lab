@@ -304,6 +304,25 @@ export function studio(scene,camera,rig,options,settings={}){
   const frontZ=desk+(style.console===2?.471:.311)
   const display=surface(0,.612,frontZ,1.574,.534,672,256,()=>{})
   box(dark,0,.61,frontZ-.034,1.652,.619,.057)
+  // The other leg of the desk holds the optional Night Line ticket.
+  if(options.cityPass){
+    const foil=options.cityPass===2,x=-A*(W/2-.125),y=.66
+    const label=surface(x,y,desk+.477,.498,.293,420,240,(g,w,h)=>{
+      const edge=foil?'#ffde82':'#aaddff'
+      g.fillStyle='#0b0a1b';g.fillRect(0,0,w,h)
+      g.strokeStyle=edge;g.lineWidth=8;g.strokeRect(9,9,w-18,h-18)
+      for(let j=0;j<6;j++){
+        g.fillStyle=['#fe5c8e','#ff934f','#ffda60','#58fcad','#54c8ff','#9553f9'][j]
+        g.fillRect(15,24+j*9,w-30,9)
+      }
+      g.fillStyle='#fff6ee';g.font='italic 900 59px Arial';g.textAlign='center'
+      g.fillText('NIGHT LINE',w/2,145,363)
+      g.fillStyle=edge;g.font='bold 37px Consolas'
+      g.fillText(foil?'08 / FOIL EDITION':'08 / FIRST PRESS',w/2,195,w-40)
+    })
+    label.m.rotation.z=A*.091
+    box(0xffc577,x,y+.146,desk+.489,.077,.053,.021)
+  }
   if(options.card){
     const c=options.card
     // A clipped postcard on the near leg, clear of the record screen.

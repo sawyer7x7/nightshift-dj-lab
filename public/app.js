@@ -1,3 +1,6 @@
+import {nightLine} from './city.js'
+import {BoothTape} from './booth-tape.js'
+import {boothWindow} from './booth-panel.js'
 import {runBoard,boothResult} from './run-board.js'
 import {crowdPads,callNote} from './show-controls.js'
 import {setDesk} from './set-desk.js'
@@ -187,7 +190,7 @@ function showScreen(n,opts={},camera=0){
   if(n===8)output.close()
   lights.rack.enter(venue,career.lighting[venue],!!opts.editing)
   const tour=ranked&&page==='booking'?onRoute(career,venue):null
-  roster=render.load(n,{tour,tapes:career.series.tapes,rack:lights.rack,mat:career.study.mat,look:career.look,name:career.name,property:career.address,shows:career.shows,personalCover:framedRecord(career,opts.property??career.address),card:pinnedCard(career,opts.property??career.address),posterId:career.frames[opts.property??career.address],photo:career.roll.find(f=>f.id===career.projectors[opts.property??career.address])?.image,records:career.active.includes('crate')?[...new Set([...career.records,1,2,3])]:career.records,souvenirs:career.souvenirs,arrangement:career.arrangement,seed:roomSeed,guests:ranked?guests(career,venue).filter(x=>x!==partner):[],cohost:partner||(ranked&&career.plan===4?'ren':''),relay:!!partner,gear:gear(career,ranked&&n!==8,partner),trophies:career.shows.filter(x=>x>0).length,...opts})
+  roster=render.load(n,{tour,cityPass:career.street.display&&career.street.parts===255?(career.street.foil===255?2:1):0,tapes:career.series.tapes,rack:lights.rack,mat:career.study.mat,look:career.look,name:career.name,property:career.address,shows:career.shows,personalCover:framedRecord(career,opts.property??career.address),card:pinnedCard(career,opts.property??career.address),posterId:career.frames[opts.property??career.address],photo:career.roll.find(f=>f.id===career.projectors[opts.property??career.address])?.image,records:career.active.includes('crate')?[...new Set([...career.records,1,2,3])]:career.records,souvenirs:career.souvenirs,arrangement:career.arrangement,seed:roomSeed,guests:ranked?guests(career,venue).filter(x=>x!==partner):[],cohost:partner||(ranked&&career.plan===4?'ren':''),relay:!!partner,gear:gear(career,ranked&&n!==8,partner),trophies:career.shows.filter(x=>x>0).length,...opts})
   setView(camera,true)
 }
 function navigate(to){
@@ -372,7 +375,8 @@ $('storySetup').onclick=()=>$('setup').click()
 const dates=calendarUI({s:career,guestbook:()=>friends.open(),route:()=>route.open(),booklet:()=>circuit.open(),save:()=>{save();lobby()},launch:launchOffer})
 $('calendarStatus').onclick=()=>dates.open()
 $('dates').onclose=()=>lobby()
-const journal=journalUI({s:career,save,learn:id=>lab.open(id),again:r=>{
+const booth=boothWindow({s:career,setGain,settings:()=>({still:lens.still,soft:lens.soft})})
+const journal=journalUI({s:career,save,booth:()=>booth.open(),learn:id=>lab.open(id),again:r=>{
   if(r.type==='decks'){goGigs(false,r.room,'demo');builder.open();return}
   selectedGuest=null;coachingId=r.type==='pattern'?r.focus:''
   if(r.type==='freestyle')$('pattern').value='free'
@@ -462,6 +466,26 @@ life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>rou
   $('pattern').value=career.pattern||'guide'
   room=2;ranked=false;roomSeed=7821;goHome()
 },refresh:()=>{badge();lobby()},warn})
+const city=nightLine({s:career,save,setGain,settings:()=>({still:lens.still,soft:lens.soft}),
+  refresh:()=>{if(page==='home'&&!session)showScreen(8,{},cam)},
+  canOpen:()=>page==='home'&&!pending&&!session&&!document.querySelector('dialog[open]'),
+  launch(kind,id,back){
+    if(kind==='shop'){
+      shop.open(id)
+      $('shop').addEventListener('close',()=>{
+        if(!['tour','fitting'].includes($('shop').returnValue))back()
+      },{once:true})
+    }else if(kind==='practice'){
+      selectedGuest=null;coachingId='';goGigs(false,id,selectedLive('demo'))
+    }else if(kind==='booking')openStop(id,false)
+    else if(kind==='story')friends.open(id)
+    else if(kind==='press')pressRoom.open()
+    else if(kind==='archive')journal.open()
+    else if(kind==='radio')lab.open()
+    else if(kind==='mentor')school.open(id)
+    else if(kind==='dates')dates.open()
+  }})
+$('cityLink').onclick=city.open
 const handbook=fieldGuide({s:career,state:()=>({
   busy:pending||!['home','booking'].includes(page),run:session||studio.active()||reads.active(),
   mode:reads.active()?'reads':studio.active()?'mix':session?.warmup&&session.live?'liveGuest':session?.warmup&&session.game?'guest':session?.game?'game':'audio'
@@ -470,7 +494,8 @@ const handbook=fieldGuide({s:career,state:()=>({
   if(['demo','window','live','file'].includes(kind)){
     selectedGuest=null;coachingId='';goGigs(false,room,kind);return
   }
-  if(kind==='tour')circuit.open()
+  if(kind==='city'){if(page!=='home')goHome();city.open()}
+  else if(kind==='tour')circuit.open()
   else if(kind==='config')$('setup').click()
   else if(kind==='guest')$('guestLink').click()
   else if(kind==='people')friends.open()
@@ -688,7 +713,11 @@ $('midi').onclick=async()=>{
       lastMidiAt=now();if(!m.monitorOnly)consoleFeed.touch(m,lastMidiAt)
       lastMidi=(m.deck?'Deck '+m.deck+' / ':'')+m.label
       $('midiState').textContent=lastMidi
-      if(session?.live&&!session.warmup&&!session.waiting)session.log.control(session.time,m,audible().some(d=>d.id===m.deck))
+      if(session?.live&&!session.warmup&&!session.waiting){
+        const ds=audible(),heard=ds.some(d=>d.id===m.deck)
+        session.log.control(session.time,m,heard)
+        session.booth?.motion(session.time,m,m.deck===0?!!ds.length:heard)
+      }
     },monitor.note,()=>endMidi(true))
     monitor.connect()
     $('midiState').textContent='FLX10 connected. Move a fader to test.';$('midi').textContent='Disconnect MIDI'
@@ -733,6 +762,7 @@ async function begin(lesson=false,friend='',reference=false,player=null){
     $('dropClips').hidden=!replay
     const waiting=!relay&&['live','window'].includes(src)?new SoundStart():null
     session={player,src,skill,onAirRecords,prep:skill&&coach?prepGoal:null,coach,waiting,replay,friend,trial,storyCue,task,relay,listeners,warmup:!!relay,live:src==='window'||src==='live',booked,id,minutes,started:now(),time:0,duration,log:new SetLog(id,duration,style),lastSample:0,game,kit,timeline:new Timeline()}
+    if(coach&&isAudio(src))session.booth=new BoothTape(id,src)
     if(coach&&!skill)session.follow=player?.follow||builder.follow(id,src,reference)
     if(coach&&!player&&!booked)session.arc=new OpenArc(rooms[id].target)
     reportReturn=page;reportRoom=id
@@ -770,6 +800,7 @@ async function finish(){
   const {src,skill,onAirRecords,prep,arm,coach,friend,trial,storyCue,booked,minutes,id,log,duration,game,timeline,relay,waiting,warmup,listeners}=session
   const time=src==='file'?Math.max(session.time,audioTime()):session.time
   const follow=session.follow
+  const savedBooth=session.booth?.finish(time,coach?.marks)
   const floor=render.report(),lesson=src==='lesson'
   if(session.arc&&time>0){Object.assign(log,session.arc.scale(time));log.duration=time}
   gestures.finish()
@@ -886,6 +917,13 @@ async function finish(){
     const w=teachers[skill.id],p=status(career,skill.id)
     $('study').append(button((p.signed?'Slipmat':p.ready?'Workshop question':goal?'Workshop · practice done':'Workshop')+'  ·  '+w.name+' ↗',()=>school.open(w.id),'journalLink'))
   }
+  $('boothOffer').replaceChildren()
+  if(savedBooth&&time>=4){
+    const file=playedSet?.file||(src==='file'?selected:null)
+    const open=button('Booth replay ↗',()=>{pauseTake();booth.open(savedBooth,file,clips?.clips)},'duoLink')
+    open.id='boothReport'
+    $('boothOffer').append(open)
+  }
   const top=report.notes.filter(n=>n.tag==='Floor reaction')
   report.notes=[...top,...report.notes.filter(n=>n.tag!=='Floor reaction').sort((a,b)=>(a.t??Infinity)-(b.t??Infinity))]
   const jumpToCue=openReview(timeline,floor,report.notes,time,src==='file'?selected:playedSet?.file||null,clips,coach?.transfers?.items,id=>lab.open(id),
@@ -911,6 +949,7 @@ async function finish(){
 // clips as soon as the report closes, including Escape and practice links.
 new MutationObserver(()=>{
   if($('report').open)return
+  $('boothOffer').replaceChildren()
   closeReview();followReview(null,0);$('study').querySelector('.runResults')?.remove();selected=null;$('file').value=''
 }).observe($('report'),{attributes:true,attributeFilter:['open']})
 $('save').onclick=()=>{
@@ -1017,7 +1056,7 @@ function listenForStart(q,s,ds,t,n,dt){
 }
 function handoff(q,n){
   pace.reset();q.warmup=false;q.started=n;q.time=q.lastSample=0
-  q.replay?.capture(0,'opener')
+  q.replay?.capture(0,'opener');q.booth?.mark(0,'opener')
   beginSlot();render.opener(false);render.beginSlot()
   guestPanel.start(null);controllerUI.start(q.game);guide.reset(q)
   $('bonusGoal').hidden=!q.trial.key&&!q.task
@@ -1049,7 +1088,7 @@ function frame(paint=true,reschedule=paint){
       return
     }
   }
-  if(movie?.active()){
+  if(movie?.active()||(booth.current()||city.current())&&!session){
     last=n
     if(reschedule)requestAnimationFrame(()=>frame())
     return
@@ -1143,6 +1182,7 @@ function frame(paint=true,reschedule=paint){
     if(q.listeners)s.recognition=q.listeners.hear(t,s.pulse&&!s.lost,ds,events)
     if(q.game)controllerUI.update(t)
     if(n>nextText){nextText=n+.11;hud(q,s,ds,t,n,kind,tempo)}
+    q.boothClock=kind
     ended=q.player?q.player.state.ended:(q.booked||q.game||q.src==='demo')&&t>=q.duration
     }
   }else if(screen===8){
@@ -1171,6 +1211,7 @@ function frame(paint=true,reschedule=paint){
   if(session?.coach)mini.update(n,session,s,audibleForPanel,energy,crowdInfo.moving,roster)
   if(session&&!guestFrameNow){
     const q=session,moving=crowdInfo.moving/Math.max(1,roster)
+    q.booth?.sample(q.time,n,s,audibleForPanel,events,tempo,q.boothClock,moving,beat)
     q.timeline.add(q.time,energy,moving,!s.lost,crowdInfo.byTaste)
     if(q.trial.key||q.task){
       const moves=q.game?s.events||[]:s.lost?[{kind:'lost'}]:events

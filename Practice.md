@@ -40,6 +40,20 @@
 
 **Try the same music on the FLX10.** Export the set as a VirtualDJ pack. Extract it and load the included M3U8, then check track order, beatgrids and levels. Follow the cue sheet manually. Use [Play live](Soundcheck.md#follow-a-planned-set) to keep your DJ software in control.
 
+## Booth replay
+
+Try **Mix journal → Booth replay → Try Trade places**. Three original songs and the simulated audience are prepared on this computer. The set is about 87 seconds.
+
+1. Start with **Listen first**. Keep the meters hidden and tap **Space** when the bass passes from one record to the next. The lead-in changes on repeat plays. Your tap measures when you perceived a change relative to a marker. A musician can hear a change before or after the matching control moved.
+2. Choose **Show controls** and select **Your mark**. Both low controls are up from 00:32 to 00:34. Is the extra weight pleasant or too much? Choose **4 bars** at the middle of that passage. Try 0.9× if the kick is hard to follow.
+3. Select the next **Bass trade** at 01:04. Compare the old hook, both channel levels and the bass. Use **Floor view** for another audience’s response. Try the Floor or Artist camera and use **Decks** to return. Repeat the passage on your decks with the separate tracks from Three in a row.
+4. Press **M** to tag a passage to retry or **Shift + M** for one to keep. Check **My marks**. Tags show up in the replay and in **Moments · CSV**. Use **Save replay** if you want to keep them. To remove a tag select it and click **Remove tag**. Live marks are part of the original evidence.
+5. For your own mix choose **Booth replay** from the promoter report. A saved Set builder WAV or a recording you played in Nightshift is ready to hear. During live sets, the optional short clips cover only the marked passages. You can attach a separate master recording to hear the whole set. [Set up live playback](Soundcheck.md#review-the-booth)
+
+**Read the display.** The chart shows master level in gray, energy in green, and the moving share of the simulated audience in pink. Strips across the bottom show which decks were reported on air. Select a point or change Full mix to a shorter view. Arrows step by a bar when the local tempo was known, otherwise by two seconds. Loops use the tempo at the center. A timing change within the loop can move its end away from a downbeat.
+
+A missing control appears as a dash. Low EQ is a control position, with 50% at center. The stamp under a marker compares roughly a bar before and after it. A change in the share dancing is in percentage points. Grid spacing uses both reported deck positions, allowing for half and double time. Listen for an actual clash before moving a jog. A trigger or control position cannot certify clean stem separation, and a movement change cannot establish what caused it.
+
 ## Lead the room
 
 **Goal**  Give people enough time to read what you want, then leave space to answer. Try this first in Free play with the 32-second soundcheck. Put the camera on 6. Press **J** or click **Crowd** once the music starts. The gesture follows the next dance beat. The first count can land anywhere in a bar, so listen before you start. If you want audible replies, raise crowd sound in Inputs. It starts muted.

@@ -1,3 +1,4 @@
+import {ticket,writePart} from './city-listening.js'
 import {guestbook,restoreGuestbook,returnNight,chooseStory,chapters,pendingStory} from './guestbook.js'
 import {choiceBook} from './floor-choices.js'
 import {catalogState,artistShow} from './label.js'
@@ -154,7 +155,7 @@ export function line(s,from,body,reply=''){
 }
 const post=(s,from,body,likes)=>{s.feed.unshift({id:unique(s,'p'),from,body,likes,at:date(s),liked:false,reply:''});s.feed.length=Math.min(s.feed.length,48)}
 export function newCareer(){
-  const s={version:3,guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
+  const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
     night:1,credits:180,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
   s.series=restoreSeries(s)
   s.label=catalogState(s)
@@ -163,6 +164,20 @@ export function newCareer(){
   post(s,'host0','Open decks at Velvet Room. If the floor is moving by last call, the next slot is yours.',19)
   post(s,'zig','Someone on this floor just turned their bedroom into a nightclub. I’m bringing snacks.',7)
   return s
+}
+export function collectLoop(s,who,hard=false){
+  const prize=writePart(s.street,who,hard)
+  if(!prize)return null
+  if(!hard){
+    line(s,who,prize.take.note)
+    s.hearts[who]=Math.min(5,(s.hearts[who]||0)+1)
+  }
+  if(prize.bonus){
+    s.credits+=prize.bonus
+    logCredits(s,hard?'City tape · foil edition':'City tape · first pressing',prize.bonus)
+    post(s,who,hard?'Tiny details. Eight close calls. '+s.name+' earned the foil ticket.':'All eight of us are on the same track. '+s.name+' brought the neighborhood together.',24)
+  }
+  return prize
 }
 export const unread=s=>s.messages.filter(m=>!m.seen&&!m.mine).length
 export function readContact(s,from){for(const m of s.messages)if(m.from===from)m.seen=true}
@@ -460,6 +475,7 @@ export function loadCareer(raw){
     if(s.rep||s.unlocked)s.intro='skipped'
     return s
   }
+  s.street=ticket(raw.street)
   s.study=studyRoom(raw.study)
   s.journal=readLog(raw.journal);s.roll=readRoll(raw.roll)
   s.listening=savedChecks(raw.listening)

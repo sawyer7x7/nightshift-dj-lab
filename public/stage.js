@@ -247,7 +247,7 @@ export function stage(canvas,filmFrame=null){
       if(!settings.soft&&events.some(v=>['return','swap','mashup','transition','vocal','melody'].includes(v.kind)))change=(change+1)%5
       const lo=settings.soft?.22:audio?audio.thump||0:pulse,hi=settings.soft?.15:audio?audio.shimmer||0:Math.sin(b*3.14)**2
       projection.step(b,e,dt,events,settings.soft)
-      if(t-lastPanel>.041){
+      if(t-lastPanel>.041||t<lastPanel){
         projection.paint(showTime,showEnergy,lo,hi,accent,change,settings.soft?null:audio?.bands,settings.soft);lastPanel=t;tex.needsUpdate=true
         fascia?.(showTime,settings.soft?null:audio?.bands,lo,hi,showEnergy)
       }

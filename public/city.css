@@ -1,0 +1,240 @@
+.studioLaunch{gap:9px}
+#night{margin-right:5px}
+#cityLink{display:flex;align-items:center;gap:7px;border-radius:5px;background:#141025e5;border-color:#82749e;color:#f7eaff;padding:6px 10px;font-size:14px;white-space:nowrap}
+#cityLink [data-icon],#cityLink svg{display:block;width:18px;height:18px;color:#83e5f9}
+#cityLink:hover{color:var(--volt);border-color:var(--volt)}
+#city{--ctHue:#ff8daa;--ctNote:var(--ctHue);--ctPanel:#121024f4;--ctEdge:#ffffff33;--ctPale:#d2cfe6;width:100vw;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#100d1d}
+#city::backdrop{background:#0d0818;backdrop-filter:none}
+#city button{touch-action:manipulation}
+#city button svg{width:18px;height:18px;flex:none}
+.ctWorld,#ctStreet,.ctShade,.ctBadges,.ctSheet{position:absolute;inset:0;width:100%;height:100%}
+#ctStreet{display:block;outline:0;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+.ctWorld{--frame:clamp(16px,2.55vw,60px);user-select:none;isolation:isolate}
+.ctShade,.ctBadges{pointer-events:none}
+.ctShade{background:linear-gradient(#040514c9,transparent 18%,transparent 78%,#070519dc),radial-gradient(ellipse at center,transparent 41%,#08041936)}
+.ctShade:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#0306110f 3px,#0306110f 4px)}
+.ctHead,.ctBase,.ctQuick,.ctHead button,.ctQuick button,.ctAction,.ctTag,.ctMapTicket,.ctButtons,.ctMapTicket button,.ctLine,.ctPassport,.ctPeopleHead,.ctLoop,.ctNav,.ctNav label,.ctMove,.ctPrompt,.ctName,.ctControl{display:flex;align-items:center;gap:8px}
+.ctHead,.ctBase{z-index:2;position:absolute;left:var(--frame);right:var(--frame);pointer-events:none}
+.ctHead{top:clamp(14px,3.3vh,41px)}
+.ctHead button,.ctQuick button,.ctView,#ctEnter,.ctTag,.ctSide,.ctSound,.ctPad button,.ctRadioName:not(:empty){pointer-events:auto;background:var(--ctPanel);border-color:#e0d9ff58;box-shadow:0 3px 12px #06031722}
+.ctHead button,.ctQuick button{padding:10px 13px}
+.ctHead svg,.ctQuick svg{color:var(--ctHue)}
+.ctName,.ctPrompt,.ctMove,.ctControl{flex-direction:column;align-items:flex-start;gap:4px;text-shadow:0 2px 6px #060513bf}
+.ctName{margin-right:auto}
+.ctCity small,.ctMoney,.ctHintLine,.ctMove div,.ctCurrent,.ctLoop b,.ctRadioName,.ctLoop span,.ctMapTicket>span,.ctPassport span{font:bold 12px/1.33 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ctName strong{display:inline-block;font:900 clamp(22px,3.25vw,48px)/1 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.062em;transform:skew(-8deg);text-transform:uppercase}
+.ctCity small,.ctHintLine,.ctMove div{color:var(--ctNote)}
+.ctMoney{color:var(--volt);margin-right:14px;font-size:14px;text-shadow:0 1px 6px #060513}
+.ctTapeButton span{font:700 13px var(--mono);color:var(--volt)}
+.ctBase{bottom:clamp(16px,3.6vh,44px);align-items:flex-end;display:grid;grid-template-columns:1fr auto 1fr}
+.ctMove{align-self:end}
+.ctMove span,.ctBlock span,.ctQueue span{font-size:13px;color:var(--ctPale)}
+.ctControl{align-items:flex-end;position:relative}
+.ctSound{position:absolute;right:0;bottom:100%;margin-bottom:7px;border:1px solid var(--line);padding:12px 15px 9px;border-radius:7px}
+.ctSound input,.ctNav input{cursor:pointer;accent-color:var(--volt);width:130px;min-width:64px}
+.ctRadioName:not(:empty){font-size:11px;padding:7px 9px;border-radius:5px;color:var(--volt)}
+.ctQuick{gap:4px}
+.ctQuick button{padding:9px 12px}
+#ctVolume{min-width:56px;justify-content:center;font:700 13px/18px var(--mono);color:var(--ctPale)}
+.ctQuick button[aria-pressed=true]{background:#cefb69;color:#100d1f}
+.ctQuick button[aria-pressed=true] svg{color:inherit}
+.ctPrompt{align-items:center;gap:4px}
+.ctHintLine{padding:4px 10px;border-radius:4px;color:#fff2dc;background:#120a25d9}
+#ctEnter{font-size:16px;background:var(--volt);color:#121020;border-color:var(--volt);padding:10px 16px 10px 11px;justify-content:center;min-width:193px}
+#ctEnter:hover{background:#e6ffa5}
+#ctEnter small{color:#111223;border:1px solid #0d122269;padding:2px 6px;border-radius:4px}
+.ctSide{position:absolute;top:44%;width:42px;height:56px;font:34px/1 var(--mono);padding:0}
+#ctPrev{left:12px}#ctNext{right:12px}
+.ctTag{position:absolute;top:0;left:0;pointer-events:auto;padding:6px 9px;color:#fff7f5;gap:9px;border:1px solid #ebe0ff66}
+.ctTag b,.ctTag span{white-space:nowrap}
+.ctTag b{font-size:13px}
+.ctTag span{color:var(--ctHue);font:700 11px var(--mono);text-transform:uppercase}
+.ctTag:after{content:"";background:#150f26;position:absolute;left:calc(50% - 5px);bottom:-6px;width:9px;height:9px;transform:rotate(45deg);border:solid #ebe0ff66;border-width:0 1px 1px 0}
+.ctPad,.ctNotice:empty{display:none}
+.ctNotice{z-index:3;position:absolute;left:50%;top:17%;max-width:76vw;text-align:center;transform:translateX(-50%);background:var(--ctPanel);padding:10px 14px;border-radius:5px;font-weight:600;border:1px solid var(--ctEdge)}
+.ctSheet{z-index:4;display:grid;place-items:center;background:#0806199c;backdrop-filter:blur(6px);padding:14px}
+.ctInner{background:linear-gradient(135deg,#221832,#100e1f 55%);border:1px solid #665470;border-radius:13px;width:min(680px,96vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 70px #0d001d6e;scrollbar-color:#514565 #110e1c}
+.ctNav{position:sticky;top:0;justify-content:space-between;background:#171224f7;padding:10px 24px;border-bottom:1px solid #ffffff20;z-index:2}
+.ctNav button{padding:7px 13px}
+.ctNav label{font-weight:700;font-size:13px;color:var(--ctPale)}
+.ctPaper{padding:21px 27px 25px}
+.ctPaper h2{font-size:clamp(29px,3.2vw,51px);line-height:1.09;margin:2px 0 0;letter-spacing:-.055em}
+.ctPaper p{color:#dddcec;line-height:1.48;font-size:15px}
+.ctPaper .ctStory{font-size:17px;color:#f3ebfb;margin:14px 0}
+.ctPaper .ctStatus{color:var(--ctPale);font-size:14px;margin:12px 0}
+.ctPaper .ctHint{font-size:14px;color:#efe8fb;border-left:3px solid var(--ctNote);padding:9px 14px;background:#362c4669}
+.ctPaper button{padding:10px 14px}
+.ctPaper .primary{padding:10px 16px;font-size:15px}
+.ctMapTicket,.ctPassport,.ctButtons{flex-wrap:wrap}
+.ctButtons{margin-top:12px}
+.ctFooter{margin-top:19px;padding-top:15px;border-top:1px solid var(--ctEdge)}
+.ctFooter button:not(.primary),.ctMore button{font-size:13px;padding:9px 12px;color:#e4dafb}
+.ctPassport{color:var(--ctPale);margin:16px 0 11px}
+.ctPassport span{border-radius:5px;border:1px solid var(--ctEdge);padding:9px}
+.ctInner[data-view=map]{width:min(1120px,96vw)}
+.ctMapTicket{justify-content:space-between;margin:13px 0;color:var(--ctPale)}
+.ctMapTicket button{color:var(--volt)}
+.ctPlaces,.ctQueue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ctBlock{border-radius:7px;padding:14px 12px;background:#ffffff05;border:1px solid #ffffff1e;border-top:3px solid var(--ctHue)}
+.ctBlock button,.ctQueue button{text-align:left;width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0}
+.ctPaper .ctTrainStop{gap:6px;flex-direction:column;background:transparent;border-color:transparent;padding:0 2px}
+.ctLine{width:100%;gap:6px}
+.ctLine b,.ctBlock .ctPeople span,.ctQueue small{color:var(--ctHue)}
+.ctLine b{font:bold 14px var(--mono)}
+.ctLine strong{font-size:18px;letter-spacing:-.022em}
+.ctLine small{margin-left:auto;font-size:10px;color:var(--volt)}
+.ctBlock button:hover .ctLine{color:var(--volt)}
+.ctPeople{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:14px 0}
+.ctPeople button,.ctQueue button{flex-direction:column;overflow-wrap:anywhere}
+.ctPeople button{background:#1c1728;padding:9px 7px;border-color:var(--ctHue)}
+.ctDoors{display:grid;gap:5px}
+.ctPaper .ctDoors button{padding:9px 8px;align-items:center;background:#08081377}
+.ctDoors span{text-align:right;font-size:12px}
+.ctVenueDoor b{color:var(--ctHue)}
+.ctPeopleHead{justify-content:space-between;flex-wrap:wrap}
+.ctLoop{align-items:flex-start;flex-direction:column;gap:3px;max-width:100%}
+.ctLoop span{color:var(--ctPale);font-size:11px;letter-spacing:.033em}
+.ctLoop b{font-size:15px;color:var(--ctNote)}
+.ctAsk{font-weight:750;font-size:20px;line-height:1.33;margin:16px 0 12px}
+.ctAB,.ctPicks{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.ctAB button{text-align:left;display:grid;gap:12px;align-items:center;background:#0b0c1aaa;border:1px solid #574c75;color:#bdeeff;font-size:17px}
+.ctAB button:last-child{color:#ff97ce}
+.ctAB .heard{border-color:#a298cf}
+.ctAB .playing,.ctAB .correct{background:#d0fe6810;border-color:var(--volt)}
+.ctAB .wrong{border-color:#ff9970}
+.ctPicks button{background:#28243e;padding:12px 8px}
+.ctPicks button:not(:disabled){color:var(--volt)}
+.ctMeter{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;align-items:center;height:17px}
+.ctMeter i{background:currentColor;opacity:.21;height:9px;border-radius:1px}
+.ctMeter i:nth-child(4n+1){height:17px}
+.ctMeter i.lit{opacity:1}
+.ctOutcome{border:solid var(--volt);border-width:0 0 0 2px;padding:9px 16px;background:#b3efa009;margin:14px 0}
+.ctOutcome strong{color:var(--volt)}
+.ctOutcome p{margin:5px 0;font-size:14px}
+.ctInner[data-view=mix]{width:min(933px,96vw)}
+.ctQueue{margin:19px 0}
+.ctQueue button{background:#100c1a;padding:13px 12px}
+.ctQueue strong{font-size:17px}
+.ctCurrent{color:var(--volt);margin-right:auto}
+.ctGrid{margin-top:15px}
+.ctSteps,.ctStemLine{display:grid;grid-template-columns:minmax(117px,1.66fr) repeat(8,minmax(0,1fr));gap:5px;margin:4px 0}
+.ctSteps>small{align-self:center;padding-left:8px}
+.ctPaper .ctSteps button{padding:5px 1px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:0;background:#0809187a}
+.ctSteps small{color:#c5bcde;font-size:11px}
+.ctStemLine button:first-child{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:13px;padding:8px 10px;color:#fff}
+.ctStemLine b{color:var(--ctLane)}
+.ctStemLine span{color:var(--ctPale);font:12px var(--mono);text-align:right}
+.ctStemLine .ctSquare{border:1px solid #49435f;background:#211c35;min-width:0;position:relative;min-height:34px;padding:0}
+.ctSquare[aria-pressed=true]{border-color:var(--ctLane);background:var(--ctLane)}
+.ctSquare[aria-pressed=true]:after{position:absolute;content:"";width:36%;height:4px;left:32%;top:calc(50% - 2px);border-radius:4px;background:#120d21a6}
+.ctSteps button.now,.ctStemLine .ctSquare.now,.ctStemLine button.ctSoloing{box-shadow:inset 0 0 0 3px #fff}
+.ctSteps button.now,.ctStemLine button.ctSoloing{background:#442f53}
+.ctStemLine button.ctSquare:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.ctLocked>button:first-child{border-color:transparent}
+.ctLocked>button:last-child{grid-column:2/-1;text-align:left;font-size:13px;color:var(--ctPale);font-weight:600;padding:7px 15px;background:#ffffff04}
+@media(max-width:1090px){
+  .ctPlaces{grid-template-columns:1fr 1fr}
+  .ctPeople{margin:9px 0}
+  .ctPeople button{flex-direction:row}
+  .ctQuick button{padding:8px 9px}
+  .ctBlock{padding:11px 10px}
+}
+@media(max-width:936px){
+  .ctMove span{max-width:165px}
+  .ctQuick{flex-wrap:wrap;justify-content:flex-end;max-width:222px}
+  .ctHead button,.ctPaper button{padding:8px 9px}
+  .ctSquare{padding:0!important}
+  .ctWorld{--frame:17px}
+  .ctPaper{padding:14px 17px 21px}
+  .ctSheet{padding:9px}
+  .ctNav{padding:8px 16px}
+  .ctSteps,.ctStemLine{gap:4px}
+  .ctSteps button small{font-size:10px;letter-spacing:0}
+}
+@media(pointer:coarse),(max-width:755px){
+  .ctMove{display:none}
+  .ctBase{grid-template-columns:1fr auto;gap:6px;align-items:end}
+  .ctPrompt{align-items:flex-start}
+  .ctHintLine{font-size:11px}
+  .ctQuick button{font-size:13px}
+  .ctQuick{max-width:none}
+  .ctPad{display:grid;grid-template-columns:repeat(4,36px);gap:4px;position:absolute;bottom:17%;left:var(--frame)}
+  .ctPad button{font-size:20px;padding:7px 0;touch-action:none}
+  .ctSide{width:32px;height:42px;font-size:24px;top:39%}
+  .ctTag{padding:5px 6px}
+  .ctTag span{display:none}
+  .ctHead{gap:5px}
+  .ctHead button{padding:9px;font-size:13px}
+  .ctMoney{display:none}
+  .ctSteps,.ctStemLine{grid-template-columns:96px repeat(8,minmax(0,1fr));gap:3px}
+  .ctSteps button small{display:none}
+  .ctStemLine button:first-child{padding:5px 6px;flex-direction:column;align-items:flex-start}
+  .ctStemLine span{font-size:11px}
+  .ctQueue{grid-template-columns:1fr 1fr}
+}
+@media(max-width:645px){
+  .studioLaunch{gap:5px}
+  #cityLink{font-size:12px;padding:4px 7px;gap:4px}
+  #cityLink [data-icon],#cityLink svg{width:14px;height:14px}
+  #night{font-size:11px;letter-spacing:.06em;margin-right:2px}
+  .ctHead svg,.ctHead .ctTapeButton b{display:none}
+  .ctHead .ctTapeButton svg{display:block}
+  .ctName small{font-size:10px}
+  .ctHead{top:16px}
+  .ctSide{top:37%}
+  .ctQuick{max-width:165px}
+  .ctQuick button{padding:8px 9px}
+  .ctTag b{font-size:12px}
+  .ctRadioName{max-width:160px}
+  .ctPlaces{grid-template-columns:1fr}
+  .ctDoors{grid-template-columns:1fr 1fr}
+  .ctDoors button{flex-direction:column}
+  .ctDoors button:nth-child(3){grid-column:1/-1;flex-direction:row}
+  .ctBlock .ctPeople button{flex-direction:column}
+  .ctGrid{margin-top:10px}
+  .ctSteps,.ctStemLine{grid-template-columns:64px repeat(8,minmax(0,1fr));gap:2px}
+  .ctStemLine button:first-child{font-size:12px;padding:4px 3px;line-height:1.09}
+  .ctStemLine .ctSquare{min-height:31px}
+  .ctSteps small{font-size:9px;padding-left:0}
+  .ctLocked>button:last-child{font-size:12px;padding:4px 8px}
+  .ctPaper{padding:13px}
+  .ctPaper p,.ctPaper .ctStory{font-size:14px}
+  .ctPaper button{font-size:13px}
+  .ctAsk{font-size:17px}
+  .ctPaper .ctExports button,.ctFooter button{padding:8px 9px}
+  .ctExports{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .ctExports button{grid-column:span 2}
+  .ctExports button:first-child,.ctCurrent{grid-column:span 3}
+  .ctPaper h2{font-size:28px}
+  .ctButtons{gap:5px}
+  .ctBase{bottom:15px}
+  .ctWorld{--frame:12px}
+  #ctEnter{font-size:14px;min-width:0;text-align:left;padding:10px}
+  #ctEnter small{display:none}
+  .ctInner{max-height:96dvh}
+}
+@media(max-width:410px){
+  #night{flex:1 0 100%}
+  .ctName strong{font-size:18px}
+  .ctName small{font-size:9px}
+  .ctHead button{padding:9px 6px;font-size:12px}
+  .ctTag{padding:5px;font-size:11px}
+  .ctSteps,.ctStemLine{grid-template-columns:53px repeat(8,minmax(0,1fr))}
+  .ctStemLine span{font-size:10px}
+  .ctPaper .ctExports button{font-size:12px;padding:7px 3px}
+  .ctHintLine{font-size:10px}
+  .ctPaper{padding:12px 10px}
+  .ctQuick{max-width:145px}
+  .ctQuick button{padding:8px 6px}
+}
+@media(max-height:560px) and (min-width:620px){
+  .ctBase{bottom:8px}
+  .ctHead{top:9px}
+  .ctMove,.ctPad,.ctMoney,.ctHintLine{display:none}
+  .ctBase{grid-template-columns:1fr auto}
+  .ctPrompt{align-items:flex-start}
+  .ctQuick{max-width:none}
+  .ctName strong{font-size:20px}
+  .ctTag span{display:none}
+  .ctTag{padding:4px 5px}
+}

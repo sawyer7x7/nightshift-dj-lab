@@ -8,16 +8,7 @@ import {checkout} from './register.js'
 import {icon,$,el,button,group} from './ui.js'
 import {estateCard} from './estates.js'
 
-const stores={
-  equipment:['Decks','Signal Lab','deck','#b2e5ff'],
-  records:['Records','Second Spin','vinyl','#ffa7d8'],
-  artist:['Fashion','Side A','artist','#ffb892'],
-  stage:['Stage','Prism Works','stage','#c2acff'],
-  home:['Decor','Soft Goods','sofa','#8ee9d3'],
-  estate:['Homes','Night Keys','home','#ffda78'],
-  business:['Business','On Tour','feed','#c9f98b'],
-  book:['Ledger','Wallet','history','#98eee0']
-}
+import {stores} from './store-list.js'
 const equipmentFilters={equipment:['Deck','Studio'],stage:['Stage'],home:['Home'],business:['Business','Social'],records:['Records']}
 const groups={artist:['outfit','fabric','pants','hat','accessory','art','liner','lip','piercing','ears','phones','shoeType','wrist','logo','shirt','trim','trouser','shoe'],
   stage:['palette','mural','frame','beams','booth','font','mark','floor'],

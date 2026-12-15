@@ -17,6 +17,8 @@ const keys=[
   ['Playable gigs',pads.map(([,key,name])=>[key,name]).concat([[' , . ','Freestyle fader']])],
   ['Mix room',[['B / M','Cue both / master'],['J / K','Nudge B'],['W','Trade the lows'],['Z / X','Hooks A / B'],[', .','Crossfader'],['Esc','Finish practice']]],
   ['Playable B2B',[['Q','Eight-bar blend'],['W','Trade the lows'],['R','Cut across'],[', .','Blend manually']]],
+  ['Night Line',[['WASD / arrows','Walk · hold Shift to run'],['E','Meet or enter'],['G','Dance'],['R','Street radio'],['M / T','City map / tape'],['C','Change view']]],
+  ['Booth replay',[['← →','Step a bar or two seconds'],['M','Tag to retry'],['Shift + M','Tag to keep'],['Space','Answer in Listen first']]],
   ['Set builder · Play here',[['Q','Ride fader'],['W','Trade bass'],['E','Carry or release hook'],['R','Cut'],['F / S','Start / Sync'],['[ ]','Nudge 0.05 beat'],['Z / X','Hooks A / B'],['U','Cue both / master'],[', .','Crossfader'],['Space','Pause practice']]],
   ['Live B2B · closer',[['B','Start a blend count'],['M','Mark your bass trade']]],
   ['Read the floor',[['Z X C','Private cue 1, 2 or 3'],['Space','Pause or resume'],['Enter','Play selected take'],['Esc','All requests']]]
@@ -66,6 +68,8 @@ export function fieldGuide({s,state,launch}){
         group('bookNext',copy('Last take · '+rooms[last.room].name,byLesson[last.focus].transfer),link(byLesson[last.focus].name,'lab',last.focus)):
         group('bookNext',copy('Playing with a guest?','Try a three-track opener and mix out of the last record, in the game or on your decks.'),link('Back-to-back','guest')))
       area.append(group('bookNext',copy('Try a short set','Choose Try a short set → Play here. Blend three originals, inspect your fader moves and replay one change.'),link('Set builder','set')))
+      area.append(group('bookNext',copy('Hear the switch','In Mix journal, open Booth replay → Try Trade places. Spot the bass exchange by ear and compare both decks.'),link('Mix journal','journal')))
+      area.append(group('bookNext',copy('Collect the city','Walk to Zig or use the map. Earn eight parts by ear, then arrange your own four-bar loops into a practice track.'),link('Explore city','city')))
       area.append(group('bookNext',copy('Meet a regular','Take two return dates in one room. Choose what to play and keep the signed postcard.'),link('Guestbook','people')))
       area.append(group('bookNext',copy('Make a record','Write a hook. Leave eight bars for the next DJ, then rehearse it in Mix room or press a demo for your gigs. Open Video to cut a music video by phrase.'),link('Records','record')))
     }

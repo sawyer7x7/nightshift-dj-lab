@@ -40,7 +40,7 @@ export function addComparison(r,text,save){
   return true
 }
 
-export function journalUI({s,save,learn,again}){
+export function journalUI({s,save,learn,again,booth}){
   const panel=$('journal')
   let filter='all'
   const modes={all:'All takes',paid:'Bookings',practice:'Practice',retry:'Revisit',keep:'Favorites'}
@@ -60,6 +60,10 @@ export function journalUI({s,save,learn,again}){
     for(const [key,name] of Object.entries(modes)){
       const b=button(name,()=>{filter=key;draw(record)})
       b.setAttribute('aria-pressed',String(filter===key));select.append(b)
+    }
+    if(booth){
+      const open=button('Booth replay ↗',booth,'duoLink')
+      open.id='journalBooth';select.append(group('boothJournal',open))
     }
     const body=group('journalBody'),notice=el('small','Keeps the last 40 music and pad takes of 12 seconds or more. Metrics and your notes stay in the local career and its exports. No audio, titles or file names.','journalNote')
     panel.replaceChildren(h,select,body,notice)

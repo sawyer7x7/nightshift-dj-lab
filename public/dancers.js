@@ -71,23 +71,14 @@ function person(info,look,dj=false){
     skin:skins[look.skin][1],hair:dyes[look.dye][1],shirt:color(look.shirt),accent:color(look.trim),leg:color(look.trouser),shoes:color(look.shoe),
     stance:hip*.73+.048,s:h,thick:Math.pow(size,.7),near:dj||info.row<4,close:dj||info.row<2})
 }
-export function layout(room,seed){
-  const r=random(seed+room*301)
-  const width=[6,10,13,13,19,8,15,17][room],rows=[4,7,8,9,13,6,10,11][room]
-  const list=[]
-  for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
-    if(r()<[.1,.046,.20,.29,.03,.14,.05,.11][room]&&(j>0||i<width*.3||i>width*.7))continue
-    const x=(i-(width-1)/2)*(room===0?1.02:1.06)+(r()-.5)*.265+sin(j*1.05)*.2
-    const z=-4.87+j*1.076+r()*.474
-    list.push({x,z,row:j,angle:(r()-.5)*.59+Math.atan2(x,z+8.2)*.79})
-  }
-  return list
-}
+export {layout} from './floor-layout.js'
+import {layout} from './floor-layout.js'
 export function dancers(scene,room,options={}){
   const seed=options.seed??7821,home=room===8
   const visitor=home&&options.visitor&&regulars[options.visitor]
-  const locations=home?(visitor?[{x:.882,z:options.playerZ-.05,row:0,angle:PI-.36}]:[]):layout(room,seed)
-  const row=castFloor(locations,room,visitor?[options.visitor]:options.guests||[],options.performer||options.cohost)
+  const street=options.street
+  const locations=street?street.map(p=>({...p,tasteId:regulars[p.key]?.taste})):home?(visitor?[{x:.882,z:options.playerZ-.05,row:0,angle:PI-.36}]:[]):layout(room,seed)
+  const row=street?[]:castFloor(locations,room,visitor?[options.visitor]:options.guests||[],options.performer||options.cohost)
   let watching=Math.max(0,row.findIndex(i=>locations[i].key===options.guests?.[0]))
   if(!options.guests?.[0])watching=Math.max(0,row.findIndex(i=>locations[i].key==='nate'))
   const audience=new Audience(locations,room,seed+48),r=random(seed*3+room*70)
@@ -467,7 +458,7 @@ export function dancers(scene,room,options={}){
     expression(out,mood,t,kick)
     if(p.cue)callExpression(out,p)
     const {x,y,z}=out
-    const rootY=p.dj?(home?0:.83):0
+    const rootY=street?0:p.dj?(home?0:.83):0
     const portrait=p.dj&&view==='artist'
     const center=p.dj&&home
     temp.position.set(center?(portrait?0:options.playerX||0):p.x+(member?.x||0),rootY,center?(portrait?1.55:options.playerZ??-.8):p.z+(route?.offset||0)+(member?.z||0))
@@ -633,11 +624,31 @@ export function dancers(scene,room,options={}){
     stats.duets=partnerDance(people,audience.people,beat)
     stats.call=calls.advance(beat,e,audio,events,t,audience.people)
     const camera=typeof lens==='function'?lens(stats):lens
+    drawCast(beat,t,view,camera,true)
+    return stats
+  }
+  // Use the same skeleton, wardrobe, face atlas, joint constraints and
+  // planted footsteps for the promenade. There is no simulated gig here.
+  function stroll(hero,beat,t,camera){
+    const place=(p,m,w)=>{
+      p.x=w.x;p.z=w.z;p.angle=w.angle
+      m.route=w;m.route.away=true
+      m.tracking=.39
+      m.a=w.a??.089
+      m.smile=w.host?.87:.48
+      m.reaction=w.reaction||0
+      if(w.gesture)m.gesture=w.gesture
+    }
+    for(let i=0;i<street.length;i++)place(people[i],audience.people[i],street[i])
+    place(dj,player,hero)
+    drawCast(beat,t,'street',camera,false)
+  }
+  function drawCast(beat,t,view,camera,atBooth){
     if(!first&&!home)cast.cull(camera,people,audience.people)
     extras.begin()
     for(const m of batches)m.count=0
     for(let i=0;i<people.length;i++)if(cast.visible[i]){
-      drawPerson(people[i],people[i]===cohost?partner:people[i].dj?player:audience.people[i],beat,t,view!=='artist',view)
+      drawPerson(people[i],people[i]===cohost?partner:people[i].dj?player:audience.people[i],beat,t,atBooth&&view!=='artist',view)
       if(first)cast.mark(i)
     }
     for(const m of batches){
@@ -662,7 +673,6 @@ export function dancers(scene,room,options={}){
     uploadFaces(heads)
     extras.finish()
     first=false
-    return stats
   }
-  return {update,followGuest,calls,opener:v=>{opening=v;if(v)lead=1},count:locations.length,reset:()=>{calls.reset();audience.reset();for(const p of [player,partner]){p.controlKey=null;p.control=null;p.playedAt=-20}},beginSlot:()=>{calls.reset();audience.beginSlot()},report:()=>({...audience.report(),calls:calls.report()}),audience}
+  return {update,stroll,followGuest,calls,opener:v=>{opening=v;if(v)lead=1},count:locations.length,reset:()=>{calls.reset();audience.reset();for(const p of [player,partner]){p.controlKey=null;p.control=null;p.playedAt=-20}},beginSlot:()=>{calls.reset();audience.beginSlot()},report:()=>({...audience.report(),calls:calls.report()}),audience}
 }

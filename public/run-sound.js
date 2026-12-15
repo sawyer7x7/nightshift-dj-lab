@@ -118,8 +118,9 @@ export class RunSound{
       const step=this.run.steps[p.j],c=step.cut
       const deck={id:p.side+1,is_audible:true,at:now,get_artist:c.artist,get_title:c.title,
         get_bpm:p.tempo,get_beatpos:step.bpm?(p.pos-step.cue)*step.bpm/60:undefined,eq_low:p.low?.5:0,
-        volume:1,crossfader:x}
+        volume:1,crossfader:x,get_level:Math.min(1,p.level)}
       if(step.original){
+        deck.hook=p.hook
         const old=this.hooks.get(p.j)
         if(p.hook!==old?.hook&&old&&t-old.t<.42&&Math.max(old.level,p.hookLevel)>.0025)this.events.push({kind:'melody',strength:.85})
         this.hooks.set(p.j,{hook:p.hook,t,level:p.hookLevel})

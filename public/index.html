@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="floor-reads.css">
 <link rel="stylesheet" href="prep.css">
 <link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="booth.css">
 <link rel="stylesheet" href="camera.css">
 <link rel="stylesheet" href="lighting.css">
 <link rel="stylesheet" href="mentors.css">
@@ -29,6 +30,7 @@
 <link rel="stylesheet" href="set.css">
 <link rel="stylesheet" href="showtime.css">
 <link rel="stylesheet" href="run-board.css">
+<link rel="stylesheet" href="city.css">
 </head>
 <body class="home">
 <canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
@@ -90,7 +92,7 @@
 <section id="base">
   <div class="atHome">
     <div class="bio">
-      <div class="studioLaunch"><div class="caption" id="night"></div><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button></div>
+      <div class="studioLaunch"><div class="caption" id="night"></div><button id="recordsLink"><span data-icon="vinyl"></span> Records <span id="recordBadge">↗</span></button><button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span> City ↗</button></div>
       <h1 id="alias"></h1>
       <div class="wallet" id="wallet"></div>
     </div>
@@ -320,7 +322,7 @@
 <input type="file" id="file" accept="audio/*" hidden>
 <dialog id="report">
   <div id="by" class="caption"></div><div class="scoreline"><h2 id="verdict"></h2><strong id="points"></strong></div>
-  <p id="outcome"></p><div id="receipts"></div><div id="stats"></div><div id="coachSummary"></div><div id="setReview" hidden></div><div id="study"></div><div id="review"></div><ol id="notes"></ol>
+  <p id="outcome"></p><div id="receipts"></div><div id="stats"></div><div id="coachSummary"></div><div id="boothOffer"></div><div id="setReview" hidden></div><div id="study"></div><div id="review"></div><ol id="notes"></ol>
   <p id="tracks"></p><div id="reportPractice"></div>
   <div class="right"><button id="visitBack" hidden>Home</button><button id="reportHome">Home</button><button id="reportPhone" hidden>Post recap</button><button id="save">Save report</button><button id="next" class="primary" hidden>Next gig ↗</button><button class="primary" id="back">Back to gigs</button></div>
 </dialog>

@@ -131,6 +131,18 @@ Play 60 to 90 seconds in Free play. Try a 16-bar blend, low swap and one stem mo
 
 After practice, disconnect deck data and MIDI in Inputs. Turn off the optional effect or restore any VirtualDJ options you manually changed. Closing the game ends its requests but leaves your VirtualDJ settings as you set them.
 
+## Review the booth
+
+**For short live clips**, enable **Keep short replays for my next live set** before starting. Check that the input is your master and contains only what you want to keep. Use **M** to mark a passage. End the set and choose **Booth replay** in the promoter report. Select a ▶ marker and press **Play clip**. Each temporary clip has at most five seconds before and seven after its trigger. The setting is for one set. The clips are cleared when the report closes.
+
+**For a full set**, make a separate master recording in your DJ software. Choose **Add recording**. **Find start** compares the two level histories and may suggest an offset. A positive offset means the file starts before the set clock. Choose **Use** only after checking the suggestion. Listen to the first and last changes and adjust by 0.1 seconds or type a precise offset. Check the guest handoff separately in a back-to-back. The personal clock starts when you take over.
+
+Automatic matching supports mono or stereo PCM WAV and MP3 up to four hours. MP3 matching needs a browser with WebCodecs. Very short recordings, repeated loops, long silence, severe clipping, clock drift, edited sections and a different feed can defeat the match. Manual alignment remains available. The offset is a fixed time shift. It does not correct drift.
+
+**To revisit the set**, choose **Save replay**, then reopen it from **Mix journal → Booth replay → Open replay** and reattach your audio. Added tags, activity markers, the file offset and measurements for up to four hours stay in that export. The history samples up to eight times per second. Missing or stale data is left blank. It records selected FLX10 movements on audible decks, plus crossfader moves while at least one deck is audible. Consecutive fast knob moves may be combined. No raw MIDI stream, library, file path or audio is included. Track titles and artists are omitted unless you check **Include track names**. A separately saved text report can include titles. The **Moments · CSV** export uses the same name checkbox as the replay.
+
+**Listen first** is available with audio and enough room around an eligible change. The exercise does not grade you. Suggestions and simulated dancing cannot replace listening to the audio. The floor camera creates a different simulation using the energy, beat readings and events. It does not reproduce a real audience or the original dancers frame by frame.
+
 ## What is verified
 
 Generated music, local files, simulated MIDI, OSC, OS2L and a simulated Windows DSP host exercised the software paths. The tests covered handoffs, swaps, stems, cue-only filtering, missing data, browser playback, hidden-tab analysis and 10, 30 and 60 minute sessions. The simulated host also checked that outgoing stereo samples were unchanged. These tests cannot verify real controller sharing, source isolation, actual OSC reply formats, physical controls, ASIO behavior, real-world latency or the loaded plug-in in VirtualDJ. Verify those during rehearsal before trusting a live score.

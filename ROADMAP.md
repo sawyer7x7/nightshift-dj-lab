@@ -22,6 +22,8 @@
 
 12. **Trade places.** Mix [Three in a row](Practice.md#play-here) with Match & cue. Inspect the handoff and choose Rehearse again. Start by hand and correct one small offset by ear. Compare the same exchange in VirtualDJ.
 
+13. **Hear the switch.** Use [Booth replay](Practice.md#booth-replay) in Mix journal. Tap when you hear the bass trade, compare both deck readings, then repeat with your own VirtualDJ recording. Tag one moment to keep and another to retry.
+
 ## Highest value tests next
 
 | Priority | What would improve play | How to tell it helped |
