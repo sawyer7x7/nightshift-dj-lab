@@ -26,6 +26,43 @@ async function smoke(){
     button.click()
     if(!$('#clubSetup')?.open||$('#clubLesson')?.options.length!==6)throw Error('Desktop setup or practice drills unavailable')
     if($('#clubMix').getAttribute('aria-pressed')!=='true')throw Error('Mix must be the default on a fresh install')
+    const set=(id,value)=>{
+      const input=$(id);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    const duration=n=>{if(+$('#clubMinutes').value!==n)throw Error('Expected '+n+' minutes')}
+    duration(10)
+    set('#clubFormat',1);duration(30);set('#clubMinutes',60)
+    set('#clubFormat',0);duration(10)
+    set('#clubLesson',$('#clubLesson').options[1].value);duration(2)
+    set('#clubFormat',1);duration(60)
+    $('#clubSetup').close()
+    await wait(()=>!$('#clubSetup'),'close setup')
+    $('#careerMap').click()
+    if(document.querySelectorAll('#circuit [data-place]').length!==8||!$('.tourRates')?.textContent.includes('320 CR'))throw Error('No route or booking fee')
+    $('#circuit').close()
+    $('#shopLink').click()
+    $('#shop [data-goal="gear.link"] .savePin').click()
+    if(!$('#savingGoal').textContent.includes('255 CR')||$('#savingGoal select').value!=='60')throw Error('Savings goal estimate missing')
+    $('#shop').close()
+    await new Promise(resolve=>setTimeout(resolve,120))
+    $('#recordsLink').click()
+    $('#rdLibrary').click()
+    if(document.querySelectorAll('[data-original]').length!==30)throw Error('Missing original songs')
+    $('[data-original="C04"]').click()
+    $('[data-version="3"]').click()
+    $('[data-tone="2"]').click()
+    $('#rdCompare').click()
+    if($('#rdCompare')?.getAttribute('aria-pressed')!=='true')throw Error('Could not compare the base')
+    $('#rdCompare').click()
+    if($('#rdCompare')?.getAttribute('aria-pressed')!=='false')throw Error('Could not return to the edit')
+    $('[data-design="5"]').click()
+    $('#rdUndo').click()
+    if($('[data-design="5"]').getAttribute('aria-pressed')==='true')throw Error('Sleeve undo failed')
+    $('#rdRedo').click()
+    $('#rdInstant').click()
+    await wait(()=>$('#clubSetup')?.open,'shelf to booth')
+    duration(10)
+    if(!$('#clubPick0').textContent.includes('Glass Horizon Edit')||$('#clubPick1').textContent.includes('Glass Horizon'))throw Error('Wrong shelf pair')
     const sheet=new Image()
     sheet.src='/shop-previews.webp'
     await sheet.decode()
@@ -43,7 +80,7 @@ async function smoke(){
     cmd('next').click()
     const picks=Array.from(document.querySelectorAll('#clubNext [data-pick]'))
     if(picks.length!==3||new Set(picks.map(b=>b.dataset.pick)).size!==3||
-      picks.some(b=>b.disabled||b.dataset.target!=='1'||['12','13'].includes(b.dataset.pick))){
+      picks.some(b=>b.disabled||b.dataset.target!=='1'||['12','13','30'].includes(b.dataset.pick))){
       throw Error('Unexpected next tracks or target')
     }
     cmd('next').click()
@@ -97,6 +134,7 @@ async function smoke(){
     if(!$('.runResult')?.clientWidth)throw Error('Cannot review handoff')
     $('#tabTimeline').click()
     if(!$('#review canvas')?.clientWidth)throw Error('Cannot review timeline')
-    return {ok:true,points:$('#points').textContent,session:$('#by').textContent,tracks:$('#tracks').textContent}
+    return {ok:true,points:$('#points').textContent,session:$('#by').textContent,tracks:$('#tracks').textContent,
+      checked:'Timer preferences, career map, savings goal, quick edit, sleeve undo, shelf mix, booth controls, promoter report'}
   }catch(e){return {ok:false,error:e.message}}
 }

@@ -29,8 +29,8 @@ test('Each venue and booking length has a consistent full fee. Risk is proportio
       const s=newCareer();s.unlocked=room;s.shows[room]=repeat
       const total=65+20*room+(repeat?60:0)
       assert.equal(fee(s,room),total)
-      const reward=({0:0,10:75,30:210,60:420})[minutes]
-      for(const src of ['live','window','file','decks','club'])assert.equal(lengthPay(minutes,src),reward)
+      const reward=({0:0,10:75,30:255+20*room,60:555+60*room})[minutes]
+      for(const src of ['live','window','file','decks','club'])assert.equal(lengthPay(minutes,src,room),reward)
       const risk=loadCareer(s);risk.plan=2
       const plain=set(s,minutes,92),bold=set(risk,minutes,92)
       assert.equal(plain.cash,total+reward)
@@ -44,18 +44,18 @@ test('Each venue and booking length has a consistent full fee. Risk is proportio
   }
 })
 test('Steady 80 point nights at the newest room reach a first upgrade before the first property',()=>{
-  for(const [minutes,upgrade,loft,all] of [[0,3,6,28],[10,2,4,22],[30,1,2,17],[60,1,2,12]]){
+  for(const [minutes,upgrade,loft,orbit,all] of [[0,3,6,28,45],[10,2,4,22,36],[30,1,2,13,20],[60,1,1,8,12]]){
     let s=newCareer(),controllerAt=0,nights=[]
     finishBedroom(s,true)
-    for(let n=1;n<=35;n++){
+    for(let n=1;n<=45;n++){
       set(s,minutes)
       if(!controllerAt&&s.credits>=295)controllerAt=n
       const next=properties.find(p=>!s.homes[p.id])
       if(next&&move(s,next.id,true))nights.push(n)
       s=loadCareer(s)
-      if(nights.length===4)break
+      if(nights.length===5)break
     }
-    assert.equal(controllerAt,upgrade);assert.equal(nights[0],loft);assert.equal(nights[3],all)
+    assert.equal(controllerAt,upgrade);assert.equal(nights[0],loft);assert.equal(nights[3],orbit);assert.equal(nights[4],all)
   }
 })
 test('Only the best owned lower deck contributes 40% toward an upgrade. There is no sale loop',()=>{

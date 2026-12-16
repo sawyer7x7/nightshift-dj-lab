@@ -6,7 +6,7 @@
 #shop form .x{float:none;margin:0}
 .shopBalance,#storeTools,.marketRow,.costLine{display:flex;align-items:center;gap:13px}
 #shop .rowTitle{margin-bottom:13px}
-#shopTabs{display:grid;grid-template-columns:repeat(8,1fr);margin:0 0 10px;background:#100f20;gap:3px;border-radius:6px}
+#shopTabs{display:grid;grid-template-columns:repeat(9,1fr);margin:0 0 10px;background:#100f20;gap:3px;border-radius:6px}
 #shopTabs button{display:grid;justify-items:center;gap:5px;padding:10px 3px;background:transparent;border:1px solid transparent;border-radius:5px;font-size:13px}
 #shopTabs svg{width:22px;height:22px}
 #shopTabs button[aria-pressed=true]{background:var(--inkShop);color:#151327}
@@ -65,9 +65,9 @@
 }
 @media(max-width:600px){
  #shop[open]{padding:12px;height:95dvh;max-height:95dvh}
- #shopTabs{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+ #shopTabs{grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:8px}
  #shopTabs svg{display:none}
- #shopTabs button{font-size:12px}
+ #shopTabs button{font-size:12px;padding:6px 2px}
  #shop .caption{font-size:11px}
  #shop .rowTitle{gap:6px;margin-bottom:8px}
  #shop .rowTitle h2{font-size:22px}
@@ -95,7 +95,7 @@
 #shop #shopHint:empty{display:none}
 #shop #storeTools{min-height:42px}
 #shop #storeTools p{font-size:13px}
-#shop #stock:is(.equipment,.artist,.home,.stage,.business){grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content}
+#shop #stock:is(.equipment,.artist,.home,.stage,.business,.picks){grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content}
 #shop #stock .productCard{position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:11px 6px;overflow:hidden;background:#211f33;border:1px solid #ffffff14;padding:0 0 12px;border-radius:9px}
 #shop #stock .productCard.inUse{border-color:var(--inkShop)}
 #shop #stock .productCard:hover{border-color:#aaa4c4}
@@ -112,7 +112,7 @@
 #shop .productCard.saving .itemDetails small{color:#c3bfd5}
 #shop .productCard.saving.fashionItem .itemDetails small{color:#fecdb6}
 @media(max-width:760px){
- #shop #stock:is(.equipment,.artist,.home,.stage,.business){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shop #stock:is(.equipment,.artist,.home,.stage,.business,.picks){grid-template-columns:repeat(2,minmax(0,1fr))}
  #shop #stock.records{grid-template-columns:1fr}
 }
 @media(max-width:540px){
@@ -123,4 +123,84 @@
  #shop #stock .productCard button{margin:0 7px;align-self:end}
  #shop #storeTools p{display:none}
  #shop #storeTools select{min-width:0;flex:1}
+}
+/* One goal across all stores. The meter uses the wallet, never a deposit. */
+#savingGoal{display:flex;align-items:center;gap:18px;background:linear-gradient(115deg,#322947,#242038);border:1px solid #615476;padding:10px 13px;margin:2px 0 10px;border-radius:8px}
+.goalInfo{flex:1;min-width:0;display:grid;gap:6px}
+.goalInfo>div,.goalEstimate{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#savingGoal b{font-size:15px;line-height:1.2}
+#savingGoal small{color:#d6d3e3;font-size:12px}
+.goalInfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goalInfo small{flex:none}
+.goalInfo meter{appearance:none;width:100%;height:6px;display:block;background:#151226;border-radius:5px;overflow:hidden;border:none}
+.goalInfo meter::-webkit-meter-bar{height:6px;border:none;background:#151226}
+.goalInfo meter::-webkit-meter-optimum-value{background:var(--inkShop)}
+.goalInfo meter::-moz-meter-bar{background:var(--inkShop)}
+.goalEstimate b,.goalEstimate small{display:block}
+.goalEstimate b{color:var(--inkShop);margin-bottom:2px}
+#savingGoal select,#savingGoal button{font-size:13px;padding:7px 10px;width:auto}
+#savingGoal .goalClear{background:none;border:none;font-size:20px;padding:2px 4px;color:var(--fog)}
+#shop .marketRow{position:relative}
+#shop #stock .marketRow .savePin{position:absolute;top:7px;left:7px;width:32px;height:32px;display:grid;place-items:center;color:white;background:#110d20e6;min-width:0;margin:0;padding:0;border:1px solid #ddd6ff60;z-index:1;border-radius:7px}
+#shop #stock .marketRow .savePin[aria-pressed=true]{background:var(--volt);color:#16122a;border-color:transparent}
+#shop #stock .marketRow .savePin:hover{border-color:var(--volt)}
+#shop #stock .marketRow .savePin svg{width:18px;height:18px}
+#shop .gapBadge{position:absolute;top:9px;right:8px;padding:5px 7px;color:#ffe4b5;background:#130e22e8;border-radius:5px;font:700 12px/1 var(--mono);pointer-events:none}
+#shop .productShot .storeDeal{top:auto;bottom:6px}
+#shop #stock .marketRow.targetItem{border-color:var(--volt);box-shadow:inset 0 0 0 1px var(--volt)}
+#shop #stock.records{grid-auto-rows:max-content}
+#shop #stock.records .productCard{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:8px}
+#shop #stock.records .productCard .productShot{width:clamp(74px,16vw,150px);flex:none;aspect-ratio:15/8;border-radius:4px}
+#shop #stock.records .productCard .itemDetails{align-self:center}
+#shop #stock.records .productCard .gapBadge{position:static;order:0}
+#shop #stock.records .productCard .purchase,#shop #stock.records .productCard .itemDetails+button{order:1}
+#shop #stock .marketRow:is(.recordItem,.estateItem){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 14px}
+#shop #stock .estateItem .estateCard{width:clamp(72px,17vw,150px)}
+#shop #stock .marketRow:is(.recordItem,.estateItem) .gapBadge{position:absolute;right:auto;top:auto;left:8px;bottom:8px;font-size:11px}
+#shop .pickArt{width:100%;grid-column:1/-1;display:grid;place-items:center;aspect-ratio:15/8;overflow:hidden;background:radial-gradient(ellipse,#514363,#1b182c)}
+#shop .pickArt .estateCard{width:100%;max-height:100%;object-fit:cover}
+#shop .pickArt .sleeve{width:49%;transform:rotate(-4deg)}
+#shop .productCard .itemDetails{align-self:start}
+#shop .productCard .itemDetails small{line-height:1.32}
+@media(min-width:761px) and (max-height:830px){
+ #shop[open]{height:95dvh;max-height:95dvh;padding:16px 20px 10px}
+ #shop .rowTitle{margin-bottom:8px}
+ #shopTabs button{padding:7px 3px}
+ #shop .productShot,#shop .pickArt{aspect-ratio:2.14}
+ #shop .pickArt .sleeve{width:43%}
+ #shop #stock .productCard{gap:8px 5px;padding-bottom:9px}
+ #shop #stock{padding-block:9px;gap:9px}
+}
+@media(max-width:760px){
+ #savingGoal{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px;padding:9px 11px;margin-bottom:6px}
+ .goalInfo{grid-column:1/-1}
+ .goalEstimate{justify-content:start}
+ #savingGoal select{font-size:12px;padding:6px}
+ #savingGoal b{font-size:13px}
+ #savingGoal small{font-size:11px}
+ #shop .gapBadge{font-size:10px;padding:4px 5px;right:5px;top:6px}
+ #shop #stock .marketRow .savePin{top:4px;left:4px;width:28px;height:28px}
+ #shop #stock .marketRow:is(.recordItem,.estateItem){gap:8px}
+ #shop #stock .marketRow:is(.recordItem,.estateItem) .gapBadge{position:static;width:fit-content;grid-column:2/-1;margin-top:-5px}
+ #shop #stock.records .productCard{display:grid;grid-template-columns:70px minmax(0,1fr) auto;grid-template-rows:auto}
+ #shop #stock.records .productCard .gapBadge{grid-column:2;grid-row:2;justify-self:start}
+ #shop #stock.records .productCard .itemDetails{padding:0}
+ #shop #stock.records .productCard .itemDetails+button{grid-column:3;grid-row:1;margin:0}
+ #shop #stock.records .productCard .productShot{grid-column:1;grid-row:1/3;width:100%;aspect-ratio:1.5}
+}
+@media(max-width:540px){
+ #shop .productShot.paintSample{aspect-ratio:1.9}
+ #shop #storeTools p{display:block;font-size:12px}
+ #shop #storeTools select{width:auto;max-width:100%}
+ #shop #storeTools select#storeSection{flex:1.35}
+ #shop #storeTools:has(#storeSection) p{display:none}
+ #shop #storeTools:not(:has(#storeSection)) p{flex:1 1 50%}
+ #shop #storeTools{min-height:0;padding-bottom:6px}
+ #shop #stock .productCard{grid-template-rows:auto 1fr auto}
+ #shop #stock .productCard .savePin{align-self:auto}
+ #shop #stock .marketRow .gapBadge{font-size:10px}
+ #shop #stock .marketRow:is(.recordItem,.estateItem){grid-template-columns:62px minmax(0,1fr) auto}
+ #shop #stock .estateItem .estateCard{width:100%}
+ #shop #stock .estateItem .itemDetails p{font-size:12px}
+ #shop #stock .marketRow .savePin svg{width:16px;height:16px}
 }

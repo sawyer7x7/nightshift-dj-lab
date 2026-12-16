@@ -108,6 +108,7 @@
       </div>
     </div>
     <div class="nextBox">
+      <button id="careerMap" type="button" aria-label="See career progress and all eight venues"></button>
       <div class="caption" id="task"></div><p id="hint"></p>
       <div class="actionLine"><button class="primary" id="continue">Play bedroom mix ↗</button><button id="skip">Skip to gigs</button></div>
     </div>
@@ -153,7 +154,7 @@
       <div class="setLinkGroup"><button id="pairOpen">Back-to-back</button><button id="setLink">Set builder</button></div>
       <button id="calendarStatus" hidden></button>
       <button id="planOpen" hidden>Manage gig</button>
-      <label id="lengthRow" hidden>Booking<select id="length"><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+      <label id="lengthRow" hidden><span id="timeLabel">Booking</span><select id="length"><option value="2">2 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
     </div>
   </div>
   <div class="foot"><nav id="venues" aria-label="Select venue"></nav><button class="primary" id="go">Play soundcheck ↗</button></div>
@@ -249,6 +250,7 @@
   <div class="rowTitle"><h2 id="storeName">Shop</h2>
     <div class="shopBalance"><b id="balance"></b><form method="dialog"><button class="x" aria-label="Close shop">×</button></form></div></div>
   <div id="shopTabs" aria-label="Stores"></div>
+  <div id="savingGoal" hidden></div>
   <div id="storeTools"></div>
   <div id="stock"></div>
   <div id="shopHint" role="status"></div>
@@ -345,7 +347,7 @@
   <div id="recapNotes" hidden><ol id="notes"></ol><p id="tracks"></p><div id="coachSummary"></div></div>
   <div class="right"><button id="visitBack" hidden>Home</button><button id="reportHome">Home</button><button id="reportPhone" hidden>Recap</button><button id="save">Save report</button><button id="next" class="primary" hidden>Next gig ↗</button><button class="primary" id="back">Back to gigs</button></div>
 </dialog>
-<dialog id="recordsDesk" aria-label="Make and release a record"></dialog>
+<dialog id="recordsDesk" aria-label="Records and quick edits"></dialog>
 <dialog id="musicFilm" aria-label="Direct a music video">
   <div class="mvHead">
     <span class="mvBrand">NS<span>TV</span></span>

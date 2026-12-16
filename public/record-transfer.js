@@ -11,7 +11,7 @@ export function songFiles({dialog,s,read,apply,mark}){
   const open=button('Open song',()=>file.click())
   open.id='rdOpenSong'
   const send=r=>deliver(new Blob([saveSong(r,s.label.videos?.[r.id||'draft'])],{type:'application/json'}),songFileName(r))
-  const save=button('Save song ↓',()=>{send(read());mark('Saved the arrangement, sleeve and any video edits in one song file.')})
+  const save=button('Song file ↓',()=>{send(read());mark('Saved music, sleeve and video edits in one editable file.')})
   save.id='rdSaveSong';save.title='Editable .nightshift.json without career data'
   open.title='Import a .nightshift.json song into your draft'
   file.onchange=async()=>{

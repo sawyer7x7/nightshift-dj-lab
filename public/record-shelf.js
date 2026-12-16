@@ -1,11 +1,12 @@
 import {el,button,group} from './ui.js'
-import {blurb,caption,choose} from './record-matrix.js'
+import {blurb,caption,choose,sleeveTools} from './record-matrix.js'
+import {freshSong} from './draft-tools.js'
 import {planVideo} from './video-plan.js'
-import {routes,recordBrief,recordStage,bookRelease,removeRecord,recordById} from './label.js'
+import {routes,recordBrief,recordStage,bookRelease,removeRecord,recordById,replaceSleeve} from './label.js'
 import {makeTrack,demoError,cutId,trackFile,keyText,cueText,musicAdvice,showTime} from './composition.js'
 import {rooms} from './engine.js'
 import {line} from './career.js'
-import {recordCover} from './record-art.js'
+import {recordCover,drawCover} from './record-art.js'
 import {includesPart,packMB} from './record-files.js'
 import {printOptions} from './single-print.js'
 import {reserved} from './calendar.js'
@@ -13,9 +14,33 @@ import {currentStop} from './series.js'
 
 const named=(b,id)=>{b.id=id;return b}
 const places=(s,name,at,fn)=>choose(name,rooms.slice(0,s.unlocked+1).map((r,i)=>[i,r.name]),at,k=>fn(+k),'rdVenue')
+function editCover(s,record,save,redraw,mark){
+  const box=el('dialog','','rdRevise'),design={...record}
+  box.setAttribute('aria-label','Edit demo sleeve')
+  const art=recordCover(design,660)
+  const title=el('input');title.maxLength=28;title.value=design.title;title.id='rdRename'
+  const label=el('label','','rdName');label.append(caption('Track name'),title)
+  const done=named(button('Update sleeve',()=>{
+    if(!replaceSleeve(s,record.id,design))return
+    box.close();save();redraw();mark('Sleeve updated. Your music is unchanged.')
+  },'primary'),'rdUpdate')
+  function update(){
+    drawCover(art.getContext('2d'),660,660,design)
+    art.setAttribute('aria-label',design.title+' record sleeve')
+    done.disabled=!!demoError(design)
+  }
+  const choices=sleeveTools(design,design.artist,update)
+  title.oninput=()=>{design.title=title.value;choices.render();update()}
+  title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done.click()}}
+  box.append(group('rdReviseBody',art,group('rdReviseInputs',label,choices.area)),
+    group('rdShelfActions',button('Cancel',()=>box.close()),done))
+  box.onclose=()=>box.remove()
+  document.getElementById('recordsDesk').append(box)
+  box.showModal();title.select()
+}
 export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw}){
-  if(!r)return group('rdPage rdEmpty',caption('04 / Your shelf'),
-    el('strong','No demos yet'),blurb('Write your first hook and choose Press demo. You can play it on stage straight away.'),
+  if(!r)return group('rdPage rdEmpty',caption('Your shelf'),
+    el('strong','No demos yet'),blurb('Pick a track and choose Save to shelf.'),
     button('Start a track ↗',()=>chooseDraft(),'primary'))
   const links=choose('My records',s.label.items.map(v=>[v.id,v.title+' · '+v.artist]),r.id,openRecord,'rdPick')
   const pin=s.label.walls[s.address]===r.id
@@ -31,7 +56,22 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
   led.title='Show the sleeve on stage while this record is playing'
   led.setAttribute('aria-pressed',String(r.led))
   const controls=group('rdShelfHead',links,led,frame)
-  const body=group('rdPage',controls)
+  const body=group('rdPage rdShelf',controls)
+  if(s.label.items.length>1){
+    const covers=group('rdFlip')
+    for(const song of s.label.items){
+      const b=button('',()=>openRecord(song.id))
+      b.dataset.recordId=song.id;b.title=song.title+' · '+song.bpm+' BPM'
+      b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(r===song))
+      b.append(recordCover(song,160))
+      covers.append(b)
+    }
+    body.append(covers)
+    requestAnimationFrame(()=>{
+      const selected=covers.querySelector('[aria-pressed="true"]')
+      if(selected)covers.scrollLeft=selected.offsetLeft-(covers.clientWidth-selected.clientWidth)*.5
+    })
+  }
   const note=group('rdStory',caption(recordStage(r)),el('strong',recordBrief(r)))
   body.append(note)
   const roomsLeft=Array.from({length:s.unlocked+1},(_,i)=>i).filter(i=>!r.spins.includes(i))
@@ -65,9 +105,7 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
     body.append(offers,group('rdShelfHead',places(s,'Release venue',venue,n=>{venue=n;select()}),commit))
     select()
   }else{
-    if(!r.first){
-      body.append(blurb('Use the 32-bar edit in Playable decks or take your WAV into VirtualDJ. A live career spin needs the record code on an audible deck for eight bars and a completed booking.'))
-    }else{
+    if(r.first){
       const launch=routes[r.route]
       body.append(group('rdStamps',...[0,1,2].map(i=>{
         const room=rooms[r.spins[i]]
@@ -76,16 +114,20 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
     }
     body.append(places(s,'Play at',venue,n=>{venue=n;hint()}))
   }
-  const reminder=blurb('')
+  const reminder=blurb(''),sourceHint=blurb('')
+  const slot=choose('Input',[['club','Desktop decks'],['arcade','Arcade pads'],['window','VirtualDJ window'],['live','Live input']],reserved(s)?.partner?'arcade':'club',hint,'rdSource')
   function hint(){
-    const held=reserved(s),stop=currentStop(s)
-    const booked=held&&held.room!==venue?'Tonight you also have '+held.name+' at '+rooms[held.room].name+'. Check Calendar before changing your plans.':
+    const held=reserved(s),stop=currentStop(s),source=slot.querySelector('select').value
+    const booked=held&&(held.room!==venue||held.partner&&source==='club')?'A solo gig here releases '+held.name+' at '+rooms[held.room].name+'. Check Calendar first.':
       stop!=null&&stop!==venue?'Next tour stop is '+rooms[stop].name+'. Check Calendar before you play.':''
+    sourceHint.textContent=source==='club'?'Deck A gets your edit. Deck B gets a match. Play yours for 8 bars.':
+      source==='arcade'?'Play a short 32-bar version on the pads.':
+      'Export the WAV. Keep '+r.id+' in the deck title and send live audio and deck data for 8 bars.'
     reminder.textContent=booked
     reminder.hidden=!booked
   }
   body.querySelector('#rdVenue').addEventListener('change',hint);hint()
-  const slot=choose('Input',[['arcade','Playable decks'],['window','VirtualDJ window'],['live','Live input']],'arcade',()=>{},'rdSource')
+  if(navigator.userAgent.includes('Electron/'))slot.querySelector('option[value="window"]').disabled=true
   const launch=()=>{
     if(r.first&&!r.issue&&(!r.route||r.venue!==venue||r.route!==route)){
       mark('Plan the release first to make this night the party. You can still play this demo from the gig menu.');return
@@ -94,12 +136,12 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
   }
   const show=named(button(r.route&&!r.issue?'Party gig ↗':'Career gig ↗',launch,'primary'),'rdCareer')
   const practice=button('Free play',()=>go(r.id,venue,false,slot.querySelector('select').value))
-  body.append(reminder,group('rdLaunch',slot,practice,show))
+  body.append(reminder,group('rdLaunch',slot,practice,show),sourceHint)
   function ask(label,explain,fn){
     confirm.replaceChildren(blurb(explain),button('Cancel',()=>confirm.replaceChildren()),button(label,fn,'confirmDo'))
     confirm.scrollIntoView({block:'nearest'})
   }
-  const selectTake=button(s.label.selected===r.id?'On decks ✓':'Load on decks',()=>{
+  const selectTake=button(s.label.selected===r.id?'Selected ✓':'Select',()=>{
     s.label.selected=r.id;save();redraw();mark('Selected in the gig menu.')
   })
   selectTake.disabled=s.label.selected===r.id
@@ -111,14 +153,28 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
       save()
       chooseDraft('Remix in progress. Change the music before cutting a new demo.')
     }
-    if(cutId(s.label.draft)===r.id)copy()
+    const draft=s.label.draft
+    if(cutId(draft)===r.id&&['title','shape','palette'].every(k=>draft[k]===r[k])&&!s.label.videos.draft)copy()
     else ask('Use as draft','Replace your current draft and video edits with this song? Saved demos stay on the shelf.',copy)
   }),'rdRemix')
   const remove=named(button('Remove',()=>ask('Remove record','Remove “'+r.title+'” and its release history? Save the WAV first. Your current draft stays.',()=>{
     removeRecord(s,r.id);save();openRecord(s.label.items[0]?.id||'')
   }),'rdRemove'),'rdRemove')
   const edit=named(button((r.trained?'✓ ':'')+'Mix room ↗',()=>mix(r.id)),'rdPair')
-  actions.append(edit,selectTake,remix,remove)
+  const fresh=named(button('New track',()=>{
+    const start=()=>{
+      s.label.draft=freshSong(s.label.draft,s.label.items)
+      delete s.label.videos.draft
+      save();chooseDraft('New draft. Your saved records stay on the shelf.')
+    }
+    const draft=s.label.draft,saved=recordById(s,cutId(draft))
+    if(saved&&['title','palette','shape'].every(k=>draft[k]===saved[k])&&!s.label.videos.draft)start()
+    else ask('Replace draft','Replace the current draft and its video edits? Saved records will stay on the shelf.',start)
+  }),'rdNew')
+  actions.append(edit)
+  if(!selectTake.disabled)actions.append(selectTake)
+  if(!r.issue)actions.append(named(button('Edit sleeve',()=>editCover(s,r,save,redraw,mark)),'rdEditCover'))
+  actions.append(remix,fresh,remove)
   body.append(actions,confirm)
   return body
 }
@@ -155,6 +211,6 @@ export function exportPage({song:r,startPrint,stopPrint,mark,printing,packing}){
   return group('rdPage',title,description,group('rdShelfHead',output,render),
     group('rdShelfActions rdDelivery',saveNotes,saveCover,pack),
     group('rdStory',caption('Load on a spare deck'),el('strong',r.bpm+' BPM · '+keyText(r.key)),
-      blurb('Check the first kick and the grid by ear. Keep '+cutId(r)+' in the track title for career spins. Press a demo before playing a paid gig. An on-air deck feed is required to recognize the title.')),
+      blurb('Check the first kick and the grid by ear. Save to shelf and keep '+cutId(r)+' in the track title for career spins. Enable the deck feed to recognize the title.')),
     blurb(error||musicAdvice(r).slice(0,2).join(' ')))
 }

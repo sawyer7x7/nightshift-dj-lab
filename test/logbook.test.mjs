@@ -65,7 +65,7 @@ test('Long bookings increase pay alone. Only a won venue can provide a keepsake 
     outcomes.push(result)
   }
   const [quick,club,full]=outcomes
-  assert.equal(club.cash-quick.cash,135);assert.equal(full.cash-quick.cash,345)
+  assert.equal(club.cash-quick.cash,180);assert.equal(full.cash-quick.cash,480)
   for(const name of ['score','fans','passed','metrics'])assert.deepEqual(full[name],quick[name])
   for(const kind of ['arcade','demo','pattern'])assert.equal(lengthPay(60,kind),0)
 })

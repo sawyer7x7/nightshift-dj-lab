@@ -71,6 +71,20 @@ export function updateArtwork(s){
   r.title=labelText(d.title);r.palette=d.palette;r.shape=d.shape
   return true
 }
+// Edit a saved demo directly without loading its music into a different
+// draft. Only a still-identical draft should follow a sleeve revision.
+export function replaceSleeve(s,id,design){
+  const record=recordById(s,id),title=labelText(design?.title)
+  if(!record||record.issue||!title)return false
+  const {palette,shape}=makeTrack(design)
+  if(palette!==design.palette||shape!==design.shape)return false
+  const draft=s.label.draft
+  const linked=cutId(draft)===id&&['title','palette','shape'].every(k=>draft[k]===record[k])
+  const artwork={title,palette,shape}
+  Object.assign(record,artwork)
+  if(linked)Object.assign(draft,artwork)
+  return true
+}
 export function removeRecord(s,id){
   const i=s.label.items.findIndex(r=>r.id===id)
   if(i<0)return false
@@ -144,22 +158,24 @@ export function titleCode(title){
 export class OnAirRecords{
   constructor(s){
     this.items=new Map(s.label.items.map(r=>[r.id,r.bpm]))
-    this.times=new Map();this.played=[];this.last=null;this.selected=s.label.selected
+    this.beats=new Map();this.played=[];this.last=null;this.selected=s.label.selected
   }
   hear(t,signal,decks){
     const dt=this.last==null?0:t-this.last
     this.last=t
     if(!signal||dt<=0||dt>.5)return
-    const ids=new Set()
+    const speeds=new Map()
     for(const d of decks){
       if(!d.is_audible||d.volume<=.015)continue
-      const id=titleCode(d.get_title)
-      if(this.items.has(id)&&!this.played.includes(id))ids.add(id)
+      const id=d.recordId??titleCode(d.get_title)
+      if(!this.items.has(id)||this.played.includes(id)||speeds.has(id))continue
+      const bpm=d.get_bpm
+      speeds.set(id,Number.isFinite(bpm)&&bpm>=40&&bpm<=320?bpm:this.items.get(id))
     }
-    for(const id of ids){
-      const time=(this.times.get(id)||0)+dt
-      this.times.set(id,time)
-      if(time*this.items.get(id)>=32*60)this.played.push(id)
+    for(const [id,bpm] of speeds){
+      const beats=(this.beats.get(id)||0)+dt*bpm/60
+      this.beats.set(id,beats)
+      if(beats>=32-1e-8)this.played.push(id)
     }
   }
   get chosen(){return this.played.includes(this.selected)?this.selected:this.played[0]||''}

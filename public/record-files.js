@@ -51,7 +51,7 @@ export function kitGuide(r,pair){
     '3   Measure a two-deck transition',
     'Use only the two 40-bar records in Exercise. These have a fixed practice structure.',
     'Open Records in Nightshift. If you do not have this song, use Open song and select the .nightshift.json',
-    'file in this folder. Press a demo. In Shelf choose Mix room, then Check my mix.',
+    'file in this folder. Choose Save to shelf. In Shelf choose Mix room, then Check my mix.',
     'Use the original tempos. Leave loops, stems and effects off for the measured drill.',
     '',
     '  '+time(0)+'   A bar  1    Start '+pair.names[0]+'. B is cued on beat one with the lows cut and fader down.',

@@ -4,7 +4,7 @@ This is a local, unsigned development build for Windows x64. It runs without Nod
 
 ## Your first blend
 
-1. Choose **Desktop decks → Mix**. Leave it on **Free play** for a two-minute practice. Choose **First handoff** under **Practice** for step-by-step cues or **Free mix** to play your own way.
+1. Choose **Desktop decks → Mix**. Start with **First handoff** for step-by-step cues or **Free mix** to play your own way. Drills start at 2 minutes, Free mix at 10 and Career at 30. The game remembers the last length you pick for each mode.
 2. Start the left record with **A**. Once the right deck finishes loading, press **F** to sync, then **D** to start it. With the crossfader on A, use **I** to hear the right channel locally. Press **I** again to return to the master.
 3. Press **X** to remove incoming bass. Move the crossfader halfway over. Listen for a single kick through eight bars, then press **W** on beat one to trade the lows. Finish the fade to B. Keep a different track in front for two seconds to log a handoff.
 4. Press **M** to alternate between detailed gear and big stacked waveforms. **R** changes the rig. **?** in the booth lists more controls. **Space** pauses the whole session. **F11** toggles fullscreen.
@@ -67,7 +67,15 @@ Only the master drives scoring and the saved mix. This is a software cue bus. It
 
 The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset. Open **··· → Grid** to snap cue positions and seeks to beats. **Sync** aligns beats to a playing partner. Listen for phrases yourself.
 
-In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays 140, 275 or 485 CR on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
+In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays 140, 320 or 620 CR on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
+
+## Put your own spin on a track
+
+Open **Records → Quick edit → 30 booth tracks**. Tap ▶ to listen, then pick a title to edit a copy. Try **Long blend** or **Double drop**, pick a sound, and change the sleeve. **Save & mix** puts the edit on deck A with a suggested partner on B. Look for it under **My records** in the booth.
+
+Try **Hear base** and **Hear edit** to compare the same passage at your chosen tempo. For more control, use **Edit music**. You can move a bass entry, edit the hook or swap an instrument. **Song file ↓** backs up the editable draft. **Shelf → Export** gives you the full WAV and stems. Music editing is optional.
+
+Open the **Career map** at home for the next venue and its pay. Pin a purchase in **Shop** to see how many successful bookings it could take. **Picks → Can afford** shows what you can buy now.
 
 ## Live input and saves
 

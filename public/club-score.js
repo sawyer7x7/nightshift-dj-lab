@@ -26,11 +26,17 @@ const drums=(kit,n)=>n==='kick'?[2,1,0,1,0,1][kit]:[2,1,0,1,0,2][kit]
 const mask=(row,step)=>row.includes(step.toString(16))
 const degree=(root,d)=>root+12*Math.floor(d/7)+scale[((d%7)+7)%7]
 const bassRange=n=>n>43?n-12:n<29?n+12:n
+export const leadSteps=song=>[...phrases[song.group][song.slot]].map(n=>parseInt(n,36))
+export function backingChord(song,bar){
+  const bars=song.group===0||song.group===4?1:2
+  const start=song.chords[Math.floor(bar/bars)%4],note=bassRange(degree(song.root,start))
+  return {note,chord:[0,2,4,6].map(d=>degree(song.root,start+d)-degree(song.root,start))}
+}
 
 // The whole arrangement is written on the same grid that drives the deck.
 // Leave the opening and last 8 bars clear for a handoff. Some call-and-response
 // breaths are deliberately empty so a second record can finish the sentence.
-export function score(id){
+export function score(id,{separateLead=false}={}){
   const song=tracks[id]
   if(!song)throw Error('Unknown Nightshift cut')
   const {slot:v,group:g,root,bars,chords,hits,keys,lead,motif,bpm}=song
@@ -41,7 +47,7 @@ export function score(id){
     notes.push({lane,at,name,midi,level,len:beats*sec,pan,send})
   }
   const synth=lowVoices[g]
-  const leadHits=[...phrases[g][v]].map(n=>parseInt(n,36))
+  const leadHits=leadSteps(song)
   const arp=[0,2,4,6,7,6,4,2]
   const stabs=strums[keys][v%strums[keys].length]
   const kit=(v+g)%3,stepSize=(g===0||g===4)?1:2
@@ -140,8 +146,9 @@ export function score(id){
         const pitch=motif[(spot+(part&&turn>=4?4:0))%8]
         const octave=lead==='reed'||lead==='brass'||lead==='acid'?24:36
         const duration=Math.min(lead==='flute'||lead==='strings'?1.75:.87,(next-leadHits[spot])*.243)
-        add(2,t,lead,pitched(pitch)+octave,(spot%2?.127:.155)*(hush?.83:1),duration,.23*Math.sin(spot),.32)
-        if(part&&turn<2)add(2,t+.009,'ep',pitched(pitch)+24,.071,duration,.27,.14)
+        const melodic=separateLead?4:2
+        add(melodic,t,lead,pitched(pitch)+octave,(spot%2?.127:.155)*(hush?.83:1),duration,.23*Math.sin(spot),.32)
+        if(part&&turn<2)add(melodic,t+.009,'ep',pitched(pitch)+24,.071,duration,.27,.14)
       }
       // Synthesized vowel cuts, placed around the lead. No imported voices.
       if(!start&&(!intro||turn>=6)&&!out){

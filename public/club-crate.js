@@ -45,6 +45,7 @@ const catalog=[
 const wheel={31:['Gm','6A'],33:['Am','8A'],36:['Cm','5A'],38:['Dm','7A'],40:['Em','9A']}
 export const cueLabels=['Intro','Groove','Build','Hook','Break','Rise','Return','Mix out']
 export const lanes=['Drums','Bass','Music','Voice']
+export const originals=catalog.length
 export const tracks=catalog.map(([title,artist,bpm,root,energy,chords,hits,keys,lead,motif],id)=>{
   const group=Math.floor(id/5),slot=id%5,{genre,color,sign,bars}=crates[group]
   const [key,code]=wheel[root]
@@ -56,12 +57,14 @@ export const tracks=catalog.map(([title,artist,bpm,root,energy,chords,hits,keys,
 export function landmark(song,beat){
   let i=0
   while(i<7&&beat>=song.cues[i+1])i++
-  return {i,label:cueLabels[i],next:cueLabels[i+1]||'End',left:(song.cues[i+1]??song.beats)-beat}
+  const names=song.labels||cueLabels
+  return {i,label:names[i],next:names[i+1]||'End',left:(song.cues[i+1]??song.beats)-beat}
 }
 export function match(from,to,bpm=from.bpm){
   const rates=[1,.5,2].map(value=>({factor:value,bpm:bpm*value,shift:bpm*value/to.bpm-1}))
   const best=rates.sort((a,b)=>Math.abs(a.shift)-Math.abs(b.shift))[0]
-  const gap=Math.abs(parseInt(from.code)-parseInt(to.code))
+  const distance=Math.abs(parseInt(from.code)-parseInt(to.code))
+  const gap=Math.min(distance,12-distance)
   return {...best,same:gap===0,related:gap<=1,close:Math.abs(best.shift)<=.08,
     cost:Math.abs(best.shift)*90+(gap>1?7:gap*2)+Math.abs(from.energy-to.energy)*.5+(best.factor===1?0:4)}
 }

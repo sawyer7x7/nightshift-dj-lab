@@ -281,8 +281,8 @@ export function lifeUI({s,guestbook,record,route,save,tour,journal,album,mentors
   $('phone').onclose=refresh
   function showPlans(room){
     const arcade=$('source').value==='arcade'
-    const long=lengthPay(+$('length').value,$('source').value)
-    $('planBrief').textContent=rooms[room].name+' · '+fee(s,room)+' CR base fee'+(long?' + '+long+' CR for the full slot':'')+' · You have '+s.credits+' CR. A missed rebooking pays 65%. Plans settle after a completed gig.'
+    const long=lengthPay(+$('length').value,$('source').value,room)
+    $('planBrief').textContent=rooms[room].name+' · '+fee(s,room)+' CR base'+(long?' + '+long+' CR for time':'')+' · '+s.credits+' CR in wallet. Below '+rooms[room].pass+' pts, you keep 65% of the base.'
     const src=$('source').value,trial=$('trial')
     trial.replaceChildren(new Option('None · choose your own mix',''))
     for(const [key,v] of Object.entries(trials)){

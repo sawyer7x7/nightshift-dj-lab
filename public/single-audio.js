@@ -1,10 +1,10 @@
-import {sampleLibrary} from './press.js'
+import {clubVoices} from './club-voices.js'
 import {deckMix,equalPower} from './layers.js'
 import {notesAt,voiceNote} from './arrange-track.js'
 import {bandmates} from './composition.js'
 
 function createBand(ac,destination,bpm,trim=.5){
-  const bank=sampleLibrary(ac.sampleRate),cache=new Map()
+  const bank=clubVoices(ac.sampleRate),cache=new Map()
   const sum=ac.createGain(),echo=ac.createDelay(),wet=ac.createGain(),echoBack=ac.createGain()
   const soft=ac.createDynamicsCompressor()
   const a=ac.createGain(),b=ac.createGain()
@@ -114,16 +114,17 @@ export function cuttingRoom(read,gain,update,fail){
       await ready()
       if(!ac||token!==seq)return
       const bpm=read().bpm,step=15/bpm
-      const first=mode==='all'?0:section*128,end=mode==='all'?1024:mode==='hook'?16:128
+      const end=mode==='all'?1024:mode==='hook'?read().riff.length:128
       band=createBand(ac,output,bpm,.56)
       const start=ac.currentTime+.08
       let count=0,prev=-1
-      current={mode,section}
+      current={mode,section,bpm}
       const frame=()=>{
         if(token!==seq||!ac)return
         const t=ac.currentTime
         if(t>=start+step*end&&mode==='all'){stop();return}
         const visible=Math.max(0,Math.floor((t-start)/step))
+        const first=mode==='section'?current.section*128:0
         if(visible!==prev){
           prev=visible
           const pos=first+visible%end
@@ -145,5 +146,12 @@ export function cuttingRoom(read,gain,update,fail){
       fail('Could not start the player. Check the selected audio output.')
     }
   }
-  return {play,listen,level,stop,close,get current(){return current}}
+  // Retain the running beat and effect tails across same-tempo preset taps.
+  // Already scheduled notes finish naturally while the next steps read the edit.
+  function switchLoop(section){
+    if(current?.mode!=='section'||current.bpm!==read().bpm)return false
+    current.section=section
+    return true
+  }
+  return {play,listen,level,stop,close,switchLoop,get current(){return current}}
 }

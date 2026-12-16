@@ -22,7 +22,7 @@ export function printer(id,wav,signal,progress,preview=false){
       else finish(resolve,wav?d:d.sound)
     }
     worker.onerror=()=>finish(reject,Error('The local renderer could not open. Check the game files.'))
-    worker.postMessage({id,wav,preview})
+    worker.postMessage({id,wav,preview,personal:tracks[id]?.personal})
   })
 }
 export async function downloadRecord(id,signal,progress){
@@ -135,7 +135,7 @@ export class ClubSession{
       const cut=tracks[d.cut],flag=index=>(d.mask>>index)&1
       const part=index=>d.active&(1<<index)?stem(flag(index)):undefined
       const parts={stemKick:part(0),stemHats:part(0),stemBass:part(1),stemInstru:part(2),stemVoice:part(3)}
-      return {id:d.id+1,is_audible:true,at:now,get_artist:cut.artist,get_title:cut.title,
+      return {id:d.id+1,is_audible:true,at:now,get_artist:cut.artist,get_title:cut.title,recordId:cut.personal?.id,
         get_bpm:d.tempo,get_beatpos:d.beat,eq_low:d.low,volume:d.vol,crossfader:x,
         get_level:Math.min(1,Math.sqrt(d.air)*3.8),stemReady:true,parts}
     })

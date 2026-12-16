@@ -1,3 +1,4 @@
+import {tracks as library,originals} from './club-crate.js'
 // Music stays in the career save as steps, not audio. Eight sections of
 // eight bars make the extended WAV. The live game plays a four-bar radio edit.
 export const genres=[
@@ -8,7 +9,13 @@ export const genres=[
   {name:'Meteor breaks',feel:'Fast breaks · sub movement',bpm:160,key:7,kit:1,swing:.005,bass:[0,3,7,8,10,14],keys:'strings',lead:'voice',line:[0,1,2,3],riff:[0,-1,-1,4,-1,-1,6,-1,7,-1,6,-1,-1,4,-1,-1],parts:[3,19,15,55,10,63,7,3]},
   {name:'Sunset dub',feel:'Lazy skank · tape echoes',bpm:108,key:4,kit:0,swing:.017,bass:[0,2,5,7,11,13],keys:'pluck',lead:'organ',line:[0,3,2,1],riff:[-1,-1,2,-1,4,-1,3,-1,-1,-1,2,0,-1,-1,4,-1],parts:[3,11,15,31,42,55,15,3]}
 ]
-export const voices={pluck:'Glass pluck',ep:'Electric piano',bell:'Night bell',brass:'Pocket brass',organ:'Garage organ',voice:'Vowel chops',guitar:'Palm mute'}
+export const voices={pluck:'Glass pluck',ep:'Electric piano',bell:'Night bell',brass:'Pocket brass',organ:'Garage organ',voice:'Vowel chops',guitar:'Palm mute',flute:'Air flute',strings:'Strings',prism:'Prism',reed:'Reed',acid:'Acid'}
+export const drumSounds=['Room','Punch','Dust']
+export const bassSounds={round:'Round',sub:'Sub',rubber:'Rubber',reese:'Reese',hollow:'Hollow'}
+// Only the bundled 30 cuts are valid source references. A shelf edit cannot
+// recursively embed a different save or depend on a temporary deck slot.
+const sources=new Map(library.slice(0,originals).map(t=>[t.ref,t]))
+export const sourceTrack=song=>sources.get(song?.origin)
 export const songKeys=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B']
 export const wheel=[5,12,7,2,9,4,11,6,1,8,3,10]
 export const scale=[0,2,3,5,7,8,10,12]
@@ -49,22 +56,27 @@ export function makeTrack(draft={}){
   const d=draft&&typeof draft==='object'?draft:{}
   const genre=stepValue(d.genre,0,genres.length-1,0),g=genres[genre]
   return {title:labelText(d.title) || (d.title===''?'':'Second Sun'),genre,
+    ...(sourceTrack(d)?{origin:d.origin}:{}),
+    ...(Number.isInteger(d.drum)&&drumSounds[d.drum]?{drum:d.drum}:{}),
+    ...(has(bassSounds,d.bass)?{bass:d.bass}:{}),
     bpm:stepValue(d.bpm,82,174,g.bpm),key:stepValue(d.key,0,11,g.key),
     voice:has(voices,d.voice)?d.voice:g.lead,
     guest:has(bandmates,d.guest)?d.guest:'',
     palette:stepValue(d.palette,0,palettes.length-1,genre),shape:stepValue(d.shape,0,designs.length-1,genre),
-    riff:g.riff.map((n,i)=>stepValue(d.riff?.[i],-1,7,n)),
+    riff:Array.from({length:sourceTrack(d)?32:16},(_,i)=>stepValue(d.riff?.[i],-1,7,g.riff[i]??-1)),
     parts:g.parts.map((mask,i)=>stepValue(d.parts?.[i],0,63,mask))}
 }
 export function changeGenre(d,genre){
   const old=genres[d.genre]
   const ownRiff=old.riff.some((n,i)=>n!==d.riff[i])
   const ownParts=old.parts.some((n,i)=>n!==d.parts[i])
-  return makeTrack({genre,title:d.title,guest:d.guest,palette:d.palette,shape:d.shape,
+  return makeTrack({genre,title:d.title,guest:d.guest,palette:d.palette,shape:d.shape,drum:d.drum,bass:d.bass,
     riff:ownRiff?d.riff:null,parts:ownParts?d.parts:null,voice:old.lead===d.voice?null:d.voice})
 }
 export function songToken(d){
-  return [d.genre,d.key,d.bpm,d.voice,d.guest,d.parts.join('.'),d.riff.join('.')].join('/')
+  const base=[d.genre,d.key,d.bpm,d.voice,d.guest,d.parts.join('.'),d.riff.join('.')].join('/')
+  // Do not change the fingerprint of an existing unmodified project.
+  return d.origin||d.drum!=null||d.bass?base+'/'+[d.origin,d.drum,d.bass].join('/'):base
 }
 export const lane=(mask,n)=>!!(mask&(1<<n))
 export function musicAdvice(song){

@@ -1,4 +1,7 @@
-import {genres,scale,lane} from './composition.js'
+import {genres,scale,lane,sourceTrack} from './composition.js'
+import {changeSounds,editBacking,pitchShift} from './record-source.js'
+import {backingChord} from './club-score.js'
+import {crates} from './club-crate.js'
 
 // The same note writer drives the editor, the radio edit and the stereo print.
 // Instrument length is in beats. Microtiming is local to a sixteenth, so the
@@ -9,18 +12,28 @@ const voicings=[[0],[2,5,7,10,13,15],[0,3,6,9,11,14],[0,6,11],[0],[2,6,10,14]]
 const fills=[[3,7,13],[2,5,11,14],[1,6,9,11,15],[3,10],[2,7,11,13],[1,7,10,15]]
 const backbeats=[[4,12],[4,12],[4,12],[8],[4,12],[4,12]]
 const breakKicks=[[0,4,8,12],[0,4,8,12],[0,6,10],[0,6,10,15],[0,6,10,14],[0,8,11]]
-const leadColor={voice:.144,bell:.181,pluck:.183,organ:.158,ep:.149,guitar:.203,brass:.147}
+const leadColor={voice:.144,bell:.181,pluck:.183,organ:.158,ep:.149,guitar:.203,brass:.147,reed:.142,flute:.159,strings:.128,acid:.137,prism:.148}
 const baseNote=k=>k<=4?36+k:24+k
 export const rootNote=(song,bar,key=song.key)=>{
+  const track=sourceTrack(song)
+  if(track){
+    const {note,chord}=backingChord(track,bar)
+    return {note:note+pitchShift(track,key),chord}
+  }
   const degree=genres[song.genre].line[Math.floor(bar/2)%4]
   let note=baseNote(key)+roots[degree]
   if(note<28)note+=12
   if(note>42)note-=12
   return {note,chord:chords[degree]}
 }
-export const hookNote=(song,n,key=song.key)=>baseNote(key)+(song.voice==='voice'?24:36)+scale[n]
+export function hookNote(song,n,key=song.key){
+  const track=sourceTrack(song)
+  const root=track?track.root+pitchShift(track,key):baseNote(key)
+  const low=song.voice==='voice'||song.voice==='acid'||song.voice==='reed'||track&&song.voice==='brass'
+  return root+(low?24:36)+scale[n]
+}
 function nextGap(riff,j){
-  for(let i=1;i<=6;i++)if(riff[(i+j)%16]>=0)return i
+  for(let i=1;i<=6;i++)if(riff[(i+j)%riff.length]>=0)return i
   return 6
 }
 export function voiceNote(song,n,{key=song.key,bpm=song.bpm}={}){
@@ -39,7 +52,8 @@ export function notesAt(song,index,opt={}){
   const kick=!light&&(lane(mask,0)||peak),tops=lane(mask,1)||peak||deck?.drums
   const low=!light&&(lane(mask,2)||peak||deck?.bass)
   const lead=lane(mask,4)||peak,reply=lane(mask,5)
-  const ahead=j%2?g.swing:0
+  const track=sourceTrack(song)
+  const ahead=j%2?(track?crates[track.group].swing*air:g.swing):0
   // Delay and pan are independent of velocity. A small variation is
   // deterministic so the same phrase is repeatable across devices.
   const hit=(row,inst,n,gain,width=0,pan=0,send=0,offset=0,bus=0)=>{
@@ -98,9 +112,10 @@ export function notesAt(song,index,opt={}){
       hit(3,g.keys==='pad'?'strings':'pad',root+36+c[q],.073,5.36,(q-1)*.64*(bar%2?1:-1),.33,.021*q,1)
     }
   }
-  if(lead&&riff[j]>=0){
-    const width=Math.min(nextGap(riff,j)*.235,voice==='voice'?.78:1.16)
-    const n=hookNote(song,riff[j],key)
+  const step=index%riff.length
+  if(lead&&riff[step]>=0){
+    const width=Math.min(nextGap(riff,step)*.235,voice==='voice'?.78:1.16)
+    const n=hookNote(song,riff[step],key)
     const v=(j%4===0?1.06:j%2?.86:1)*(light?.94:!low&&!kick?1.18:1)
     hit(4,voice,n,leadColor[voice]*v,width,.22*Math.sin(j*.75),genre===5?.47:.26,.001,1)
     if(part===5&&j%4===0&&voice!=='voice')hit(4,'strings',n-12,.043,width*1.33,-.25,.16,.008,1)
@@ -131,5 +146,12 @@ export function notesAt(song,index,opt={}){
     if(deck.vocal&&[0,3,6,10,13].includes(j))hit(4,'voice',root+24+c[(bar+j)%4],.148,j===0?.97:.49,.11,.21,.007)
     if(peak&&j===0)hit(1,'crash',0,.071,0,.21)
   }
-  return out
+  if(track){
+    const original=editBacking(track,part,local*16+j,[kick,tops,low,lane(mask,3),false,reply&&!guest],key,bpm)
+    const custom=out.filter(e=>e.bus===2||e.row===4||e.row===5&&guest||
+      e.row===1&&deck?.drums&&e.inst==='rim'||e.row===2&&deck?.bass)
+    if(deck?.bass)return changeSounds([...original.filter(e=>e.row!==2),...custom],song)
+    return changeSounds([...original,...custom],song)
+  }
+  return changeSounds(out,song)
 }

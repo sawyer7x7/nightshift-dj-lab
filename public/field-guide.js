@@ -73,7 +73,7 @@ export function fieldGuide({s,state,launch}){
       area.append(group('bookNext',copy('Hear the switch','In Mix journal, open Booth replay → Try Trade places. Spot the bass exchange by ear and compare both decks.'),link('Mix journal','journal')))
       area.append(group('bookNext',copy('Collect the city','Walk to Zig or use the map. Earn eight parts by ear, then arrange your own four-bar loops into a practice track.'),link('Explore city','city')))
       area.append(group('bookNext',copy('Meet a regular','Take two return dates in one room. Choose what to play and keep the signed postcard.'),link('Guestbook','people')))
-      area.append(group('bookNext',copy('Make a record','Write a hook. Leave eight bars for the next DJ, then rehearse it in Mix room or press a demo for your gigs. Open Video to cut a music video by phrase.'),link('Records','record')))
+      area.append(group('bookNext',copy('Edit a track','Choose a booth track, try Long blend, then Save & mix. Open Edit music to move a bass entry or change the hook.'),link('Records','record')))
     }
     function path(){
       area.append(el('p','Start with four single clips in Cue Lab’s warm-up, or pick a skill here. Correct an ear test, practice in the booth, then answer your mentor to collect a signed slipmat.','bookIntro'))

@@ -362,12 +362,17 @@ export class SetLog {
     return {shape:this.shape.describe(),score:this.time?score:0,notes:notes.sort((a,b)=>(a.t??Infinity)-(b.t??Infinity)),metrics:[arc,flow,groove,dynamics].map(v=>this.time?Math.round(v*100):0),tracks:[...this.tracks]}
   }
 }
+export function venueGate(s,i=s.unlocked){
+  if(!rooms[i+1]||!rooms[i])return null
+  const need=repNeeded[i],left=Math.max(0,need-s.rep),rebooked=s.shows[i]>0
+  return {room:i,next:i+1,pass:rooms[i].pass,need,left,rebooked,ready:rebooked&&!left}
+}
 export function award(old,id,score){
   const total=old.rep+score,shows=old.shows.slice(),best=old.best.slice()
   const booked=score>=rooms[id].pass
   if(booked)shows[id]++
   best[id]=Math.max(best[id],score)
   let unlocked=old.unlocked
-  if(shows[unlocked]>0&&unlocked<rooms.length-1&&total>=repNeeded[unlocked])unlocked++
+  if(venueGate({shows,rep:total,unlocked})?.ready)unlocked++
   return {rep:total,shows,best,unlocked}
 }

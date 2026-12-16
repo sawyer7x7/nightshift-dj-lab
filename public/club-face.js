@@ -16,7 +16,7 @@ function title(ctx,side,id){
     ctx.paint.push(()=>{b.classList.toggle('dbActive',audible(ctx.bus.state.decks[i]))})
   }
   const title=el('strong'),meta=el('small'),remain=el('strong'),channel=el('small')
-  const load=named(pad('Load','Browse 30 records for deck '+(id+1),()=>ctx.crate(id),'dbLoad'),'load',id)
+  const load=named(pad('Load','Browse '+tracks.length+' records for deck '+(id+1),()=>ctx.crate(id),'dbLoad'),'load',id)
   const cover=group('dbCover')
   const row=group('dbTitle',badges,cover,group('dbName',title,meta),group('dbRemaining',remain,channel),load)
   let last=-2
@@ -52,12 +52,15 @@ export function pads(ctx,id){
   strip.append(...selectors)
   const keys=Array.from({length:8},(_,i)=>named(pad('','',e=>run(i,e),'dbPad'),'pad'+i,id))
   bank.append(...keys)
+  let lastCut=-1
   const render=()=>{
+    lastCut=deck().cut
+    const labels=tracks[lastCut]?.labels||cueLabels
     const bank=ctx.banks[id]
     selectors.forEach((node,i)=>press(node,bank===i))
     keys.forEach((key,i)=>{
       const value=[i+1,loopSizes[i],jumpSizes[i]>0?'+'+jumpSizes[i]:jumpSizes[i],fxNames[i]][bank]
-      const hint=[cueLabels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' effect · tap again to stop'][bank]
+      const hint=[labels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' effect · tap again to stop'][bank]
       key.textContent=value;key.title=hint;key.setAttribute('aria-label','Deck '+(id+1)+' · '+hint)
       key.style.setProperty('--tint',bank===0||bank===3?tint[i]:bank===1?'#ffb967':i<4?'#8fbcff':'#6fefdf')
     })
@@ -65,6 +68,7 @@ export function pads(ctx,id){
   render()
   ctx.paint.push(()=>{
     const m=ctx.banks[id],d=deck()
+    if(lastCut!==d.cut)render()
     keys.forEach((key,i)=>{
       press(key,m===0&&d.cut>=0?Math.abs(d.beat-d.hot[i])<.42:m===1?d.loop===loopSizes[i]:m===3&&d.fx===i)
       key.disabled=d.cut<0

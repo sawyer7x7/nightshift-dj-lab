@@ -44,7 +44,7 @@ function lane(ctx,id){
     const seconds=song?(song.beats-d.beat)*60/(d.tempo||song.bpm):0
     setText(title,song?.title||'Load a track')
     title.title=song?.title||''
-    setText(artist,progress?'Loading '+Math.round(100*progress.value)+'%':song?song.artist+'  ·  '+song.code:'30 tracks')
+    setText(artist,progress?'Loading '+Math.round(100*progress.value)+'%':song?song.artist+'  ·  '+song.code:tracks.length+' tracks')
     setText(bpm,ctx.bus.byEar?'—':d.cut<0||progress?'':d.tempo.toFixed(1))
     setText(time,song&&!progress?'−'+fmtTime(seconds):'')
     time.classList.toggle('dbWarning',seconds<16&&!d.loop)

@@ -1,6 +1,9 @@
 import {previewCard} from './stock-art.js'
 import {fields,hex,palettes} from './look.js'
-import {gear,price,products,equipment} from './career.js'
+import {gear,price,products,equipment,shoppingGoal,nextRoom} from './career.js'
+import {rooms} from './engine.js'
+import {defaultTime} from './set-times.js'
+import {shopPicks,forecast,incomeChange} from './shop-guide.js'
 import {getProperty,properties,move,product,unlocked,recordOwned,addRecord,revenue} from './market.js'
 import {catalog} from './lineups.js'
 import {sleeve} from './vinyl.js'
@@ -9,7 +12,8 @@ import {checkout} from './register.js'
 import {icon,$,el,button,group} from './ui.js'
 import {estateCard} from './estates.js'
 
-import {stores} from './store-list.js'
+import {stores as district} from './store-list.js'
+const stores={picks:['Picks','Shop','shop','#dbff59'],...district}
 const perks={
   mini:'Starter decks',link:'Echo · +6 CR / gig',pro:'Cue preview · +12 CR / gig',gold:'Voice chops · +18 CR / gig',
   monitor:'Three-band meter',crate:'Three records',pads:'Sampler & keys',rack:'Studio meters',
@@ -21,8 +25,8 @@ const groups={artist:['outfit','fabric','pants','hat','accessory','art','liner',
   stage:['palette','mural','frame','beams','booth','font','mark','floor'],
   home:['console','seat','lamp','plant','sign','sidecar','corner','overhead','curtains','plush','display','wood','rug','view','posters','shelf','layout','lights','walls','linen','accent']}
 
-export function shopping({s,save,goHome,edit}){
-  let store='equipment',filter='',context,preview,timeout,limit='all'
+export function shopping({s,save,goHome,edit,gigLength=()=>defaultTime(true)}){
+  let store='picks',filter='',context,preview,timeout,limit='all',minutes=defaultTime(true)
   const dialog=$('shop'),items=$('stock'),tools=$('storeTools')
   const hint=t=>$('shopHint').textContent=t
   function stop(){
@@ -56,7 +60,62 @@ export function shopping({s,save,goHome,edit}){
     },note)
   }
   function saved(msg){
+    if(!shoppingGoal(s))s.savingFor=''
     const y=items.scrollTop;save();view();items.scrollTop=y;hint(msg)
+  }
+  function locate(target){
+    store=target.store;filter=target.section;limit='all'
+    view()
+    const row=[...items.children].find(v=>v.dataset.goal===target.code)
+    if(!row)return
+    row.classList.add('targetItem')
+    row.scrollIntoView({block:'nearest'})
+    row.querySelector('button:enabled')?.focus({preventScroll:true})
+  }
+  function trackItem(row,code){
+    const entry=shoppingGoal(s,code)
+    if(!entry)return
+    row.dataset.goal=code
+    const on=entry.code===s.savingFor
+    const pin=button('',()=>{
+      s.savingFor=on?'':code
+      saved(on?'Goal cleared.':entry.name+' pinned. You can still spend your credits.')
+      const active=[...items.children].find(v=>v.dataset.goal===code)
+      active?.querySelector('.savePin')?.focus({preventScroll:true})
+    },'savePin')
+    pin.title=(on?'Unpin ':'Save for ')+entry.name
+    pin.setAttribute('aria-label',pin.title)
+    pin.setAttribute('aria-pressed',String(on))
+    pin.append(icon('pin'))
+    row.append(pin)
+    if(entry.cost>s.credits)row.append(el('span',(entry.cost-s.credits)+' CR short','gapBadge'))
+  }
+  function drawGoal(){
+    const panel=$('savingGoal'),target=shoppingGoal(s)
+    panel.hidden=!target;panel.replaceChildren()
+    if(!target)return
+    const {short,gigs,rate,room}=forecast(s,target,minutes)
+    const gauge=el('meter')
+    gauge.min=0;gauge.max=target.cost||1;gauge.value=short?s.credits:gauge.max
+    gauge.setAttribute('aria-label','Credits toward '+target.name)
+    const clear=button('×',()=>{s.savingFor='';saved('Goal cleared.')},'goalClear')
+    clear.setAttribute('aria-label','Clear savings goal')
+    const jump=button(short?'View ↗':'Ready ↗',()=>locate(target),'goalGo')
+    if(!short)jump.classList.add('primary')
+    const details=group('goalInfo',group('',el('b',target.name),
+      el('small',short?short+' CR to go':target.cost+' CR · affordable')),gauge)
+    panel.append(details)
+    if(short){
+      const duration=el('select');duration.setAttribute('aria-label','Estimate by gig length')
+      for(const n of [0,10,30,60])duration.add(new Option(n?n+' min':'Pads',n))
+      duration.value=minutes
+      duration.onchange=()=>{minutes=+duration.value;drawGoal();panel.querySelector('select')?.focus()}
+      const estimate=group('goalEstimate',duration,group('',el('b','≈ '+gigs+(gigs===1?' gig':' gigs')),
+        el('small',rooms[room].name+' · '+rate+' CR')))
+      estimate.title='Estimate for successful standard bookings at today’s rate. Includes equipped gear. Excludes plans and optional rewards.'
+      panel.append(estimate)
+    }
+    panel.append(jump,clear)
   }
   function action(name,cost,fn){
     const b=button(name,fn,'purchase')
@@ -92,13 +151,19 @@ export function shopping({s,save,goHome,edit}){
     if(!matches(owned,cost))return
     const saves=item.price-cost
     const tip=!owned&&saves>0?(type==='Deck'?'Upgrade':'Bundle')+' discount · '+saves+' CR. ':''
-    const b=owned?button(on?(type==='Deck'?'Equipped':'Store'):'Equip',()=>{
+    const delta=incomeChange(s,item)
+    const income=!owned&&type==='Business'
+    const returnTime=income&&delta?' · '+Math.ceil(cost/delta)+' gigs to pay off':''
+    const label=income?delta?'+'+delta+' CR / gig'+returnTime:'Income cap reached':perks[id]
+    const b=owned?button(on?(type==='Deck'?'Equipped':'Put away'):'Equip',()=>{
       if(equipment(s,id))saved(name+(s.active.includes(id)?' equipped.':' stored.'))
-    }):action(cost+' CR',cost,()=>accept(name,cost,type,()=>cost===price(s,item)&&equipment(s,id,true),tip+item.what))
+    }):action(cost?cost+' CR':'Claim',cost,()=>accept(name,cost,type,()=>cost===price(s,item)&&equipment(s,id,true),tip+item.what+
+      (income||type==='Deck'?' Change at '+rooms[nextRoom(s)].name+'  '+(delta>0?'+':'')+delta+' CR per gig.':'')))
     b.disabled||=type==='Deck'&&on
     const pic=previewCard(id)
     if(tip)pic.append(el('span','−'+saves+' CR','storeDeal'))
-    const row=card(pic,name,perks[id],b,owned?0:cost,tip+item.what,id)
+    const row=card(pic,name,label,b,owned?0:cost,tip+item.what,id)
+    if(!owned)trackItem(row,'gear.'+id)
     row.classList.add('gearItem')
     row.classList.toggle('inUse',on)
   }
@@ -115,9 +180,11 @@ export function shopping({s,save,goHome,edit}){
         s.arrangement=i;saved(v.name+' ready on the playable decks.')
       }):action(v.fee+' CR',v.fee,()=>accept(v.name,v.fee,'Record',()=>addRecord(s,i),'Collect the sleeve and select this record on your playable decks.'))
       b.disabled||=i===s.arrangement&&got
-      items.append(group('marketRow recordItem',sleeve(i,200),group('itemDetails',
+      const row=group('marketRow recordItem',sleeve(i,200),group('itemDetails',
         el('small',v.style+(got?' · owned':'')),el('b',v.name),el('p',v.bpm+' BPM'+extra)),
-        group('recordActions',listen,b)))
+        group('recordActions',listen,b))
+      if(!got)trackItem(row,'records.'+i)
+      items.append(row)
     }
   }
   function changeLook(part,id,i){
@@ -126,9 +193,9 @@ export function shopping({s,save,goHome,edit}){
     dialog.close('fitting')
     edit(part,{id,i},()=>{open(store,false);items.scrollTop=y})
   }
-  function fashion(part,slot){
+  function fashion(part,slot,only){
     const [,names,colors]=fields[part][slot]
-    for(const [i] of names.entries()){
+    for(const i of only==null?names.keys():[only]){
       const v=product(part,slot,i),owned=unlocked(s,v),on=s.look[part][slot]===i
       if(!matches(owned,v.cost))continue
       const art=colors?el('div','','productShot paintSample'):previewCard(v.sku)
@@ -138,6 +205,7 @@ export function shopping({s,save,goHome,edit}){
       b.disabled=on
       const description=v.swatch?'This swatch works on clothes and in every home.':fields[part][slot][0]+' · '+v.name
       const row=card(art,v.name,label,b,owned?0:v.cost,description,v.sku)
+      if(!owned)trackItem(row,part+'.'+slot+'.'+i)
       row.classList.add('fashionItem');row.classList.toggle('inUse',on)
     }
   }
@@ -150,10 +218,22 @@ export function shopping({s,save,goHome,edit}){
       }):action(p.cost+' CR',p.cost,()=>accept(p.name,p.cost,'Property',()=>move(s,p.id,true),'Includes the furniture shown in the description. Move here now and change homes for free.'))
       actionButton.disabled||=on
       const info=group('itemDetails',el('small',p.area+(got?' · owned':'')),el('b',p.name),el('p',p.description))
-      if(!got&&p.cost>s.credits)info.append(el('small',(p.cost-s.credits)+' more CR needed','short'))
       const pic=estateCard(p)
       const b=button(got?'Visit':'Tour',()=>{dialog.close('tour');tour(p)})
-      items.append(group('marketRow estateItem',pic,info,group('recordActions',b,actionButton)))
+      const row=group('marketRow estateItem',pic,info,group('recordActions',b,actionButton))
+      if(!got)trackItem(row,'estate.'+p.id)
+      items.append(row)
+    }
+  }
+  function recommendations(){
+    for(const target of shopPicks(s,limit==='afford')){
+      const {item,look,home,record,name,code,cost}=target
+      if(item){merch(item);continue}
+      if(look){fashion(look.tab,look.id,look.i);continue}
+      const art=group('pickArt',home?estateCard(home):sleeve(record,200))
+      const label=home?'Home':catalog[record].style+' record'
+      const row=card(art,name,cost+' CR',button('View',()=>locate(target)),cost,label,code)
+      trackItem(row,code)
     }
   }
   let tour=()=>{}
@@ -164,14 +244,15 @@ export function shopping({s,save,goHome,edit}){
     const [,name,,accent]=stores[store],kit=gear(s)
     dialog.style.setProperty('--inkShop',accent);$('storeName').textContent=name
     $('balance').textContent=s.credits+' CR'
+    drawGoal()
     $('shopTabs').replaceChildren(...Object.entries(stores).map(([id,[short,,glyph]])=>{
       const b=button('',()=>open(id))
-      b.append(icon(glyph),el('span',short));b.setAttribute('aria-pressed',store===id)
+      b.append(icon(glyph),el('span',short));b.dataset.store=id;b.setAttribute('aria-pressed',store===id)
       return b
     }))
-    const blurb=({equipment:'Gear never changes your score',artist:'Try on before buying',home:getProperty(s).name,
+    const blurb=({picks:limit==='afford'?'All shops · lowest prices first':'Pin a savings goal on any item',equipment:'Gear never changes your score',artist:'Try on before buying',home:getProperty(s).name,
       estate:'Move between owned homes for free',records:'16-beat previews',
-      business:'Current extras  +'+revenue(kit,s.fans,s.unlocked).cash+' CR / gig',
+      business:rooms[nextRoom(s)].name+' · +'+revenue(kit,s.fans,nextRoom(s)).cash+' / 95 CR per gig',
       stage:'Preview on stage',book:'Recent transactions'})[store]
     const heading=el('p',blurb);tools.replaceChildren(heading)
     if(groups[store]){
@@ -185,11 +266,13 @@ export function shopping({s,save,goHome,edit}){
     }
     if(store!=='book'){
       const show=el('select');show.id='shopFilter';show.setAttribute('aria-label','Show items')
-      for(const [v,label] of [['all','All items'],['afford','Can afford'],['owned','Owned']])show.add(new Option(label,v))
+      const choices=store==='picks'?[['all','For you'],['afford','Can afford']]:[['all','All items'],['afford','Can afford'],['owned','Owned']]
+      for(const [v,label] of choices)show.add(new Option(label,v))
       show.value=limit;show.onchange=()=>{limit=show.value;view()}
       tools.append(show)
     }
     items.replaceChildren();items.className=store
+    if(store==='picks')recommendations()
     if(store==='estate')residences()
     if(!filter||filter==='gear'){
       const types=equipmentFilters[store]||[]
@@ -204,12 +287,13 @@ export function shopping({s,save,goHome,edit}){
       }
       if(!s.ledger.length)items.append(el('p','Your first completed booking or purchase will appear here.'))
     }
-    if(!items.childElementCount)items.append(el('p','Nothing in this filter yet. Try All items.'))
+    if(!items.childElementCount)items.append(el('p',store==='picks'?limit==='afford'?'No new items in budget. Earn credits in Career.':'You own the entire collection.':'Nothing in this filter yet. Try All items.'))
     items.scrollTop=0
-    hint(store==='business'?'Business income caps at 95 CR per gig.':store==='records'?'Singles count toward the Rare grooves bundle.':'')
+    hint(store==='business'?'Payback estimates use your current fans and venue.':store==='records'?'Singles count toward the Rare grooves bundle.':'')
   }
   function open(id=store,reset=true){
     store=id
+    if(!dialog.open&&reset)minutes=gigLength()
     if(reset){filter='';limit='all'}
     view()
     if(!dialog.open){dialog.returnValue='';dialog.showModal()}
@@ -218,6 +302,6 @@ export function shopping({s,save,goHome,edit}){
     stop()
     if(dialog.returnValue!=='fitting'&&dialog.returnValue!=='tour')goHome()
   }
-  $('shopLink').onclick=()=>open()
+  $('shopLink').onclick=()=>open('picks')
   return {open,setTour:fn=>tour=fn}
 }

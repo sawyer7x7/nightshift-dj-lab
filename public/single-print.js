@@ -1,4 +1,5 @@
-import {sampleLibrary,encodeStereo} from './press.js'
+import {encodeStereo} from './press.js'
+import {clubVoices} from './club-voices.js'
 import {notesAt} from './arrange-track.js'
 import {makeTrack,trackFile,cutId,keyText,labelText,bandmates} from './composition.js'
 const {max,min,sqrt,abs,round}=Math
@@ -9,12 +10,13 @@ const ascii=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/♯/g
 
 // Mix the four buses separately. Use a shared linear gain for every print.
 // Matching stem files add back up to the same master to within PCM rounding.
-export function printTrack(raw,option=0,rate=44100,split=false){
+export function printTrack(raw,option=0,rate=44100,split=false,{startBar=0,bars=64,stem}={}){
   if(!Number.isInteger(option)||!printOptions[option])throw Error('Choose a mix or stem.')
   const song=makeTrack(raw),{bpm}=song
-  const beat=60/bpm,frames=round(256*beat*rate),sound=sampleLibrary(rate)
+  if(!Number.isInteger(startBar)||!Number.isInteger(bars)||startBar<0||bars<1||startBar+bars>64)throw Error('Invalid print range.')
+  const beat=60/bpm,frames=round(bars*4*beat*rate),sound=clubVoices(rate)
   const events=groupNames.map(()=>[])
-  for(let j=0;j<1024;j++)for(const ev of notesAt(song,j)){
+  for(let j=0;j<bars*16;j++)for(const ev of notesAt(song,startBar*16+j)){
     ev.frame=round((j*beat*.25+ev.at)*rate)
     events[groupFor[ev.row]].push(ev)
   }
@@ -36,6 +38,7 @@ export function printTrack(raw,option=0,rate=44100,split=false){
       }
     }
     const keep=option===k+1||option===5&&k!==3
+    const write=stem?.(k,frames)
     let lp=0,x=0,y=0,prevL=0,prevR=0
     for(let i=0;i<frames;i++){
       const j=i%ring.length,a=ring[j],b=ring[(i+delay)%ring.length]
@@ -47,6 +50,7 @@ export function printTrack(raw,option=0,rate=44100,split=false){
       const l=L[i]+a*.81+b*.28+bounce+spread,r=R[i]+a*.28+b*.81+bounce-spread
       x=x*dc+l-prevL;y=y*dc+r-prevR;prevL=l;prevR=r
       if(k===3&&hook){hook[0][i]=x;hook[1][i]=y}
+      if(write)write(i,x,y)
       left[i]+=x;right[i]+=y
       peak=max(peak,abs(x),abs(y),abs(left[i]),abs(right[i]))
       if(keep){partL[i]+=x;partR[i]+=y}

@@ -71,7 +71,7 @@ function draw(canvas,deck,traces,span,color,wide){
     if(left<-60||left>w)continue
     c.fillStyle=tint[i];c.fillRect(left,0,1,h)
     if(span){
-      const text=wide?(i+1)+' '+cueLabels[i]:String(i+1)
+      const text=wide?(i+1)+' '+(song.labels||cueLabels)[i]:String(i+1)
       c.fillRect(left,0,c.measureText(text).width+7,12)
       c.fillStyle='#121425';c.fillText(text,left+3,10)
     }else c.fillRect(left,0,4,3)

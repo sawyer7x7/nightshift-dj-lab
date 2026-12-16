@@ -1,6 +1,6 @@
 import {el,button,group,$} from './ui.js'
-import {rooms,repNeeded} from './engine.js'
-import {fee} from './career.js'
+import {rooms,repNeeded,venueGate} from './engine.js'
+import {bookingPay,gateText,ranks,rank} from './career.js'
 import {flyer,venueScene,inks} from './flyers.js'
 import {reserved} from './calendar.js'
 import {briefBars} from './journal.js'
@@ -34,7 +34,8 @@ export function tourBook({s,save,practice,career,ear,refresh}){
     const close=button('×',()=>panel.close(),'labClose')
     close.setAttribute('aria-label','Close tour book')
     const claimed=s.shows.filter(n=>n>0).length,complete=s.shows.filter(n=>n>=3).length
-    const heading=group('labHeader',group('',cap('Night '+s.night+'  /  '+s.rep+' REP'),el('h2','Tour book')),
+    const nextRank=ranks.find(([,n])=>n>s.rep)
+    const heading=group('labHeader',group('',cap(rank(s)+'  /  '+s.rep+' REP'+(nextRank?'  →  '+nextRank[0]+' at '+nextRank[1]:'')),el('h2','Career map')),
       group('stampCount',el('strong',claimed+' / 8 posters'),el('small',complete+' / 8 residencies')),close)
     const rail=group('tourCards'),detail=group('tourFeature')
     for(const [i,r] of rooms.entries()){
@@ -42,7 +43,7 @@ export function tourBook({s,save,practice,career,ear,refresh}){
       venueScene(canvas.getContext('2d'),canvas.width,canvas.height,i)
       const b=button('',()=>show(i),'tourTile')
       b.style.setProperty('--tour',inks[i][3])
-      const state=i>s.unlocked?'Locked':status(s.shows[i])
+      const state=i===s.unlocked+1?'Next':i>s.unlocked?'Locked':status(s.shows[i])
       b.append(canvas,group('venueStrip',el('span',count(i)+'  /  '+r.type),el('b',r.name),el('small',state+'  ·  '+(i>s.unlocked?repNeeded[i-1]+' REP':s.shows[i]+(s.shows[i]===1?' win':' wins')))))
       b.dataset.place=i;rail.append(b)
     }
@@ -51,11 +52,19 @@ export function tourBook({s,save,practice,career,ear,refresh}){
       ;[...rail.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
       const held=reserved(s)
       const story=group('tourBrief',cap(r.host+'  /  '+r.city),el('h4',r.name),el('p','“'+r.brief+'”'),briefBars(i))
-      const unlock='Rebook at '+rooms[Math.max(0,i-1)].name+' and reach '+repNeeded[i-1]+' REP.'
-      const note=locked?unlock:r.pass+' points to rebook   ·   '+fee(s,i)+' CR base   ·   Best '+s.best[i]+'/100'
-      const upcoming=locked?'You can practice here now.':earned>=3?'Residency · Your base fee here includes a 60 CR premium.':
-        earned?(3-earned)+' more rebooking'+(earned===2?'':'s')+' for a residency and +60 CR per return.':'Earn a rebooking for your first poster here.'
+      const gate=venueGate(s,locked?i-1:i)
+      const note=locked?'Unlock · '+gateText(s,i-1):r.pass+'+ pts to rebook  ·  Best '+s.best[i]+'/100'
+      const upcoming=locked?'Practice here for free. Earn REP at any open venue.':earned>=3?'Resident · 60 CR extra included.':
+        (earned||0)+' / 3 rebookings for residency · +60 CR on future gigs'
       story.append(el('strong',note),el('small',upcoming))
+      if(!locked&&gate&&i===s.unlocked)story.append(el('div',gateText(s,i)+' → '+rooms[gate.next].name,'tourUnlock'))
+      const rates=group('tourRates')
+      rates.setAttribute('aria-label','Standard successful gig, including equipment and promoter bonuses')
+      for(const n of [0,10,30,60]){
+        const quote=bookingPay(s,i,n,n?'club':'arcade',r.pass,0)
+        rates.append(group('',el('small',n?n+' min':'Pads'),el('b',quote.total+' CR')))
+      }
+      story.append(rates)
       if(!locked&&held&&held.room!==i)story.append(el('small','Playing here in career releases your date at '+rooms[held.room].name+'.','dateAlert'))
       const go=button(locked?'Gig locked':held?.room===i?'Go to booking ↗':'Play career ↗',()=>{closeAll();career(i)},'primary')
       go.disabled=locked
@@ -82,7 +91,7 @@ export function tourBook({s,save,practice,career,ear,refresh}){
     function closeAll(){
       for(const id of ['circuit','phone','dates','report','plans'])$(id).close()
     }
-    panel.replaceChildren(heading,rail,detail)
+    panel.replaceChildren(heading,el('p','Your score adds REP. Rebook at the newest venue and reach the REP target to open the next one.','tourExplain'),rail,detail)
     show(initial)
     if(!panel.open)panel.showModal()
     panel.scrollTop=0

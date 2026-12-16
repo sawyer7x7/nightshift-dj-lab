@@ -113,21 +113,21 @@ The original **Practice crate** contains both records of each pair with intros, 
 
 ## Play your own hook
 
-**Five minutes on headphones.** From home, open **Records → Hook**. Leave the Orbit house tempo at 124. Click **Loop hook**. Count four beats out loud. The four columns between each pair of heavy lines last one beat together. Move one note one column later. Does it make more room for the kick? Try removing a second note to leave a rest before the downbeat.
+**Five minutes on headphones.** Open **Records → Quick edit → 30 booth tracks**. Preview **Glass Horizon**, select its title and try **Long blend**. Tap **Hear base** and **Hear edit** to compare the same passage. Listen for the first bass note and the first hook. Try **Early hook**. Which leaves more room for an outgoing vocal? Use **Undo** to go back.
 
-In **Arrange**, choose **Long blend**. Listen to the Build and Lift columns in turn. Locate the first bass and the first hook. Turn the hook on eight bars earlier, listen, then switch it back. Pick the entry that leaves room for a singer on the outgoing record. Change the track name and press a demo. You can frame it at home even before the first gig.
+Try **Save & mix** to start a Free play set. To experiment with the timing first, open **Edit music → Sections & sounds**. Move the bass entry one section earlier. In **Hook grid**, move one note one column later and listen again. Each column is a sixteenth note. Leave the first beat clear, then try putting a note on it. Save your favorite on the shelf.
 
 | Purpose | Source | What you hear |
 | --- | --- | --- |
 | Practice a transition | **Shelf → Mix room** | A new pair at your tempo and key. A uses a contrasting groove. B uses your hook and instruments in a fixed exercise. Both loops are eight bars. The two exercise WAVs are 40 bars each. |
-| Play a quick gig | **Shelf → Playable decks** | A 32-bar radio edit. Sections last four bars each. Pads and fader bring in an extra accompaniment. |
-| Perform the full arrangement | **Shelf → Export** | A 64-bar stereo record with your actual switches and eight bars per section. Four matching stems or an instrumental are also available. |
+| Play a short version | **Shelf → Arcade pads** | A 32-bar edit with four bars per section. Pads and fader bring in extra accompaniment. |
+| Mix the full arrangement | **Shelf → Desktop decks** | The complete 64-bar record on deck A. Use **Export** for a stereo WAV, four matching stems or an instrumental. |
 
 In **Mix room**, listen to **Watch mix** first. Bring B in with only the drums and music. Switch the Lows part from A to B with both hooks closed. Trade the hook separately, before fading A out. Try a second run with both hooks open, then play the cleaner of the two from memory. **Check my mix** keeps your last six measurements and mystery streak for this specific record.
 
-**Ready-made example.** Choose **Export → Studio ZIP** on the default song. The written guide gives exact times for the 124 BPM drill. If you have a different draft, use **Records → Open song** to preview the .nightshift.json in the pack. Back up the draft before replacing it. Press this demo or select it on your shelf.
+**Ready-made example.** In **Records → Open song**, preview [Midnight Skyline](Examples/Midnight%20Skyline.nightshift.json). Back up the draft before replacing it. Choose **Save to shelf**. **Export → Studio ZIP** includes the written guide for the 124 BPM drill.
 
-For a measured take with real decks, take both WAVs from the **Exercise** folder or download them from that Mix room and follow the drill below. The full release, stems and radio edit have different arrangements. Use them for open practice and gigs. The checker needs the two exercise files. If you change the melody or tempo and press a new demo, download its new pair.
+For a measured take with real decks, take both WAVs from the **Exercise** folder or download them from that Mix room and follow the drill below. The full release, stems and radio edit have different arrangements. Use them for open practice and gigs. The checker needs the two exercise files. If you change the melody or tempo and save a new edit, download its new pair.
 
 ### Hear a phrase before you see it
 

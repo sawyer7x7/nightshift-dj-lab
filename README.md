@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.17 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.18 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -27,6 +27,10 @@ Choose **Desktop decks → Mix** in the bedroom. Select **First handoff** under 
 - **End set** opens a summary. Select the graph to explore the timeline, **Mix** for handoffs and **Notes** for all feedback. Save the WAV before closing the report.
 
 Click the cover of a paused deck to swap records. In the library, click a cover to preview the hook, sort by musical key or tempo, and export an individual WAV. To render all 30 for your DJ software, run `npm run club`. The playlist, cue sheets and WAVs appear under `Desktop crate`. Try `npm run club -- C03 C04` to make only the opening pair with a separate playlist.
+
+**Set length** · Free mixes start at 10 minutes, drills at 2 and career gigs at 30. Pick a length once and the game remembers it separately for each mode on this device. A saved set plan keeps its own length.
+
+**Try an edit** · Choose **Records → Quick edit → 30 booth tracks**. Pick **Glass Horizon**, tap **Double drop** and **Deep**, then **Save & mix**. You get a copy on deck A and a different song on B. The original stays in the library. You can play the entire career without editing a record.
 
 **Quick tour** · Open **Free play → 32s soundcheck** to watch the crowd. To try the guided set builder, open **Free play → Set builder → Try a short set → Play here**.
 
@@ -56,7 +60,7 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 | Train my ears on a whole handoff | Choose **Mystery mix** in the same drill. Listen to the example before calling the timing and low end. |
 | Rehearse a ten-minute slot | **Cue Lab → Set builder → One more sunrise → Listen**. [Build a reference mix](Practice.md#plan-a-set) or take the seven tracks to VirtualDJ. |
 | Use my own music right now | **Cue Lab → Scan a set** for a recording, or **Inputs → Check routing** for a live master. |
-| Make a track and learn to mix it | **Records → Hook → Press demo → Shelf → Mix room**. [Five-minute session](Practice.md#play-your-own-hook) |
+| Put your own spin on a track | **Records → Quick edit → Save & mix**. [Try a longer blend](Practice.md#play-your-own-hook) |
 | Play through the story | **Artist → Save look → Play bedroom mix**. Your first paid booking is a small bar. |
 | Trade records with another DJ | **Back-to-back**. Try the in-game decks first, or let the game follow a guest WAV from your VirtualDJ master. Use B on the first beat of your blend and M on the low swap. [Handoff instructions](Soundcheck.md#back-to-back-on-real-decks) |
 | Run visuals on another screen | **Camera ⌄ → Open output**. Move that window to the second display. Double-click for fullscreen. |
@@ -72,7 +76,7 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 In **Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with 40 CR and one or two basics per paid category. Earlier saves keep their balance and purchases. You can change physical traits for free.
 3. **Bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn 50 CR once. **Career** leaves the lesson available.
 4. **Phone → Texts → Zig → Invite over** starts a conversation or a practice routine. One visit each night can gain hearts. Try three correct cues for two hearts. Mentor workshops offer a longer path and collectible slipmats.
-5. **Play career** opens a booking. Take the standard fee, choose a challenge, or plan the gig with a helper. **Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
+5. Open the **Career map** at home to see the next room, its requirements and expected pay. Choose **Play career** to book a set. Take the standard fee, choose a challenge, or plan the gig with a helper. **Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
 6. Afterward, read the promoter's notes and look at **Read the room**. A regular may remember a record or favorite move on another night. Open **Post recap** for a fan highlight, thank-you or gear feature. Attach a picture from the gig. Pulse and texts are fictional and stay in the game.
 
 ## Eight venues
@@ -88,14 +92,14 @@ In **Customize → Stage & vibe**, preview the booth, room, emblem, lighting and
 | 7 | Lunar Bowl | Nico | Amphitheater | 74 | 625 |
 | 8 | High Voltage | Rae | Festival | 77 | Encore |
 
-A completed, eligible gig earns its score in REP. Meet the current venue's rebooking score once and accumulate enough REP to advance. Revisit earlier rooms to make up REP. Three rebookings at a venue earn a residency and add 60 CR to future base fees there. Four hearts with its promoter add 25 CR. Watch **Phone → Goals** for the circuit and **Gigs** for results.
+A completed, eligible gig earns its score in REP. Meet the current venue's rebooking score once and accumulate enough REP to advance. Revisit earlier rooms to make up REP. Three rebookings at a venue earn a residency and add 60 CR to future base fees there. Four hearts with its promoter add 25 CR. The map tracks both requirements and shows which venues still need a residency.
 
 ### Life between sets
 
-- **Shop** includes Signal Lab for gear, Second Spin for records, Side A for fashion, Prism Works for stage pieces, Soft Goods for decor, Night Keys for homes and On Tour for business. **Ledger** shows the transactions. The bar under a locked item shows your progress toward its price. Clothing, hair accessories, jewelry, room colors and LED shows can be previewed before purchase. You can win every venue with the starter rig.
+- **Shop → Picks** shows six suggestions across the stores. Choose **Can afford** to browse everything in reach. Pin an item to see the credits left to save and the estimated number of successful gigs. Change the length to compare pay at the suggested venue. **Ledger** lists transactions. You can win every venue with the starter rig.
 - **Deck upgrades** give a single discount of 40% of the list price of the most expensive cheaper deck you own, rounded to the nearest credit. For example, Link 4 costs 295 CR. Once you own it, Vision 4 costs 592 CR. You keep both. Changing gear never buys a higher grade.
-- **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft (620 CR), Sunset bungalow (1,150), Pine lodge (1,800) or Orbital studio (2,950). Display signed records, a poster, a picture from a set or your tour cassettes.
-- **Money and support.** Business perks pay at most 95 CR per eligible booking. Full audio bookings add 75, 210 or 420 CR for 10, 30 or 60 minutes. With a successful opening gig at Velvet Room and no other bonuses, that works out to 140, 275 or 485 CR. A short arcade rebooking pays 65 CR. Some upgrades unlock another instrument, an extra display or a way to earn fans. Friends can help once per booking after two hearts. The person playing the guest set has a separate role.
+- **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft (620 CR), Sunset bungalow (1,150), Pine lodge (1,800), Orbital studio (2,950) or The Glasshouse (4,800). Display signed records, a poster, a picture from a set or your tour cassettes.
+- **Gig pay** scales with venue and time. A successful standard 10, 30 or 60 minute audio set pays **140, 320 or 620 CR** at Velvet Room and **280, 600 or 1,180 CR** at High Voltage before bonuses. An eligible miss earns 65% of the base fee plus the time bonus. A short arcade rebooking at the first room pays 65 CR. Business perks add up to 95 CR per booking. Friends can help after two hearts.
 - **Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs 60 CR up front and returns 30 per rebooking. Merch truck costs 150 and returns 70. Both add fans. Win each challenge for its cassette.
 - **Tour films.** Open a winning tour, play its three-scene film, or export the soundtrack as a WAV. **Make video** runs the reel in real time for a 720p WebM. Keep the tab visible while rendering. The reel uses an original track and recreated scenes. Your live mix, private backdrop and camera feed stay out of the film.
 
@@ -112,12 +116,14 @@ Find the **Guestbook** in Phone, Calendar, the field guide or the receipt after 
 
 ## Make and release a record
 
-1. Open **Records** at home and try **Loop hook**. Six starting grooves cover house, disco, garage, half-time, breaks and dub. Pick a minor key, 82–174 BPM and a voice. Each column is one sixteenth note. Press a lit square to rest there.
-2. In **Arrange**, turn the six parts on or off in eight sections. Each lasts eight bars. Click a heading to listen to just that section. Leave space at the ends for the other DJ. **Sleeve** has six designs and six palettes. After two hearts, Ren, Zig or Bea can play the Reply part.
-3. **Press demo** is free. The draft autosaves separately from the twelve record slots. Edit the art and title until release. **Remix** copies a record into the draft. Change something musical to press a new version. Removing a record also removes its history. Save the WAV and back up the career first.
-4. On **Shelf**, use **Frame here** to hang the sleeve in the current property. **LEDs** brings the cover and artist name onto the stage for four bars in every sixteen while that record plays. A personal video or picture cue has priority. Each record has its own switch.
-5. Try **Mix room** with your hook on B. See the [three different versions](Practice.md#play-your-own-hook) before exporting anything. Use **Export** for the full stereo WAV, four isolated parts, an instrumental, a cue sheet or cover PNG. All of these are created locally. The game stores the song instructions in your career.
-6. Finish an eligible paid booking featuring the record to meet Bea. Use the 32-bar version in **Playable decks** or [load the WAV in VirtualDJ](Soundcheck.md#perform-a-nightshift-record). In **Shelf**, choose a route and an unlocked venue. **Plan release** keeps the party there until you change it or earn a repeat booking with the record. There is no penalty for trying the release again.
+![Midnight Skyline in Quick edit with its original hook, Double drop mix, Deep sound and six sleeve designs](docs/quick-edit.png)
+
+1. Open **Records → Quick edit** at home. Choose a starter groove or browse **30 booth tracks** by title, artist, key, tempo or genre. A booth edit keeps the song’s hook, tempo and key in a 64-bar arrangement. The editor works with the built-in tracks and Nightshift song files.
+2. Tap a **Mix** or **Sound** for an eight-bar listen. Try **Long blend** to make room for a handoff. **Hear base** and **Hear edit** switch versions in time at your chosen tempo. Choose a sleeve and palette, shuffle the art or ask for a title. **Save & mix** opens Free play. **Save to shelf** keeps a copy for later.
+3. For finer control, open **Edit music → Hook grid**. Each column is a sixteenth note. In **Sections & sounds**, toggle six parts across eight sections, change instruments or invite a guest after two hearts. **Fill gaps** can repair an incomplete draft.
+4. The draft autosaves separately from the twelve free shelf slots. **Shelf → Edit sleeve** changes the title and art until release. **Frame here** hangs it at home. **LEDs** shows it onstage. **Remix** copies the music into your draft. Removing a record also removes its history. Back up your career first.
+5. Try [a practice pair](Practice.md#play-your-own-hook) in **Mix room** or use **Export** for the full stereo WAV, isolated parts, an instrumental, a cue sheet or a cover PNG. To try the example, choose **Open song** and select [Midnight Skyline](Examples/Midnight%20Skyline.nightshift.json). Save your current draft before replacing it.
+6. To meet Bea, finish an eligible paid gig with the record audible for at least eight bars. Use **Shelf → Desktop decks → Career gig**, play a short **Arcade pads** version or [use the WAV in VirtualDJ](Soundcheck.md#perform-a-nightshift-record). On **Shelf**, choose a route and an unlocked venue. **Plan release** keeps the party there until you change it or earn a repeat booking with the record.
 
 | Fictional deal | Release party | Each of two more venues | Total possible |
 | --- | --- | --- | --- |
@@ -130,18 +136,18 @@ Get rebooked with the record at three different venues, starting with the releas
 
 Choose **Export → Studio ZIP**. You get a custom practice sheet, a small editable .nightshift.json file, the sleeve, a section cue sheet, the 64-bar release and instrumental, every nonempty stem and both 40-bar exercise WAVs. The button estimates the download size. Leave the Records window open until it finishes. **Cancel ZIP** stops the render. You can save one part at a time on a lower-memory computer.
 
-**Save song** works even on an unfinished draft. On another computer unzip the pack and choose **Records → Open song**. Preview the file, save the existing draft if you want it, then choose **Replace draft**. Your other demos, messages and credits stay where they are. A guest contribution still needs two hearts with that musician. The editable file contains notes, arrangement, tempo, title, design settings and any video shot list. The filenames, WAV tags, guide and cover use the artist name. Check those before sharing.
+**Song file ↓** works even on an unfinished draft. On another computer unzip the pack and choose **Records → Open song**. Preview the file, save the existing draft if you want it, then choose **Replace draft**. Your other demos, messages and credits stay where they are. A guest contribution still needs two hearts with that musician. The editable file contains notes, arrangement, tempo, title, design settings and any video shot list. The filenames, WAV tags, guide and cover use the artist name. Check those before sharing.
 
 ### Direct a music video
 
-The repository includes two ready-to-edit files under **Examples**. Choose **Records → Open song**. Use **Four rooms** for a 62-second wide cut or **Beach to festival** for a 31-second vertical cut. Save any existing draft before replacing it. Open **Video**.
+The repository includes two ready-to-edit music video examples under **Examples**. Choose **Records → Open song**. Use **Four rooms** for a 62-second wide cut or **Beach to festival** for a 31-second vertical cut. Save any existing draft before replacing it. Open **Video**.
 
 1. In **Records**, open a draft or select a saved record on the shelf. Click **Video ↗**. Try the **Bedroom to headline** shot list. Press **Play**, listen for the next change, then pause or scrub. The volume slider changes what you hear while editing. The video uses the full stereo print.
 2. Set **Start** and **Length** to choose 8–64 bars. Select a section on the timeline to jump there. A **+** brings that section and the intervening bars into the cut. Each cell shows six lights in the order used in Arrange. Hover for the instrument names.
 3. Set one location, camera and featured fan per section. **Director** changes shots every two bars in a venue or four at home. Try **Face cam** and **Footwork**. Your current home, artist, gear and lights appear. Camera motion and gentle-light preferences carry over. Personal images, videos, desktop, live inputs and microphones stay out.
 4. Choose landscape, vertical or square. Add titles or a music channel graphic, or choose **Clean**. **Sleeve on LEDs** is separate. **Save still** makes a PNG. **Make video** writes a locally rendered 30 fps movie with 48 kHz stereo audio. **Auto** tries MP4, then WebM. Use an up-to-date desktop browser with WebCodecs. Video encoding and format availability depend on the browser and system.
 5. Leave the editor open until the download starts. **Cancel export** or Esc stops the render. **Save again** retrieves the last finished video until you close the editor or finish another movie. Use **Undo** and **Redo** to restore cuts within a session. A long movie uses more memory. Try an eight-bar cut first.
-6. Shot lists save with your career and travel in **Save song** and **Studio ZIP**. A file carries the shot choices only. Opening it uses your current rooms, cast, look and lights. Pressing a demo copies the draft’s shots. The movies themselves live in your downloads. The editor changes no scores, currency or friendships.
+6. Shot lists save with your career and travel in **Song file ↓** and **Studio ZIP**. A file carries the shot choices only. Opening it uses your current rooms, cast, look and lights. Saving to the shelf copies the draft’s shots. The movies themselves live in your downloads. The editor changes no scores, currency or friendships.
 
 ## Playable decks
 

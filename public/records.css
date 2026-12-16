@@ -44,13 +44,15 @@
 #recordsDesk #rdTitle,.rdName strong{font-size:21px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 .rdMeta{font-size:14px;margin:10px 0 3px}
 .rdSub{font-size:12px;color:#c9c3df}
-.rdTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #534667}
+.rdTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #534667}
 #recordsDesk .rdTabs button{border:none;border-radius:0;background:none;padding:10px 1px 13px;color:#c9c4df;font-size:15px}
 #recordsDesk .rdTabs button[aria-pressed=true]{color:var(--volt);box-shadow:inset 0 -3px var(--volt)}
 .rdPage{display:flex;flex-direction:column;gap:var(--gap);padding-top:16px}
 .rdSettings{display:grid;grid-template-columns:1.4fr 1.35fr 1.18fr .65fr;gap:10px}
 .rdTools{gap:7px;flex-wrap:wrap}
 .rdTools .rdCaption{margin-right:auto}
+#recordsDesk #rdCompare{margin-right:auto;min-width:83px;flex:none}
+#recordsDesk #rdCompare[aria-pressed=true]{color:#171429;background:var(--lime,#d6ff47);border-color:transparent}
 #recordsDesk :is(.rdTools,.rdShelfActions) button{font-size:13px;padding:7px 11px}
 .rdNotes,.rdTable{display:grid;gap:3px}
 .rdNotesRow{display:grid;grid-template-columns:44px repeat(16,minmax(0,1fr));gap:3px}
@@ -83,16 +85,16 @@
 #recordsDesk :is(.rdLayer,.rdCell):hover:not(:disabled){border-color:white}
 .rdAdvice{display:grid;grid-template-columns:auto 1fr;gap:2px 16px}
 .rdAdvice b{grid-row:1/5;color:var(--rose);font-size:14px}
-.rdDesigns,.rdInks,.rdGuests,.rdDeals,.rdStamps{display:grid;gap:9px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.rdDesigns,.rdInks,.rdDeals,.rdStamps{display:grid;gap:9px;grid-template-columns:repeat(6,minmax(0,1fr))}
 #recordsDesk .rdDesigns button{font-size:12px;padding:4px 4px 7px}
 .rdDesigns canvas{display:block;width:100%;margin-bottom:6px}
 #recordsDesk .rdInks button{font-size:12px;padding:7px 2px}
 .rdInks button:before{content:'';display:block;background:linear-gradient(115deg,var(--base) 30%,var(--shade) 30%,var(--shade) 66%,var(--color) 66%);margin:0 4px 7px;height:23px;border-radius:2px}
-.rdGuests{grid-template-columns:repeat(4,minmax(0,1fr))}
-.rdGuests button,.rdDeals button{text-align:left}
-.rdGuests b,.rdGuests small,.rdDeals b,.rdDeals small{display:block}
-.rdGuests small,.rdDeals small{color:#e2dbee;margin-top:4px;font-size:12px}
+.rdDeals button{text-align:left}
+.rdDeals b,.rdDeals small{display:block}
+.rdDeals small{color:#e2dbee;margin-top:4px;font-size:12px}
 .rdShelfHead,.rdLaunch,.rdShelfActions,.rdConfirm{gap:8px;align-items:flex-end}
+.rdShelfActions{flex-wrap:wrap}
 .rdShelfHead .rdField,.rdLaunch .rdField{flex:1}
 .rdStory{border-color:var(--cyan)}
 .rdStory strong{margin-top:4px}
@@ -140,8 +142,7 @@
   #recordsDesk .rdPlay button{font-size:12px;padding:10px 7px;gap:4px}
   .rdControls .rdField{width:92px}
   #recordsDesk .rdDesigns button,#recordsDesk .rdInks button{font-size:11px;padding:4px 1px}
-  .rdInks,.rdDesigns,.rdGuests{gap:5px}
-  .rdGuests small{font-size:11px}
+  .rdInks,.rdDesigns{gap:5px}
   .rdPartsRow{grid-template-columns:64px repeat(8,minmax(0,1fr));gap:3px}
   #recordsDesk .rdBlock{font-size:11px;padding-inline:0}
   .rdHelp strong,.rdStory strong{font-size:14px}
@@ -196,7 +197,6 @@
   .rdAdvice{display:flex;flex-direction:column}
   .rdSettings{grid-template-columns:1fr 1fr}
   .rdDesigns,.rdInks{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rdGuests{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rdVolume{font-size:12px;gap:4px}
   #recordsDesk .rdVolume input{width:68px}
   .rdTools .rdCaption{width:100%}
@@ -269,6 +269,78 @@
 .rdFiles{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 #recordsDesk .rdFiles button{font-size:12px;padding:6px 9px}
 #recordsDesk #rdPack{margin-left:auto;color:var(--cyan);border-color:#70aeaf}
+.rdGrooves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#recordsDesk .rdGrooves button{display:grid;gap:10px;text-align:left;padding:12px 13px;border-radius:8px;background:linear-gradient(150deg,#2b2640,#1d1930);border-color:#443b5c}
+#recordsDesk .rdGrooves button[aria-pressed=true]{background:linear-gradient(120deg,#322942,#26213c);color:#fff;border-color:var(--beatColor);box-shadow:inset 0 -2px var(--beatColor)}
+#recordsDesk .rdGrooves button:hover{border-color:var(--beatColor)}
+.rdPreset,.rdEdits,.rdArrangeTop{display:flex;align-items:center;gap:8px}
+.rdPreset span{width:13px;flex:none;color:var(--beatColor);font:13px var(--mono)}
+.rdPreset b{font-size:14px;flex:1}
+.rdPreset small{font:600 12px var(--mono);color:#c3bdd8;white-space:nowrap}
+.rdRiff{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;align-items:end;height:24px}
+.rdRiff i{display:block;height:var(--note);min-height:2px;border-radius:1px;background:var(--beatColor);opacity:.7}
+.rdGrooves [aria-pressed=true] .rdRiff i{opacity:1}
+.rdRiff i.sounding{background:white;box-shadow:0 0 8px var(--beatColor)}
+.rdEdits{gap:6px;margin-top:7px;flex-wrap:wrap}
+#recordsDesk .rdEdits button{flex:auto;font-size:12px;padding:5px 6px}
+#recordsDesk .rdEdits button:not(:disabled){color:var(--cyan)}
+.rdArtChoices{display:grid;gap:var(--gap);min-width:0}
+.rdArtChoices .rdTools{margin-top:4px}
+.rdArrangeTop .rdField{flex:1}
+.rdArrangeTop .rdNote{max-width:48%}
+#recordsDesk .rdRevise{width:min(930px,96vw);max-height:94dvh;color:#fff;background:linear-gradient(135deg,#312745,#141225);padding:clamp(13px,2.3vw,26px)}
+.rdRevise::backdrop{background:#080613cc}
+.rdReviseBody{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);align-items:center;gap:20px}
+.rdReviseBody>canvas{width:100%;box-shadow:5px 6px 20px #080517}
+.rdReviseInputs{min-width:0;display:grid;gap:10px}
+.rdRevise .rdShelfActions{margin-top:20px;justify-content:flex-end}
+#recordsDesk .rdArtChoices .rdTools .rdShuffle{flex:none;font-size:12px;padding:5px 10px}
+#recordsDesk .rdCreate .rdTools .rdCaption,#recordsDesk .rdArtChoices .rdTools .rdCaption{width:auto}
+#recordsDesk #rdRepair{color:#ffce91;border-color:#a47e53}
+@media(min-width:851px) and (max-height:750px){
+  #recordsDesk .rdGrooves button{gap:6px;padding:9px}
+  .rdRiff{height:18px}
+  #recordsDesk .rdArtChoices .rdInks button{padding:4px 2px}
+  .rdArtChoices .rdInks button:before{height:16px;margin-bottom:4px}
+  .rdArtChoices .rdDesigns canvas{max-width:90px;margin:0 auto 5px}
+}
+@media(max-width:1040px){
+  #recordsDesk .rdGrooves button{padding:9px;gap:6px}
+  .rdPreset b{font-size:13px}
+  .rdPreset small{font-size:11px}
+  .rdPreset{gap:4px}
+  .rdRiff{height:18px;gap:2px}
+  #recordsDesk .rdEdits button{padding:5px;font-size:11px}
+  .rdEdits{gap:3px}
+  .rdControls{flex-wrap:wrap}
+}
+@media(max-width:850px){
+  .rdReviseBody{grid-template-columns:105px minmax(0,1fr);align-items:start}
+  .rdReviseInputs{display:contents}
+  .rdReviseInputs .rdArtChoices{grid-column:1/-1}
+}
+@media(max-width:645px){
+  .rdGrooves{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .rdPreset small{font-size:10px}
+  .rdPreset b{font-size:12px}
+  #recordsDesk .rdGrooves button{padding:8px;gap:7px}
+  .rdRiff{height:14px}
+  .rdArtChoices .rdInks{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #recordsDesk .rdArtChoices .rdInks button{font-size:0;padding:3px}
+  .rdArtChoices .rdInks button:before{margin:0;height:25px}
+  .rdArtChoices .rdDesigns canvas{max-width:92px;margin:0 auto 4px}
+  #recordsDesk .rdArtChoices .rdDesigns button{padding:3px;font-size:11px}
+  .rdTip{font-size:11px}
+  .rdArrangeTop .rdNote{font-size:11px}
+  #recordsDesk #rdPress{font-size:12px}
+}
+@media(max-width:400px){
+  .rdPreset small{font-size:10px}
+  .rdPreset span{width:10px}
+  #recordsDesk .rdGrooves button{padding:6px}
+  .rdControls .rdClock{min-width:55px}
+  #recordsDesk .rdSide .rdEdits button{font-size:11px;padding:4px 3px}
+}
 #recordsDesk .rdIncoming{padding:min(4vw,22px);color:#fff7f8;width:min(560px,94vw);max-height:90dvh;background:#19152b;border-color:#8c8397}
 .rdIncoming::backdrop{background:#050415d6}
 .rdSongInfo{display:grid;grid-template-columns:29% 1fr;gap:20px;align-items:center;margin-bottom:18px}
@@ -286,4 +358,98 @@
   #recordsDesk #rdPack{margin-left:0}
   .rdSongInfo{grid-template-columns:1fr;gap:10px}
   .rdSongInfo canvas{width:106px}
+}
+#recordsDesk #rdLibrary{color:var(--cyan);border-color:#4d747a;background:#1c3040}
+#recordsDesk #rdInstant{color:var(--cyan);border-color:#48858a}
+#recordsDesk .rdPlay button[hidden]{display:none}
+.rdFlip{display:flex;position:relative;gap:6px;overflow:auto;scrollbar-width:thin}
+#recordsDesk .rdFlip button{flex:0 0 58px;padding:3px}
+.rdFlip canvas{display:block;width:100%}
+.rdShelf .rdConfirm:empty{display:none}
+.rdShelf:has(.rdDeals){gap:7px}
+@media(min-width:851px){
+  .rdStatus{min-height:42px}
+}
+@media(min-width:851px) and (max-height:827px){
+  .rdStatus{min-height:34px}
+}
+@media(min-width:851px) and (max-height:740px){
+  #recordsDesk{max-height:97dvh;scroll-padding-bottom:108px}
+  .rdFooter{position:sticky;bottom:0;z-index:2;background:#161326}
+  .rdStatus{font-size:12px;min-height:31px;padding-block:7px}
+}
+@media(max-width:645px){
+  .rdSubtabs{align-self:stretch}
+  #recordsDesk .rdTools.rdSubtabs button{flex:1 1 auto}
+  #recordsDesk .rdPage:not(.rdCreate) .rdTools:not(.rdSubtabs) button{flex:1 0 auto;padding-inline:6px}
+  #recordsDesk .rdFlip button{flex-basis:45px}
+  .rdShelf .rdFlip{gap:4px}
+  .rdShelf .rdStory{padding-block:6px}
+  .rdShelf .rdStory strong{font-size:13px}
+}
+@media(min-width:851px) and (max-height:805px){
+  .rdShelf:has(.rdDeals) .rdFlip{display:none}
+}
+@media(max-width:760px){
+  .rdControls:has(#rdInstant) .rdField{display:none}
+  #recordsDesk #rdInstant{font-size:12px;padding-inline:5px;white-space:nowrap}
+  .rdControls:has(#rdInstant) .rdClock{font-size:11px;flex:1 1 55px}
+}
+.rdQuickRow{display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));gap:7px;align-items:center}
+#recordsDesk .rdQuickRow button{padding:8px 2px;font-size:13px;height:100%}
+#recordsDesk .rdQuickRow [data-version][aria-pressed=true]{color:#ffe390;border-color:#f9c479;background:#392d3e}
+.rdGrooves.rdPlayingSource{grid-template-columns:1fr}
+#recordsDesk .rdPlayingSource button{grid-template-columns:78px minmax(0,1fr);gap:8px 15px;align-items:center}
+.rdPlayingSource canvas{width:100%;height:auto;grid-row:1/3;border-radius:4px}
+.rdPlayingSource .rdRiff{grid-template-columns:repeat(32,1fr);height:38px}
+.rdPlayingSource .rdPreset b{font-size:17px}
+.rdSourceName{display:grid;gap:6px;align-content:center}
+.rdSourceName b{font-size:15px}
+.rdArrangeTop .rdField:first-child{flex:1.55}
+.rdSubtabs{align-self:flex-start;padding-bottom:2px}
+#recordsDesk .rdLibrary{width:min(980px,94vw);max-height:91dvh}
+.rdLibrary[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:12px;overflow:hidden}
+.rdLibTop{display:flex;align-items:center;justify-content:space-between}
+.rdLibTop h3{margin:0;font:italic 900 24px/1.1 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.05em;text-transform:uppercase}
+.rdLibFilters{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.rdCatalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow:auto;padding:3px 5px 3px 3px}
+.rdLibraryTip,.rdTakeName small{font:700 12px var(--mono);color:var(--cyan)}
+.rdCut{display:flex;gap:3px;align-items:center;background:#26223b;border-radius:7px}
+#recordsDesk .rdTake{display:flex;padding:6px;align-items:center;gap:10px;text-align:left;flex:1;border-color:transparent;background:transparent}
+#recordsDesk .rdTake:hover{border-color:var(--cyan)}
+.rdTake canvas{width:61px;height:61px;flex:none;border-radius:3px}
+.rdTakeName{display:grid;gap:3px;min-width:0}
+.rdTakeName>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rdTakeName span{font-size:12px;color:#c2bed8}
+#recordsDesk .rdListen{margin-right:7px;padding:9px 10px;color:var(--cyan)}
+@media(min-width:851px) and (max-height:855px){
+  #recordsDesk .rdGrooves:not(.rdPlayingSource) button{padding:8px 11px;gap:5px}
+  .rdGrooves:not(.rdPlayingSource) .rdRiff{height:17px}
+  .rdCreate .rdArtChoices canvas{max-width:88px;margin:0 auto 4px}
+  .rdCreate .rdArtChoices .rdInks button:before{height:16px;margin-bottom:5px}
+  .rdCreate{gap:8px}
+  #recordsDesk .rdCreate .rdTools button{padding:5px 9px}
+  #recordsDesk .rdQuickRow button{padding:7px 2px}
+}
+@media(max-width:1030px){
+  .rdCatalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rdQuickRow{grid-template-columns:48px repeat(5,minmax(0,1fr));gap:5px}
+  #recordsDesk .rdQuickRow button{font-size:12px}
+}
+@media(max-width:645px){
+  .rdCatalog{grid-template-columns:minmax(0,1fr)}
+  .rdLibFilters{grid-template-columns:1.4fr 1fr;gap:5px}
+  .rdQuickRow{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rdQuickRow .rdCaption{grid-column:1/-1}
+  #recordsDesk .rdQuickRow button{font-size:11px;padding:6px 2px}
+  #recordsDesk .rdPlayingSource button{grid-template-columns:64px minmax(0,1fr);gap:6px 10px}
+  .rdPlayingSource .rdPreset{flex-wrap:wrap}
+  .rdPlayingSource .rdPreset b{font-size:14px}
+  .rdPlayingSource .rdPreset small{width:100%;padding-left:14px;font-size:10px;white-space:normal}
+  .rdPlayingSource .rdRiff{height:22px;gap:2px}
+  #recordsDesk .rdLibrary{padding:12px}
+  .rdLibTop h3{font-size:20px}
+  .rdTake canvas{width:50px;height:50px}
+  .rdArrangeTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rdArrangeTop .rdField:first-child{grid-column:1/-1}
 }

@@ -1,4 +1,6 @@
 import {venueArt,energyBrief} from './venue-art.js'
+import {rememberedTimes} from './set-times.js'
+import {mountShelf,fromShelf} from './club-shelf.js'
 import {openBooth,clubResult} from './club-setup.js'
 import {clubBoard} from './club-board.js'
 import {nightLine} from './city.js'
@@ -47,7 +49,7 @@ import {homeShots,angles} from './director.js'
 import {SoundStart} from './downbeat.js'
 import {tourBook} from './tour-book.js'
 import {journalUI,scoringGuide,addComparison} from './journal.js'
-import {getArc,lengthPay,addTake,energyAdvice,isAudio} from './logbook.js'
+import {getArc,addTake,energyAdvice,isAudio} from './logbook.js'
 import {routeCheck} from './check-input.js'
 import {mixRoom} from './mix-room.js'
 import {MixCoach,previousTake} from './coach.js'
@@ -73,11 +75,11 @@ import {reportView,releaseReport} from './results.js'
 import {Timeline,closeReview,openReview} from './review.js'
 import {patternsMenu} from './mixmodes.js'
 import {stage} from './stage.js'
-import {SetLog,rooms,repNeeded,clamp,stamp,demo,rehearsalCues} from './engine.js'
+import {SetLog,rooms,venueGate,clamp,stamp,demo,rehearsalCues} from './engine.js'
 import {inputs,connectDJ,connectMidi,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay} from './audio.js'
 import {Performance,records,lengthOf} from './arcade.js'
 import {cues} from './audience.js'
-import {guests,rivalScore,settle,finishBedroom,loadCareer,storeKey,gear,fee,unread,objective,rank,plans,venues} from './career.js'
+import {guests,rivalScore,settle,finishBedroom,loadCareer,storeKey,gear,payRange,gateText,nextRoom,shoppingGoal,unread,objective,rank,plans,venues} from './career.js'
 import {designer} from './designer.js'
 import {lifeUI} from './social.js'
 import {controller} from './controller.js'
@@ -133,6 +135,7 @@ const monitor=flxPanel({getSession:()=>session})
 const mini=miniBooth({current:()=>session,warn})
 try{render=stage($('scene'))}catch(e){$('alert').textContent='3D rendering unavailable. Enable WebGL 2 in a hardware-accelerated browser.';throw e}
 function save(){
+  if(career.savingFor&&!shoppingGoal(career))career.savingFor=''
   try{localStorage.setItem(storeKey,JSON.stringify(career))}
   catch{warn('Storage unavailable. Progress remains in this tab only.')}
   badge()
@@ -149,12 +152,20 @@ function badge(){
   $('recordsLink').title=meeting?'Bea has a release offer on your shelf':'Make music in the bedroom studio'
   $('alias').style.setProperty('--len',Math.max(career.name.length,7))
   const wins=career.shows.reduce((a,b)=>a+b,0)
+  const saving=shoppingGoal(career)
+  $('shopLink').title=saving?saving.name+' · '+(saving.cost>career.credits?(saving.cost-career.credits)+' CR to go':'Ready to buy'):'Shop'
+  $('shopLink').classList.toggle('goalReady',!!saving&&saving.cost<=career.credits)
   $('wallet').replaceChildren(el('span',career.credits+' CR'),el('span',career.fans+' fans'),
     el('span',career.history.length||career.rep?wins+' rebooking'+(wins===1?'':'s'):getProperty(career).name,'homeWins'),
     el('span',career.rep+' REP','homeRep'))
   const fresh=career.intro==='new'
-  $('task').textContent=fresh?'First lesson':'Career  ·  '+rooms[career.unlocked].name
-  $('hint').textContent=fresh?'32 sec  ·  +50 CR':objective(career)
+  const target=nextRoom(career),gate=venueGate(career),complete=career.shows.every(n=>n>=3)
+  const label=complete?'Eight residencies':gate?'Next  /  '+rooms[gate.next].name:'Residency  /  '+rooms[target].name
+  $('careerMap').replaceChildren(el('b','Career '+(career.unlocked+1)+'/8'),
+    ...rooms.map((r,i)=>el('i','',career.shows[i]>=3?'resident':career.shows[i]?'won':i<=career.unlocked?'open':'')),el('span','Map ↗'))
+  $('careerMap').title=objective(career)
+  $('task').textContent=fresh?'First lesson':label
+  $('hint').textContent=fresh?'32 sec  ·  +50 CR':complete?'Every venue pays a 60 CR premium.':gate?gateText(career):gateText(career,target)
   $('continue').textContent=fresh?'Bedroom mix':'Play career'
   const held=reserved(career)
   const stop=currentStop(career)
@@ -180,17 +191,22 @@ if(nativeApp){
   $('feedActions').querySelector('p').textContent='Choose a clean recording input or the optional Master FX bridge. For isolated VirtualDJ window audio, use the browser edition. The app does not listen to system audio.'
 }
 let playerControls=setControls
-function openDesktop(pair,drill){
+const lengths=rememberedTimes()
+function openDesktop(pair,drill,record){
   if(session||pending)return
   const inLobby=page==='booking'
   const paid=inLobby&&ranked&&!pair
+  mountShelf(career.label.items)
+  if(record)pair=fromShelf(record)
   openBooth({drill,room,paid,unlocked:career.unlocked,held:reserved(career),pair,
-    payAt:(id,minutes)=>fee(career,id)+lengthPay(minutes,'club'),
-    minutes:inLobby&&paid?+$('length').value:2,style:$('mode').value,
+    payAt:(id,minutes)=>payRange(career,id,minutes,'club'),
+    lengths,style:$('mode').value,
+    lengthChanged:(scored,practice,n)=>{
+      if(inLobby&&scored===ranked&&(scored||!practice)){$('length').value=n;lobby()}
+    },
     launch:player=>{
       leavePlanning();endCheck();selectedGuest=null;coachingId=''
       const plan=player.options
-      $('length').value=Math.max(10,plan.minutes)
       $('mode').value=plan.style
       goGigs(plan.paid,plan.room,'club')
       queueMicrotask(()=>begin(false,'',false,player))
@@ -254,10 +270,12 @@ function goGigs(scored,index,source){
   if(pending||session)return
   if(scored&&career.intro==='new'){finishBedroom(career,false);save()}
   prepGoal=null;ranked=scored;navigate('booking')
+  $('length').options[0].hidden=$('length').options[0].disabled=ranked
+  $('length').value=lengths.get(ranked)
   let src=source||$('source').value
   if(nativeApp&&src==='window'){src='live';warn('Use a live input here. For single-window audio use the browser edition.')}
   if(scored||src==='demo'||selectedGuest)coachingId=''
-  $('source').value=scored&&src==='demo'?'arcade':src
+  $('source').value=scored&&src==='demo'?'club':src
   roomSeed=ranked?7821+career.night*109:7821
   select(index??(ranked?career.unlocked:room))
   window.scrollTo(0,0)
@@ -276,7 +294,8 @@ function lobby(){
   $('pairOpen').classList.toggle('paired',!!pair)
   $('rep').textContent=career.rep+' REP'
   $('free').classList.toggle('active',!ranked);$('career').classList.toggle('active',ranked)
-  $('lengthRow').hidden=!ranked||generated;$('recordRow').hidden=$('patternRow').hidden=!game;$('styleRow').hidden=generated
+  $('timeLabel').textContent=ranked?'Booking':'Target'
+  $('lengthRow').hidden=generated||!ranked&&!['window','live'].includes(src);$('recordRow').hidden=$('patternRow').hidden=!game;$('styleRow').hidden=generated
   $('planOpen').hidden=!ranked||locked
   $('planOpen').textContent=supportsTrial(career.trial,src)?trials[career.trial].name:career.plan?plans[career.plan].title:'Plan gig ↗'
   $('venue').textContent=r.name
@@ -311,9 +330,11 @@ function lobby(){
   $('go').disabled=locked||pending
   let goal='Free play   ·   No credits or REP'
   if(ranked){
-    const extra=lengthPay(+$('length').value,src)
-    goal=locked?'Rebook at '+rooms[career.unlocked].name+'  ·  '+repNeeded[career.unlocked]+' REP to advance':
-      (fee(career,room)+extra)+' CR base   ·   Rebook at '+r.pass+(career.best[room]?'   ·   Best '+career.best[room]:'')+(room===career.unlocked&&room<rooms.length-1?'   ·   Next at '+repNeeded[room]+' REP':'')
+    const gate=venueGate(career)
+    const road=room===career.unlocked&&gate?(gate.left?career.rep+'/'+gate.need+' REP':gate.need+' REP ✓')+' → '+rooms[gate.next].name:
+      career.shows[room]>=3?'Resident':career.shows[room]+' / 3 rebookings'
+    goal=locked?'Next · '+rooms[gate.next].name+'  /  '+gateText(career):
+      payRange(career,room,+$('length').value,src)+' at '+r.pass+'+ pts  ·  '+road
   }
   const run=career.series.active
   $('currentRoute').hidden=!ranked||!run
@@ -339,14 +360,15 @@ function lobby(){
     b.classList.toggle('active',room===i);b.setAttribute('aria-pressed',String(room===i))
     const shut=ranked&&career.unlocked<i
     b.classList.toggle('locked',shut)
-    b.firstChild.textContent=shut?'Locked':ranked&&career.shows[i]>=3?'Resident':ranked&&career.shows[i]?'★':'0'+(i+1)
+    b.firstChild.textContent=shut?i===career.unlocked+1?'Next':'Locked':ranked&&career.shows[i]>=3?'Resident':ranked&&career.shows[i]?'★ '+career.shows[i]+'/3':'0'+(i+1)
     b.setAttribute('aria-label',rooms[i].name+' · '+rooms[i].type+(shut?' · Locked':''))
   })
 }
 function launchOffer(o){
   selectedGuest=o.partner?{key:o.partner,short:false}:null
   let input=$('source').value
-  if(input==='demo'||['club','file'].includes(input)&&o.partner)input='arcade'
+  if(input==='demo')input='club'
+  if(['club','file'].includes(input)&&o.partner)input='arcade'
   goGigs(true,o.room,input)
   if(o.partner)guestPanel.open(selectedGuest,input)
 }
@@ -363,7 +385,8 @@ function openStop(id,choose){
   if(!choose&&held?.room===id){launchOffer(held);return}
   selectedGuest=null
   let src=$('source').value
-  if(src==='demo'||choose&&src==='file')src='arcade'
+  if(src==='demo')src='club'
+  if(choose&&['club','file'].includes(src))src='arcade'
   goGigs(true,id,src)
   if(choose)guestPanel.open(null,src)
 }
@@ -433,7 +456,6 @@ const builder=setDesk({s:career,notify:lobby,context:()=>({room,minutes:+$('leng
     leavePlanning()
     if(reference||page!=='booking'||plan.room!==room||source==='file')selectedGuest=null
     coachingId=''
-    $('length').value=plan.minutes
     if(player){
       endCheck();selectedGuest=null
       goGigs(booked,plan.room,booked?'arcade':'demo')
@@ -441,6 +463,7 @@ const builder=setDesk({s:career,notify:lobby,context:()=>({room,minutes:+$('leng
       return
     }
     goGigs(booked,plan.room,source)
+    $('length').value=plan.minutes;lobby()
     if(reference){
       queueMicrotask(()=>{selected=reference;begin(false,'',true)})
     }
@@ -483,7 +506,7 @@ studio=mixRoom({s:career,save,learn:id=>lab.open(id),mentors:school.open,enter:p
   if(card){prepGoal={...card,names:[]};lobby()}
 }})
 $('coachStop').onclick=()=>{coachingId='';lobby()}
-const shop=shopping({s:career,save,goHome,edit})
+const shop=shopping({s:career,save,goHome,edit,gigLength:()=>lengths.get(true)})
 setupTours(career,shop,navigate,showScreen,goHome)
 const hang=hangout({s:career,showScreen,navigate,goHome,start:begin,save})
 movie=filmEditor({s:career,save,setGain,settings:()=>({still:lens.still,soft:lens.soft})})
@@ -494,8 +517,9 @@ pressRoom=recordDesk({s:career,save,setGain,video:movie.open,mix:id=>studio.sele
   if($('report').open)$('report').close()
   selectedGuest=null;coachingId=''
   const held=reserved(career)
-  if(booked&&held?.room===id&&held.partner)selectedGuest={key:held.partner,short:false}
+  if(booked&&held?.room===id&&held.partner&&src!=='club')selectedGuest={key:held.partner,short:false}
   goGigs(booked,id,src)
+  if(src==='club')openDesktop(null,'',career.label.selected)
 }})
 $('recordsLink').onclick=()=>pressRoom.open()
 life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,onRestore:()=>{
@@ -554,11 +578,13 @@ $('planOpen').onclick=()=>life.showPlans(room)
 $('guestLink').onclick=()=>guestPanel.open(null,'window',true)
 $('pairOpen').onclick=()=>guestPanel.open(selectedGuest,$('source').value)
 $('artistLink').onclick=()=>edit('artist')
+$('careerMap').onclick=()=>circuit.open(nextRoom(career))
+const careerSource=()=>['window','live','arcade'].includes($('source').value)?$('source').value:'club'
 const selectedLive=fallback=>['live','window'].includes($('source').value)?$('source').value:fallback
 $('gigsLink').onclick=()=>goGigs(false,2,selectedLive('demo'))
 $('homeLink').onclick=goHome
-$('continue').onclick=()=>career.intro==='new'?begin(true):reserved(career)?launchOffer(reserved(career)):currentStop(career)!=null?openStop(currentStop(career),false):goGigs(true,career.unlocked,selectedLive('arcade'))
-$('skip').onclick=()=>career.intro==='new'?goGigs(true,0,selectedLive('arcade')):begin(true)
+$('continue').onclick=()=>career.intro==='new'?begin(true):reserved(career)?launchOffer(reserved(career)):currentStop(career)!=null?openStop(currentStop(career),false):goGigs(true,nextRoom(career),careerSource())
+$('skip').onclick=()=>career.intro==='new'?goGigs(true,0,careerSource()):begin(true)
 $('camera').onclick=()=>setView(cam+1)
 const resolution=$('quality'),cap=$('frameCap')
 try{
@@ -580,7 +606,7 @@ resolution.onchange=()=>{
 $('quality').onchange();goHome()
 $('career').onclick=()=>goGigs(true,career.unlocked)
 $('free').onclick=()=>goGigs(false,room)
-$('length').onchange=lobby
+$('length').onchange=()=>{lengths.set(ranked,false,+$('length').value);lobby()}
 $('source').onchange=()=>{if(['demo','club'].includes($('source').value))coachingId='';if(!guestFor($('source').value))selectedGuest=null;if($('source').value==='demo'&&ranked)goGigs(false,room);else select(room)}
 $('pattern').replaceChildren(...patternsMenu.map(([id,title])=>new Option(title,id)))
 $('pattern').value=career.pattern||'guide'
@@ -778,7 +804,7 @@ async function begin(lesson=false,friend='',reference=false,player=null){
   $('floorCount').removeAttribute('title');$('signal').removeAttribute('title')
   playerControls=player?.desktop?desktopControls:setControls
   const src=player?.desktop?'club':player?'decks':lesson?'lesson':$('source').value,booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
-  const minutes=player?.options?.minutes??+$('length').value,style=$('mode').value
+  const minutes=player?.options?.minutes??player?.run?.minutes??+$('length').value,style=$('mode').value
   if(booked&&id>career.unlocked)return
   const pick=player?null:guestFor(src),relay=pick?new Relay(pick,src!=='arcade'):null
   const kit=gear(career,booked,relay?.key)
@@ -796,7 +822,7 @@ async function begin(lesson=false,friend='',reference=false,player=null){
     $('bonusGoal').hidden=!trial.key&&!task;$('bonusGoal').textContent=[trial.label,task].filter(Boolean).join('  /  ')
     const known=render.report().regulars?.map(p=>p.key)||[]
     const book=Object.fromEntries(Object.entries(career.crowdBook).filter(([key])=>known.includes(key)))
-    const onAirRecords=booked&&!game&&career.label.items.length&&['live','window'].includes(src)?new OnAirRecords(career):null
+    const onAirRecords=booked&&!game&&career.label.items.length&&['live','window','club'].includes(src)?new OnAirRecords(career):null
     const listeners=booked?new Listeners(book,game?game.single?musicToken(game.single.id):vinylCode(game.record):src==='file'?musicToken(selected?.name):''):null
     let replay=null
     if(['window','live'].includes(src)&&$('keepClips').checked){
@@ -879,14 +905,16 @@ async function finish(){
   $('visitBack').hidden=!visit
   $('back').textContent=visit?'Back to '+visit.name:lesson?'Home':'Gigs'
   $('back').classList.toggle('primary',!next)
-  const invite=win?.next?'You’re on at '+rooms[career.unlocked].name+'.':win?.passed&&id===7?'The festival wants you back.':win?.passed?objective(career):''
+  const invite=win?.next?'Unlocked · '+rooms[career.unlocked].name:win?.passed&&id===7?'The festival wants you back.':win?.passed?objective(career):''
   const homeResult=accomplished?(bonus?'Your first home mix earned 50 CR. ':'')+'Head to '+rooms[career.unlocked].name+' or check your texts.': 'Play at least two of four cues and finish the bedroom mix for your first bonus.'
-  $('outcome').textContent=skill?(game?'Pad timing practice. ':'Cue Lab practice. ')+skill.transfer:visit?visit.copy:lesson?homeResult:win?(win.passed?invite:'Try again to earn the next booking.'):
+  $('outcome').textContent=skill?(game?'Pad timing practice. ':'Cue Lab practice. ')+skill.transfer:visit?visit.copy:lesson?homeResult:win?(win.next||win.passed?invite:'Aim for '+r.pass+' at '+r.name+' to rebook.'):
     booked?(game?.free?'Practice result. Play in at least four phrases and finish the mix.':game?'Practice result. Finish the slot, attempt '+game.targets.length/2+' cues in time and match at least one.':'Practice result. Complete the booking with a steady audio input to earn reputation.'):src==='demo'?'Soundcheck · Practice only':'Free play'
   if(playedSet&&!win)$('outcome').textContent=booked?'Practice only · Finish the slot with steady music and at least '+playedSet.required+' handoffs.':'Free mix'
   $('receipts').replaceChildren()
   if(win){
-    $('receipts').append(el('strong','+'+score+' REP  /  '+(win.cash>=0?'+':'')+win.cash+' CR  /  +'+win.fans+' fans'))
+    const target=shoppingGoal(career)
+    const line=target?target.name+' · '+(target.cost>career.credits?(target.cost-career.credits)+' CR to go':'Ready in Shop'):career.credits+' CR in wallet'
+    $('receipts').append(el('strong','+'+score+' REP  /  +'+win.cash+' CR  /  +'+win.fans+' fans  ·  '+line))
     for(const perk of win.perks)$('receipts').append(el('small',perk))
     if(win.visit){
       const v=win.visit
@@ -897,7 +925,7 @@ async function finish(){
     }
     const take=recordById(career,single)
     if(take)$('receipts').append(button(recordStage(take)+' · View record ↗',()=>pressRoom.open(take.id),'routeInvite'))
-    if(win.passed&&career.shows[id]===1)$('receipts').append(button('Poster earned · View tour book ↗',()=>circuit.open(id),'posterEarn'))
+    if(win.passed&&career.shows[id]===1)$('receipts').append(button('Poster earned · Career map ↗',()=>circuit.open(id),'posterEarn'))
     if(win.passed&&career.shows[id]===3)$('receipts').append(el('small','Residency earned · Future fee +60 CR'))
     const finished=career.series.archive[0]
     const justEnded=finished?.shows[2]?.night===win.night
@@ -1006,7 +1034,7 @@ $('save').onclick=()=>{
 }
 $('visitBack').onclick=()=>{$('report').close();goHome()}
 $('back').onclick=()=>$('report').close()
-$('next').onclick=()=>{$('report').close();roomSeed=7821+career.night*109;goGigs(true,career.unlocked,reportReturn==='home'?'arcade':$('source').value)}
+$('next').onclick=()=>{$('report').close();roomSeed=7821+career.night*109;goGigs(true,career.unlocked,reportReturn==='home'?careerSource():$('source').value)}
 $('reportHome').onclick=()=>{$('report').close();goHome()}
 $('reportPhone').onclick=()=>{$('report').close();goHome();life.openPhone('feed')}
 $('forceStart').onclick=()=>session?.waiting?.start()

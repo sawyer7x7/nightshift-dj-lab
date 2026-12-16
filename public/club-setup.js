@@ -1,3 +1,5 @@
+import {times,setTimes} from './set-times.js'
+import {rememberPair,recallPair} from './club-shelf.js'
 import {drills} from './club-lessons.js'
 import {$,button,el,group} from './ui.js'
 import {tracks,match,fmtTime} from './club-crate.js'
@@ -10,14 +12,14 @@ import {saveAs} from './set-tools.js'
 
 export function saveBooth(options){
   const {rig,view,pair}=options
-  try{localStorage.setItem('nightshift.club.v1',JSON.stringify({rig,view,pair,compact:1}))}catch{}
+  try{localStorage.setItem('nightshift.club.v1',JSON.stringify({rig,view,pair:rememberPair(pair),compact:1}))}catch{}
 }
-export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,held,drill}){
+export function openBooth({room,paid,lengths=setTimes(),lengthChanged,unlocked,payAt,style,launch,pair,held,drill}){
   if($('clubSetup'))return
   const box=modal('clubSetup','Desktop decks')
   let saved
   try{saved=JSON.parse(localStorage.getItem('nightshift.club.v1'))}catch{}
-  const picks=pair?.slice()||(Array.isArray(saved?.pair)&&saved.pair.length===2&&saved.pair.every(k=>Number.isInteger(k)&&tracks[k])?saved.pair:[12,13])
+  const picks=pair?.slice()||recallPair(saved?.pair)
   let rig=saved?.rig==='club'?'club':'four'
   let view=saved?.compact&&saved?.view==='rig'?'rig':'mix'
   const heading=group('cbTop',el('h2','Desktop decks'))
@@ -43,7 +45,7 @@ export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,he
   play.setAttribute('aria-label','Session')
   heading.append(play)
   const venue=selectBox('clubRoom',rooms.map((r,i)=>[i,r.name]),room)
-  const time=selectBox('clubMinutes',[[2,'2 min'],[10,'10 min'],[30,'30 min'],[60,'60 min']],minutes)
+  const time=selectBox('clubMinutes',times.map(n=>[n,n+' min']),lengths.get(paid,drill))
   const mode=selectBox('clubStyle',[['open','Open format'],['blend','Long blends']],style)
   const tape=el('input');tape.type='checkbox';tape.id='clubTape'
   const record=el('label','','cbRecord')
@@ -54,6 +56,7 @@ export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,he
   const terms=el('p','','cbAdvice')
   const start=button('Enter booth  ↗',()=>{
     const options={rig,pair:picks,drill:lesson.value,view,paid:!!+play.value,room:+venue.value,minutes:+time.value,tape:tape.checked,style:mode.value}
+    lengths.set(options.paid,options.drill,options.minutes)
     saveBooth(options);box.close();launch(new ClubSession(options))
   },'primary')
   start.id='clubStart'
@@ -65,13 +68,12 @@ export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,he
     for(const o of venue.options)o.disabled=scored&&+o.value>unlocked
     if(scored&&+venue.value>unlocked)venue.value=unlocked
     time.options[0].disabled=scored
-    if(scored&&+time.value<10)time.value=10
-    if(!time.value)time.value=paid?10:2
+    time.value=lengths.get(scored,lesson.value)
     const needed=takesFor(+time.value)
     const r=rooms[+venue.value]
     const date=held&&scored&&(held.room!==+venue.value||held.partner)?' · Releases '+held.name+' reservation':''
     const base=payAt?.(+venue.value,+time.value)
-    terms.textContent=scored?(base?'Base '+base+' CR  ·  ':'')+needed+' handoffs  ·  '+r.pass+' pts to rebook'+date:''
+    terms.textContent=scored?(base?base+'  ·  ':'')+needed+' handoffs  ·  '+r.pass+' pts to rebook'+date:''
     terms.title=scored?'Complete the booking with steady music and enough handoffs. Final pay depends on your score, plan and bonuses.':''
     start.textContent=scored?'Enter gig  ↗':'Enter booth  ↗'
     crate.replaceChildren()
@@ -96,7 +98,12 @@ export function openBooth({room,paid,minutes,unlocked,payAt,style,launch,pair,he
     if(pick){picks.splice(0,2,...pick.pair);mode.value=lesson.value==='long'?'blend':'open'}
     paint()
   }
-  play.onchange=venue.onchange=time.onchange=paint
+  time.onchange=()=>{
+    const scored=!!+play.value
+    if(lengths.set(scored,lesson.value,+time.value))lengthChanged?.(scored,lesson.value,+time.value)
+    paint()
+  }
+  play.onchange=venue.onchange=paint
   paint();box.append(heading,models,fields,pairTitle,crate,guide,actions);box.showModal()
   start.focus({preventScroll:true})
 }

@@ -1,7 +1,10 @@
 import {el,button,group} from './ui.js'
-import {genres,blocks,tracks,changeGenre,keyText,songKeys,voices,pitchText,partTemplates,bandmates,palettes,designs,musicAdvice,makeTrack} from './composition.js'
+import {genres,blocks,tracks,changeGenre,keyText,songKeys,voices,pitchText,partTemplates,bandmates,palettes,designs,musicAdvice,sourceTrack,drumSounds,bassSounds} from './composition.js'
 import {canInvite} from './label.js'
-import {recordCover} from './record-art.js'
+import {drawCover} from './record-art.js'
+import {chooseGroove,quickSounds,quickVersions,originalEdit,comparisonBase} from './draft-tools.js'
+import {jacket} from './club-art.js'
+import {originals} from './club-crate.js'
 
 export const blurb=text=>el('p',text,'rdNote')
 export const caption=text=>el('small',text,'rdCaption')
@@ -20,9 +23,10 @@ const tagged=(btn,title,pressed)=>{
   return btn
 }
 const helper=(title,detail)=>group('rdHelp',el('strong',title),blurb(detail))
-export function hookEditor({s,save,preview,refresh,change,mark}){
-  const song=s.label.draft,g=genres[song.genre]
-  const style=choose('Groove',indexList(genres,a=>a.name),song.genre,n=>{
+export function hookEditor({s,save,preview,refresh,change,mark,half,setHalf}){
+  const song=s.label.draft,g=genres[song.genre],source=sourceTrack(song)
+  const begin=source?half*16:0
+  const style=source?group('rdSourceName',caption('Based on'),el('b',source.title)):choose('Groove',indexList(genres,a=>a.name),song.genre,n=>{
     s.label.draft=changeGenre(song,+n)
     change('Groove and tempo updated. Your hand-edited notes and sections stay in place.')
   },'rdGroove')
@@ -38,18 +42,18 @@ export function hookEditor({s,save,preview,refresh,change,mark}){
   const bpm=el('label','','rdField');bpm.append(caption('BPM'),rate)
   const mini=group('rdSettings',style,tone,key,bpm)
   const grid=group('rdNotes')
-  grid.setAttribute('role','group');grid.setAttribute('aria-label','One bar of sixteenth notes')
+  grid.setAttribute('role','group');grid.setAttribute('aria-label','Hook bar '+(begin/16+1)+' in sixteenth notes')
   const num=group('rdNotesRow',el('b','1/16'))
   const columns=[]
   for(let j=0;j<16;j++){
     const b=el('b',j%4?['','e','&','a'][j%4]:String(1+j/4))
-    b.dataset.noteCol=j
+    b.dataset.noteCol=j+begin
     columns.push([b]);num.append(b)
   }
   grid.append(num)
   function set(j,n){
-    const value=song.riff[j]===n?-1:n
-    song.riff[j]=value
+    const value=song.riff[begin+j]===n?-1:n
+    song.riff[begin+j]=value
     for(const cell of columns[j].slice(1))cell.setAttribute('aria-pressed',String(+cell.dataset.pitch===value))
     if(value>=0)preview(value)
     save();refresh()
@@ -60,8 +64,8 @@ export function hookEditor({s,save,preview,refresh,change,mark}){
     const side=tagged(button(pitch,()=>preview(i),'rdPiano'),'Hear '+pitch)
     const row=group('rdNotesRow',side)
     for(let j=0;j<16;j++){
-      const c=tagged(button('',()=>set(j,i),'rdCell'),pitch+' · beat '+(1+Math.floor(j/4))+['',' e',' &',' a'][j%4],song.riff[j]===i)
-      c.dataset.pitch=i;c.dataset.noteCol=j
+      const c=tagged(button('',()=>set(j,i),'rdCell'),pitch+' · beat '+(1+Math.floor(j/4))+['',' e',' &',' a'][j%4],song.riff[begin+j]===i)
+      c.dataset.pitch=i;c.dataset.noteCol=begin+j
       c.tabIndex=(i===4&&j===0)?0:-1
       c.addEventListener('keydown',ev=>{
         const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-16,ArrowDown:16}[ev.key]
@@ -75,11 +79,11 @@ export function hookEditor({s,save,preview,refresh,change,mark}){
     grid.append(row)
   }
   const reshape=(riff,detail)=>{
-    song.riff=riff
+    song.riff.splice(begin,16,...riff)
     for(let j=0;j<16;j++)for(const c of columns[j].slice(1))c.setAttribute('aria-pressed',String(+c.dataset.pitch===riff[j]))
     save();refresh();mark(detail)
   }
-  const shift=button('Shift →',()=>reshape([song.riff.at(-1),...song.riff.slice(0,15)],'Shifted by one sixteenth. Listen to where the kick lands.'))
+  const shift=button('Shift →',()=>reshape([song.riff[begin+15],...song.riff.slice(begin,begin+15)],'Shifted by one sixteenth. Listen to where the kick lands.'))
   const answer=button('New idea',()=>{
     const start=Math.floor(Math.random()*5),scale=[0,2,3,4,6,7,4,2]
     const count=[0,2,3,6,7,10,12,14]
@@ -87,13 +91,14 @@ export function hookEditor({s,save,preview,refresh,change,mark}){
     for(const [i,k] of count.entries())if(!i||Math.random()>.22)riff[k]=scale[(start+i+Math.floor(Math.random()*3))%8]
     reshape(riff,'One idea in '+keyText(song.key)+'. Make it yours by taking a few notes out.')
   })
-  const options=group('rdTools',caption('01 / Draw your hook'),answer,shift,
-    button('Reset',()=>reshape(g.riff.slice(),'Original pattern restored.')),
+  const bars=source?[0,1].map(i=>tagged(button('Bar '+(i+1),()=>setHalf(i)),'Edit hook bar '+(i+1),i===half)):[caption('Draw your hook')]
+  const options=group('rdTools',...bars,answer,shift,
+    button('Reset',()=>reshape(originalEdit(song).riff.slice(begin,begin+16),'Original pattern restored.')),
     button('Clear',()=>reshape(Array(16).fill(-1),'Click a cell to write your first note.')))
   return group('rdPage',mini,options,grid,
-    helper(g.feel,'Each group of four squares is one beat. Click a square to add or erase a note. Try moving the hook off the kick while Loop hook plays.'))
+    helper(source?source.genre+' · '+source.artist:g.feel,'Four squares per beat. Tap to add or erase a note.'))
 }
-export function arrangementEditor({s,save,refresh,section,pick,mark}){
+export function arrangementEditor({s,save,refresh,section,pick,mark,change}){
   const song=s.label.draft
   const grid=group('rdTable')
   const heads=group('rdPartsRow',caption('Bars'))
@@ -124,37 +129,108 @@ export function arrangementEditor({s,save,refresh,section,pick,mark}){
     }
     grid.append(row)
   }
-  const tools=group('rdTools',caption('02 / Sections'),...partTemplates.map(p=>button(p.name,()=>{
+  const tools=group('rdTools',caption('Sections'),...partTemplates.map(p=>button(p.name,()=>{
     song.parts=p.parts.slice();save();update();mark(p.name+' arrangement applied.')
   })))
   update()
-  return group('rdPage',tools,blurb('Switch parts on and off. Choose any column heading to hear those eight bars.'),grid,advice)
+  const guests=choose('Guest musician',[['','Solo'],...Object.entries(bandmates).map(([id,v])=>[id,v.label+(canInvite(s,id)?' · '+v.part:' · '+(s.hearts[id]||0)+'/2 ♥')])],song.guest,id=>{
+    if(!canInvite(s,id))return
+    song.guest=id
+    if(id&&!song.parts.some(m=>m&32))song.parts[3]|=32
+    change(id?bandmates[id].label+' plays the Reply part.':'Solo again.')
+  },'rdGuest')
+  for(const o of guests.querySelector('select').options)o.disabled=!canInvite(s,o.value)
+  guests.title='Reply to texts or share the booth to earn two hearts.'
+  const drums=choose('Drum kit',[['','Original'],...indexList(drumSounds,v=>v)],song.drum??'',k=>{
+    if(k==='')delete song.drum
+    else song.drum=+k
+    change()
+  },'rdDrum')
+  const bass=choose('Bass',[['','Original'],...Object.entries(bassSounds)],song.bass||'',k=>{
+    if(k)song.bass=k
+    else delete song.bass
+    change()
+  },'rdBass')
+  return group('rdPage',tools,group('rdArrangeTop',guests,drums,bass),grid,advice)
 }
-export function sleeveEditor({s,save,change}){
-  const song=s.label.draft
-  const collaborators=group('rdGuests')
-  for(const [id,v] of [['',{label:'Solo',part:'Your reply'}],...Object.entries(bandmates)]){
-    const allowed=canInvite(s,id),locked='Needs 2 ♥ · '+(s.hearts[id]||0)+'/2'
-    const b=tagged(button('',()=>{
-      song.guest=id
-      if(id&&!song.parts.some(m=>m&32))song.parts[3]|=32
-      save();change(id?v.label+' is on the Reply row.':'The reply is yours again.')
-    }),v.label,!!(song.guest===id))
-    b.disabled=!allowed
-    b.append(el('b',v.label),el('small',allowed?v.part:locked));collaborators.append(b)
+export function sleeveTools(song,artist,apply){
+  const row=group('rdDesigns'),colors=group('rdInks')
+  function render(){
+    for(const [i,b] of [...row.children].entries()){
+      b.setAttribute('aria-pressed',String(i===song.shape))
+      const canvas=b.firstChild
+      drawCover(canvas.getContext('2d'),canvas.width,canvas.height,{...song,artist,shape:i})
+    }
+    for(const [i,b] of [...colors.children].entries())b.setAttribute('aria-pressed',String(i===song.palette))
   }
-  const designsRow=group('rdDesigns')
+  function change(shape,palette){
+    song.shape=shape;song.palette=palette
+    render();apply()
+  }
+  const another=button('Shuffle',()=>{
+    const newIndex=(i,n)=>(i+1+Math.floor(Math.random()*(n-1)))%n
+    change(newIndex(song.shape,designs.length),newIndex(song.palette,palettes.length))
+  },'rdShuffle')
+  another.title='Try another sleeve and color together'
   for(const [i,name] of designs.entries()){
-    const b=tagged(button('',()=>{song.shape=i;change()}),name,i===song.shape)
-    b.append(recordCover({...makeTrack(song),artist:s.name,shape:i},182),el('span',name))
-    designsRow.append(b)
+    const b=tagged(button('',()=>change(i,song.palette)),name,i===song.shape)
+    const canvas=el('canvas');canvas.width=canvas.height=200
+    b.dataset.design=i;b.append(canvas,el('span',name));row.append(b)
   }
-  const colors=group('rdInks')
   for(const [i,[name,ink,base,lit]] of palettes.entries()){
-    const b=tagged(button(name,()=>{song.palette=i;change()}),name,i===song.palette)
+    const b=tagged(button(name,()=>change(song.shape,i)),name,i===song.palette)
+    b.dataset.palette=i
     b.style.setProperty('--color',lit);b.style.setProperty('--shade',base);b.style.setProperty('--base',ink)
     colors.append(b)
   }
-  return group('rdPage',caption('03 / Cover art'),designsRow,colors,caption('Guest musician'),collaborators,
-    blurb('Earn two hearts by replying to texts or sharing the booth. A guest adds their instrument to the Reply row. Try looping the Return section to hear them.'))
+  render()
+  const area=group('rdArtChoices',group('rdTools',caption('Sleeve'),another),row,colors)
+  return {area,render}
+}
+export function createEditor({s,save,refresh,previewGroove,browse,applyEdit,compare}){
+  const song=s.label.draft,source=sourceTrack(song)
+  const choices=group('rdGrooves'+(source?' rdPlayingSource':''))
+  const library=button(originals+' booth tracks ↗',()=>browse(false))
+  library.id='rdLibrary'
+  const base=comparisonBase(song)
+  const left=base?button('Hear base',()=>compare(base)):caption(source?'Track':'Starters')
+  if(base){
+    left.id='rdCompare'
+    left.title='Compare the base and edit at '+song.bpm+' BPM'
+    left.setAttribute('aria-pressed','false')
+  }
+  const header=group('rdTools',left,library)
+  if(source)header.insertBefore(button('6 starters',()=>browse(true)),library)
+  for(const [i,g] of genres.entries()){
+    if(source&&song.genre!==i)continue
+    const sample=source?song:chooseGroove(song,i),label=source?.title||g.name
+    const b=tagged(button('',()=>previewGroove(i)),label+' · '+sample.bpm+' BPM · preview groove',song.genre===i)
+    b.id='rdStyle'+i
+    b.style.setProperty('--beatColor',source?.color||palettes[i][3])
+    const bars=group('rdRiff')
+    for(const [j,n] of sample.riff.entries()){
+      const bar=el('i')
+      bar.style.setProperty('--note',n<0?'9%':(30+n*10)+'%')
+      if(i===song.genre)bar.dataset.noteCol=j
+      bars.append(bar)
+    }
+    if(source)b.append(jacket(source))
+    b.append(group('rdPreset',el('span','▶'),el('b',label),el('small',source?source.artist+' · '+source.genre:sample.bpm+' BPM')),bars)
+    choices.append(b)
+  }
+  function presets(label,field,choicesFor){
+    const row=group('rdQuickRow',caption(label))
+    for(const [i,item] of choicesFor(song).entries()){
+      const b=button(item.name,()=>applyEdit(choicesFor(song)[i],b.id))
+      b.title=item.hint
+      b.id='rd'+field+i;b.dataset[field]=i
+      b.setAttribute('aria-pressed',String(item.active))
+      row.append(b)
+    }
+    return row
+  }
+  const version=presets('Mix','version',quickVersions)
+  const sound=presets('Sound','tone',quickSounds)
+  const covers=sleeveTools(song,s.name,()=>{save();refresh()})
+  return {page:group('rdPage rdCreate',header,choices,version,sound,covers.area),render:covers.render}
 }

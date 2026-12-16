@@ -89,6 +89,7 @@ export function studio(scene,camera,rig,options,settings={}){
   const paint=color(style.walls),linen=color(style.linen),accent=color(style.accent)
   const A=style.layout===1?-1:1,Z=style.layout===2?.14:-.94
   const lodge=options.property==='pines',sea=options.property==='cove',orbitRoom=options.property==='orbit',loft=options.property==='loft'
+  const garden=options.property==='atrium'
   const warm=lodge?0xff9548:orbitRoom?0x888eec:0xffb876
   const lightColor=style.accent===0?0x7686ff:accent
   const lamp=(c,x,y,z,i,d)=>{
@@ -101,11 +102,13 @@ export function studio(scene,camera,rig,options,settings={}){
   if(sea){hemi.color.set(0xfff3ca);hemi.intensity=1.43;key.color.set(0xffc488);key.intensity=1.44}
   if(orbitRoom){hemi.color.set(0x988aff);key.color.set(0x83faff)}
   if(lodge)hemi.color.set(0xffd9bc)
+  if(garden){hemi.color.set(0xb4ffda);key.color.set(0xffd7a3);key.intensity=1.57}
   const soft=new T.DirectionalLight(0xffeccd,section==='artist'?1.77:.54)
   soft.position.set(-1,1.5,3.5);scene.add(soft)
   if(section==='artist')lamp(pal[1],-1.21,1.754,.68,4,3)
   const deskGlow=lamp(0xb4f4ed,0,1.22,Z+.78,2.8,2.65)
   if(orbitRoom)lamp(0xff9fcd,1.2,2.26,1.36,3.16,3.738)
+  if(garden)lamp(0x5cfaca,0,2.45,-3.34,7.84,5.5)
   const edge=lamp(lightColor,2.03*A,2.55,-1.72,7.1,5.25)
   const bedGlow=lamp(warm,-2.85*A,1.61,-1.27,4.9,4.23)
   const back=lamp(0x8a7eff,-.32,2.95,-2.71,4,4.2)
@@ -384,8 +387,8 @@ export function studio(scene,camera,rig,options,settings={}){
     }else if(cam===3){
       camera.position.set((style.corner?1.764:2.344)*A,1.555,1.2);camera.lookAt(shelf,1.532,-2.34)
     }else{
-      const d=narrow?6.17:orbitRoom?5.747:sea?5.14:lodge?5.38:4.81
-      const x=loft?-1.22:orbitRoom?-.58:sea?1.015:lodge?-1.31:1.494
+      const d=narrow?6.17:garden?5.83:orbitRoom?5.747:sea?5.14:lodge?5.38:4.81
+      const x=loft?-1.22:garden?.57:orbitRoom?-.58:sea?1.015:lodge?-1.31:1.494
       camera.position.set(A*(x+.262*drift),loft?2.324:orbitRoom?2.41:sea?2.392:2.736,d)
       camera.lookAt(0,section==='home'?1.28:wide||lodge?1.135:1.022,-1.279)
     }

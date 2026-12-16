@@ -60,7 +60,7 @@ test('Moving never repurchases a home or changes the previous decoration',()=>{
     assert.equal(basket(s,s.look).total,0)
   }
   const b=parseSave(exportSave(s))
-  assert.equal(Object.keys(b.homes).length,5);assert.equal(b.address,'orbit')
+  assert.equal(Object.keys(b.homes).length,6);assert.equal(b.address,'atrium')
   const money=b.credits
   assert.ok(move(b,'room'));assert.equal(b.look.home.linen,1)
   assert.ok(move(b,'pines'));assert.equal(b.look.home.view,2)
@@ -125,18 +125,19 @@ test('Wrong gig releases held date, rain check lasts one night, streak pays only
   book(s,offers(s)[2].id);settle(s,{...complete,id:s.unlocked,score:50})
   assert.equal(s.diary.run,0);assert.equal(s.diary.completed,4)
 })
-test('Economy benchmark affords first move in 4–6 nights and all 5 homes in 16–25 with steady scores',()=>{
+test('Kept pad gigs reach a first move in 4–6 nights, orbit by 25 and the Glasshouse by 40',()=>{
   for(const score of [79,90,100]){
     let s=newCareer(),milestones=[]
-    for(let i=1;i<=30;i++){
+    for(let i=1;i<=40;i++){
       const date=offers(s)[2];book(s,date.id)
       settle(s,{...complete,id:s.unlocked,score})
       const p=properties.find(p=>!s.homes[p.id])
       if(p&&move(s,p.id,true))milestones.push(i)
       s=loadCareer(s);assert.ok(s.credits>=0)
-      if(milestones.length===4)break
+      if(milestones.length===5)break
     }
-    assert.equal(milestones.length,4);assert.ok(milestones[0]>=4&&milestones[0]<=6);assert.ok(milestones[3]>=16&&milestones[3]<=25)
+    assert.equal(milestones.length,5);assert.ok(milestones[0]>=4&&milestones[0]<=6);assert.ok(milestones[3]>=16&&milestones[3]<=25)
+    assert.ok(milestones[4]>=34&&milestones[4]<=40)
   }
 })
 test('Print and makeup purchases survive backup and the free collection is available on a legacy save',()=>{

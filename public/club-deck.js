@@ -40,7 +40,9 @@ export class ClubDeck{
     this.tones.set([1,1,1,1,1,1,1,1,0,0,0,.5])
   }
   load(sound,hot){
-    const song=tracks[sound.id]
+    // A worklet has its own copy of the built-in crate. Studio prints carry
+    // the small timing descriptor they need, never a career or full score.
+    const song=sound.descriptor||tracks[sound.id]
     if(!song||sound.parts.length!==4||!sound.parts.every(k=>k.length===sound.frames*2))throw Error('Missing audio lanes')
     if(this.view.playing||this.view.jog)return false
     const v=this.view

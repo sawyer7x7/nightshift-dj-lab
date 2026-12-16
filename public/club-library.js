@@ -36,7 +36,8 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
   const head=group('cbTop',el('h2','Load deck '+(deck+1)),
     group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+(byEar?'  ·  ':'  ·  '+(+bpm.toFixed(1))+' BPM  /  ')+reference.code:'Six crates')))
   const search=el('input');search.type='search';search.placeholder=byEar?'Track, artist or key':'Track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
-  const genre=selectBox('clubGenre',[[ -1,'All genres'],...crates.map((c,i)=>[i,c.genre])],-1)
+  const own=tracks.some(t=>t.personal)?[[crates.length,'My records']]:[]
+  const genre=selectBox('clubGenre',[[-1,'All genres'],...own,...crates.map((c,i)=>[i,c.genre])],-1)
   genre.setAttribute('aria-label','Genre')
   const sort=selectBox('clubSort',[['match','Best match'],['bpm','BPM ↑'],['key','Key'],['energy','Energy ↓'],['name','Title']],reference?'match':'bpm')
   if(byEar)sort.querySelector('[value=bpm]').remove()

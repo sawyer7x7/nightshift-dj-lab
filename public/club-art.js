@@ -1,4 +1,5 @@
 import {el} from './ui.js'
+import {drawCover} from './record-art.js'
 const {PI,sin,cos}=Math
 const tau=PI*2
 const palettes=[
@@ -15,6 +16,7 @@ function arc(ctx,x,y,r,color){
 }
 export function jacket(cut){
   const c=surface(180,180,'cbCover'),ctx=c.getContext('2d')
+  if(cut.personal){drawCover(ctx,180,180,cut.personal);return c}
   const {slot:v,group}=cut,[a,b,d]=palettes[group]
   const g=ctx.createLinearGradient(0,0,160,188)
   g.addColorStop(0,a);g.addColorStop(.64,b);g.addColorStop(1,d)

@@ -6,11 +6,20 @@ export function architecture(scene,rig,options,sky,rand,A){
   const h=look.home,paint=color(h.walls),drape=color(h.linen),tone=color(h.accent),accent=h.accent===0?0x7686ff:tone
   const ink=0x171424,chrome=0x675e78,wood=0x85533e,cream=0xe5cfa9
   const lodge=id==='pines',sea=id==='cove',orbit=id==='orbit',loft=id==='loft'
-  const wide=sea||orbit,animate=[]
+  const garden=id==='atrium',wide=sea||orbit||garden
   const sides=[-1,1],base=loft?0x4b303a:lodge?0x583c35:orbit?0x262b4c:sea?0xb67454:paint
   const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex()
   const skyArt=(g,w,H,side=false)=>{
     sky(g,w,H,side)
+    if(garden){
+      const glow=g.createLinearGradient(0,0,0,H)
+      glow.addColorStop(0,'#123f6355');glow.addColorStop(.48,'#cb6d9626');glow.addColorStop(1,'#062e3f99')
+      g.fillStyle=glow;g.fillRect(0,0,w,H)
+      g.fillStyle='#aeffea20'
+      for(const x of [.22,.24,.59,.74]){
+        g.beginPath();g.moveTo(x*w,0);g.lineTo(x*w+24,0);g.lineTo((x-.24)*w,H);g.lineTo((x-.24)*w-24,H);g.fill()
+      }
+    }
     if(loft&&h.view===0){
       g.save();g.translate(0,H*1.57);g.scale(1,-1)
       g.drawImage(g.canvas,0,0,w,H*.79,0,0,w,H*.79);g.restore()
@@ -45,7 +54,7 @@ export function architecture(scene,rig,options,sky,rand,A){
   for(const side of sides){
     if(!wide)box(paint,side*4.28,2,-.35,.17,4.2,6.13)
     else if(orbit)box(ink,side*4.28,1.732,-.41,.17,3.46,5.87)
-    else for(let j=0;j<8;j++)box(mix(wood,paint,.35),side*4.26,.07+j*.13,-.41,.1,.12,5.87)
+    else for(let j=0;j<8;j++)box(mix(garden?0x103d3c:wood,paint,.35),side*4.26,.07+j*.13,-.41,.1,.12,5.87)
     box(ink,side*4.16,.1,-.41,.07,.2,5.87)
     neon(accent,side*4.13,3.67,-.41,.047,.038,5.87)
   }
@@ -102,6 +111,47 @@ export function architecture(scene,rig,options,sky,rand,A){
         }
       }
       box(wood,0,3.606,-3.044,8.42,.18,.224)
+    }
+  }
+  if(garden){
+    // Faceted barrel vault, copper ribs and a narrow planted roof terrace.
+    const frame=mix(0x104847,paint,.28),brass=0xd99859
+    for(const z of [-3.15,-1.35,.45,2.25]){
+      for(const k of sides){
+        box(frame,k*4.12,1.26,z,.103,2.52,.143)
+        box(brass,k*4.12,2.4,z,.151,.148,.156)
+      }
+      for(let i=0;i<24;i++){
+        const a=(i+.5)*PI/24,x=4.12*cos(a),y=2.45+2.1*sin(a)
+        const w=Math.hypot(4.12*sin(a),2.1*cos(a))*PI/24,rot=Math.atan2(2.1*cos(a),-4.12*sin(a))
+        box(frame,x,y,z,w+.012,.109,.13,0,0,rot)
+        box(brass,x,y,z+.069,w,.028,.021,0,0,rot)
+        if(i%3===1)box(frame,x,y,-.39,.077,.077,5.72)
+      }
+    }
+    for(const k of sides){
+      for(const x of [1.94,3.34])box(frame,k*x,1.78,-3.16,.059,3.9,.086)
+      for(let j=0;j<5;j++){
+        const x=k*(1.89+j*.426),y=3.73-.12*j,z=-3.56
+        const length=.38+rand()*.88
+        shape('cyl',brass,x,y-length*.5,z,.014,length,.014)
+        shape('bulb',j%2?0xffbf70:0xffefa6,x,y-length,z,.114,.15,.114,0,0,0,true)
+        for(let i=0;i<18;i++){
+          const d=i*.067,angle=i*2.48
+          const u=x+.092*cos(angle),v=y+.44-d,z1=z+.27*sin(angle)
+          shape('rock',i%2?0x22876b:0x478948,u,v,z1,.09,.181,.049,angle,.38,-.62)
+          if(i%6===5)shape('bulb',j%2?0xff9ca7:0xff5bca,u,v-.048,z1+.08,.067,.073,.064,0,0,0,true)
+        }
+      }
+    }
+    box(frame,0,.48,-3.82,10,.88,.72)
+    for(const y of [.2,.89,2.55])box(brass,0,y,-3.69,10,.04,.064)
+    neon(0x79ffd6,0,.918,-3.44,10,.046,.039)
+    for(let i=0;i<175;i++){
+      const x=rand()*9-4.5,z=-3.63-rand()*.5,y=.948+rand()*.22
+      const size=.14+rand()*(Math.abs(x)>1.82?.72:.25)
+      shape('rock',[0x285341,0x1a7961,0x459957,0x7dbe50][i%4],x,y,z,.12,size,.06,rand()*PI,.16,rand()*1.6-.8)
+      if(i%8===3)shape('bulb',0xff996e,x,y+size*.75,z+.08,.047,.06,.047,0,0,0,true)
     }
   }
   if(orbit){

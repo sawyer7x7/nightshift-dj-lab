@@ -1,5 +1,5 @@
 import {$,el,group,button,icon} from './ui.js'
-import {lanes} from './club-crate.js'
+import {lanes,tracks} from './club-crate.js'
 import {modal} from './club-library.js'
 import {press,pad,lamps,named,setText} from './club-controls.js'
 import {swapBass,canSwap} from './club-channels.js'
@@ -95,8 +95,16 @@ export function partButton(ctx,id,key,quick=false){
   if(item.color)b.style.setProperty('--part',item.color)
   if(quick){b.dataset.quick=key;b.dataset.deck=id}
   else named(b,key,id)
+  let lastCut=-2
   ctx.paint.push(()=>{
     const d=ctx.bus.state.decks[id]
+    if(d.cut!==lastCut&&(key==='stem2'||key==='stem3')){
+      lastCut=d.cut
+      const label=tracks[d.cut]?.personal?(key==='stem3'?'Hook':'Chords'):item.label
+      setText(b,label)
+      b.title='Deck '+(id+1)+' · Toggle '+label+' · Shift-click to solo'
+      b.setAttribute('aria-label',b.title)
+    }
     b.disabled=d.cut<0||!!ctx.bus.status[id]
     if(item.active)press(b,!b.disabled&&item.active(d))
     if(key==='loop')setText(b,d.loop?'Exit '+d.loop:item.label)

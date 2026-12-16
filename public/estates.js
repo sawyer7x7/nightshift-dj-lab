@@ -7,7 +7,7 @@ export function estateCard(p){
   const v=document.createElement('canvas');v.width=304;v.height=190;v.className='estateCard'
   const c=v.getContext('2d'),i=properties.indexOf(p),ink='#19132f'
   const bg=c.createLinearGradient(0,0,0,190)
-  bg.addColorStop(0,['#42386b','#622d65','#e45672','#14526c','#40357e'][i]);bg.addColorStop(1,p.color)
+  bg.addColorStop(0,['#42386b','#622d65','#e45672','#14526c','#40357e','#332672'][i]);bg.addColorStop(1,p.color)
   c.fillStyle=bg;c.fillRect(0,0,304,190)
   const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
   const circle=(x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill()}
@@ -34,6 +34,21 @@ export function estateCard(p){
     for(let j=0;j<15;j++)tri(j*22,22+(j*47)%68,19,102,ink)
     box(105,107,113,67,'#4b3349');tri(161,47,83,64,'#ffc58d');tri(161,56,73,59,ink)
     for(let j=0;j<4;j++)box(114+j*25,119,19,25,'#ffae6c')
+  }else if(p.id==='atrium'){
+    for(let j=0;j<15;j++){
+      const top=73+(j*37)%60
+      box(j*21,top,22,118,'#443378')
+      for(let k=0;k<5;k++)box(j*21+6,top+5+11*k,6,4,k%2?'#ffbb93':p.color)
+    }
+    for(const r of [112,142,156]){
+      c.beginPath();c.ellipse(152,160,r,r,0,Math.PI,Math.PI*2);c.strokeStyle=ink;c.lineWidth=6;c.stroke()
+    }
+    box(0,118,304,5,ink);box(150,0,5,120,ink);box(0,168,304,22,ink)
+    for(const k of [-1,1])for(let j=0;j<21;j++){
+      const x=152+k*(83+(j*31)%78),y=158-j*71%65
+      c.fillStyle=j%2?'#135554':ink;c.beginPath();c.ellipse(x,y,11,32,k*(j%4-2)*.5,0,Math.PI*2);c.fill()
+      if(j%4===0)circle(x,y-18,5,'#ff8cc7')
+    }
   }else{
     for(let j=0;j<4;j++){c.beginPath();c.ellipse(151,85,183,31+j*4,-.28,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=5;c.stroke()}
     circle(47,44,19,'#80e6eb');circle(273,154,31,ink)

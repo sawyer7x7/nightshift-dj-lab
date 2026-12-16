@@ -9,7 +9,7 @@ export const blocks=[
   {name:'East Line',color:'#ff91c3',route:'01',vibe:'Record shops & red velvet',people:['zig','vinyl'],
     places:[venue(0),shop('records'),spot('den','The Walkups','Home studio'),shop('artist'),venue(1)]},
   {name:'Factory Row',color:'#79ddff',route:'02',vibe:'Canals & warehouse clubs',people:['nate','ren'],
-    places:[venue(2),shop('equipment'),spot('press','Moonwax','Make a record'),shop('stage'),venue(5)]},
+    places:[venue(2),shop('equipment'),spot('press','Moonwax','Edit a track'),shop('stage'),venue(5)]},
   {name:'Coral Point',color:'#ffb375',route:'03',vibe:'Palm shade & sunset funk',people:['mila','ellis'],
     places:[venue(3),shop('home'),spot('radio','Swell FM','Cue Lab'),shop('estate'),venue(4)]},
   {name:'Station 09',color:'#ccabff',route:'04',vibe:'Lunar lights & star shows',people:['ara','solis'],

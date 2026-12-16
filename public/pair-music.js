@@ -1,6 +1,7 @@
 import {makeTrack,genres,palettes,songKeys,wheel,cutId,labelText} from './composition.js'
 import {notesAt} from './arrange-track.js'
-import {sampleLibrary,encodeStereo} from './press.js'
+import {encodeStereo} from './press.js'
+import {clubVoices} from './club-voices.js'
 
 // Two original sides for each session. The third and fourth stems share
 // harmony but have deliberately different hooks. Beat times here are
@@ -40,7 +41,7 @@ const {min,max,round,sqrt,tanh}=Math
 export function stems(p,side,rate=32000,variation=false){
   const ratio=side?p.ratio||1:1
   const step=60/p.bpm,frames=round(rate*step*beatsInLoop)
-  const sound=sampleLibrary(rate)
+  const sound=clubVoices(rate)
   const kit=pairs.findIndex(x=>x.id===p.id)
   const lanes=laneNames.map(()=>[new Float32Array(frames),new Float32Array(frames)])
   function hit(lane,at,key,pitch,gain,len=0,pan=0,send=0,timed=false){

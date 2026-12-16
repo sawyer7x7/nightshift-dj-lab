@@ -22,11 +22,12 @@ export const properties=[
   {id:'loft',name:'Canal loft',area:'Factory Row',cost:620,color:'#ff946e',description:'Exposed brick, steel beams, a city view and a reel-to-reel deck.',base:{walls:14,wood:2,seat:1,console:2,corner:3,curtains:1,lights:1,display:1,accent:3}},
   {id:'cove',name:'Sunset bungalow',area:'Coral Point',cost:1150,color:'#6ae2d5',description:'A private beach studio with a pitched timber roof, palms and a velvet sofa.',base:{walls:1,wood:0,view:1,seat:2,plant:2,overhead:2,linen:6,curtains:3,accent:3,sidecar:2}},
   {id:'pines',name:'Pine lodge',area:'Moonlake',cost:1800,color:'#caef85',description:'A timber hideaway with a stone hearth, a guitar and moonlit trees.',base:{walls:12,wood:1,view:2,lights:1,corner:1,plant:5,seat:3,console:4,sidecar:4,lamp:3,linen:14}},
-  {id:'orbit',name:'Orbital studio',area:'Station 09',cost:2950,color:'#fa89d5',description:'A floating synth suite with a panoramic porthole, satellite dishes and a glowing island desk.',base:{walls:0,view:3,wood:4,sign:2,console:3,layout:2,seat:4,overhead:4,display:2,corner:5,plant:4,lamp:5,curtains:4,accent:6}}
+  {id:'orbit',name:'Orbital studio',area:'Station 09',cost:2950,color:'#fa89d5',description:'A floating synth suite with a panoramic porthole, satellite dishes and a glowing island desk.',base:{walls:0,view:3,wood:4,sign:2,console:3,layout:2,seat:4,overhead:4,display:2,corner:5,plant:4,lamp:5,curtains:4,accent:6}},
+  {id:'atrium',name:'The Glasshouse',area:'Midnight Gardens',cost:4800,color:'#73ffbe',description:'A rooftop garden above the city with brass arches, hanging orchids and a glass DJ desk.',base:{walls:12,linen:4,wood:0,view:0,lights:1,shelf:2,seat:2,console:1,plant:5,lamp:3,rug:1,layout:2,display:3,sidecar:3,corner:1,accent:10}}
 ]
 export const getProperty=s=>properties.find(p=>p.id===s.address)||properties[0]
 export function initialInventory(){
-  return {closet:[],records:[0],address:'room',homes:{room:{...defaults.home}},ledger:[],souvenirs:[]}
+  return {closet:[],records:[0],address:'room',homes:{room:{...defaults.home}},ledger:[],souvenirs:[],savingFor:''}
 }
 export function logCredits(s,name,amount,night=s.night){
   if(!amount)return
@@ -102,6 +103,32 @@ export function addRecord(s,id){
 export function cratePrice(s){
   const already=s.records.filter(i=>i>0&&i<4).length
   return Math.max(0,((s.hearts.vinyl||0)>=2?125:170)-already*75)
+}
+// Resolve a goal against today's stock. Never accept prices, titles or
+// ownership flags from a save file. Different paint slots can share a SKU.
+export const gearStore={Deck:'equipment',Studio:'equipment',Stage:'stage',Home:'home',Business:'business',Social:'business',Records:'records'}
+export function resolveGoal(s,code,products,price){
+  if(typeof code!=='string'||!code||code.length>60)return null
+  const [kind,key,n]=code.split('.')
+  if(kind==='gear'){
+    const item=products.find(p=>p.id===key)
+    if(!item||code!=='gear.'+key||s.owned.includes(key))return null
+    return {code,name:item.name,cost:price(s,item),store:gearStore[item.type],section:'',item}
+  }
+  if(kind==='estate'){
+    const home=properties.find(p=>p.id===key)
+    if(!home||code!=='estate.'+key||s.homes[key])return null
+    return {code,name:home.name,cost:home.cost,store:kind,section:'',home}
+  }
+  if(kind==='records'){
+    const lp=catalog[+key]
+    if(!lp||code!=='records.'+Number(key)||recordOwned(s,+key)||+key<4&&s.owned.includes('crate'))return null
+    return {code,name:lp.name,cost:lp.fee,store:kind,section:'',record:+key}
+  }
+  if(!Object.hasOwn(basic,kind)||!Object.hasOwn(basic[kind],key)||code!==kind+'.'+key+'.'+Number(n))return null
+  const item=product(kind,key,+n)
+  if(!item||unlocked(s,item))return null
+  return {code,name:item.name,cost:item.cost,store:kind,section:key,look:item}
 }
 export function move(s,id,buy=false){
   const entry=properties.find(p=>p.id===id)

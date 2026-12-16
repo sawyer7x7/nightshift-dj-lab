@@ -5,7 +5,12 @@ export const typeNames={club:'Desktop decks',decks:'Two-deck set',arcade:'Cue ga
 export const metricNames=type=>type==='freestyle'?['Arc','Phrases','Timing','Variety']:
   ['pattern','arcade'].includes(type)?['Timing','Streak','Cues','Variety']:['Arc','Flow','Groove','Changes']
 export const isAudio=kind=>['file','window','live','decks','club'].includes(kind)
-export const lengthPay=(minutes,source)=>isAudio(source)?({10:75,30:210,60:420})[minutes]||0:0
+// A longer slot pays more for the extra time at a bigger venue. The
+// residency premium and any one-night plans still apply to the base once.
+export function lengthPay(minutes,source,room=0){
+  if(!isAudio(source)||!Number.isInteger(room)||!rooms[room])return 0
+  return minutes===10?75:minutes===30?255+20*room:minutes===60?555+60*room:0
+}
 export const displaySource=type=>typeNames[type]||'Practice'
 const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/gu,' ').trim().slice(0,n):''
 const int=(n,max=100)=>Number.isFinite(n)?Math.max(0,Math.min(max,Math.round(n))):0

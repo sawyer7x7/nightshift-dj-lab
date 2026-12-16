@@ -8,10 +8,13 @@ export function nextTracks(from,tempo,occupied=[]){
   const lead=tracks[from]
   if(!lead)return []
   const bpm=Number.isFinite(tempo)&&tempo>0?tempo:lead.bpm
-  const skip=new Set([from,...occupied])
+  // Keep alternate mixes in the library for deliberate A/B comparisons.
+  // The three automatic suggestions should offer different songs.
+  const backing=song=>song?.personal?.origin||song?.ref
+  const skip=new Set([from,...occupied].map(id=>backing(tracks[id])))
   const pool=[]
   for(const song of tracks){
-    if(skip.has(song.id))continue
+    if(skip.has(backing(song)))continue
     const fit=match(lead,song,bpm)
     const energy=song.energy-lead.energy
     const cost=fit.cost+Math.abs(energy)*.75+Math.max(0,Math.abs(fit.shift)-.08)*32
@@ -22,6 +25,8 @@ export function nextTracks(from,tempo,occupied=[]){
   while(picks.length<3&&pool.length){
     pool.sort((a,b)=>rank(a)-rank(b)||a.song.id-b.song.id)
     const pick=pool.shift()
+    if(skip.has(backing(pick.song)))continue
+    skip.add(backing(pick.song))
     directions.add(Math.sign(pick.energy))
     picks.push(pick)
   }
