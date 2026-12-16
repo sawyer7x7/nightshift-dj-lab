@@ -52,7 +52,7 @@
 .rdTools{gap:7px;flex-wrap:wrap}
 .rdTools .rdCaption{margin-right:auto}
 #recordsDesk #rdCompare{margin-right:auto;min-width:83px;flex:none}
-#recordsDesk #rdCompare[aria-pressed=true]{color:#171429;background:var(--lime,#d6ff47);border-color:transparent}
+#recordsDesk #rdCompare[aria-pressed=true]{color:var(--volt);background:#333328;border-color:var(--volt)}
 #recordsDesk :is(.rdTools,.rdShelfActions) button{font-size:13px;padding:7px 11px}
 .rdNotes,.rdTable{display:grid;gap:3px}
 .rdNotesRow{display:grid;grid-template-columns:44px repeat(16,minmax(0,1fr));gap:3px}
@@ -452,4 +452,8 @@
   .rdTake canvas{width:50px;height:50px}
   .rdArrangeTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .rdArrangeTop .rdField:first-child{grid-column:1/-1}
+}
+@media(max-width:400px){
+  #recordsDesk .rdTools:has(#rdCompare) button{flex:1 0 auto;font-size:11px}
+  #recordsDesk #rdCompare{min-width:0}
 }
