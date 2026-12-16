@@ -4,7 +4,7 @@ import {audible} from './club-notes.js'
 import {clubBeat} from './beat-count.js'
 import {jacket} from './club-art.js'
 import {pad,press,lamps,named,setText,slider} from './club-controls.js'
-import {crossfader,swapBass,splitCue} from './club-channels.js'
+import {crossfader,swapBass,splitCue,canSwap} from './club-channels.js'
 import {waves} from './club-wave.js'
 import {parts,pads,speed} from './club-face.js'
 
@@ -100,9 +100,12 @@ export function focus(ctx){
   const [a,b]=ctx.slots
   const split=named(pad('Split','Split cue · L',()=>splitCue(ctx),'mxSplit'),'split')
   ctx.paint.push(()=>press(split,ctx.bus.state.split))
-  const swap=named(pad('Swap','Swap the lows · W',()=>swapBass(ctx),'mxSwap'),'swap')
-  swap.prepend(icon('bass'))
-  const fader=group('mxBlend',crossfader(ctx),swap)
+  const fader=group('mxBlend',crossfader(ctx))
+  if(!ctx.prefs.pins.includes('swap')){
+    const swap=named(pad('Swap','Swap the lows · W',()=>swapBass(ctx),'mxSwap'),'swap')
+    swap.prepend(icon('bass'));fader.append(swap)
+    ctx.paint.push(()=>{swap.disabled=!canSwap(ctx)})
+  }
   const main=group('mxConsole',transport(ctx,a),fader,transport(ctx,b))
   const effects=group('mxLevels')
   for(const [key,id,label]of [['monitor',null,'Cue mix'],['wet',a,'FX A'],['wet',b,'FX B']]){

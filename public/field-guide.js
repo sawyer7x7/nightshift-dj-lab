@@ -21,7 +21,7 @@ const keys=[
   ['Booth replay',[['← →','Step a bar or two seconds'],['M','Tag to retry'],['Shift + M','Tag to keep'],['Space','Answer in Listen first']]],
   ['Set builder · Play here',[['Q','Ride fader'],['W','Trade bass'],['E','Carry or release hook'],['R','Cut'],['F / S','Start / Sync'],['[ ]','Nudge 0.05 beat'],['Z / X','Hooks A / B'],['U','Cue both / master'],[', .','Crossfader'],['Space','Pause practice']]],
   ['Live B2B · closer',[['B','Start a blend count'],['M','Mark your bass trade']]],
-  ['Desktop decks',[['A / D','Play left / right'],['Q / E','Return to cue'],['S / F','Sync left / right'],['Z / X','Cut bass'],['W','Swap bass'],['U / I','Headphone cue'],['L','Split cue'],['O','Hide tempo, count and waveforms'],['N','Mark a moment'],[', .','Move fader'],['M / R','Change view / gear'],['Space','Pause set']]],
+  ['Desktop decks',[['A / D','Play left / right'],['Q / E','Return to cue'],['S / F','Sync left / right'],['Z / X','Cut bass'],['W','Swap bass'],['U / I','Headphone cue'],['L','Split cue'],['O','Hide tempo, count and waveforms'],['N','Mark a moment'],[', .','Move fader'],['M / R','Change view / gear'],['K','Next three tracks'],['Pin','Favorite controls on both decks'],['Tab','Reveal hidden tools'],['Shift + V','Performance · Esc to return'],['Space','Pause set']]],
   ['Read the floor',[['Z X C','Private cue 1, 2 or 3'],['Space','Pause or resume'],['Enter','Play selected take'],['Esc','All requests']]]
 ]
 const pages=['Start here','Practice path','VirtualDJ','Controls']

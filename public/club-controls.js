@@ -112,6 +112,7 @@ export function turntable(ctx,id){
   disc.onpointerdown=e=>{
     if(e.button!==0||ctx.bus.state.decks[id].cut<0)return
     e.preventDefault();disc.setPointerCapture(e.pointerId);active=true
+    ctx.grips.add(release)
     angle=polar(e);ctx.bus.send('scrub',id)
   }
   disc.onpointermove=e=>{
@@ -120,7 +121,12 @@ export function turntable(ctx,id){
     const travel=Math.atan2(Math.sin(delta),Math.cos(delta))
     angle=pos;ctx.bus.send('scrub',id,travel/Math.PI*(e.shiftKey?.25:2))
   }
-  disc.onlostpointercapture=()=>{if(active)ctx.bus.send('release',id);active=false}
+  function release(){
+    if(active)ctx.bus.send('release',id)
+    active=false
+    ctx.grips.delete(release)
+  }
+  disc.onlostpointercapture=release
   disc.addEventListener('wheel',e=>{e.preventDefault();ctx.bus.send('nudge',id,-Math.sign(e.deltaY)/32)},{passive:false})
   disc.onkeydown=e=>{
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return

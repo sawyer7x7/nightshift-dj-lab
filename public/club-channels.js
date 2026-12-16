@@ -7,7 +7,11 @@ export function splitCue(ctx){
   ctx.info(ctx.bus.state.split?'Stereo monitoring restored.':'Split cue   /   CUE in your left ear, master in your right. Use MAIN / CUE for balance.')
   ctx.bus.send('split')
 }
+export function canSwap(ctx){
+  return ctx.slots.every(id=>ctx.bus.state.decks[id].cut>=0&&!ctx.bus.status[id])
+}
 export function swapBass(ctx){
+  if(!canSwap(ctx)){ctx.info('Load both decks before swapping bass.');return}
   const [a,b]=ctx.slots,ds=ctx.bus.state.decks
   const toRight=ds[a].low>.25&&ds[b].low<=.25||ds[b].low>.25&&ds[a].low>.25&&ctx.bus.state.x<=.5
   ctx.bus.send('low',a,toRight?0:.5);ctx.bus.send('low',b,toRight?.5:0)
@@ -74,6 +78,7 @@ export function channels(ctx){
   center.append(group('dbWet',bass,el('small','FX  A'),a,el('small','FX  B'),b))
   const rows=group('dbStrips',strip(ctx,2),strip(ctx,0),center,strip(ctx,1),strip(ctx,3))
   ctx.paint.push(()=>{
+    bass.disabled=!canSwap(ctx)
     setText(status,ctx.bus.state.attenuated?'LIMIT':'MAIN')
     status.classList.toggle('dbWarning',ctx.bus.state.attenuated)
     press(split,ctx.bus.state.split)

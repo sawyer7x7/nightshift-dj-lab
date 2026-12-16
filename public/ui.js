@@ -12,6 +12,8 @@ export function group(cls,...items){
   const v=el('div','',cls);v.append(...items);return v
 }
 const paths={
+  pin:'M15 3l6 6-3 1-4 5v4l-9-9h4l5-4z M9.5 14.5L3 21',
+  performance:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4 M6 11v2m3-5v8m3-6v4m3-7v10m3-6v2',
   city:'M2 21V9h5v12m0-16h6v16m0-10h3V6h5v15H2M5 12v2m5-6v1m0 3v1m0 3v1m8-8v1m0 3v1M10 5V2',
   learn:'M3 17V11a9 9 0 0 1 18 0v6M3 14h4v7H5q-2 0-2-2zM21 14h-4v7h2q2 0 2-2z M9 10v4m3-7v10m3-7v4',
   play:'M6 3l15 9-15 9z',

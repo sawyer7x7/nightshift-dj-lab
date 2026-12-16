@@ -6,6 +6,7 @@ import {audible} from './club-notes.js'
 import {jacket} from './club-art.js'
 import {pad,press,modes,lamps,tint,named,setText,slider,turntable} from './club-controls.js'
 import {waves} from './club-wave.js'
+import {partButton} from './club-pins.js'
 
 function title(ctx,side,id){
   const badges=group('dbLayer')
@@ -87,21 +88,7 @@ function transport(ctx,id){
 }
 export function parts(ctx,id){
   const box=group('dbParts',el('small','STEMS'))
-  const buttons=lanes.map((name,j)=>{
-    const button=named(pad(name,'Toggle '+name+' · Shift-click to solo',e=>ctx.bus.send(e.shiftKey?'solo':'stem',id,j),'dbStem'),'stem'+j,id)
-    button.style.setProperty('--part',['#ff9f64','#80dffa','#cda4ff','#ff93c2'][j]);return button
-  })
-  const loop=named(pad('4 loop','Toggle loop · Shift-click to halve an active loop',e=>{
-    const length=ctx.bus.state.decks[id].loop
-    ctx.bus.send('loop',id,e.shiftKey&&length?Math.max(.25,length/2):length||4)
-  },'dbLoop'),'loop',id)
-  const reset=named(pad('Reset','Center EQ, trim and filter, clear loop and FX, restore all parts',()=>ctx.bus.send('reset',id)),'reset',id)
-  box.append(...buttons,loop,reset)
-  ctx.paint.push(()=>{
-    const d=ctx.bus.state.decks[id]
-    buttons.forEach((button,i)=>{press(button,d.cut>=0&&((d.mask>>i)&1));button.disabled=d.cut<0})
-    setText(loop,d.loop?'Exit '+d.loop:'4 loop');press(loop,d.loop)
-  })
+  for(const key of [...lanes.map((_,i)=>'stem'+i),'loop','reset'])box.append(partButton(ctx,id,key))
   return box
 }
 export function speed(ctx,id,across=false){

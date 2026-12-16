@@ -1,0 +1,277 @@
+/* The stage and the deck mixer share the same audio session in every view. */
+#clubBoard .dbToolbar svg,.dbRecall svg,.dbPins svg,.dbPicksHead svg,.cbNextHead svg{width:17px;height:17px;flex:none}
+#clubBoard .dbToolbar .dbButton.dbNext{gap:6px;color:#cbf5ef}
+#clubBoard .dbToolbar .dbButton.dbNext[aria-pressed=true],#clubBoard .dbUtility button.dbHasPins{color:var(--volt);background:#363d30}
+#clubBoard .dbUtility button.dbHasPins svg{fill:var(--volt);stroke-width:1.4}
+#clubBoard .dbToolbar .dbUtility .dbButton{padding:4px}
+#clubBoard .dbToolbar .dbExtra{max-width:calc(100vw - 30px)}
+#clubBoard.dbFold .dbToolbar .dbExtra{top:auto;bottom:calc(100% + 2px)}
+#clubBoard .dbCount{flex:1 1 auto}
+#clubBoard .dbCount:empty{flex:1 1 0}
+body.inBooth.boothQuiet header{visibility:hidden;pointer-events:none}
+body.inBooth.boothQuiet #clubBoard .dbToolbar{display:none}
+body.inBooth.boothQuiet #show{border-bottom:1px solid #ffffff1f}
+body.inBooth .dbRecall{display:flex;align-items:center;gap:6px;border:1px solid #4d5364;white-space:nowrap;border-radius:6px;background:#252735;color:white;font-size:12px;padding:6px 10px}
+body.inBooth .dbRecall:hover{color:var(--volt);border-color:var(--volt)}
+.dbRecall strong{font:700 11px var(--mono);color:var(--mint)}
+.dbRecall strong:empty{display:none}
+body.inBooth.performingBooth :is(header,main,#coachView,#fan,#pairAdvice){display:none!important}
+body.inBooth.performingBooth:not(.clean) #scene{height:100dvh;transform:translateY(calc(var(--booth-size)*-.46))!important}
+body.inBooth.performingBooth #vignette{background:linear-gradient(180deg,#07061540,transparent 48%,#060512c9 89%)}
+body.clean .dbStageExit{display:none}
+.dbStageExit{display:flex;align-items:flex-start;justify-content:center;position:fixed;inset:0 0 calc(var(--booth-size) + 5px);cursor:zoom-out;z-index:1;border:0;border-radius:0;outline-offset:-4px;background:none;padding:16px}
+.dbStageExit span{background:#121526dc;color:white;border-radius:8px;padding:7px 14px;opacity:0}
+.dbStageExit:focus-visible span{opacity:1}
+#clubBoard.dbPerform{margin:auto auto 5px;--gap:clamp(6px,1.35vw,22px);background:#0b0d16eb;border-radius:11px;overflow:hidden;box-shadow:0 -8px 44px #07081480;border:1px solid #ffffff19}
+.dbStageDecks{display:grid;gap:3px}
+.dbStageLane{display:grid;grid-template-columns:minmax(0,1fr) clamp(178px,17vw,268px);align-items:center;gap:var(--gap);height:clamp(63px,10.6dvh,126px);background:linear-gradient(90deg,#080d17 63%,color-mix(in srgb,var(--lamp) 10%,#090e19));box-shadow:inset -3px 0 var(--lamp)}
+.dbStageLane .dbWaves{height:100%;border:0;box-shadow:none;border-radius:0}
+.dbStageLane .dbWave{height:calc(100% - 18px);flex:none}
+.dbStageLane .dbStrip{height:15px;flex:none}
+.dbStageLane .beatDigit{font-size:clamp(35px,3.3vw,52px)}
+.dbStageLane .beatQuad i{height:18px}
+.dbStageLane .beatQuad i.hit{height:30px}
+#clubBoard.dbPerform .dbCross{height:clamp(48px,6.6dvh,70px);padding:0;width:min(94%,670px);margin:auto;gap:clamp(9px,2vw,28px)}
+#clubBoard.dbPerform .dbCross button{background:none;box-shadow:none;border:1px solid transparent;border-radius:6px;font:800 20px/1 var(--mono);height:38px;width:40px}
+#clubBoard.dbPerform .dbCross button:hover{border-color:currentColor}
+.dbPerform .dbCross .dbSlider{height:42px}
+.dbPerform .dbCross .dbRail{height:7px;background:#07080d}
+.dbPerform .dbCross .dbSlider i{width:38px;height:24px;border-color:#757586}
+@media(max-width:1120px){
+  #clubBoard .dbToolbar{gap:6px}
+  #clubBoard .dbToolbar .dbButton{padding-inline:7px}
+}
+@media(max-width:960px){
+  #clubBoard .dbToolbar{gap:4px}
+  #clubBoard .dbToolbar .dbButton{padding-inline:5px;font-size:11px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:27px}
+  #clubBoard .dbCount{font-size:10px}
+  .dbStageLane{grid-template-columns:minmax(0,1fr) 153px}
+  .dbStageLane .beatDigit{font-size:29px}
+  .dbStageLane .beatLamps{gap:3px}
+}
+@media(max-width:800px){
+  #clubBoard .dbToolbar .dbButton{padding-inline:8px;font-size:12px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:31px}
+  .dbStageLane{grid-template-columns:minmax(0,1fr) clamp(92px,18vw,128px)}
+  .dbStageLane .mxTime .beatStrip{height:auto}
+  .dbStageLane .mxTime .beatLamps{height:17px}
+  .dbStageLane .mxTime .beatQuad i{height:10px}
+  .dbStageLane .mxTime .beatQuad i.hit{height:16px}
+  .dbRecall span{display:none}
+}
+@media(max-width:580px){
+  #clubBoard .dbToolbar .dbButton{padding-inline:5px;font-size:11px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:26px}
+  #clubBoard .dbToolbar .dbSelect:empty{display:none}
+  #clubBoard .dbToolbar .dbNext svg{display:none}
+  #clubBoard .dbToolbar .dbCount:not(:empty){flex-basis:100%;text-align:center;order:6}
+  body.inBooth .dbRecall{padding:5px 7px;gap:5px}
+  .dbStageLane .mxTime{padding-right:6px}
+  .dbStageLane .mxTime .beatDigit{font-size:27px}
+}
+@media(max-width:410px){
+  #clubBoard .dbToolbar{gap:2px;padding-inline:4px}
+  #clubBoard .dbToolbar>div{gap:2px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:24px}
+  #clubBoard .dbToolbar .dbButton{padding-inline:4px}
+  body.inBooth.boothQuiet #show{gap:5px}
+  body.inBooth.boothQuiet #show #clock{min-width:0}
+}
+@media(max-width:360px){
+  #clubBoard .dbToolbar .dbButton{font-size:10px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:22px}
+}
+
+/* The pin picker changes the shortcut strip only after Done. */
+#clubPins{width:min(488px,94vw)}
+#clubPins h2{font-size:clamp(23px,4vw,30px);padding-right:35px}
+#clubPins p{font-size:14px;color:var(--fog);margin:8px 0 15px}
+#clubPins .dbChoose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#clubPins .dbChoose button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;color:#dcdeef;border-color:#404457;text-align:left}
+#clubPins .dbChoose button:last-child{grid-column:1/-1}
+#clubPins .dbChoose button:is(:hover,[aria-pressed=true]){border-color:var(--part);color:var(--part)}
+#clubPins .dbChoose button[aria-pressed=true]{background:color-mix(in srgb,var(--part) 10%,#10121c)}
+#clubPins .dbChoose svg{width:20px;height:20px;color:var(--part)}
+.dbCheck{width:18px;height:18px;line-height:18px;font-size:13px;margin-left:auto;color:transparent;border-radius:5px;border:1px solid #656579;text-align:center}
+#clubPins button[aria-pressed=true] .dbCheck{background:var(--part);color:#0d0e18;border-color:transparent}
+.dbChooseFoot{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+#clubPins .dbChooseFoot .primary{padding-inline:32px}
+.dbPins{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(10px,2vw,34px);align-items:center;background:#10111c;padding:7px 12px;border-block:1px solid #ffffff12}
+.dbPins.dbNoSwap{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dbPinSide{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.dbPinSide:last-child{flex-direction:row-reverse}
+.dbPinSide>b{font:800 15px var(--mono);color:var(--lamp)}
+.dbPinBank{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));flex:1;max-width:calc(var(--columns) * 136px);gap:5px}
+#clubBoard .dbPins .dbButton{border-radius:5px;background:#222533;border:1px solid #35394b;box-shadow:none;padding:6px 9px;min-height:31px;font-size:12px;color:#d2d4e4}
+#clubBoard .dbPinBank .dbButton[aria-pressed=true]{background:color-mix(in srgb,var(--lamp) 14%,#141523);color:var(--lamp);border-color:color-mix(in srgb,var(--lamp) 32%,#141523)}
+#clubBoard .dbPinBank .dbStem:before{content:'';width:5px;height:5px;background:#626371;border-radius:50%;margin-right:5px}
+#clubBoard .dbPinBank .dbStem[aria-pressed=true]:before{background:var(--part);box-shadow:0 0 6px color-mix(in srgb,var(--part) 70%,transparent)}
+#clubBoard .dbPins .dbPinSwap{display:flex;gap:7px;align-items:center;align-self:stretch;background:#302822;border-color:#5e483c;color:var(--amber);padding-inline:13px}
+.dbPinSwap i{width:4px;height:13px;border-radius:3px;background:#5e5451}
+.dbPinSwap .dbLow{background:var(--lamp);box-shadow:0 0 6px var(--lamp)}
+#clubBoard .dbPins .dbButton:enabled:hover{border-color:white}
+.dbOnlySwap .dbPinBank{display:none}
+.dbOnlySwap .dbPinSide:first-child:after,.dbOnlySwap .dbPinSide:last-child:after{content:'';width:min(200px,80%);height:1px;background:linear-gradient(90deg,transparent,var(--lamp));opacity:.55}
+.dbOnlySwap .dbPinSide:last-child:after{transform:rotate(180deg)}
+@media(max-width:960px){
+  .dbPins{gap:8px;padding:5px 8px}
+  .dbPinBank{gap:4px}
+  .dbPinSide{gap:6px}
+  #clubBoard .dbPins .dbButton{padding:5px;font-size:11px}
+  #clubBoard .dbPins .dbPinSwap{padding-inline:8px}
+}
+@media(max-width:730px){
+  .dbPinSwap span,.dbPinBank .dbStem:before{display:none}
+  #clubBoard .dbPins .dbPinSwap{gap:4px;padding-inline:6px}
+}
+@media(max-width:585px){
+  .dbPins{gap:6px;padding:5px}
+  .dbPinSide{gap:4px}
+  .dbPinSide>b{font-size:12px}
+  .dbPinBank{grid-template-columns:repeat(min(2,var(--columns)),minmax(0,1fr));max-width:min(200px,calc(var(--columns) * 100px));gap:3px}
+  #clubBoard .dbPins .dbButton{padding:5px 2px;font-size:10.5px;min-height:27px}
+  #clubBoard .dbPins .dbPinSwap{padding-inline:5px}
+  #clubPins .dbChoose button{gap:6px;padding:10px 8px;font-size:13px}
+}
+
+/* Three small, playable choices, with the reference and destination visible. */
+.dbPicks{display:grid;grid-template-columns:minmax(148px,.63fr) repeat(3,minmax(0,1fr));gap:8px;padding:6px 12px 10px;background:var(--strip)}
+.dbPicksHead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;align-content:center;align-items:center;color:var(--mint)}
+.dbPicksHead svg{grid-row:span 2;width:23px;height:23px}
+#clubBoard .dbPicksHead small,#clubBoard .dbPick small{color:var(--soft);font:600 11px/1.25 'Segoe UI',sans-serif}
+#clubBoard .dbPicksHead strong,#clubBoard .dbPicksHead small,.dbPickName strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clubBoard .dbPick{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px;background:linear-gradient(117deg,color-mix(in srgb,var(--pick) 9%,#121420),#171a26 64%);border:1px solid #393b4e;border-radius:7px;text-align:left;color:#f3f5ff}
+#clubBoard .dbPick:enabled:is(:focus-visible,:hover){border-color:var(--lamp);background:#2b3040}
+#clubBoard .dbPick:disabled{opacity:1}
+.dbPick .cbCover{width:42px;height:42px;border-radius:4px}
+.dbPickName,.dbPickEnergy{display:grid;gap:4px}
+.dbPickName strong{font-size:clamp(12px,1vw,15px)}
+.dbPickEnergy{justify-items:center}
+.dbPick .cbEnergy{display:flex;align-items:end;gap:3px;height:14px}
+.dbPick .cbEnergy i{width:4px}
+#clubBoard .dbPickEnergy small{color:var(--pick)}
+.dbPickLoad{display:block;padding:7px 8px;border-radius:5px;background:color-mix(in srgb,var(--lamp) 10%,#11141d);color:var(--lamp);font-size:12px;white-space:nowrap}
+.cbNextHead,.cbAllHead{display:flex;gap:8px;align-items:center;padding:10px 2px 7px;font:700 13px/1.3 'Segoe UI',sans-serif;color:#cccddd}
+.cbNextHead{color:var(--mint)}
+.cbNextHead small{margin-left:auto}
+.cbTrack.cbSuggested{background:linear-gradient(94deg,color-mix(in srgb,var(--pick) 8%,#131322),#181928 75%);border-left-color:var(--pick)}
+.cbTrack.cbSuggested:hover{background:#26263a}
+.cbSuggested .cbFit b{color:var(--pick)}
+.cbSuggested .cbFit small{color:var(--fog)}
+@media(max-width:1150px){
+  .dbPicks{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 8px 8px}
+  .dbPicksHead{grid-column:1/-1;display:flex;padding:0 1px}
+  .dbPicksHead svg{display:none}
+  #clubBoard .dbPick{gap:7px;padding:6px}
+  .dbPick .cbCover{width:36px;height:36px}
+}
+@media(max-width:820px){
+  #clubBoard .dbPick{grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
+  .dbPick .cbCover{width:31px;height:31px}
+  .dbPick .dbPickEnergy{display:none}
+  .dbPickLoad{padding:7px 5px;font-size:11px}
+  #clubBoard .dbPickName small{font-size:10px}
+}
+@media(max-width:670px){
+  .dbPicks{gap:5px;padding-inline:5px}
+  #clubBoard .dbPick{grid-template-columns:minmax(0,1fr) auto;gap:5px 1px}
+  .dbPick .cbCover{display:none}
+  .dbPickName{grid-column:1/-1;gap:3px}
+  .dbPick .dbPickEnergy{display:block}
+  .dbPick .cbEnergy{display:none}
+  .dbPickLoad{padding:4px}
+  #clubBoard .dbPick .dbPickEnergy small,.dbPickLoad{font-size:10.5px}
+  .dbPicksHead{justify-content:space-between;gap:6px}
+  .cbNextHead small{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+}
+
+/* Keep the two transports within reach on short landscape displays. */
+@media(max-width:800px){
+  body.inBooth:has(.dbFold:not([hidden])):not(.clean) main{margin-top:auto}
+  body.inBooth:has(.dbFold:not([hidden])):not(.clean) #scene{height:calc(100dvh - var(--booth-size))}
+  body.inBooth:has(.dbMix:not([hidden])):not(.clean) #scene{height:max(64dvh,calc(100dvh - var(--booth-size)*.67))}
+}
+@media(min-width:671px) and (max-width:820px){
+  #clubBoard .dbPicks .dbPick{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+  .dbPicks .dbPick .cbCover{display:none}
+  .dbPicks .dbPick .dbPickEnergy{display:grid}
+}
+@media(max-width:359px){
+  body.inBooth header .right button{padding-inline:5px}
+  #clubBoard .dbToolbar .dbButton{padding-inline:3px}
+  #clubBoard .dbToolbar .dbTypes{gap:1px}
+  #clubBoard .dbToolbar .dbUtility{gap:1px}
+}
+@media(max-height:540px){
+  body.inBooth header{padding:3px 0 2px}
+  body.inBooth header .right button{padding:3px 6px}
+  body.inBooth #show{padding:2px 6px}
+  body.inBooth #show .showrow button,body.inBooth .dbRecall{padding-block:4px}
+  #clubBoard .dbToolbar{padding-block:2px}
+  .dbPicks{padding:3px 6px 5px;gap:5px}
+  #clubBoard .dbPick{padding:3px 6px}
+  .dbPickName,.dbPickEnergy{gap:1px}
+  .dbPins{padding-block:3px}
+  #clubBoard .dbPins .dbPinBank .dbButton{min-height:23px;padding-block:3px}
+  #clubBoard .dbPinBank{gap:3px}
+  #clubBoard.dbMix{--size-row:51px}
+  .mxConsole{padding:3px 6px}
+  #clubBoard .mxConsole .dbButton,.mxBlend .dbCross{height:31px}
+  #clubBoard .dbLine{bottom:calc(100% + 36px)}
+}
+@media(min-width:520px) and (max-height:540px){
+  #clubBoard .dbPicks:has(.dbPick:enabled) .dbPicksHead{display:none}
+  #clubBoard .dbPicks:has(.dbPick:enabled){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:520px) and (max-width:800px) and (max-height:460px){
+  #clubBoard .dbToolbar{gap:2px;padding-inline:4px}
+  #clubBoard .dbToolbar .dbButton{min-height:22px;padding:3px;font-size:11px}
+  #clubBoard .dbToolbar .dbCount:not(:empty){order:initial;flex-basis:auto}
+  #clubBoard .dbToolbar .dbSelect:not(:empty){order:4;flex:1 0 140px}
+  #clubBoard .dbToolbar .dbSelect .dbButton{padding-inline:2px}
+  #clubBoard .dbToolbar .dbUtility .dbButton{width:24px}
+  #clubBoard .dbToolbar .dbNext svg{display:none}
+  .mxActions{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #clubBoard .mxActions .dbButton{font-size:10px;padding:2px 0}
+  #clubBoard .mxConsole{gap:4px}
+  .mxTime .beatDigit{font-size:23px}
+  #clubBoard .mxTime small{display:none}
+  .mxTime .beatStrip{height:38px}
+  #clubBoard .dbPins .dbPinBank{grid-template-columns:repeat(var(--columns),minmax(0,1fr));max-width:calc(var(--columns) * 83px)}
+  #clubBoard .dbPins .dbPinBank .dbButton{font-size:10px;padding-inline:1px}
+  #clubBoard .dbPicks .dbPick{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  .dbPicks .dbPick .dbPickName{grid-column:1}
+  .dbPicks .dbPick .dbPickEnergy{display:none}
+  .dbStageLane{height:56px}
+  #clubBoard.dbPerform .dbCross{height:44px}
+}
+@media(max-width:360px) and (max-height:720px){
+  body.inBooth header{padding-block:3px}
+  #clubBoard .dbPinBank{gap:2px}
+  #clubBoard .dbPins .dbPinBank .dbButton{min-height:23px;padding-block:3px}
+  .dbPicks{padding-block:3px 5px}
+}
+@media(min-width:520px) and (max-width:800px) and (max-height:410px){
+  #clubBoard.dbMix{--size-row:42px}
+  .mxLine{grid-template-columns:minmax(142px,27%) 1fr minmax(76px,14%);grid-template-rows:1fr}
+  .mxTrack{display:grid;grid-template-columns:18px 26px minmax(0,1fr);gap:2px 5px;align-items:end}
+  #clubBoard .mxLayer{width:18px;height:40px;padding:0}
+  #clubBoard .mxCover{width:26px}
+  #clubBoard .mxTrack .mxText strong{font-size:11px}
+  #clubBoard .mxSpeed b{font-size:12px}
+  .mxSpeed{align-self:start}
+  .mxLine .dbWaves{grid-area:1/2/2/3}
+  .mxTime{grid-area:1/3/2/4}
+  .mxLine .dbWave{height:calc(100% - 11px)}
+  .mxLine .dbStrip{height:8px}
+  .mxConsole{grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr)}
+  .mxBlend{grid-area:auto;gap:3px}
+  #clubBoard .mxBlend .mxSwap{font-size:0;gap:0;padding-inline:2px}
+  .mxBlend .dbCross{gap:2px}
+  .mxActions{gap:2px}
+  #clubBoard .dbPicks .dbPicksHead{display:none}
+  #clubBoard .dbPicks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #clubBoard .dbToolbar .dbTypes{padding-block:1px}
+  #clubBoard .dbToolbar .dbUtility{gap:2px}
+}

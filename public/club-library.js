@@ -1,7 +1,9 @@
-import {$,button,el,group} from './ui.js'
+import {$,button,el,group,icon} from './ui.js'
 import {tracks,crates,fmtTime,match} from './club-crate.js'
 import {printer,downloadRecord} from './club-live.js'
 import {jacket} from './club-art.js'
+import {nextTracks} from './club-suggest.js'
+import {direction,energyBars} from './club-next.js'
 
 export function selectBox(id,options,value){
   const node=el('select')
@@ -25,17 +27,19 @@ export function modal(id,title){
   return box
 }
 const label=s=>s.same?'Same key':s.related?'Near key':s.factor!==1?'Tempo flip':s.close?'Close BPM':'Open cut'
-export function openCrate({deck,from,tempo,selected,choose,status}){
+export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choose,status}){
   if($('clubCrate'))return
   const box=modal('clubCrate','Practice library')
   const reference=tracks[from]
   const bpm=tempo||reference?.bpm
+  const suggested=nextTracks(from,bpm,[selected,...occupied])
   const head=group('cbTop',el('h2','Load deck '+(deck+1)),
-    group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+'  ·  '+(+bpm.toFixed(1))+' BPM  /  '+reference.code:'Six crates')))
-  const search=el('input');search.type='search';search.placeholder='Track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
+    group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+(byEar?'  ·  ':'  ·  '+(+bpm.toFixed(1))+' BPM  /  ')+reference.code:'Six crates')))
+  const search=el('input');search.type='search';search.placeholder=byEar?'Track, artist or key':'Track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
   const genre=selectBox('clubGenre',[[ -1,'All genres'],...crates.map((c,i)=>[i,c.genre])],-1)
   genre.setAttribute('aria-label','Genre')
   const sort=selectBox('clubSort',[['match','Best match'],['bpm','BPM ↑'],['key','Key'],['energy','Energy ↓'],['name','Title']],reference?'match':'bpm')
+  if(byEar)sort.querySelector('[value=bpm]').remove()
   sort.setAttribute('aria-label','Sort')
   const grid=group('cbTracks')
   const notice=el('span','','cbNotice')
@@ -95,13 +99,17 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
     stop()
     const query=search.value.trim().toLowerCase()
     const filtered=items.filter(({song:s})=>(+genre.value===-1||s.group===+genre.value)&&
-      [s.title,s.genre,s.artist,s.key,s.code,s.bpm,s.ref].join(' ').toLowerCase().includes(query))
-    const cost=({song,fit})=>song.id===from?10000:fit?.cost||0
+      [s.title,s.genre,s.artist,s.key,s.code,byEar?'':s.bpm,s.ref].join(' ').toLowerCase().includes(query))
+    const picks=!query&&+genre.value===-1&&sort.value==='match'?suggested:[]
+    const priority=song=>picks.findIndex(p=>p.song.id===song.id)
+    const cost=({song,fit})=>priority(song)!==-1?priority(song)-3:song.id===from?10000:fit?.cost||0
     filtered.sort((a,b)=>sort.value==='match'?cost(a)-cost(b):sort.value==='name'?a.song.title.localeCompare(b.song.title):
       sort.value==='energy'?b.song.energy-a.song.energy:sort.value==='key'?parseInt(a.song.code)-parseInt(b.song.code):a.song.bpm-b.song.bpm)
     if(!download)notice.textContent=filtered.length+' of '+items.length+' tracks'
     grid.replaceChildren()
+    if(picks.length)grid.append(group('cbNextHead',icon('vinyl'),el('strong','Next up'),el('small','After '+reference.title)))
     for(const {song:s,fit} of filtered){
+      const next=picks[priority(s)]
       const preview=button('',()=>hear(s,preview),'cbAudition')
       preview.append(jacket(s))
       preview.setAttribute('aria-pressed','false')
@@ -115,18 +123,22 @@ export function openCrate({deck,from,tempo,selected,choose,status}){
       load.dataset.track=s.id;load.setAttribute('aria-label','Load '+s.title+' on deck '+(deck+1))
       const wav=button('WAV',()=>save(s,wav),'cbWaveDownload')
       wav.title='Save a stereo WAV for VirtualDJ';wav.setAttribute('aria-label','Download '+s.title+' as WAV')
-      const fitText=s.id===from?'Reference':fit?label(fit):s.genre
+      const fitText=next?direction(next.energy):s.id===from?'Reference':fit?label(fit):s.genre
       const pct=fit?(fit.shift>=0?'+':'')+(fit.shift*100).toFixed(1)+'%':''
-      const badge=group('cbFit',el('b',fitText),el('small',fit?(fit.factor===1?'':fit.factor===2?'2× ':'½× ')+pct:''))
+      const badge=group('cbFit',el('b',fitText),el('small',fit&&!byEar?(fit.factor===1?'':fit.factor===2?'2× ':'½× ')+pct:''))
       badge.classList.toggle('cbCompatible',!!fit?.close&&fit.related&&s.id!==from)
-      const energy=el('span','','cbEnergy')
-      for(let i=0;i<5;i++)energy.append(el('i','',i<s.energy?'lit':''))
-      energy.title='Energy '+s.energy+' of 5';energy.setAttribute('aria-label',energy.title)
+      const energy=energyBars(s)
       const row=group('cbTrack',preview,group('cbArtist',el('strong',s.title),el('small',s.artist+'  ·  '+s.genre)),
-        group('cbSongGrid',el('b',s.bpm+' BPM'),el('small',s.code+' / '+s.key)),group('cbSongLen',energy,el('small',fmtTime(s.seconds))),badge,wav,load)
+        group('cbSongGrid',el('b',byEar?'':s.bpm+' BPM'),el('small',s.code+' / '+s.key)),group('cbSongLen',energy,el('small',fmtTime(s.seconds))),badge,wav,load)
       row.style.setProperty('--pick',s.color)
       row.classList.toggle('cbLoaded',s.id===selected)
+      if(next){
+        row.classList.add('cbSuggested')
+        row.dataset.next=s.id
+        badge.title=label(fit)+' · '+direction(next.energy)+' energy'
+      }
       grid.append(row)
+      if(next===picks.at(-1)&&next)grid.append(el('div','Library','cbAllHead'))
     }
     if(!filtered.length)grid.append(el('p','No matches. Try a shorter title or choose All genres.'))
     grid.scrollTop=0

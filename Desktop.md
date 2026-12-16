@@ -18,6 +18,20 @@ Each deck has its own **1–16** count. One group of four lights is a bar of 4/4
 
 **Summary** shows one coaching note and the energy and dancing graph. Choose **Timeline** to inspect moments, **Mix** to retry a handoff or **Notes** to read all the feedback. **Save report** keeps the full text whatever tab is open.
 
+## During a set
+
+| Goal | Control |
+| --- | --- |
+| See the floor while mixing | **Shift + V** or the waveform icon opens **Performance**. The two waveforms, 1–16 counters and crossfader follow your selected layers. **Esc**, **Shift + V** or a click on the stage returns you to the previous layout. If you’re practicing by ear, use **O** to reveal the grids first. |
+| Bring back the toolbars | Press **Tab**, choose **Tools** or move to the top edge. Toolbars tuck away after 3½ seconds of active playback. Pause or open **Next** to keep them visible. To always show them, turn off **··· → Auto-hide**. |
+| Pick another track | Press **K** or select **Next**. The three cards compare the lead deck’s current tempo, library key and energy. Look for **Hold**, **Lift** or **Ease**. Click a card to load the numbered paused deck. Both decks can keep playing while you look. Press **K** again or **Esc** to close. |
+| Audition first | Click a paused cover, or **Load** on the detailed gear. **Next up** leads the unfiltered **Best match** list. Click a cover in the library to preview the hook privately. |
+| Keep a control handy | Click the **pin**, choose your favorites and select **Done**. You can also right-click a stem, bass swap, loop, key lock, reset or echo to pin it. Right-click its shortcut to remove it. Pins follow the focused layers and stay available in the folded mixer. |
+
+**Bass** in the Stems row mutes the isolated bass part. **Swap** trades the two low EQ settings. The colored bars beside the pinned swap show which side has bass up. Shift-click a stem to hear just that part. Shift-click it again to restore the other parts.
+
+Next skips records loaded or loading on any of the four decks. It considers straight, half-time and double-time blends. The key codes and energy ratings come from the 30-track practice library. If you move the pitch without key lock, listen for tuning changes before you bring in the next track. Pins and Auto-hide are saved on this device separately from your career.
+
 ## Guided drills
 
 Choose a drill at setup for highlighted controls and a live checklist. This loads a suggested pair. You can also free mix. The lesson watches the audio and transport and has no effect on scores or credits. In a recorded set you can listen back to the last step from the promoter report and retry the pair.

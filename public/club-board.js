@@ -1,6 +1,10 @@
+import {readTools,saveTools,choosePins,pinBar,togglePin} from './club-pins.js'
 import {clubBeat} from './beat-count.js'
-import {$,group,el,button} from './ui.js'
+import {$,group,el,button,icon} from './ui.js'
 import {tracks} from './club-crate.js'
+import {selection,available} from './club-suggest.js'
+import {quickPicks} from './club-next.js'
+import {performanceDecks,boothChrome} from './club-view.js'
 import {audible,onAir} from './club-notes.js'
 import {openCrate,modal} from './club-library.js'
 import {saveBooth} from './club-setup.js'
@@ -24,6 +28,10 @@ function guide(){
     ['[  /  ]','Nudge left back / ahead. Hold Shift for the right player.'],
     ['Shift + Q–I','Fire hot cues 1–8 on the left using Q W E R T Y U I. Use Shift + A S D F G H J K on the right.'],
     ['B / N','Set the coach’s phrase start / mark a moment for replay.'],
+    ['K','Show three next tracks for the current lead. Load onto a paused, visible deck.'],
+    ['Pin','Choose controls for both decks, or right-click a stem or bass swap to pin it. Shift-click a stem to solo.'],
+    ['Shift + V','Performance view. Press Esc or click the stage to return.'],
+    ['Tab','Show hidden tools. You can also move to the top edge or turn Auto-hide off under ···.'],
     ['M / R','Switch between Mix and full gear / change the rig.'],
     ['Space','Pause the full session, including the clock.'],
     ['1–9 / 0','Choose a camera / automatic. C opens the coach. H hides the booth.']
@@ -81,24 +89,39 @@ function toolbar(ctx){
     const n=bus.changes.done
     if(count.dataset.handoffs===String(n))return
     setText(count,(bus.run.tape?'● REC   ':'')+(n||bus.required?'⇄ '+n+(bus.required?' / '+bus.required:''):''))
+    setText(ctx.chrome.count,count.textContent)
     count.title=n+' handoff'+(n===1?'':'s')+(bus.required?' of '+bus.required:'')
     count.dataset.handoffs=n
     count.setAttribute('aria-label',(bus.run.tape?'Recording · ':'')+count.title)
   })
   const select=opt.view==='mix'&&!ctx.folded?tools(ctx):group('dbSelect')
-  const more=group('dbExtra',grid,zoom,ear)
+  const auto=named(pad('Auto-hide','Hide toolbars during playback · Tab to reveal',()=>{
+    ctx.prefs.autoHide=!ctx.prefs.autoHide
+    saveTools(ctx);press(auto,ctx.prefs.autoHide);ctx.chrome.reveal()
+  }),'autoHide')
+  press(auto,ctx.prefs.autoHide)
+  const more=ctx.more=group('dbExtra',grid,zoom,ear,auto)
+  const pins=named(pad('','Pin controls on both decks',()=>choosePins(ctx)),'pins')
+  pins.append(icon('pin'));pins.setAttribute('aria-haspopup','dialog')
+  pins.classList.toggle('dbHasPins',!!ctx.prefs.pins.length)
+  const stage=named(pad('','Performance view · Shift+V · Click the stage or press Esc to return',ctx.togglePerformance),'performance')
+  stage.append(icon('performance'));stage.setAttribute('aria-keyshortcuts','Shift+V')
+  const next=named(pad('Next','Three next tracks · K',()=>ctx.showNext(!ctx.nextOpen),'dbNext'),'next')
+  next.prepend(icon('vinyl'));next.setAttribute('aria-keyshortcuts','K')
+  ctx.picks=quickPicks(ctx,next)
   count.setAttribute('role','status')
-  const options=named(pad('···','Grid, waveform zoom and ear training',()=>{
+  const options=named(pad('···','Grid, zoom, ear training and auto-hide',()=>{
     more.hidden=!more.hidden;options.setAttribute('aria-expanded',String(!more.hidden))
   }),'options')
   more.hidden=true;options.setAttribute('aria-expanded','false')
-  const toolbar=group('dbToolbar',group('dbTypes',mix,four,club),select,count,group('dbUtility',options,how,hold,fold),more)
+  const toolbar=group('dbToolbar',group('dbTypes',mix,four,club),select,count,next,group('dbUtility',pins,stage,options,how,hold,fold),more)
   const close=()=>{more.hidden=true;options.setAttribute('aria-expanded','false')}
   toolbar.onfocusout=e=>{if(e.relatedTarget!==options&&!more.contains(e.relatedTarget))close()}
   toolbar.onkeydown=e=>{
     if(e.key==='Escape'&&!more.hidden){e.stopPropagation();e.preventDefault();close();options.focus()}
   }
   ear.addEventListener('click',close)
+  ctx.closeOptions=close
   return toolbar
 }
 function compact(ctx,id){
@@ -125,36 +148,57 @@ export function clubBoard(){
     ctx.message=message;ctx.until=performance.now()+seconds*1000
     if(notice){notice.parentElement.hidden=false;setText(notice,message)}
   }
+  function togglePerformance(){
+    if(ctx.bus.byEar){info('Reveal the grids with O to use Performance.');return}
+    ctx.immersive=!ctx.immersive
+    document.body.classList.remove('clean')
+    ctx.until=0;build()
+  }
   function toggleEar(){
     ctx.bus.byEar=!ctx.bus.byEar
+    if(ctx.immersive){ctx.immersive=false;build()}
     root.classList.toggle('dbEar',ctx.bus.byEar)
     info(ctx.bus.byEar?'By ear   /   Tempo and waves hidden. Press O or tap a covered waveform to reveal.':'Tempo and waveforms restored.',1.7)
   }
   function crate(id){
-    const {state}=ctx.bus,active=onAir(state).find(d=>d.id!==id)||state.decks.find(d=>d.id!==id&&d.cut>=0)
-    openCrate({deck:id,from:active?.cut,tempo:active?.tempo,selected:state.decks[id].cut,
-      status:()=>ctx.bus.state.decks[id].playing?'Pause the target deck first.':null,
-      choose:cut=>ctx.bus.load(id,cut)})
+    const {bus,slots}=ctx
+    const ref=selection(bus.state,slots,bus.status,id)
+    ctx.chrome.reveal()
+    openCrate({deck:id,...ref,selected:bus.state.decks[id].cut,byEar:bus.byEar,
+      status:()=>available(bus.state.decks[id],bus.status)?null:'Pause the target deck first.',
+      choose:cut=>bus.load(id,cut)})
   }
   function build(){
     const {rig,view}=ctx.bus.options
+    // Release a jog before detaching its pointer capture during a view change.
+    for(const release of ctx.grips)release()
     ctx.tip=''
     const wide=view==='mix'
     ctx.paint=[]
-    root.className=(ctx.folded?'dbFold ':wide?'dbMix ':rig==='club'?'dbCd ':'dbFour ')+rig
+    ctx.chrome.view()
+    root.className=(ctx.immersive?'dbPerform ':ctx.folded?'dbFold ':wide?'dbMix ':rig==='club'?'dbCd ':'dbFour ')+rig
     root.classList.toggle('dbEar',!!ctx.bus.byEar)
-    root.replaceChildren(toolbar(ctx))
-    if(ctx.folded)root.append(group('dbTiny',compact(ctx,ctx.slots[0]),crossfader(ctx),compact(ctx,ctx.slots[1])))
-    else if(wide)root.append(...focus(ctx))
-    else root.append(group('dbGear',face(ctx,0),channels(ctx),face(ctx,1)))
-    notice=el('span','','dbTips')
-    root.append(group('dbLine',notice))
+    if(ctx.immersive){
+      notice=null
+      root.replaceChildren(...performanceDecks(ctx))
+    }else{
+      root.replaceChildren(toolbar(ctx),ctx.picks)
+      const pins=pinBar(ctx)
+      if(pins)root.append(pins)
+      if(ctx.folded)root.append(group('dbTiny',compact(ctx,ctx.slots[0]),crossfader(ctx),compact(ctx,ctx.slots[1])))
+      else if(wide)root.append(...focus(ctx))
+      else root.append(group('dbGear',face(ctx,0),channels(ctx),face(ctx,1)))
+      notice=el('span','','dbTips')
+      root.append(group('dbLine',notice))
+    }
     size();last=-1;paint(performance.now()/1000)
   }
   function start(bus){
-    ctx={bus,slots:[0,1],banks:[0,0,0,0],ranges:[8,8,8,8],span:16,paint:[],build,crate,info,toggleEar,until:0,folded:false,drawer:''}
+    ctx={bus,prefs:readTools(),grips:new Set(),slots:[0,1],banks:[0,0,0,0],ranges:[8,8,8,8],span:16,paint:[],build,crate,info,toggleEar,togglePerformance,immersive:false,nextOpen:false,until:0,folded:false,drawer:''}
     $('markAnchor').textContent='N · Mark'
     $('markAnchor').title='N · Save a timestamp for your review'
+    root.oncontextmenu=e=>togglePin(ctx,e)
+    ctx.chrome=boothChrome(ctx)
     bus.notify=info
     document.body.classList.add('mixingSet','inBooth');root.hidden=false
     build()
@@ -164,6 +208,8 @@ export function clubBoard(){
     if(!ctx||now-last<1/60&&now>=last)return
     last=now
     for(const update of ctx.paint)update(now)
+    if(ctx.immersive)return
+    ctx.chrome.update(now*1000)
     const {lesson,status,state}=ctx.bus
     const drill=lesson.kind&&!ctx.folded&&!status.some(Boolean)&&!state.hold
     const target=drill&&lesson.goal?lesson.goal.name:''
@@ -192,6 +238,20 @@ export function clubBoard(){
     const {bus,slots}=ctx,[a,b]=slots,s=bus.state
     const code=e.code
     if(code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return false
+    if(code==='KeyV'&&e.shiftKey){if(!e.repeat)togglePerformance();return true}
+    if(code==='Escape'&&!document.body.classList.contains('clean')){
+      if(ctx.immersive){togglePerformance();return true}
+      if(!ctx.more.hidden){ctx.closeOptions();return true}
+      if(ctx.nextOpen){ctx.showNext(false);ctx.chrome.reveal();return true}
+      if(document.body.classList.contains('boothQuiet')){ctx.chrome.reveal();return true}
+    }
+    if(code==='KeyK'&&!e.shiftKey){
+      if(e.repeat)return true
+      if(ctx.immersive){ctx.immersive=false;ctx.nextOpen=true;build()}
+      else{ctx.chrome.reveal();ctx.showNext(!ctx.nextOpen)}
+      return true
+    }
+    if(ctx.immersive&&!e.shiftKey&&['KeyC','KeyJ'].includes(code))togglePerformance()
     if(code==='KeyO'&&!e.shiftKey){if(!e.repeat)toggleEar();return true}
     if(code==='KeyL'&&!e.shiftKey){if(!e.repeat)splitCue(ctx);return true}
     if(code==='KeyN'&&!e.shiftKey){if(!e.repeat)$('markAnchor').click();return true}
@@ -209,6 +269,7 @@ export function clubBoard(){
       if(e.repeat)return true
       if(code==='KeyW')swapBass(ctx)
       else{
+        ctx.immersive=false
         if(code==='KeyM')bus.options.view=bus.options.view==='mix'?'rig':'mix'
         else{bus.options.rig=bus.options.rig==='four'?'club':'four';bus.options.view='rig'}
         ctx.folded=false;saveBooth(bus.options);build()
@@ -232,9 +293,11 @@ export function clubBoard(){
     $('markAnchor').textContent='M · Mark'
     $('markAnchor').title='M · Save a timestamp for your review'
     resize?.disconnect()
-    $('clubCrate')?.close();$('clubKeys')?.close()
+    $('clubCrate')?.close();$('clubKeys')?.close();$('clubPins')?.close()
+    ctx?.chrome.destroy()
     if(ctx)ctx.bus.notify=null
     document.body.classList.remove('mixingSet','inBooth');document.body.style.removeProperty('--booth-size')
+    root.oncontextmenu=null
     root.hidden=true;root.replaceChildren()
     ctx=resize=notice=null
   }
