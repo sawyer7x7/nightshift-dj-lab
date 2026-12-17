@@ -431,3 +431,89 @@ button.helperPick{display:flex;align-items:flex-start;gap:10px;margin:0;padding:
 @media(prefers-reduced-motion:reduce){.fanBands em{transition:none}}
 #eyeView{margin-left:12px;font:600 12px/1.25 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;padding:4px 9px;border:1px solid #9683a3;border-radius:5px}
 #eyeView[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+/* The preview stays in view while the player works on one part of a look. */
+#designer #tabs button{font-size:14px}
+#designer .editField,#designer .nameField,#designer .editField select{font-size:15px}
+#designer .editField select,#designer #nameEdit{padding:9px 8px}
+#designer .editField,#designer .nameField{margin:8px 0}
+#designer .styleParts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0 0}
+#designer .stylePick{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;
+  background:linear-gradient(135deg,#2a263e,#1b192d);border:1px solid #544d67;
+  text-align:left;padding:13px;border-radius:10px;min-height:99px
+}
+#designer .stylePick:hover,#designer .stylePick:focus-visible{border-color:var(--volt);background:#312c48}
+.stylePick svg{color:var(--pink);width:25px;height:25px;margin-bottom:3px}
+.stylePick:nth-child(3n + 2) svg{color:var(--mint)}
+.stylePick:nth-child(3n) svg{color:#c3a9ff}
+.stylePick b{font-size:16px;line-height:1.22}
+.stylePick span{color:#d3cbdf;font-size:14px;line-height:1.27;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:500}
+#designer .styleHead{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;position:sticky;top:0;z-index:2;background:#131121;
+  padding:5px 0 10px;border-bottom:1px solid var(--hairline);margin:0 0 14px
+}
+#designer #choices{scroll-padding-top:58px}
+#designer .styleHead h3{font:800 18px/1.24 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;margin:0}
+#designer #eyeView,#designer #lookBack{font-size:14px;padding:8px;margin:0;white-space:nowrap}
+#designer #eyeView{white-space:normal}
+#designer .swatches button{width:27px;height:27px}
+#designer .swatches{gap:9px;margin:10px 4px 15px}
+#designer #cartInfo{font-size:13px}
+@media(max-width:1000px),(max-height:680px){
+  #designer .styleParts{gap:8px;margin-top:12px}
+  #designer .stylePick{min-height:82px;padding:10px;gap:3px}
+  .stylePick svg{width:21px;height:21px;margin:0}
+  #designer .stylePick b{font-size:15px}
+  #designer .styleHead h3{font-size:16px}
+  #designer #eyeView,#designer #lookBack{font-size:13px;padding:6px}
+  #designer .editField,#designer .nameField,#designer .editField select{font-size:14px}
+}
+@media(max-width:750px),(max-height:560px){
+  #designer .stylePick{display:grid;grid-template-columns:23px 1fr;align-items:center;gap:2px 6px;min-height:58px}
+  #designer .stylePick svg{grid-row:1 / span 2}
+  #designer .stylePick span{grid-column:2;min-width:0}
+  #designer #cartInfo{font-size:12px}
+  #designer .styleHead{margin-bottom:7px;padding:3px 0 6px}
+  #designer #choices{scroll-padding-top:51px}
+}
+@media(max-width:409px){
+  #designer .stylePick{padding:7px;grid-template-columns:19px 1fr}
+  #designer .stylePick svg{width:19px}
+  #designer .stylePick b{font-size:14px}
+}
+@media(max-width:740px) and (max-height:740px) and (orientation:portrait){
+  body.editing #scene{height:43dvh}
+  body.editing #designer{top:43dvh}
+  body.editing #rotate{bottom:58dvh}
+  body.editing #designer .styleParts{margin-top:8px}
+  body.editing #designer .editField,body.editing #designer .nameField{margin:5px 0}
+  body.editing #designer #nameEdit,body.editing #designer .editField select{padding:7px}
+}
+@media(min-width:741px) and (max-height:660px){
+  body.editing #designer{top:8px;bottom:8px;gap:7px;padding-block:11px}
+  body.editing #designer .stylePick{min-height:70px;padding-block:7px}
+}
+@media(max-width:740px) and (max-height:550px) and (orientation:landscape){
+  body.editing{--tools:min(56vw,342px)}
+  body.editing #scene{width:calc(100vw - var(--tools));height:100dvh}
+  body.editing header{width:calc(100vw - var(--tools));align-items:flex-start}
+  body.editing #designer{top:0;width:var(--tools);padding:8px 11px;gap:6px;border-radius:10px 0 0 10px}
+  body.editing #rotate{left:calc((100vw - var(--tools))/2);bottom:8px}
+  body.editing #rotate button{padding:7px 9px}
+  body.editing #runway{max-width:100px}
+  body.editing .customBottom button{padding:8px 3px}
+  body.editing .stylePick{padding:7px;gap:2px 5px}
+  body.editing .stylePick b{font-size:14px}
+  body.editing .stylePick span{font-size:13px}
+  body.editing .customTop h2{font-size:19px}
+  body.editing #brand{display:none}
+}
+@media(max-width:575px) and (max-height:470px) and (orientation:landscape){
+  body.editing #rotate{width:calc(100vw - var(--tools));flex-wrap:wrap;justify-content:center}
+  body.editing #runway{max-width:90%}
+  body.editing #tabs button{font-size:12px}
+  body.editing #cartInfo{font-size:11px}
+  body.editing .stylePick svg{display:none}
+  body.editing #choices .stylePick{display:flex;padding:7px;min-width:0}
+  body.editing .customBottom button{font-size:13px}
+}

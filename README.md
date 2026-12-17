@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.18 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.19 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -36,11 +36,25 @@ Click the cover of a paused deck to swap records. In the library, click a cover 
 
 **Live hardware** · VirtualDJ and DDJ-FLX10 inputs are optional. The integration has been tested with simulated signals. Verify routing, headphone isolation and latency in a private rehearsal before using it at a show. The experimental [Windows Master FX source and build notes](Master%20link/Read%20first.md) are included separately. No compiled plug-in ships in this repository.
 
+## Find your way
+
+**City**, **Phone**, **Shop** and **Records** live on the home dock. Use **More** for Customize, Calendar, B2B and Cue Lab. At a booking, **Change venue** opens the gallery. **Mix options** shows settings for that source. **Plan gig** has separate tabs for payment terms, support and challenges.
+
 ## Explore Night Line
 
 From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
 
-Meet Zig on East Line and compare two short takes. Earn a part from each of eight neighbors and arrange them in **City tape**. Choose a column to hear the mix from that point. **Mix WAV** exports your 64-second arrangement. **Loop pack** includes the collected parts and a cue sheet.
+Tap a name or pick **Map → People**. Reply with **1** or **2**. A friend remembers your answer the next night. Play a career gig to advance time. **Hang out** lets you learn a dance, invite someone over or ask for help. For a quick listen, choose **Listen together** or go straight to **City tape**.
+
+Visit **Phone → Friends** for new stories. Pick a portrait to read an invitation or revisit a conversation. Friends can introduce you to someone else in town, one person at a time. You can also meet anyone directly on the map.
+
+![Zig asking for help with the last photo on a roll](docs/zig.png)
+
+Each of the eight stories ends with a flyer and a **32-second street show**. Choose what comes in on the next 16-count, or leave your friend in charge. Finish the last phrase to save your arrangement. Open the flyer to export a PNG and a stereo WAV with four cue markers. [Play a street show](Desktop.md#street-friendships)
+
+![A street show with two upcoming mix choices](docs/street-show.png)
+
+**City tape** is a separate listening game. Compare two short takes, earn a loop from each neighbor and arrange all eight parts. Choose a column to hear the mix from that point. **Mix WAV** exports your 64-second arrangement. **Loop pack** includes the collected parts and a cue sheet.
 
 ![Zig, Bea and the player outside the record shop in East Line](docs/east-line.png)
 
@@ -52,31 +66,31 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 | Mix without a controller | **Desktop decks → First handoff**. Press **A** to start the left record. Use **?** in the booth for the full key guide. |
 | Practice beatmatching | **Desktop decks → Match by ear**. Try **L** on headphones and **O** to cover the beat grids. Check your timing before you mix out. |
 | See the crowd in under a minute | **Free play → 32s soundcheck**. Choose a venue and press Play. Try 7 then V to watch someone dance. |
-| Learn on headphones | **Cue Lab → Warm-up**. After four short listens, work on the suggested skill. |
-| Read a guest’s request | **Cue Lab → Read the floor → Nate**. Choose between three mixes, watch the floor and [compare the exchange](Practice.md#read-the-floor). |
-| Check my bass swap on the FLX10 | **Cue Lab → Mix room → Check my mix**. Choose **Afterglow** and try the [two-deck drill](Practice.md#check-my-mix). |
-| Mix a whole set on headphones | **Set builder → Try a short set → Play here**. [Use both decks](Practice.md#play-here), then inspect the fader, bass exchange and grid timing. |
+| Learn on headphones | **More → Cue Lab → Warm-up**. After four short listens, work on the suggested skill. |
+| Read a guest’s request | **More → Cue Lab → Read the floor → Nate**. Choose between three mixes, watch the floor and [compare the exchange](Practice.md#read-the-floor). |
+| Check my bass swap on the FLX10 | **More → Cue Lab → Mix room → Check my mix**. Choose **Afterglow** and try the [two-deck drill](Practice.md#check-my-mix). |
+| Mix a whole set on headphones | **More → Cue Lab → Set builder → Try a short set → Play here**. [Use both decks](Practice.md#play-here), then inspect the fader, bass exchange and grid timing. |
 | See what I did on two decks | **Mix journal → Booth replay**. Try **Trade places** for a [listening challenge](Practice.md#booth-replay), then open a replay from a live set. |
 | Train my ears on a whole handoff | Choose **Mystery mix** in the same drill. Listen to the example before calling the timing and low end. |
-| Rehearse a ten-minute slot | **Cue Lab → Set builder → One more sunrise → Listen**. [Build a reference mix](Practice.md#plan-a-set) or take the seven tracks to VirtualDJ. |
-| Use my own music right now | **Cue Lab → Scan a set** for a recording, or **Inputs → Check routing** for a live master. |
+| Rehearse a ten-minute slot | **More → Cue Lab → Set builder → One more sunrise → Listen**. [Build a reference mix](Practice.md#plan-a-set) or take the seven tracks to VirtualDJ. |
+| Use my own music right now | **More → Cue Lab → Scan a set** for a recording, or **Inputs → Music → Check routing** for a live master. |
 | Put your own spin on a track | **Records → Quick edit → Save & mix**. [Try a longer blend](Practice.md#play-your-own-hook) |
 | Play through the story | **Artist → Save look → Play bedroom mix**. Your first paid booking is a small bar. |
-| Trade records with another DJ | **Back-to-back**. Try the in-game decks first, or let the game follow a guest WAV from your VirtualDJ master. Use B on the first beat of your blend and M on the low swap. [Handoff instructions](Soundcheck.md#back-to-back-on-real-decks) |
+| Trade records with another DJ | **More → B2B**. Try the in-game decks first, or let the game follow a guest WAV from your VirtualDJ master. Use B on the first beat of your blend and M on the low swap. [Handoff instructions](Soundcheck.md#back-to-back-on-real-decks) |
 | Run visuals on another screen | **Camera ⌄ → Open output**. Move that window to the second display. Double-click for fullscreen. |
 | See keys or find a feature | Click the **Nightshift** name or press **?**. The field guide has a practice path and VirtualDJ checklist. |
 
 ## Life in the bedroom
 
-1. Open **Customize** to choose an artist name. DJ SOY is the default for new careers. Drag your character to rotate. Use Face view for hair, eyes, liner, lip color, skin detail, art and jewelry. **See eyes** hides eyewear in the preview while leaving it equipped. Try fabric prints in the wardrobe. The **First light** collection uses only starter items. Try a look and check the cost before committing. Appearance, motion preferences and purchases have no input into the audio grade.
+1. Open **More → Customize** to choose an artist name. DJ SOY is the default for new careers. Drag your character to rotate. Open **Face** or **Hair & makeup** for a close-up. **Shuffle** changes only the open group and uses owned choices. **See eyes** hides eyewear in the preview while leaving it equipped. Try fabric prints in **Tops**. The **First light** collection uses only starter items. Try a look and check the cost before committing. Appearance, motion preferences and purchases have no input into the audio grade.
 2. **Crowd → Lead the room** opens during soundcheck, freestyle, timing games, recordings and live sets. The next dance beat starts an eight-count call. Very fast sets use half-time. Look at your character on camera 6, then the room on 2. Some guests keep doing their own thing. Watch for phones, pair dances and rests. Voluntary stage calls have a separate count in the report. They do not add points or change the dance simulation. **Auto** starts off each night. Enabling it lets your character cue an occasional gesture on a detected musical change. Optional crowd sound adds two return claps and cheers in generated gigs only. No controls go to VirtualDJ. See [an eight-count exercise](Practice.md#lead-the-room).
 
-**Customize → Artist → Try moves…** lets you see how an outfit moves without buying anything. Rotate the model, set a dance, then try the four calls. **My groove** uses your selected booth style. The dance preview resets on close. **Moon patrol**, **Peach club** and **Courtside** include matching artist, stage and room styles. Each tab applies separately. Preview freely and check the itemized price before saving. New hats, shoes, eyewear, tops and bottoms are in Side A. Hair, build and signature moves are free.
+**More → Customize → Artist → Try moves…** lets you see how an outfit moves without buying anything. Rotate the model, set a dance, then try the four calls. **My groove** uses your selected booth style. The dance preview resets on close. **Moon patrol**, **Peach club** and **Courtside** include matching artist, stage and room styles. Each tab applies separately. Preview freely and check the itemized price before saving. New hats, shoes, eyewear, tops and bottoms are in Side A. Hair, build and signature moves are free.
 
-In **Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with 40 CR and one or two basics per paid category. Earlier saves keep their balance and purchases. You can change physical traits for free.
+In **More → Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **More → Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with 40 CR and one or two basics per paid category. Earlier saves keep their balance and purchases. You can change physical traits for free.
 3. **Bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn 50 CR once. **Career** leaves the lesson available.
-4. **Phone → Texts → Zig → Invite over** starts a conversation or a practice routine. One visit each night can gain hearts. Try three correct cues for two hearts. Mentor workshops offer a longer path and collectible slipmats.
-5. Open the **Career map** at home to see the next room, its requirements and expected pay. Choose **Play career** to book a set. Take the standard fee, choose a challenge, or plan the gig with a helper. **Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
+4. **Phone → Friends → Zig → Invite over** starts a conversation or a practice routine. One visit each night can gain hearts. Try three correct cues for two hearts. Mentor workshops offer a longer path and collectible slipmats.
+5. Open the **Career map** at home to see the next room, its requirements and expected pay. Choose **Play career** to book a set. Take the standard fee, choose a challenge, or plan the gig with a helper. **More → Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
 6. Afterward, read the promoter's notes and look at **Read the room**. A regular may remember a record or favorite move on another night. Open **Post recap** for a fan highlight, thank-you or gear feature. Attach a picture from the gig. Pulse and texts are fictional and stay in the game.
 
 ## Eight venues
@@ -96,11 +110,11 @@ A completed, eligible gig earns its score in REP. Meet the current venue's reboo
 
 ### Life between sets
 
-- **Shop → Picks** shows six suggestions across the stores. Choose **Can afford** to browse everything in reach. Pin an item to see the credits left to save and the estimated number of successful gigs. Change the length to compare pay at the suggested venue. **Ledger** lists transactions. You can win every venue with the starter rig.
+- **Shop → Picks** shows six suggestions across the stores. Choose **Can afford** to browse everything in reach. Pin an item to see the credits left to save and the estimated number of successful gigs. Change the length to compare pay at the suggested venue. **Money → Ledger** lists transactions. **Booth** groups decks, records and stage equipment. **Home** groups decor and properties. You can win every venue with the starter rig.
 - **Deck upgrades** give a single discount of 40% of the list price of the most expensive cheaper deck you own, rounded to the nearest credit. For example, Link 4 costs 295 CR. Once you own it, Vision 4 costs 592 CR. You keep both. Changing gear never buys a higher grade.
 - **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft (620 CR), Sunset bungalow (1,150), Pine lodge (1,800), Orbital studio (2,950) or The Glasshouse (4,800). Display signed records, a poster, a picture from a set or your tour cassettes.
 - **Gig pay** scales with venue and time. A successful standard 10, 30 or 60 minute audio set pays **140, 320 or 620 CR** at Velvet Room and **280, 600 or 1,180 CR** at High Voltage before bonuses. An eligible miss earns 65% of the base fee plus the time bonus. A short arcade rebooking at the first room pays 65 CR. Business perks add up to 95 CR per booking. Friends can help after two hearts.
-- **Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs 60 CR up front and returns 30 per rebooking. Merch truck costs 150 and returns 70. Both add fans. Win each challenge for its cassette.
+- **More → Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs 60 CR up front and returns 30 per rebooking. Merch truck costs 150 and returns 70. Both add fans. Win each challenge for its cassette.
 - **Tour films.** Open a winning tour, play its three-scene film, or export the soundtrack as a WAV. **Make video** runs the reel in real time for a 720p WebM. Keep the tab visible while rendering. The reel uses an original track and recreated scenes. Your live mix, private backdrop and camera feed stay out of the film.
 
 ### The Guestbook
@@ -171,7 +185,7 @@ Use **Free play** for all eight venues with no reputation change. The soundcheck
 
 ## Set builder
 
-Open **Set builder** at a venue or in Cue Lab. Pick **One more sunrise** for a full ten-minute example. The timeline compares your energy ratings to the venue brief. Select a track, then **Transition** to see when to cue it. Try the move by hand on the two practice decks. **Side streets** changes pace and **Last call** is a three-record warm-up. The plans in **Examples** open with **Open plan**.
+Open **More → Cue Lab → Set builder**. You can also use **Mix options → Set builder** with a supported source at a venue. Pick **One more sunrise** for a full ten-minute example. The timeline compares your energy ratings to the venue brief. Select a track, then **Transition** to see when to cue it. Try the move by hand on the two practice decks. **Side streets** changes pace and **Last call** is a three-record warm-up. The plans in **Examples** open with **Open plan**.
 
 Use **Import playlist** for local M3U or CSV exports and **Add audio** to attach your own records. **Play live** takes the plan to the next matching gig. Mark entries in Coach or Mini, or connect deck readings for automatic on-air title matches. The report lets you inspect each entry. There is no penalty for changing course. [Plan a set](Practice.md#plan-a-set) · [Use it with VirtualDJ](Soundcheck.md#follow-a-planned-set)
 
@@ -204,11 +218,11 @@ A replay file keeps the measurements, tags and selected controller movements. Tr
 | J, Shift + 5–8 | Lead an eight-count gesture. Try claps, a wave, a hook or a crouch and lift. |
 | P / H | Take a picture or hide controls. Escape restores the controls. |
 | C / B / M / T | On live audio and recordings, coach, set bar one, mark a moment or tap the pulse. Mix room has different keys. |
-| Volume | Game audio, previews and file playback. Live master and headphone volume stay under your control. Enable crowd cheers in Inputs for soundcheck or playable gigs. |
+| Volume | Game audio, previews and file playback. Live master and headphone volume stay under your control. Enable crowd cheers in **Inputs → Game** for soundcheck or playable gigs. |
 
 Each dancer has a build, timing, stamina, musical preferences and a movement style. Guests draw from 38 steps and eight quieter listening poses. **Fan cam** shows how much of that guest’s knee, hand and shoulder movement comes from the low, mid and high frequencies. The meters show animation accents. A synth, guitar and vocal can all occupy the midrange. Friends can trade looks or steps, touch hands or wave lights. The camera follows the same people counted in the room. Guests off the dance floor can return for a favorite moment. A strong response to a favorite sound can start a 16-count dance circle. Each group has two solo routines. Press **5** or click the invitation to see the solo. Fan cam looks over a guest’s shoulder when they turn to clap. The same recording can move different groups in different rooms. None of the dance moves award points.
 
-In **Stage & vibe**, save a lighting plan for each venue. Choose the sounds that move the LEDs, a beat interval and four looks for different moments. Bring in your own image or looping silent video for a session. A photograph of the game may include it. Use Gentle lights and Steady camera if you prefer less motion. The output window can show the whole stage or only the LEDs. With that window focused, press W to switch, Space for blackout and 0–9 to switch cameras. In **Inputs → Sound & graphics**, try **30 fps · DJ** alongside a live set. You can also lower the resolution. This limits the stage display and keeps the analysis running. The game draws fewer frames behind idle menus. The film, Mix room and bedroom practice use their own pacing. If VirtualDJ covers the game, try **Mini** in a supporting browser. Avoid letting the computer sleep or the browser suspend the tab.
+In **Stage & vibe**, save a lighting plan for each venue. Choose the sounds that move the LEDs, a beat interval and four looks for different moments. Bring in your own image or looping silent video for a session. A photograph of the game may include it. Use Gentle lights and Steady camera if you prefer less motion. The output window can show the whole stage or only the LEDs. With that window focused, press W to switch, Space for blackout and 0–9 to switch cameras. In **Inputs → Game**, try **30 fps · DJ** alongside a live set. You can also lower the resolution. This limits the stage display and keeps the analysis running. The game draws fewer frames behind idle menus. The film, Mix room and bedroom practice use their own pacing. If VirtualDJ covers the game, try **Mini** in a supporting browser. Avoid letting the computer sleep or the browser suspend the tab.
 
 ## Saves and privacy
 

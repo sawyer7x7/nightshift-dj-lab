@@ -1,3 +1,5 @@
+import {meet} from './street-friends.js'
+
 // A visit is a short, optional way to get to know someone. The moves point
 // at that character's own tastes on the dance floor. Credits, promoters and
 // booked challenges are deliberately outside this part of the game.
@@ -60,7 +62,17 @@ export const visits={
   }
 }
 export function canVisit(s,who){
-  return Object.hasOwn(visits,who)&&s.messages.some(m=>m.from===who)
+  return Object.hasOwn(visits,who)&&(!!s.bonds?.[who]?.length||s.messages.some(m=>m.from===who))
+}
+// Unanswered invitations are previews of the next conversation. They do not
+// create texts, add badges on the home screen or displace older messages.
+export function friendList(s){
+  const list=Object.keys(visits).filter(key=>canVisit(s,key))
+  const rank=key=>{
+    const m=meet(s,key)
+    return m.invite?0:m.last?1:2
+  }
+  return list.sort((a,b)=>rank(a)-rank(b)||(s.hearts[b]||0)-(s.hearts[a]||0))
 }
 export function completeVisit(s,who,hits=null){
   if(!canVisit(s,who)||s.lastVisit===s.night||hits!==null&&(!Number.isInteger(hits)||hits<1||hits>4))return 0

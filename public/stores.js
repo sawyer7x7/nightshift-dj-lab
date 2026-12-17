@@ -14,6 +14,10 @@ import {estateCard} from './estates.js'
 
 import {stores as district} from './store-list.js'
 const stores={picks:['Picks','Shop','shop','#dbff59'],...district}
+const departments=[
+  ['Picks','shop',['picks']],['Booth','deck',['equipment','records','stage']],
+  ['Fashion','artist',['artist']],['Home','home',['home','estate']],['Money','feed',['business','book']]
+]
 const perks={
   mini:'Starter decks',link:'Echo · +6 CR / gig',pro:'Cue preview · +12 CR / gig',gold:'Voice chops · +18 CR / gig',
   monitor:'Three-band meter',crate:'Three records',pads:'Sampler & keys',rack:'Studio meters',
@@ -245,11 +249,32 @@ export function shopping({s,save,goHome,edit,gigLength=()=>defaultTime(true)}){
     dialog.style.setProperty('--inkShop',accent);$('storeName').textContent=name
     $('balance').textContent=s.credits+' CR'
     drawGoal()
-    $('shopTabs').replaceChildren(...Object.entries(stores).map(([id,[short,,glyph]])=>{
-      const b=button('',()=>open(id))
-      b.append(icon(glyph),el('span',short));b.dataset.store=id;b.setAttribute('aria-pressed',store===id)
-      return b
-    }))
+    const tabs=$('shopTabs'),aisles=$('shopAisles')
+    tabs.replaceChildren();aisles.replaceChildren()
+    for(const [name,glyph,ids] of departments){
+      const active=ids.includes(store)
+      const b=button('',()=>{
+        if(active)return
+        open(ids[0]);tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+      })
+      b.append(icon(glyph),el('span',name))
+      b.setAttribute('aria-pressed',String(active))
+      b.title=ids.map(id=>stores[id][0]).join(' · ')
+      if(ids.length===1)b.dataset.store=ids[0]
+      else b.dataset.department=ids[0]
+      tabs.append(b)
+      if(!active)continue
+      aisles.hidden=ids.length===1
+      if(aisles.hidden)continue
+      for(const id of ids){
+        const item=button(stores[id][0],()=>{
+          if(id===store)return
+          open(id);aisles.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+        })
+        item.prepend(icon(stores[id][2]));item.dataset.store=id
+        item.setAttribute('aria-pressed',String(id===store));aisles.append(item)
+      }
+    }
     const blurb=({picks:limit==='afford'?'All shops · lowest prices first':'Pin a savings goal on any item',equipment:'Gear never changes your score',artist:'Try on before buying',home:getProperty(s).name,
       estate:'Move between owned homes for free',records:'16-beat previews',
       business:rooms[nextRoom(s)].name+' · +'+revenue(kit,s.fans,nextRoom(s)).cash+' / 95 CR per gig',
@@ -261,14 +286,14 @@ export function shopping({s,save,goHome,edit,gigLength=()=>defaultTime(true)}){
       for(const field of groups[store])if(!(store==='artist'&&field==='outfit'))picker.add(new Option(fields[store][field][0],field))
       if(!filter)filter=picker.value
       picker.value=filter
-      picker.onchange=()=>{filter=picker.value;view()}
+      picker.onchange=()=>{filter=picker.value;view();$('storeSection').focus({preventScroll:true})}
       tools.append(picker)
     }
     if(store!=='book'){
       const show=el('select');show.id='shopFilter';show.setAttribute('aria-label','Show items')
       const choices=store==='picks'?[['all','For you'],['afford','Can afford']]:[['all','All items'],['afford','Can afford'],['owned','Owned']]
       for(const [v,label] of choices)show.add(new Option(label,v))
-      show.value=limit;show.onchange=()=>{limit=show.value;view()}
+      show.value=limit;show.onchange=()=>{limit=show.value;view();$('shopFilter').focus({preventScroll:true})}
       tools.append(show)
     }
     items.replaceChildren();items.className=store

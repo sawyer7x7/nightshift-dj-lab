@@ -1,4 +1,5 @@
 import {ticket,writePart} from './city-listening.js'
+import {readBonds,chooseLine,hasStep} from './street-friends.js'
 import {guestbook,restoreGuestbook,returnNight,chooseStory,chapters,pendingStory} from './guestbook.js'
 import {choiceBook} from './floor-choices.js'
 import {catalogState,artistShow} from './label.js'
@@ -157,6 +158,7 @@ const post=(s,from,body,likes)=>{s.feed.unshift({id:unique(s,'p'),from,body,like
 export function newCareer(){
   const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
     night:1,credits:40,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
+  s.bonds={};s.streetStep=''
   s.series=restoreSeries(s)
   s.label=catalogState(s)
   line(s,'zig','I heard that bass through the wall. Jo needs an opener tonight. Want a camera in the room?','invite')
@@ -164,6 +166,12 @@ export function newCareer(){
   post(s,'host0','Open decks at Velvet Room. If the floor is moving by last call, the next slot is yours.',19)
   post(s,'zig','Someone on this floor just turned their bedroom into a nightclub. I’m bringing snacks.',7)
   return s
+}
+export function streetReply(s,who,index,answer){
+  const result=chooseLine(s,who,index,answer)
+  if(result?.contact)line(s,who,result.contact)
+  if(result?.ending)line(s,who,result.ending.reply)
+  return result
 }
 export function collectLoop(s,who,hard=false){
   const prize=writePart(s.street,who,hard)
@@ -528,6 +536,8 @@ export function loadCareer(raw){
   s.name=identity(raw.name);s.look=normalizeLook(raw.look)
   s.presets=s.presets.map((_,i)=>{const v=raw.presets?.[i];return v?{name:identity(v.name),look:normalizeLook(v.look)}:null})
   s.night=Math.max(1,cap(raw.night))
+  s.bonds=readBonds(raw.bonds,s.night)
+  if(hasStep(s,raw.streetStep))s.streetStep=raw.streetStep
   s.lastVisit=cap(raw.lastVisit,s.night)
   for(const key of Object.keys(helpers))if(raw.together?.[key])s.together[key]=cap(raw.together[key],s.night)
   s.intro=['new','played','skipped'].includes(raw.intro)?raw.intro:'new'

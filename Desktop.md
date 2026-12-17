@@ -77,7 +77,31 @@ Try **Hear base** and **Hear edit** to compare the same passage at your chosen t
 
 Open the **Career map** at home for the next venue and its pay. Pin a purchase in **Shop** to see how many successful bookings it could take. **Picks → Can afford** shows what you can buy now.
 
+## Finding your way
+
+Home keeps **City**, **Phone**, **Shop** and **Records** on the dock. Open **More** for Customize, Calendar, B2B and Cue Lab. Use **Change venue** to see all eight rooms. **Mix options** holds extra controls for your selected source.
+
+**More → Customize** opens a live preview. Choose a preset or open a group like **Hair & makeup**. Shuffle changes only owned options in the open group. Use the back button to keep working on the same look. **Review** shows the price before a purchase.
+
+Press **?** for the field guide. Under **Controls**, pick the part of the game you want shortcuts for.
+
+For career bookings, **Plan gig** separates the payment terms, support and challenges. Preview helpers without committing. **Invite** or **Replace** confirms the change. The quote starts at the rebooking score and excludes optional rewards.
+
+## Street friendships
+
+Choose **City** and tap Zig or Bea on East Line. **Map → People** takes you straight to any neighbor. **Places** lists the venues, shops and other stops in that district.
+
+- Press **1** or **2** to answer, or pick a reply on screen. Each person has three conversations. Play a career gig to advance to the next night. Either answer works. Asking a follow-up is optional.
+- **Hang out** lets you dance together or invite the person home. Finish a 16-second dance to learn a step. Press **G** on the street to use it. At two hearts you can ask for gig support. Zig, Ren and Bea also have B2B sets.
+- **Phone → Friends** puts new stories first. Tap a portrait to see an invitation, a past conversation, a learned move or a flyer. Look below the portraits for an introduction to someone new. Reading invitations here leaves your unread texts alone.
+- The third conversation unlocks a **32-second street show**. During each of the first three 16-beat phrases, use **1** or **2** to queue the next sound. Leave the highlighted choice alone to follow your friend. Finish the last phrase to save the arrangement.
+- **Our flyer** lets you save the art and replay the show. After a full set, **Save WAV** renders the chosen arrangement at 120 BPM in D minor. The stereo WAV has a cue every four bars. You can load the file in your DJ software. Leaving a replay early keeps the previous take.
+
+Walking, conversations, dancing, visits and street shows are optional. Older careers keep their existing friendships. Chatting does not change your promoter score. Use **City tape** for listening exercises without a story requirement.
+
 ## Live input and saves
+
+In **Inputs**, **Music** chooses a feed and holds **Check routing**. Leaving the tab stops a level check. **VirtualDJ** sets up deck readings. **FLX10** checks MIDI. **Game** adjusts crowd volume, resolution and the frame rate limit.
 
 For hardware practice, use a clean recording input or the separately built experimental Master FX bridge. Check that headphone cue and voice stay out of the master. The Windows app leaves system-wide loopback off. For isolated VirtualDJ window capture, use the browser edition in a browser that supports application audio. Running both versions at once can occupy the optional OSC and beat ports. Hardware compatibility needs a real rehearsal.
 

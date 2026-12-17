@@ -73,14 +73,14 @@ export function ctTape(ctx){
   grid.append(header,body)
   const tools=group('ctButtons ctExports',play,now,defaults,wave,zip)
   const n=nextNeighbor(book),foot=group('ctButtons ctFooter')
-  if(n)foot.append(action('Band','Meet '+n.p.name+' →',()=>go(n.i,n.p)))
+  if(n)foot.append(action('Band','Listen with '+n.p.name+' →',()=>go(n.i,n.p,true)))
   foot.append(pinned,action('BackMap','City map',map),action('Back','Back outside',back))
   host.append(title('City tape   /   '+count+' of 8 parts   /   120 BPM   /   D minor','Last Train West'),
     el('p','Tap squares to arrange eight four-bar sections. Play from any column or tap a part to hear it solo. Your mix saves here.'),
     tools,grid,warn,foot)
   function meet(take){
     const i=blocks.findIndex(a=>a.people.includes(take.key))
-    go(i,addresses(i).find(p=>p.key===take.key))
+    go(i,addresses(i).find(p=>p.key===take.key),true)
   }
   function write(persist=true){
     const empty=!book.cells.some(Boolean)

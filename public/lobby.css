@@ -1,9 +1,9 @@
 /* Keep the middle of the bedroom open and separate play from management. */
 #base .atHome{gap:24px;margin-bottom:clamp(15px,2.7vh,32px)}
 #base .bio{display:grid;justify-items:start;align-items:center;row-gap:8px;grid-template-columns:minmax(0,1fr)}
-#base #night{font-size:clamp(11px,1.03vw,16px)}
+#base #night{font-size:clamp(13px,1.03vw,17px)}
 #base #alias{font-size:clamp(28px,min(5.8vw,calc(65vw / var(--len))),104px);margin:0;line-height:1.09;text-wrap:balance}
-#base .wallet{color:#cbc9db;line-height:1.3;font-size:clamp(13px,1.14vw,19px)}
+#base .wallet{color:#cbc9db;line-height:1.3;font-size:clamp(15px,1.19vw,20px)}
 #base .wallet span:first-child{color:var(--volt);font:800 1.08em/1 var(--mono)}
 #base .wallet span+span:before{content:'·';color:#9c96b5}
 #base .studioLaunch{margin-top:10px;gap:10px;display:flex;align-items:center}
@@ -14,12 +14,12 @@
 #base .studioLaunch #gigsLink{background:#141225ca;color:#f3f1fa;border:1px solid #ffffff4d}
 #base .studioLaunch #gigsLink:hover{background:#38384c}
 #base .nextBox{max-width:390px;width:36%;padding:18px 20px;background:#111020d9;box-shadow:none;border:1px solid #ffffff30;border-radius:11px;display:grid;grid-template-columns:1fr;gap:8px}
-#base .nextBox .caption{font-size:13px;text-wrap:balance}
+#base .nextBox .caption{font-size:14px;text-wrap:balance}
 #base .nextBox p{font-size:15px;margin:0 0 6px;text-wrap:pretty}
-#base .nextBox button{font-size:clamp(13px,1.13vw,18px);padding:11px 14px;border-radius:6px}
+#base .nextBox button{font-size:clamp(15px,1.13vw,19px);padding:11px 14px;border-radius:6px}
 #base #continue{background:#e0e2fb;color:#161326;border:1px solid transparent}
 #base #continue:hover{background:#fff}
-#base #careerMap{grid-column:1/-1;display:flex;align-items:center;gap:4px;width:100%;padding:3px 0 8px;border:0;border-radius:0;background:none;letter-spacing:.04em;font:700 12px var(--mono);text-transform:uppercase;color:var(--ink)}
+#base #careerMap{grid-column:1/-1;display:flex;align-items:center;gap:4px;width:100%;padding:3px 0 8px;border:0;border-radius:0;background:none;letter-spacing:.04em;font:700 14px var(--mono);text-transform:uppercase;color:var(--ink)}
 #careerMap b{margin-right:6px;font:inherit}
 #careerMap i{flex:1;height:6px;background:#48445a;border-radius:2px}
 #careerMap i.open{outline:1px solid var(--volt);outline-offset:-1px;background:#505c29}
@@ -29,86 +29,207 @@
 #base #careerMap:is(:hover,:focus-visible) span{color:var(--volt);text-decoration:underline}
 #base #skip{background:#232339}
 #base #skip:hover{border-color:var(--mint)}
-#base #dock{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:6px;gap:3px;border-radius:12px;background:#0e0e20d9;border:1px solid #ffffff1f}
-#base #dock button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#e2e1f1;font:600 clamp(12px,1.03vw,17px)/1.1 'Segoe UI',sans-serif;border:none;border-radius:7px;background:transparent;padding:10px 2px}
-#base #dock [data-icon],#base #dock svg{display:block;width:clamp(21px,1.93vw,31px);height:clamp(21px,1.93vw,31px);color:var(--mint)}
-#base #dock button:nth-child(4n + 1) svg{color:#fb9fda}
-#base #dock button:nth-child(4n + 2) svg{color:var(--volt)}
-#base #dock button:nth-child(4n + 3) svg{color:#bba7ff}
+#base #dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;gap:3px;border-radius:13px;background:#0e0e20ed;border:1px solid #ffffff29}
+#base #dock button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:#efedf9;font:650 clamp(15px,1.2vw,21px)/1.14 'Segoe UI',sans-serif;border:none;border-radius:8px;background:transparent;padding:10px 2px}
+#base #dock [data-icon],#base #dock svg{display:block;width:clamp(23px,2vw,32px);height:clamp(23px,2vw,32px);color:var(--mint)}
+#base #dock #phoneLink svg{color:#fb9fda}
+#base #dock #shopLink svg{color:var(--volt)}
+#base #dock #recordsLink svg{color:#bba7ff}
+#base #dock #moreLink svg{color:#d0cce4}
 #base #dock button:is(:hover,:focus-visible){background:#edecff1f;color:white}
-#base #dock em,#base #dock #recordBadge{position:absolute;top:5px;left:calc(50% + 9px);font-size:11px;padding:2px 5px}
+#base #dock em,#base #dock #recordBadge{position:absolute;top:4px;left:calc(50% + 9px);font-size:12px;padding:2px 5px}
 #base #dock #recordBadge{font-size:24px;line-height:.6}
-#shopLink.goalReady:after{content:'✓';position:absolute;left:calc(50% + 8px);top:5px;background:var(--volt);color:#171326;font:900 11px/1 var(--mono);padding:3px;border-radius:50%}
+#shopLink.goalReady:after{content:'✓';position:absolute;left:calc(50% + 8px);top:5px;background:var(--volt);color:#171326;font:900 12px/1 var(--mono);padding:3px;border-radius:50%}
 body.home:not(.playing) #rep{display:none}
 body.home:not(.playing) #wallet .homeRep{display:inline}
-#lobby .options{border:1px solid #ffffff30;border-radius:10px;padding:13px;gap:7px;background:#0e0e20e6}
-#lobby .pick{border-radius:6px;background:#090917;padding:3px}
-#lobby .pick button{border:none;border-radius:4px}
-#lobby .pick button:not(.active){background:none;color:#bbb9ce}
-#lobby .options select{border-radius:5px}
-#lobby #brief{max-width:44ch;text-wrap:balance}
-#lobby #promoterArc{display:flex;align-items:center;gap:4px;margin-top:8px;line-height:1.3;font-size:12px;color:#d4d2e6}
-#lobby #promoterArc b{margin-right:6px}
-#lobby #promoterArc i{display:block;width:55px;border-radius:2px;height:6px;background:linear-gradient(90deg,var(--mint) 0 var(--target),#383752 var(--target))}
+
+.choiceSheet{width:min(586px,95vw);max-height:92dvh;padding:24px;background:linear-gradient(140deg,#231f38,#101022);border:1px solid #78738d;border-radius:15px;scrollbar-color:#665a82 transparent}
+.choiceSheet::backdrop{background:#060513a9;backdrop-filter:blur(5px)}
+.choiceTop{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.choiceTop h2{font-size:clamp(25px,2.9vw,42px);margin:0}
+.choiceTop .x{padding:3px 10px;min-width:41px;min-height:41px;font-size:25px}
+.extraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.extraGrid button{display:grid;justify-items:start;gap:6px;text-align:left;padding:19px;background:#ffffff06;border-radius:9px;border:1px solid #69617c;font-size:20px}
+.extraGrid button:is(:hover,:focus-visible){background:#ffffff0e}
+.extraGrid [data-icon],.extraGrid svg{display:block;width:34px;height:34px;color:#fb9fda;margin-bottom:5px}
+.extraGrid #datesLink svg{color:var(--volt)}
+.extraGrid #guestLink svg{color:#bba7ff}
+.extraGrid #learnLink svg{color:var(--mint)}
+.extraGrid small{color:#d4d1e5;font:500 15px/1.35 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
+
+#lobby .upper{gap:30px}
+#lobby .upper>div:first-child{min-width:0}
+#lobby #venue{font-size:clamp(38px,5.96vw,113px);text-wrap:balance;text-shadow:0 2px 22px #09081761}
+#lobby #venueInfo{font-size:clamp(14px,1.1vw,20px)}
+#lobby .options{border:1px solid #ffffff42;border-radius:12px;padding:15px;gap:11px;background:#0e0e20ef;min-width:clamp(313px,23vw,400px)}
+#lobby .pick{border-radius:7px;background:#090917;padding:4px;margin-bottom:1px}
+#lobby .pick button{border:none;border-radius:5px;font-size:16px}
+#lobby .pick button:not(.active){background:none;color:#d3d0df}
+#lobby .pick button:hover:not(.active){color:var(--volt)}
+#lobby .options label{color:#e0ddef;font-size:16px}
+#lobby .options select{border-radius:6px;font-size:15px;min-width:0;width:65%;padding:9px}
+#lobby #brief{max-width:47ch;text-wrap:balance;font-size:clamp(16px,1.34vw,22px);line-height:1.45;color:#f7f3ff;text-shadow:0 1px 5px #080710}
+#lobby #promoterArc{display:flex;align-items:center;gap:5px;margin-top:9px;line-height:1.3;font-size:15px;color:#e2e0ec}
+#lobby #promoterArc b{margin-right:5px}
+#lobby #promoterArc i{display:block;width:60px;border-radius:2px;height:8px;background:linear-gradient(90deg,var(--mint) 0 var(--target),#383752 var(--target))}
 #lobby #promoterArc i:nth-child(3){--mint:#b69cf6}
 #lobby #promoterArc i:nth-child(4){--mint:#ff8dc9}
-#lobby .sub{margin-top:11px;letter-spacing:.04em;font-size:11px}
-#lobby #cue{cursor:pointer;background:none;color:#bbb8c9;font:inherit;text-transform:uppercase;border:0;padding:3px}
-#lobby #cue:hover{color:var(--volt)}
-#lobby #venues{gap:7px}
-#venues button{position:relative;gap:0;background:#191829eb;overflow:hidden;border-radius:7px;padding:0;border:1px solid #ffffff29;display:block;text-align:left}
-#venues button canvas{display:block;width:100%;height:clamp(38px,5.3vh,62px);image-rendering:pixelated;object-fit:cover}
-#venues button span{position:absolute;top:3px;left:3px;font:700 10px/1.2 var(--mono);color:#eeeef8;background:#0b0b18dd;padding:2px 4px;border-radius:3px;z-index:1}
-#venues button b{display:block;padding:8px 2px;text-align:center;white-space:nowrap;font:600 clamp(11px,1.02vw,17px)/1.3 'Segoe UI',sans-serif}
-#venues button.locked canvas{opacity:.54;filter:saturate(.4)}
-#venues button.active{background:#262738;box-shadow:inset 0 -2px var(--volt);color:var(--volt);border-color:var(--volt)}
-#venues button.active span{background:var(--volt);color:#141526}
-#lobby #goal{letter-spacing:0;font-size:clamp(11px,1.03vw,14px)}
+#lobby #planOpen,#lobby #pairOpen,#lobby #setLink,#lobby #calendarStatus{padding:9px 8px;font:700 15px/1.28 'Segoe UI',sans-serif;white-space:normal}
 #lobby .options label #timeLabel{font:inherit}
+#mixOptionsTitle{padding:6px 3px;font-size:15px;font-weight:600;color:#ddd8ee;cursor:pointer}
+#mixOptionsTitle:hover{color:var(--volt)}
+#mixOptions[open]>:not(summary){margin-top:9px}
+#lobby .foot{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:stretch}
+#lobby #goal{font:600 clamp(15px,1.23vw,19px)/1.45 'Segoe UI',sans-serif;letter-spacing:0;text-wrap:balance;align-self:center;color:#f0ebfc}
+#lobby #go{min-width:clamp(218px,20vw,300px);border-radius:8px;font-size:clamp(17px,1.52vw,24px)}
+#lobby .sub{margin-top:12px;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+#lobby .sub:not(:has(button:not([hidden]))){display:none}
+#lobby #storyLobby,#lobby #storySetup{max-width:none;font-size:15px;padding:8px 10px}
+#venueLink{display:flex;align-items:center;justify-content:center;gap:14px;border-radius:9px;overflow:hidden;background:#161529ed;padding:9px 15px 9px 10px;font-size:16px}
+#venueLink b{font:28px/1 sans-serif;color:var(--mint)}
+#venueThumb canvas{display:block;width:103px;height:42px;image-rendering:pixelated;object-fit:cover;border-radius:4px}
+#venuePicker{width:min(970px,96vw)}
+#venues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#venues button{position:relative;min-width:0;background:#211e33;overflow:hidden;border-radius:9px;padding:0;border:1px solid #ffffff40;display:block;text-align:left}
+#venues button canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#venues button span{position:absolute;top:6px;left:6px;font:700 13px/1.2 var(--mono);color:#eeeef8;background:#0b0b18f1;padding:3px 6px;border-radius:4px;z-index:1}
+#venues button b{display:block;padding:11px 10px 3px;font:750 17px/1.2 'Segoe UI',sans-serif;letter-spacing:-.015em}
+#venues button small{display:block;font:500 15px/1.26 'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;padding:0 10px 13px;color:#d3d1e5}
+#venues button.locked canvas{opacity:.57;filter:saturate(.5)}
+#venues button.active{background:#292b39;box-shadow:inset 0 -3px var(--volt);color:var(--volt);border-color:var(--volt)}
+#venues button.active span{background:var(--volt);color:#141526}
 #venues button:hover{border-color:#fff;background:#323142}
-#lobby #go{min-width:clamp(172px,18vw,285px);border-radius:7px;font-size:clamp(15px,1.45vw,23px)}
+#venueNote{color:#d1cede;font-size:16px;margin:19px 0 0}
+
 @media(max-width:1000px){
- #base .nextBox{width:40%;padding:13px}
- #base .nextBox p{font-size:14px}
- #base #dock button{font-size:12px}
- #lobby .foot{flex-wrap:wrap}
- #lobby #venues{gap:4px}
- #venues button b{font-size:10px}
- #lobby #go{min-width:158px;padding-inline:10px}
+  #base .nextBox{width:40%;padding:13px}
+  #base .nextBox p{font-size:15px}
+  #lobby .foot{gap:13px}
+  #lobby #go{min-width:168px;width:auto;padding-inline:13px}
+  #venueThumb{display:none}
+  #venueLink{gap:9px;padding:10px 13px}
 }
 @media(max-width:830px){
- #lobby .foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
- #lobby #venues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
- #venues button{min-width:0}
- #venues button canvas{height:31px}
- #venues button b{font-size:12px;padding:4px}
- #lobby #go{align-self:stretch}
- #base .studioLaunch button{font-size:14px;padding-inline:15px}
- #base #dock button{font-size:11px}
+  #base .studioLaunch button{font-size:15px;padding-inline:13px}
+  #lobby .options{min-width:286px}
+  #lobby #venue{font-size:43px}
+  #lobby #goal{font-size:14px}
+  #venues{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #venuePicker{width:min(527px,95vw);padding:15px}
+  #venues button b{padding:6px 8px 1px;font-size:16px}
+  #venues button small{padding:1px 8px 8px;font-size:14px}
 }
 @media(max-width:740px){
- #base .atHome{display:grid;gap:13px}
- #base .bio{gap:5px}
- #base #alias{font-size:clamp(27px,min(10.4vw,calc(106vw / var(--len))),55px)}
- #base .studioLaunch{width:100%;margin-top:7px;gap:7px}
- #base .studioLaunch button{flex:auto;justify-content:center;white-space:nowrap;padding-inline:8px;gap:6px}
- #base .nextBox{width:100%;max-width:none;margin:0;grid-template-columns:auto 1fr;align-items:center;gap:5px 12px;padding:12px}
- #base .nextBox #hint{margin:0;font-size:13px;line-height:1.32}
- #base .nextBox .actionLine{grid-column:span 2;margin-top:5px}
- #base .nextBox button{padding:8px 12px}
- #base #dock{grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:1px}
- #base #dock button{padding:8px 3px;font-size:12px}
- #base #dock svg,#base #dock [data-icon]{width:19px;height:19px}
- #lobby #cue{display:none}
- #lobby .foot{grid-template-columns:1fr;gap:8px}
- #lobby #go{padding:12px;width:100%}
- #lobby .sub{margin-top:7px;font-size:10px}
+  #base .atHome{display:grid;gap:13px}
+  #base .bio{gap:5px}
+  #base #alias{font-size:clamp(27px,min(10.4vw,calc(106vw / var(--len))),55px)}
+  #base .studioLaunch{width:100%;margin-top:7px;gap:7px}
+  #base .studioLaunch button{flex:auto;justify-content:center;white-space:nowrap;padding-inline:8px;gap:6px}
+  #base .nextBox{width:100%;max-width:none;margin:0;grid-template-columns:auto 1fr;align-items:center;gap:5px 12px;padding:12px}
+  #base .nextBox #hint{margin:0;font-size:14px;line-height:1.32}
+  #base .nextBox .actionLine{grid-column:span 2;margin-top:5px}
+  #base .nextBox button{padding:9px 11px;font-size:14px}
+  #base #dock{padding:4px;gap:1px}
+  #base #dock button{padding:10px 1px;font-size:14px}
+  #base #dock svg,#base #dock [data-icon]{width:21px;height:21px}
+  #lobby .upper{display:block;margin-bottom:12px}
+  #lobby .options{display:grid;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;margin-top:12px}
+  #lobby .options :is(.pick,button,details),#lobby .options>label:only-of-type{grid-column:1/-1}
+  #lobby .options label{align-items:stretch;flex-direction:column;gap:4px;font-size:14px}
+  #lobby .options select{width:100%;padding:7px 5px}
+  #lobby .options:not(:has(:is(#patternRow,#lengthRow):not([hidden])))>label{grid-column:1/-1}
+  #lobby #mixOptionsTitle{font-size:15px}
+  #lobby .foot{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:9px}
+  #lobby #goal{grid-row:1;grid-column:1/-1;text-wrap:pretty}
+  #lobby #go,#venueLink{padding:9px;min-width:0;font-size:16px;width:100%}
+  #lobby .sub{margin-top:9px}
+}
+@media(max-width:515px){
+  .choiceSheet{padding:15px}
+  .choiceTop{margin-bottom:14px}
+  .extraGrid{grid-template-columns:100%;gap:9px}
+  .extraGrid button{grid-template-columns:auto 1fr;padding:13px;gap:3px 13px;font-size:18px}
+  .extraGrid [data-icon]{grid-row:span 2;align-self:center;margin:0}
+  #lobby #venue{font-size:clamp(30px,9.4vw,44px)}
+  #lobby #brief{font-size:15px}
+  #venueLink b{display:none}
+}
+@media(max-width:388px){
+  #base #dock button{font-size:12px}
+  #base .studioLaunch button{font-size:14px}
+  #lobby #go,#venueLink{font-size:15px;padding-inline:6px}
+  #lobby .options select{font-size:14px}
+  #venues button b{font-size:15px}
 }
 @media(max-height:690px) and (min-width:741px){
- #base .atHome{margin-bottom:12px}
- #base #dock button{padding-block:6px}
- #base #alias{font-size:clamp(26px,5vw,66px)}
- #base .studioLaunch{margin-top:4px}
- #lobby .upper{margin-bottom:14px}
- #lobby .options{gap:5px}
+  #base .atHome{margin-bottom:12px}
+  #base #dock button{padding-block:6px}
+  #base #alias{font-size:clamp(26px,5vw,66px)}
+  #base .studioLaunch{margin-top:4px}
+  #lobby .upper{margin-bottom:14px}
+  #lobby .options{gap:6px;padding:11px}
+  #lobby .options select{padding:6px 8px}
+}
+/* Gig plan. One decision at a time and the current quote always visible. */
+#plans .choiceTop{margin-bottom:16px}
+#plans .choiceTop form{margin:0}
+#planBrief{background:#100e21ce;border:1px solid #ffffff24;padding:13px 16px;border-radius:9px}
+#planBrief b{color:var(--volt);font-size:18px}
+#plans #planBrief p{font-size:15px;color:#e3def5;margin:5px 0 0}
+#plans .termsPay,#planTabs button,#plans .helperPick{display:flex;align-items:center;gap:8px;font-size:16px}
+#plans .termsPay{justify-content:space-between;flex-wrap:wrap}
+#plans .termsPay span{color:#b5e8dc;font:700 15px var(--mono)}
+#planTabs{display:flex;align-items:stretch;gap:7px;border-bottom:1px solid var(--line);margin:11px 0 13px}
+#planTabs button{position:relative;justify-content:center;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#dbd7e9;padding:12px 9px;flex:1}
+#planTabs button[aria-pressed=true]{color:var(--volt);border-color:var(--volt)}
+#planTabs button:hover{color:white}
+#planTabs button.hasPick:after{content:'';width:6px;height:6px;border-radius:50%;background:#ff9ace;position:absolute;right:2px;top:11px}
+#planTabs svg{width:19px;height:19px}
+#plans .planChoice{margin:7px 0;border-radius:8px;padding:12px 14px}
+#plans .planChoice[aria-pressed=true] b:before{content:'✓  '}
+#plans .planChoice small,#plans .termsNote{display:block;color:#dad7e8;font:400 15px/1.38 'Segoe UI',sans-serif;text-transform:none;letter-spacing:0}
+#plans .planChoice:disabled{opacity:.73}
+#plans .planChoice:disabled .termsPay span{color:#ffbeda}
+#plans .specialTerms summary{cursor:pointer;color:#e7dafa;padding:10px 0;font-weight:650}
+#plans .specialTerms summary:hover{color:var(--volt)}
+#plans .supportFaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#plans .helperPick{flex-direction:column;justify-content:center;padding:10px 5px;gap:7px;border-radius:9px;font-size:15px}
+#plans .helperPick[aria-pressed=true]{background:#36324b;border-color:var(--mint);color:var(--mint)}
+#plans .helperPick .avatar{width:52px;height:52px;border-radius:7px}
+#plans .helperDetails{margin:15px 0 8px;padding:18px;border-radius:9px;background:#161427;border:1px solid #ffffff36}
+#plans .helperDetails p,#plans #trialTip,#plans #commitments p{font-size:16px;line-height:1.4;margin:8px 0 12px;color:#eee8f9}
+#plans #confirmSupport{font-size:16px;padding:11px 14px}
+#plans #planChallenges label{display:grid;gap:5px;color:#e3dcef;font-size:16px}
+#plans #planChallenges select{font-size:16px}
+#plans>form{margin:12px 0 0}
+#plans>form .primary{margin:0;width:100%;padding:13px;font-size:17px}
+@media(max-width:515px){
+  #plans .termsPay{font-size:15px}
+  #plans .termsPay span{font-size:14px}
+  #planTabs button{padding:12px 6px;font-size:14px}
+  #planTabs svg{display:none}
+  #plans .helperPick{font-size:14px}
+  #plans .helperPick .avatar{width:40px;height:40px}
+  #plans .helperDetails{padding:12px}
+  #plans .planChoice{padding:10px}
+  #plans .supportFaces{gap:4px}
+}
+@media(max-width:380px){
+  #planTabs button{padding:10px 3px}
+  #planTabs button.hasPick:after{top:2px}
+  #plans .supportFaces{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:730px) and (max-width:680px){
+  body:has(#lobby:not([hidden])) main{margin-top:auto;padding-top:6px}
+  body.home main{margin-top:auto}
+  #lobby .options{gap:6px;padding:9px}
+  #lobby .upper{margin-bottom:7px}
+}
+@media(max-width:380px){
+  body:has(#lobby:not([hidden]),#base:not([hidden])) header .right{gap:4px}
+  body:has(#lobby:not([hidden]),#base:not([hidden])) #gainRead{display:none}
+  body:has(#lobby:not([hidden]),#base:not([hidden])) #camera{min-width:72px;padding-inline:5px}
+  #lobby .options{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+  #lobby .options select{padding-inline:3px}
+  #lobby .options:has(#recordRow:not([hidden]))>label{grid-column:1/-1}
 }

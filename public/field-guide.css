@@ -29,13 +29,19 @@ button#brand{border:0;background:none;padding:0;flex-shrink:0}
 .bookSkill:first-of-type{margin-top:auto}
 .bookSetup .guideBlurb{border-left:2px solid #83eede;padding-left:13px}
 .bookLinks{flex-wrap:wrap;margin-top:12px}
-.bookKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
-.bookMap{padding:10px 12px}
-.bookMap:nth-child(2){grid-row:span 2}
-.bookMap>div{font-size:13px;color:#d6d7e3;gap:7px;margin:6px 0 0}
-.bookMap kbd{border:1px solid #f8f8fe33;padding:3px 6px;text-align:center;background:#11111f;border-radius:5px;min-width:36px;font:600 13px/1.05 var(--mono);color:#f8fbff}
+.bookShelf{border-top:1px solid var(--guideLine);margin:13px 0 0}
+.bookShelf summary{font-size:16px;font-weight:700;padding:12px 2px 0;cursor:pointer;color:#f2eafa}
+.bookShelf .bookNext{margin-top:11px;padding-top:10px}
+.bookFilter{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.bookFilter label{white-space:nowrap;font-weight:600;font-size:15px}
+.bookFilter select{min-width:0;font-size:16px}
+.bookMap{padding:10px 15px;display:grid;gap:12px;align-items:center}
+.bookMap.keyColumns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bookMap>div{font-size:15px;color:#e2e3f1;gap:11px}
+.bookMap kbd{border:1px solid #f8f8fe33;padding:6px 8px;text-align:center;background:#11111f;border-radius:5px;min-width:42px;font:600 14px/1.15 var(--mono);color:#f8fbff}
 @media(max-width:650px){
-  #handbook{padding:18px 15px}.bookTiles,.bookKeys{grid-template-columns:1fr}.bookNext{flex-direction:column;align-items:start}
+  #handbook{padding:18px 15px}.bookTiles,.bookMap.keyColumns{grid-template-columns:1fr}.bookNext{flex-direction:column;align-items:start}
+  .bookFilter{display:block}.bookFilter select{width:100%}
   .bookPages{gap:4px}.bookPages button{font-size:12px;min-height:47px;padding:6px 4px}.bookTile{padding:11px}
   .bookLinks button{padding:11px;font-size:13px}.crowdControl{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
 }

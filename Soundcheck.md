@@ -10,10 +10,10 @@ Nightshift needs one audible master feed. Extra deck and FLX10 data help identif
 
 | Source | How to choose it | What to verify |
 | --- | --- | --- |
-| VirtualDJ window | **Inputs → VirtualDJ window → Check routing → Share window audio**. Choose just the VirtualDJ application window and enable its audio. | The browser must offer window audio. Nightshift stops the video track immediately. A dedicated ASIO path might be silent or include a different mix. |
-| Clean master input | **Inputs → Allow audio & list devices**. Choose a recording, loopback or other input that carries your master. | Permission briefly opens the default capture device to list names. The label alone cannot tell you whether cue or the mic is present. Use **Check level for 20s** and **Check routing → Test live input**. |
-| Optional Windows Master FX | Follow **Read first.md** inside the separate Master FX beta 2 archive. If the effect is installed and active on the MASTER bus, choose **Inputs → Use Master FX · beta → Check routing → Test live input**. | The effect reads the software bus it sits on. Test both decks, cue and mic. It may not match a hardware-only output. No mic request or screen share is needed for this route. |
-| Local recording | **Free play → Source → Local audio file** or **Cue Lab → Scan a set**. | Choose an existing recording of the master. Use Scan for long sets and quick access to transitions. |
+| VirtualDJ window | **Inputs → Music → VirtualDJ window → Check routing → Share window audio**. Choose just the VirtualDJ application window and enable its audio. | The browser must offer window audio. Nightshift stops the video track immediately. A dedicated ASIO path might be silent or include a different mix. |
+| Clean master input | **Inputs → Music → Allow audio & list devices**. Choose a recording, loopback or other input that carries your master. | Permission briefly opens the default capture device to list names. The label alone cannot tell you whether cue or the mic is present. Use **Check level for 20s** and **Check routing → Test live input**. |
+| Optional Windows Master FX | Follow **Read first.md** inside the separate Master FX beta 2 archive. If the effect is installed and active on the MASTER bus, choose **Inputs → Music → Use Master FX · beta → Check routing → Test live input**. | The effect reads the software bus it sits on. Test both decks, cue and mic. It may not match a hardware-only output. No mic request or screen share is needed for this route. |
+| Local recording | **Free play → Source → Local audio file** or **More → Cue Lab → Scan a set**. | Choose an existing recording of the master. Use Scan for long sets and quick access to transitions. |
 
 The [VirtualDJ FLX10 guide](https://virtualdj.com/manuals/hardware/pioneer/ddjflx10/advanced.html) describes a recording path. Its availability inside VirtualDJ does not guarantee a second Windows capture input. [Browser window capture](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) and [Windows loopback](https://learn.microsoft.com/en-gb/windows/win32/coreaudio/loopback-recording) depend on your actual setup.
 
@@ -30,7 +30,7 @@ This checks for signal across three short passages. It cannot identify speech, p
 
 With live audio and deck readings connected, every reported on-air deck has its own **1–16** count. The count uses the deck’s grid position. Click on the first beat of a phrase to align that deck to one. Shift-click to restore the source grid. The count goes blank if the grid is stale or unavailable. A shared BPM or MIDI movement alone cannot supply deck positions. Verify downbeats against your actual music before relying on them.
 
-Choose one under **Inputs → Deck readings**. For either option, tick **Include on-air stem controls** before connecting if you want to test vocal, instrumental, kick, hi-hat and bass readings. This is experimental. Check what changes in the app when you change a stem on an audible deck. Disconnect to change methods.
+Choose one under **Inputs → VirtualDJ → Deck readings**. For either option, tick **Include on-air stem controls** before connecting if you want to test vocal, instrumental, kick, hi-hat and bass readings. This is experimental. Check what changes in the app when you change a stem on an audible deck. Disconnect to change methods.
 
 ### VirtualDJ Pro OSC and OS2L
 
@@ -52,7 +52,7 @@ This unsigned Windows x64 effect is experimental. It has been tested with a simu
 
 ### Check a handoff
 
-**Inputs → Guided deck check → Connect deck data** reads controls without needing audio access. Run a short test on two decks.
+**Inputs → VirtualDJ → Guided deck check → Connect deck data** reads controls without needing audio access. Run a short test on two decks.
 
 1. Play one deck on air. Check its title, BPM, fader and low EQ. A cued deck with the channel closed should stay off air.
 2. Bring in a second. Keep both up long enough to see both readings. For the trade, begin with the outgoing bass near center and the incoming low below one third.
@@ -61,7 +61,7 @@ This unsigned Windows x64 effect is experimental. It has been tested with a simu
 
 ## Optional FLX10 input
 
-**Inputs → Listen to MIDI → Control check & shortcuts** opens a read-only monitor. Keep VirtualDJ connected first. If MIDI access is busy or any control stops working normally, disconnect the game MIDI and use audio alone or the deck link. [Windows MIDI sharing notes](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds/) · [FLX10 user experience](https://itch.io/t/7600275/ddj-flx10-recordbox-midi-issue)
+**Inputs → FLX10 → Listen to MIDI → Control check & shortcuts** opens a read-only monitor. Keep VirtualDJ connected first. If MIDI access is busy or any control stops working normally, disconnect the game MIDI and use audio alone or the deck link. [Windows MIDI sharing notes](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds/) · [FLX10 user experience](https://itch.io/t/7600275/ddj-flx10-recordbox-midi-issue)
 
 The decoder follows the [DDJ-FLX10 MIDI table](https://www.pioneerdj.com/-/media/pioneerdj/software-info/controller/ddj-flx10/ddj-flx10_midi_message_list_e1.pdf). It combines paired 7-bit bytes when received for supported high-resolution controls. Try one fader, EQ and tempo slider at a time. A dot indicates that VirtualDJ reports a deck on air. Dashes mean no current value. Button activity alone cannot tell us what a custom VirtualDJ mapping does.
 
@@ -69,7 +69,7 @@ To add a live practice shortcut, choose **Learn** for Mark the mix, Set the one 
 
 ## Back-to-back on real decks
 
-1. In **Back-to-back**, pick Ren Vale, Zig or Bea, choose **VDJ window** or **Live input**, then **3 tracks** or **Closer only**. **Save WAV** creates one original mix. The separate Guest sets pack already contains all six WAVs and the full cue sheet.
+1. In **More → B2B**, pick Ren Vale, Zig or Bea, choose **VDJ window** or **Live input**, then **3 tracks** or **Closer only**. **Save WAV** creates one original mix. The separate Guest sets pack already contains all six WAVs and the full cue sheet.
 2. Drag one FULL file onto a spare VirtualDJ deck. It contains three short distinct tracks mixed together. OUT starts at the third. Keep the NS code in the title for automatic identification. Check the first kick and grid. Cue your own music on a different deck. The game never takes control of the FLX10.
 3. Choose **Follow this WAV by sound** and start listening to a clean master. Play the matching file in VirtualDJ at original speed. Give it a few seconds. A fresh deck grid takes priority. Without a grid, **WAV match** means a short slice of the master lined up repeatedly with this specific file. **Last match** holds the last known position. A seek, silence, heavy effects, pitch changes or your next record can break the match. The game makes no recording for this feature. Disable it to use deck data or manual timing alone. **Start guest clock** follows original speed from your press. **Last track now** is the manual closer cue.
 4. Mix into the closer. Each recommended entry leaves 28 bars to the end. For a 32-bar blend, enter earlier or use the last 32-beat loop. Set the loop yourself in VirtualDJ. In-game **Play here** loops for you.
@@ -86,14 +86,14 @@ Embedded WAV cue points are hints. Check your deck's actual grid and listen. In 
 
 ## Guestbook and optional challenges
 
-The first choice in a Guestbook story always works with audio alone. Before a deck-specific choice, connect deck data and open **Inputs** while rehearsing. Check that both channels show as audible during a blend. The application can recognize a sustained overlap after about eight seconds. A low swap also needs a low EQ reading from each deck, via deck data or controller activity. For stem challenges, check the two decks’ stem readings or verified FLX10 presses on both decks. A mashup cue is an inference from two different stem changes on different audible decks.
+The first choice in a Guestbook story always works with audio alone. Before a deck-specific choice, connect deck data and open **Inputs → VirtualDJ** while rehearsing. Check that both channels show as audible during a blend. The application can recognize a sustained overlap after about eight seconds. A low swap also needs a low EQ reading from each deck, via deck data or controller activity. For stem challenges, check the two decks’ stem readings or verified FLX10 presses on both decks. A mashup cue is an inference from two different stem changes on different audible decks.
 
 When a required input is missing, the recap names the unconfirmed reading and holds that request. Verify routing before another attempt. If the evidence is present but the move is missed, retry or choose another route. In the timing game the same requests use the playable pad events. They do not evaluate your live mixing.
 
 ## Follow a planned set
 
 1. **Prepare an export in VirtualDJ.** Right-click a list or filter folder and choose **Export**. Pick **Text → CSV** for a spreadsheet of metadata or **Playlist Only → M3U** for local file references. See the [VirtualDJ export manual](https://virtualdj.com/manuals/virtualdj/appendix/export.html). For CSV, include a Title or File Path column and the available Artist, BPM, Key and Length fields. If your headings differ, rename them in a copy. Energy from 1 to 10 is optional. Nightshift also accepts tab or semicolon separators. A [VirtualDJ playlist example](https://virtualdj.com/forums/254078/General_Discussion/EXPORT_PLAYLIST.html) illustrates the optional EXTVDJ metadata.
-2. In **Cue Lab → Set builder**, import the list, choose tracks and edit the order. This reads only the playlist you select. It never follows links, opens files by their paths, edits your library or reads screen pixels. Streaming URLs and network shares are skipped for M3U. The list limit is 2 MB and 2,000 entries. Use **Audio** or **Attach audio** if you want to practise a transition using local files.
+2. In **More → Cue Lab → Set builder**, import the list, choose tracks and edit the order. This reads only the playlist you select. It never follows links, opens files by their paths, edits your library or reads screen pixels. Streaming URLs and network shares are skipped for M3U. The list limit is 2 MB and 2,000 entries. Use **Audio** or **Attach audio** if you want to practise a transition using local files.
 3. **Export** can write a plain M3U8 with local filenames. Place it beside the matching music files. To preserve a supplied local path, select **Include original paths** and keep the exported playlist private. Relative paths still depend on where the playlist lives. Saved plans omit folders, so export with paths before reloading. A playlist carries the order. Load and cue the music yourself. Check the first downbeat, EQ and levels in headphones before bringing up a deck.
 4. **Play live** opens your selected room, length, source and mode. Choose **Inputs** to confirm your routing. With optional deck data, a sustained, unique title on an audible deck moves Coach to that entry. Verify the correct edit. Tracks with the same title, missing tags and inconsistent artist spellings may require a manual mark. The match starts near the first observed on-air reading. It cannot determine the track’s playhead or the exact point of the swap.
 5. **Mark first / Mark next** in Coach works with just the audio. Turn **Auto off** for manual control, or use the previous button to correct a jump. The small **Mini** window also has a next-track button where available. Relative reminders reset to each matched entry. Use the real downbeat to guide your hands. A plan follows a single matching run and has no effect on scoring. To use it again, reopen **Set builder → Play live**.
@@ -113,29 +113,29 @@ Use the two separate **Exercise** WAVs in [your record's Mix room](Practice.md#p
 
 ## Take a request onto the decks
 
-In **Cue Lab → Read the floor**, finish a request and use **Hear both** to compare the same two bars. **Save WAV** gives you a short reference. Use **Mix room** for the full A and B exercise files. On your FLX10, listen to the mix before and after one change. Keep it in the headphones until you are confident of the cue. **VirtualDJ window** and **Live input** open a practice gig in the same room. The game’s private preview routes only its own sounds. It cannot route VirtualDJ’s headphone output.
+In **More → Cue Lab → Read the floor**, finish a request and use **Hear both** to compare the same two bars. **Save WAV** gives you a short reference. Use **Mix room** for the full A and B exercise files. On your FLX10, listen to the mix before and after one change. Keep it in the headphones until you are confident of the cue. **VirtualDJ window** and **Live input** open a practice gig in the same room. The game’s private preview routes only its own sounds. It cannot route VirtualDJ’s headphone output.
 
 ## Record the short exercise
 
-For **Cue Lab → Mix room → Check my mix**, first check master isolation in Inputs. Then choose **Use live audio** inside that exercise. **Record selected input** uses the specific input you picked in Inputs, including the optional Windows effect. **Share & record window** opens the browser picker. Choose VirtualDJ with audio. Leave out private cue, talkback and microphones.
+For **More → Cue Lab → Mix room → Check my mix**, first check master isolation in Inputs. Then choose **Use live audio** inside that exercise. **Record selected input** uses the specific input you picked in Inputs, including the optional Windows effect. **Share & record window** opens the browser picker. Choose VirtualDJ with audio. Leave out private cue, talkback and microphones.
 
 This short exercise has its own recording action, separate from set replays. It holds up to 2 minutes 50 seconds of mono sound (3 minutes 30 seconds for personal exercises below 96 BPM) from the chosen feed in memory. Recording starts when you open that feed. Start A from the beginning after the meter is ready. The visual bar guide starts on a strong signal. If it started early, choose **Count A from now** on A's first beat. Use **Mini** if supported. This guide is an approximate timer and can include capture delay. Keep counting the music. The checker uses the sound, so resetting the guide does not alter the measurement.
 
 Follow the [drill](Practice.md#check-my-mix). Choose **Stop & check** when you have played the solo bars on B. The input closes before the notes appear. Leave the exercise or choose Try again to release the recording. No recording is added to a save or uploaded. If the game cannot hear the correct master, make a short recording in VirtualDJ and use the file option.
 
-For full gigs on a busy laptop, try **Inputs → Sound & graphics → Limit → 30 fps · DJ** and **Low load · 55%**. Test the combination with your regular performance software before using it at a show.
+For full gigs on a busy laptop, try **Inputs → Game → Limit → 30 fps · DJ** and **Low load · 55%**. Test the combination with your regular performance software before using it at a show.
 
 ## A first real take
 
 Play 60 to 90 seconds in Free play. Try a 16-bar blend, low swap and one stem move, then a short break with a rhythmic pulse. Press B at the first phrase, M for the handoff and C to check the coach. Use the mini booth when available. **End set** opens promoter notes. Look for your handoff, listen again and compare the sound to the timestamps. A possible layered stem move does not establish whether the notes or lyrics worked together.
 
-**Optional replays.** Before the set, select **Keep short replays**. This keeps short mono excerpts from the actual chosen feed, including any mic on it. They cover M marks and early highlights, up to 12 seconds each and 18 total. The Replays on button discards them mid-set. Closing the report clears them. The text export can contain song titles. To keep a full set, record separately in your DJ software. In the report, choose **Match a recording** to review it with imported marks.
+**Optional replays.** Before the set, select **Inputs → Music → Keep short replays**. This keeps short mono excerpts from the actual chosen feed, including any mic on it. They cover M marks and early highlights, up to 12 seconds each and 18 total. The Replays on button discards them mid-set. Closing the report clears them. The text export can contain song titles. To keep a full set, record separately in your DJ software. In the report, choose **Match a recording** to review it with imported marks.
 
 After practice, disconnect deck data and MIDI in Inputs. Turn off the optional effect or restore any VirtualDJ options you manually changed. Closing the game ends its requests but leaves your VirtualDJ settings as you set them.
 
 ## Review the booth
 
-**For short live clips**, enable **Keep short replays for my next live set** before starting. Check that the input is your master and contains only what you want to keep. Use **M** to mark a passage. End the set and choose **Booth replay** in the promoter report. Select a ▶ marker and press **Play clip**. Each temporary clip has at most five seconds before and seven after its trigger. The setting is for one set. The clips are cleared when the report closes.
+**For short live clips**, enable **Inputs → Music → Keep short replays for my next live set** before starting. Check that the input is your master and contains only what you want to keep. Use **M** to mark a passage. End the set and choose **Booth replay** in the promoter report. Select a ▶ marker and press **Play clip**. Each temporary clip has at most five seconds before and seven after its trigger. The setting is for one set. The clips are cleared when the report closes.
 
 **For a full set**, make a separate master recording in your DJ software. Choose **Add recording**. **Find start** compares the two level histories and may suggest an offset. A positive offset means the file starts before the set clock. Choose **Use** only after checking the suggestion. Listen to the first and last changes and adjust by 0.1 seconds or type a precise offset. Check the guest handoff separately in a back-to-back. The personal clock starts when you take over.
 

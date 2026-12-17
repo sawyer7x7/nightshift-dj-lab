@@ -269,6 +269,7 @@ function select(n){
 function goGigs(scored,index,source){
   if(pending||session)return
   if(scored&&career.intro==='new'){finishBedroom(career,false);save()}
+  if(page!=='booking')$('mixOptions').open=false
   prepGoal=null;ranked=scored;navigate('booking')
   $('length').options[0].hidden=$('length').options[0].disabled=ranked
   $('length').value=lengths.get(ranked)
@@ -286,7 +287,7 @@ function lobby(){
   const game=src==='arcade',generated=src==='demo'||game,pair=guestFor(src)
   $('coachStop').hidden=!coachingId
   $('pairOpen').hidden=!!coachingId||src==='club'
-  $('setLink').hidden=!!coachingId
+  $('setLink').hidden=!!coachingId||src==='club'
   const following=builder.ready(room,src)
   $('setLink').textContent=following?'Plan on ✓':'Set builder'
   $('setLink').classList.toggle('paired',following)
@@ -296,9 +297,19 @@ function lobby(){
   $('free').classList.toggle('active',!ranked);$('career').classList.toggle('active',ranked)
   $('timeLabel').textContent=ranked?'Booking':'Target'
   $('lengthRow').hidden=generated||!ranked&&!['window','live'].includes(src);$('recordRow').hidden=$('patternRow').hidden=!game;$('styleRow').hidden=generated
+  $('mixOptions').hidden=$('styleRow').hidden&&$('pairOpen').hidden&&$('setLink').hidden
+  $('mixOptionsTitle').textContent=pair?'B2B · '+acts[pair.key].name:following?'Set plan on':!generated&&$('mode').value==='blend'?'Long blends':'Mix options'
+  $('free').setAttribute('aria-pressed',String(!ranked))
+  $('career').setAttribute('aria-pressed',String(ranked))
   $('planOpen').hidden=!ranked||locked
   $('planOpen').textContent=supportsTrial(career.trial,src)?trials[career.trial].name:career.plan?plans[career.plan].title:'Plan gig ↗'
   $('venue').textContent=r.name
+  if($('venueThumb').dataset.room!==String(room)){
+    $('venueThumb').replaceChildren(venueArt(room));$('venueThumb').dataset.room=room
+  }
+  $('venueLink').setAttribute('aria-label','Change venue · '+r.name)
+  $('venueLink').disabled=pending
+  $('venueNote').textContent=ranked?'Locked gigs are open in Free play.':'All eight venues are open for practice.'
   $('venueInfo').textContent=r.city+'   ·   '+roster+' guests'
   $('promoterArc').hidden=generated
   if(!generated)energyBrief($('promoterArc'),r.target)
@@ -343,7 +354,6 @@ function lobby(){
   const pageStory=!locked&&ranked&&storyPage(career,room)
   const wanted=pageStory?pendingStory(career,room):null
   $('storyLobby').hidden=!pageStory
-  $('cue').hidden=!!pageStory
   if(pageStory){
     const status=wanted?(supportedStory(wanted.goal,src)?storyTarget(room,pageStory.steps.length,wanted.goal,guestMode(src,$('pattern').value),$('pattern').value):'Change input for request'):pageStory.steps.length===2?'Postcard':'Invitation'
     $('storyLobby').textContent=regulars[chapters[room].person].name+' · '+status+' ↗'
@@ -351,7 +361,7 @@ function lobby(){
   const requirements=[wanted?.goal?.key,ranked&&career.trial].filter(k=>k&&trials[k]?.requires)
   const needs=src==='window'||src==='live'?(!offDJ&&requirements.length?'Connect deck data':requirements.includes('layered')&&!offMidi&&!$('readParts').checked?'Enable stem readings or MIDI':''):''
   $('storySetup').hidden=!needs
-  if(needs){$('storySetup').textContent=needs+' in Inputs for this challenge ↗';$('cue').hidden=true}
+  if(needs)$('storySetup').textContent=needs+' in Inputs for this challenge ↗'
   $('calendarStatus').hidden=!held
   if(held)$('calendarStatus').textContent=matchesGig(held,room,pair?.key)?'✓ '+held.name+'  ·  +'+held.fee+' CR / +'+held.fans+' fans':'This gig releases '+held.name+'. Review date ↗'
   $('goal').textContent=src==='window'&&!locked&&!ranked?'Share only the VirtualDJ window with audio · ASIO may require Live input':goal
@@ -522,7 +532,7 @@ pressRoom=recordDesk({s:career,save,setGain,video:movie.open,mix:id=>studio.sele
   if(src==='club')openDesktop(null,'',career.label.selected)
 }})
 $('recordsLink').onclick=()=>pressRoom.open()
-life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,onRestore:()=>{
+life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,street:(...args)=>city.open(...args),onRestore:()=>{
   $('pattern').value=career.pattern||'guide'
   room=2;ranked=false;roomSeed=7821;goHome()
 },refresh:()=>{badge();lobby()},warn})
@@ -538,6 +548,9 @@ const city=nightLine({s:career,save,setGain,settings:()=>({still:lens.still,soft
     }else if(kind==='practice'){
       selectedGuest=null;coachingId='';goGigs(false,id,selectedLive('demo'))
     }else if(kind==='booking')openStop(id,false)
+    else if(kind==='visit')hang.open(id)
+    else if(kind==='duo')guestPanel.open({key:id,short:false},selectedLive('arcade'),true)
+    else if(kind==='friend')life.openFriend(id,true)
     else if(kind==='story')friends.open(id)
     else if(kind==='press')pressRoom.open()
     else if(kind==='archive')journal.open()
@@ -545,7 +558,7 @@ const city=nightLine({s:career,save,setGain,settings:()=>({still:lens.still,soft
     else if(kind==='mentor')school.open(id)
     else if(kind==='dates')dates.open()
   }})
-$('cityLink').onclick=city.open
+$('cityLink').onclick=()=>city.open()
 const handbook=fieldGuide({s:career,state:()=>({
   busy:pending||!['home','booking'].includes(page),run:session||studio.active()||reads.active(),
   mode:session?.player?.desktop?'club':reads.active()?'reads':studio.active()?'mix':session?.warmup&&session.live?'liveGuest':session?.warmup&&session.game?'guest':session?.game?'game':'audio'
@@ -556,6 +569,7 @@ const handbook=fieldGuide({s:career,state:()=>({
     selectedGuest=null;coachingId='';goGigs(false,room,kind);return
   }
   if(kind==='city'){if(page!=='home')goHome();city.open()}
+  else if(kind==='pals'){if(page!=='home')goHome();life.openPhone('friends')}
   else if(kind==='tour')circuit.open()
   else if(kind==='config')$('setup').click()
   else if(kind==='guest')$('guestLink').click()
@@ -571,9 +585,23 @@ const handbook=fieldGuide({s:career,state:()=>({
 $('plans').onclose=()=>{if(ranked&&page==='booking'&&!session)select(room)}
 rooms.forEach((r,i)=>{
   const b=el('button');b.title=r.name
-  b.append(el('span'),venueArt(i),el('b',r.type));b.onclick=()=>select(i);$('venues').append(b)
+  b.append(el('span'),venueArt(i),el('b',r.name),el('small',r.type))
+  b.onclick=()=>select(i);$('venues').append(b)
 })
-$('cue').onclick=()=>$('brand').click()
+// Dismiss the picker before a selected action opens its own screen or dialog.
+for(const [trigger,id] of [['moreLink','homeExtras'],['venueLink','venuePicker']]){
+  const dialog=$(id)
+  $(trigger).onclick=()=>{
+    dialog.showModal()
+    dialog.querySelector('.active, .extraGrid button')?.focus({preventScroll:true})
+  }
+  dialog.addEventListener('click',e=>{
+    if(e.target.closest('button')){dialog.close();return}
+    const r=dialog.getBoundingClientRect()
+    if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
+  },true)
+}
+$('mode').addEventListener('change',lobby)
 $('planOpen').onclick=()=>life.showPlans(room)
 $('guestLink').onclick=()=>guestPanel.open(null,'window',true)
 $('pairOpen').onclick=()=>guestPanel.open(selectedGuest,$('source').value)
@@ -619,11 +647,32 @@ $('record').onchange=()=>{
 }
 $('keepClips').checked=false
 function inputIssue(at,message){
-  const issue=$('issue')
-  $(at).after(issue)
-  issue.textContent=message
-  if($('config').open)issue.scrollIntoView({block:'nearest'})
+  const area=$(at).closest('[role="tabpanel"]')
+  const title=$(area.getAttribute('aria-labelledby')).textContent
+  $('issue').textContent=title+' · '+message
 }
+const inputTabs=Array.from($('config').querySelectorAll('[role="tab"]'))
+function inputPage(active,focus=false){
+  if(active!==0&&checking)endCheck()
+  if(active!==2)$('flxPanel').open=false
+  inputTabs.forEach((tab,i)=>{
+    tab.tabIndex=active===i?0:-1
+    tab.setAttribute('aria-selected',String(active===i))
+    $(tab.getAttribute('aria-controls')).hidden=active!==i
+  })
+  $('config').querySelector('.inputGrid').scrollTop=0
+  $('config').scrollTop=0
+  if(focus)inputTabs[active].focus({preventScroll:true})
+}
+inputTabs.forEach((tab,i)=>{
+  tab.onclick=()=>inputPage(i)
+  tab.onkeydown=e=>{
+    const n=inputTabs.length
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key]
+    if(!Number.isInteger(next))return
+    e.preventDefault();e.stopPropagation();inputPage(next,true)
+  }
+})
 function feedStatus(){
   const src=session?.src||$('source').value,fx=src==='live'&&$('device').value===masterInput
   $('useWindow').setAttribute('aria-pressed',src==='window')
@@ -638,7 +687,7 @@ function feedStatus(){
 $('setup').onclick=()=>{
   $('issue').textContent=''
   $('rigTest').hidden=$('replayOptions').hidden=$('feedActions').hidden=!!session
-  feedStatus();$('config').showModal();$('config').scrollTop=0
+  feedStatus();inputPage(0);$('config').showModal()
 }
 $('useWindow').onclick=()=>{
   if(checking||session||pending)return
@@ -652,12 +701,14 @@ $('dropClips').onclick=()=>{
   $('dropClips').hidden=true;warn('Replays stopped. All live clips discarded.')
 }
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>warn('Fullscreen unavailable'))}
-let checking=0
+let checking=0,checkSerial=0
 function endCheck(){
   if(!checking)return
+  checkSerial++
   clearInterval(checking);checking=0;stopAudio()
   $('listen').textContent='Check level for 20s';$('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=false;$('detect').disabled=false
   $('reading').textContent='Stopped';$('meter').value=0
+  feedStatus()
 }
 routeCheck({ready:()=>!pending&&!session&&!checking&&!studio.active()&&!reads.active(),endCheck,choose:src=>{
   if(page==='booking'){$('source').value=src;select(room)}
@@ -670,9 +721,10 @@ $('listen').onclick=async()=>{
   if(session||pending||!$('device').value)return
   $('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=true;$('detect').disabled=true;$('listen').textContent='Stop check';$('reading').textContent='Opening…'
   $('issue').textContent='';checking=-1
+  const serial=++checkSerial
   try{
     await startAudio('live',$('device').value,()=>{})
-    if(!checking)return
+    if(!checking||serial!==checkSerial)return
     const start=now()
     $('deviceNote').textContent='Play the master. Then stop it and play only in cue. The meter should drop to silence during cue.'
     checking=setInterval(()=>{
@@ -682,7 +734,7 @@ $('listen').onclick=async()=>{
       $('reading').textContent=s.lost?'Input lost':db<-72?'Silent':db+' dBFS'
       if(now()-start>=20)endCheck()
     },50)
-  }catch(e){endCheck();inputIssue('probe','Check failed. '+e.message)}
+  }catch(e){if(serial===checkSerial){endCheck();inputIssue('probe','Check failed. '+e.message)}}
 }
 $('detect').onclick=async()=>{
   try{
@@ -716,7 +768,8 @@ const instructions=$('vdjState').textContent
 let deckIssue=''
 $('deckMethod').onchange=()=>{
   if(offDJ)return
-  $('vdjState').textContent=usingFX()?'Turn on Nightshift Master beta 2 on the MASTER bus. This reads the on-air decks locally without OSC. Disconnect here after practice. Choose audio separately above.':instructions
+  $('oscSetup').hidden=usingFX()
+  $('vdjState').textContent=usingFX()?'Turn on Nightshift Master beta 2 on the MASTER bus. Disconnect after practice. Choose audio separately in Music.':instructions
 }
 function showConnections(n){
   if(!offDJ||!$('config').open||n<lastDeckView)return
@@ -741,6 +794,7 @@ function showConnections(n){
   }))
 }
 $('vdj').onclick=()=>{
+  $('issue').textContent=''
   $('readParts').disabled=$('deckMethod').disabled=!offDJ
   if(offDJ){offDJ();offDJ=null;decks.clear();$('deckList').replaceChildren();$('vdj').textContent='Connect deck data';$('vdjState').textContent=usingFX()?'FX deck link disconnected. Audio can continue separately.':'Disconnected. OSC 48275 / return 48276 · OS2L 127.0.0.1:48274';return}
   $('vdj').textContent='Disconnect deck data'
@@ -768,6 +822,7 @@ function endMidi(lost=false){
   if(lost)warn('Controller data stopped. Audio analysis can continue.')
 }
 $('midi').onclick=async()=>{
+  $('issue').textContent=''
   if(offMidi){endMidi();return}
   try{
     $('midi').disabled=true
@@ -1060,6 +1115,7 @@ window.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='h')document.body.classList.toggle('clean')
   if(e.key==='Escape'){
     if(document.body.classList.contains('clean'))document.body.classList.remove('clean')
+    else if(page==='booking'&&$('mixOptions').open){$('mixOptions').open=false;$('mixOptionsTitle').focus()}
     else if(editor.active())editor.cancel()
     else if(!session&&['booking','visiting'].includes(page))goHome()
   }

@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="club-performance.css">
 <link rel="stylesheet" href="lobby.css">
 <link rel="stylesheet" href="results.css">
+<link rel="stylesheet" href="friends.css">
 </head>
 <body class="home">
 <canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
@@ -93,6 +94,20 @@
   <div class="coachHeader"><button id="markAnchor" title="M · Save a timestamp for your review">M · Mark</button><span id="markCount"></span></div>
 </aside>
 <aside id="pairAdvice" hidden aria-label="Mixing instructions"></aside>
+<dialog id="homeExtras" class="choiceSheet" aria-labelledby="extrasTitle">
+  <div class="choiceTop"><h2 id="extrasTitle">More</h2><button class="x" id="closeMore" aria-label="Close more menu">×</button></div>
+  <div class="extraGrid">
+    <button id="artistLink" title="Artist, stage and home"><span data-icon="artist"></span>Customize<small>Artist, stage & home</small></button>
+    <button id="datesLink"><span data-icon="date"></span>Calendar<small>Upcoming bookings</small></button>
+    <button id="guestLink" title="Play a back-to-back set"><span data-icon="deck"></span>B2B<small>Play with another DJ</small></button>
+    <button id="learnLink"><span data-icon="learn"></span>Cue Lab<small>Practice a technique</small></button>
+  </div>
+</dialog>
+<dialog id="venuePicker" class="choiceSheet" aria-labelledby="pickerTitle">
+  <div class="choiceTop"><h2 id="pickerTitle">Choose venue</h2><button class="x" id="closeVenues" aria-label="Close venues">×</button></div>
+  <nav id="venues" aria-label="Select venue"></nav>
+  <p id="venueNote"></p>
+</dialog>
 <main>
 <section id="readDesk" hidden aria-label="Floor reads"></section>
 <section id="pairDesk" hidden aria-label="Mix room controls"></section>
@@ -113,15 +128,12 @@
       <div class="actionLine"><button class="primary" id="continue">Play bedroom mix ↗</button><button id="skip">Skip to gigs</button></div>
     </div>
   </div>
-  <div id="dock" aria-label="Home menu">
-    <button id="artistLink" title="Artist, stage and home"><span data-icon="artist"></span>Customize</button>
-    <button id="shopLink"><span data-icon="shop"></span>Shop</button>
-    <button id="recordsLink"><span data-icon="vinyl"></span>Records <span id="recordBadge"></span></button>
+  <div id="dock" role="group" aria-label="Home menu">
     <button id="cityLink" title="Explore the Night Line"><span data-icon="city"></span>City</button>
     <button id="phoneLink"><span data-icon="phone"></span>Phone <em id="unread"></em></button>
-    <button id="datesLink"><span data-icon="date"></span>Calendar</button>
-    <button id="guestLink" title="Play a back-to-back set"><span data-icon="deck"></span>B2B</button>
-    <button id="learnLink"><span data-icon="learn"></span>Cue Lab</button>
+    <button id="shopLink"><span data-icon="shop"></span>Shop</button>
+    <button id="recordsLink"><span data-icon="vinyl"></span>Records <span id="recordBadge"></span></button>
+    <button id="moreLink" aria-haspopup="dialog" aria-controls="homeExtras" title="Customize, Calendar, B2B and Cue Lab"><span data-icon="more"></span>More</button>
   </div>
 </section>
 <section id="tourCard" hidden>
@@ -147,18 +159,25 @@
     <div class="options">
       <div class="pick"><button id="free" class="active">Free play</button><button id="career">Career</button></div>
       <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks</option><option value="arcade">Arcade pads</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
-      <label id="styleRow">Style<select id="mode"><option value="open">Open format</option><option value="blend">Long blends</option></select></label>
       <label id="patternRow" hidden>Game<select id="pattern"></select></label>
       <label id="recordRow" hidden>Record<select id="record"></select></label>
+      <label id="lengthRow" hidden><span id="timeLabel">Booking</span><select id="length"><option value="2">2 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
       <button id="coachStop" hidden>Leave practice</button>
-      <div class="setLinkGroup"><button id="pairOpen">Back-to-back</button><button id="setLink">Set builder</button></div>
       <button id="calendarStatus" hidden></button>
       <button id="planOpen" hidden>Manage gig</button>
-      <label id="lengthRow" hidden><span id="timeLabel">Booking</span><select id="length"><option value="2">2 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+      <details id="mixOptions">
+        <summary id="mixOptionsTitle">Mix options</summary>
+        <label id="styleRow">Scoring<select id="mode"><option value="open">Open format</option><option value="blend">Long blends</option></select></label>
+        <div class="setLinkGroup"><button id="pairOpen">Back-to-back</button><button id="setLink">Set builder</button></div>
+      </details>
     </div>
   </div>
-  <div class="foot"><nav id="venues" aria-label="Select venue"></nav><button class="primary" id="go">Play soundcheck ↗</button></div>
-  <div class="sub"><span id="goal"></span><button id="storySetup" hidden>Connect deck data ↗</button><button id="storyLobby" hidden>Guestbook ↗</button><button type="button" id="cue" title="1–9 Camera · 0 Auto · L Lights · P Photo · H Hide">? &nbsp; Shortcuts</button></div>
+  <div class="foot">
+    <button id="venueLink" aria-haspopup="dialog" aria-controls="venuePicker"><span id="venueThumb"></span><span>Change venue</span><b>›</b></button>
+    <span id="goal"></span>
+    <button class="primary" id="go">Play soundcheck ↗</button>
+  </div>
+  <div class="sub"><button id="storySetup" hidden>Connect deck data ↗</button><button id="storyLobby" hidden>Guestbook ↗</button></div>
 </section>
 <section id="show" hidden>
   <div class="caption" id="clock"></div><h2 id="reaction"></h2>
@@ -249,7 +268,8 @@
 <dialog id="shop" aria-label="Shopping district">
   <div class="rowTitle"><h2 id="storeName">Shop</h2>
     <div class="shopBalance"><b id="balance"></b><form method="dialog"><button class="x" aria-label="Close shop">×</button></form></div></div>
-  <div id="shopTabs" aria-label="Stores"></div>
+  <div id="shopTabs" role="group" aria-label="Shop departments"></div>
+  <div id="shopAisles" role="group" aria-label="Stores" hidden></div>
   <div id="savingGoal" hidden></div>
   <div id="storeTools"></div>
   <div id="stock"></div>
@@ -260,12 +280,15 @@
   <div id="phoneView"></div>
   <div id="apps"></div>
 </dialog>
-<dialog id="plans">
-  <form method="dialog"><button class="x" aria-label="Close gig plan">×</button></form>
-  <div class="caption">One night only</div><h2>Manage gig</h2>
-  <p id="planBrief"></p>
-  <label id="trialLabel">Optional mix challenge<select id="trial"></select></label>
-  <p id="trialTip"></p><h3>Booking plan</h3><div id="planList"></div><div id="commitments"></div>
+<dialog id="plans" class="choiceSheet" aria-labelledby="planTitle">
+  <div class="choiceTop"><h2 id="planTitle">Plan gig</h2><form method="dialog"><button class="x" aria-label="Close gig plan">×</button></form></div>
+  <div id="planBrief" role="status"></div>
+  <div id="planTabs" role="group" aria-label="Booking options"></div>
+  <div id="planList"></div>
+  <div id="planChallenges" hidden>
+    <label id="trialLabel">Optional mix challenge<select id="trial"></select></label>
+    <p id="trialTip"></p><div id="commitments"></div>
+  </div>
   <form method="dialog"><button class="primary">Back to booking</button></form>
 </dialog>
 <dialog id="deckDrill" aria-label="Deck change rehearsal"></dialog>
@@ -273,15 +296,21 @@
 <dialog id="config" aria-labelledby="cfgTitle">
   <div class="inputHead">
     <h2 id="cfgTitle">Inputs</h2>
-    <p>Music drives the crowd. Deck data and MIDI add detail to the coach.</p>
+    <p>Music drives the crowd. Deck data and MIDI are optional.</p>
     <form method="dialog"><button class="x" aria-label="Close">×</button></form>
   </div>
+  <div class="inputTabs" role="tablist" aria-label="Input settings">
+    <button id="musicTab" role="tab" aria-controls="musicPage" aria-selected="true"><span data-icon="level"></span>Music</button>
+    <button id="vdjTab" role="tab" aria-controls="vdjPage" aria-selected="false" tabindex="-1"><span data-icon="deck"></span>VirtualDJ</button>
+    <button id="flxTab" role="tab" aria-controls="flxPage" aria-selected="false" tabindex="-1"><span data-icon="stems"></span>FLX10</button>
+    <button id="gameTab" role="tab" aria-controls="gamePage" aria-selected="false" tabindex="-1"><span data-icon="monitor"></span>Game</button>
+  </div>
   <div class="inputGrid">
-  <section>
-    <h3>01 / Music feed</h3>
+  <section id="musicPage" role="tabpanel" aria-labelledby="musicTab">
+    <h3>Music feed</h3>
     <div id="feedActions">
       <div class="setupActions"><button id="useWindow" aria-pressed="false">VirtualDJ window</button><button id="useMaster" aria-pressed="false">Use Master FX · beta</button><button id="isolate">Check routing ↗</button></div>
-      <p>For a window, share just VirtualDJ with audio at set start. Video is discarded. If ASIO is silent, try a clean master feed or the Windows add-on.</p>
+      <p>At set start, share just VirtualDJ with audio. Video is discarded. If ASIO is silent, try a master input or the Windows add-on.</p>
       <div class="setupActions"><button id="detect">Allow audio &amp; list devices</button><span>Briefly opens the default input.</span></div>
       <select aria-label="Live music source" id="device" hidden><option value="">Choose a music input</option><option value="nightshift:master-fx">Nightshift Master · VirtualDJ FX</option></select>
       <div id="probe" hidden>
@@ -293,21 +322,25 @@
     <p id="deviceNote" role="status"></p>
     <div id="replayOptions">
       <label class="keepClips"><input id="keepClips" type="checkbox" autocomplete="off"> Keep short replays for my next live set</label>
-      <p>Keep 12s around M marks, the B2B handoff and early highlights. The selected feed includes any mic on it. Mono clips stay in memory until discarded or the report closes. No uploads.</p>
+      <p>12-second mono clips include any mic in your feed. They stay in memory until you discard them or close the report. No uploads.</p>
     </div>
   </section>
-  <section>
-    <h3>02 / VirtualDJ Pro</h3>
+  <section id="vdjPage" role="tabpanel" aria-labelledby="vdjTab" hidden>
+    <h3>VirtualDJ Pro</h3>
     <div class="inputLine"><label for="deckMethod">Deck readings</label>
     <select id="deckMethod" autocomplete="off"><option value="osc">OSC &amp; OS2L</option><option value="fx">Master FX · Windows beta 2</option></select></div>
-    <p id="vdjState">Set oscPort to 48275, oscPortBack to 48276 and os2lDirectIp to 127.0.0.1:48274 for beat events in VirtualDJ. Use a trusted network.</p>
+    <div id="oscSetup">
+      <p>Set these options in VirtualDJ on a trusted network.</p>
+      <dl><dt>oscPort</dt><dd>48275</dd><dt>oscPortBack</dt><dd>48276</dd><dt>os2lDirectIp</dt><dd>127.0.0.1:48274</dd></dl>
+    </div>
+    <p id="vdjState">For crowd reactions, choose a feed in Music.</p>
     <label class="keepClips"><input id="readParts" type="checkbox" autocomplete="off"> Include on-air stem controls · beta</label>
-    <p>Vocal, instruments, kick, hats and bass. Verify with a stem button before relying on these readings. Disconnect to change.</p>
+    <p>Test a stem button before relying on readings. Disconnect to change.</p>
     <div class="setupActions"><button id="vdj">Connect deck data</button> <button id="rigTest">Guided deck check ↗</button></div>
     <div id="deckList"></div>
   </section>
-  <section>
-    <h3>03 / DDJ-FLX10</h3>
+  <section id="flxPage" role="tabpanel" aria-labelledby="flxTab" hidden>
+    <h3>DDJ-FLX10</h3>
     <div class="setupActions"><button id="midi">Listen to MIDI</button><p id="midiState">Optional. Only use if your controller supports sharing. Disconnect if it interferes with VirtualDJ.</p></div>
   <details id="flxPanel" hidden>
     <summary>Control check &amp; shortcuts</summary>
@@ -320,8 +353,8 @@
     <div id="flxBinds"></div><div hidden id="flxWaiting"></div><small id="flxResult" role="status"></small>
   </details>
   </section>
-  <section>
-    <h3>04 / Sound &amp; graphics</h3>
+  <section id="gamePage" role="tabpanel" aria-labelledby="gameTab" hidden>
+    <h3>Sound &amp; graphics</h3>
     <label class="crowdControl">Crowd <input type="range" id="crowdGain" min="0" max="100" value="0" aria-label="Crowd volume"><output id="crowdRead" for="crowdGain">Off</output></label>
     <p>Cheers for Soundcheck and playable gigs only. The top volume slider controls all game audio.</p>
     <div class="inputLine graphics"><label for="quality">Resolution</label>
@@ -329,8 +362,10 @@
     <label for="frameCap">Limit</label><select id="frameCap" aria-label="Frame rate limit during sets" title="30 fps leaves more processing time for VirtualDJ. Audio analysis continues at the usual rate."><option value="0">Display</option><option value="60">60 fps</option><option value="30">30 fps · DJ</option></select></div>
   </section>
   </div>
-  <div id="issue" role="status"></div>
-  <form method="dialog" class="inputFoot"><output id="feedSummary"></output><button class="primary">Done</button></form>
+  <form method="dialog" class="inputFoot">
+    <div><output id="feedSummary"></output><div id="issue" role="status"></div></div>
+    <button class="primary">Done</button>
+  </form>
 </dialog>
 <input type="file" id="file" accept="audio/*" hidden>
 <dialog id="report">

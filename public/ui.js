@@ -12,6 +12,15 @@ export function group(cls,...items){
   const v=el('div','',cls);v.append(...items);return v
 }
 const paths={
+  face:'M4 9q0-7 8-7t8 7v3q0 7-8 10q-8-3-8-10z M8 10v1m8-1v1 M9 15q3 3 6 0',
+  comb:'M3 13L14 2l4 4L7 17z M14 10l3 3m-6 0 3 3m-6 0 3 3 M19 14v8m-4-4h8',
+  build:'M15 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M5 7l5 3 4-2 4 4h4 M13 9l-3 6 4 2v5 M10 15l-4 5-4-3',
+  shades:'M2 8h8v4a4 4 0 0 1-8 0z M14 8h8v4a4 4 0 0 1-8 0z M10 10q2-2 4 0 M2 8l2-4m18 4-2-4',
+  shirt:'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5Z',
+  kicks:'M3 9l3-1q2 4 5 0l2-3 3 6 5 3q1 1 1 5H2z M3 16h18 M14 9l-2 2m4 0-2 2',
+  lamp:'M5 13l3-10h8l3 10z M12 13v8 M7 21h10 M17 13v4',
+  more:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  chat:'M21 12a8.8 8.8 0 0 1-9 8H5l-3 2 1.9-5.3A8.4 8.4 0 0 1 3 12a9 9 0 0 1 18 0Z M8 12h.1 M12 12h.1 M16 12h.1',
   pin:'M15 3l6 6-3 1-4 5v4l-9-9h4l5-4z M9.5 14.5L3 21',
   performance:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4 M6 11v2m3-5v8m3-6v4m3-7v10m3-6v2',
   city:'M2 21V9h5v12m0-16h6v16m0-10h3V6h5v15H2M5 12v2m5-6v1m0 3v1m0 3v1m8-8v1m0 3v1M10 5V2',

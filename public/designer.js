@@ -2,18 +2,38 @@ import {auditions} from './runway.js'
 import {costOf,basket,saveOutfit,getProperty} from './market.js'
 import {checkout} from './register.js'
 import {rooms} from './engine.js'
-import {$,el,button,group} from './ui.js'
+import {$,el,button,group,icon} from './ui.js'
 import {applyCollection,collections,categoryNames,identity,normalizeLook,fields,hex} from './look.js'
 import {snapshot,restore} from './career.js'
 
-const sections={
-  artist:[['Face & hair','face skin eyes iris brows nose detail hair dye beard liner lip art piercing'],['Build & height','build height'],['Style','hat accessory ears phones performance'],['Outfit','outfit fabric shirt trim logo pants trouser shoeType shoe wrist']],
-  stage:[['Signature','banner font mark booth frame'],['Show','palette vibe mural beams floor motion']],
-  home:[['Room','layout view curtains walls linen wood'],['Furniture','console seat rug shelf sidecar corner'],['Atmosphere','accent lights lamp sign overhead'],['Collection','posters display plant plush companion']]
+// The first field previews the section on the overview. Try-ons from a
+// shop jump straight to their field and use the same draft and checkout.
+const part=(title,symbol,keys,close=false)=>({title,symbol,keys:keys.split(' '),close})
+export const sections={
+  artist:[
+    part('Face','face','face skin eyes iris brows nose detail',true),
+    part('Hair & makeup','comb','hair dye beard liner lip art piercing',true),
+    part('Build & moves','build','build height performance'),
+    part('Accessories','shades','accessory hat ears phones wrist',true),
+    part('Tops','shirt','outfit fabric shirt trim logo'),
+    part('Pants & shoes','kicks','pants trouser shoeType shoe')
+  ],
+  stage:[
+    part('Signature','artist','banner font mark'),
+    part('Booth','deck','booth frame floor'),
+    part('Visuals','stage','mural vibe motion'),
+    part('Lighting','mirror','palette beams')
+  ],
+  home:[
+    part('Room','home','layout view curtains walls linen wood'),
+    part('Furniture','sofa','console seat rug shelf sidecar corner'),
+    part('Atmosphere','lamp','lights accent lamp sign overhead'),
+    part('Collection','vinyl','posters display plant plush companion')
+  ]
 }
 export function designer({lighting,s,render,preview,goHome,save,warn}){
   let draft,tab,previewRoom=2,rotation=0,zoom=false,dragX=null,timer
-  let backTo=null,showEyes=false
+  let backTo=null,showEyes=false,detail=null,priorZoom=false
   function reflectBill(){
     const {items,total}=basket(s,draft.look)
     $('applyLook').textContent=total?'Review · '+total:'Save look'
@@ -40,18 +60,42 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
     const look=withoutGlasses?{...draft.look,artist:{...draft.look.artist,accessory:0}}:draft.look
     preview({...draft,look,section:tab,previewRoom,editing:true,turn:rotation,closeup:zoom,runway:tab==='artist'?+audition.value:0})
   }
+  function openDetail(part,focus=''){
+    priorZoom=zoom;detail=part
+    if(tab==='artist'){
+      zoom=part.close&&focus!=='wrist'
+      showEyes=['liner','iris','eyes'].includes(focus)
+    }
+    show()
+    const target=focus&&$('pick-'+focus)
+    if(target){
+      target.focus({preventScroll:true})
+      target.scrollIntoView({block:'nearest'})
+    }else $('lookBack').focus({preventScroll:true})
+  }
+  function overview(){
+    const id=detail?.keys[0]
+    if(detail)zoom=priorZoom
+    detail=null;showEyes=false;show()
+    if(id)$('style-'+id)?.focus()
+  }
   function show(){
     $('designer').hidden=false
     $('rotate').hidden=tab!=='artist'
     $('zoom').textContent=zoom?'Full body':'Face view'
     $('tabs').replaceChildren()
     for(const [key,name] of Object.entries(categoryNames)){
-      const b=button(name,()=>{tab=key;show()},key===tab?'active':'')
+      const b=button(name,()=>{
+        tab=key;detail=null;zoom=showEyes=false;show()
+        $(b.id).focus({preventScroll:true})
+      },key===tab?'active':'')
       b.id=key==='stage'?'stageLink':key==='home'?'homeStyle':'artistStyle'
       b.setAttribute('aria-pressed',String(tab===key));$('tabs').append(b)
     }
     const root=$('choices')
     root.replaceChildren()
+    $('shuffleLook').title='Shuffle owned choices in '+(detail?.title||categoryNames[tab])
+    if(detail){showFields(root);root.scrollTop=0;draw();return}
     if(tab==='artist'||tab==='stage'){
       const input=el('input');input.maxLength=24;input.value=draft.name;input.placeholder='Your stage name';input.autocomplete='off'
       input.id='nameEdit'
@@ -79,53 +123,67 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
     collection.onchange=()=>{
       if(collection.value!==''&&applyCollection(draft.look,tab,Number(collection.value)))show()
     }
-    for(const [title,keys] of sections[tab]){
-      const div=group('editSection',el('h3',title))
-      if(tab==='artist'&&title==='Face & hair'){
-        const b=button('See eyes',()=>{
-          showEyes=!showEyes;zoom=true;$('zoom').textContent='Full body';draw()
-        })
-        b.id='eyeView';b.title='Hide eyewear in the face preview only'
-        div.firstChild.append(b)
-      }
-      for(const id of keys.split(' ')){
-        const [label,choices,paints]=fields[tab][id]
-        const row=el('label',label,'editField')
-        const value=el('select');value.id='pick-'+id
-        value.setAttribute('aria-label',label)
-        choices.forEach((name,i)=>{
-          const cost=costOf(s,tab,id,i)
-          value.add(new Option(name+(cost?' · '+cost+' CR':''),i))
-        })
-        value.value=draft.look[tab][id];row.append(value);div.append(row)
-        const colors=group('swatches')
-        const reflect=()=>{
-          for(const [i,b] of Array.from(colors.children).entries()){
-            b.setAttribute('aria-pressed',String(i===+value.value))
-          }
-        }
-        value.onchange=()=>{
-          if(id==='accessory')showEyes=false
-          draft.look[tab][id]=+value.value;reflect();draw()
-        }
-        if(paints){
-          paints.forEach(([name,n],i)=>{
-            const b=button('',()=>{value.value=i;value.onchange()})
-            const cost=costOf(s,tab,id,i)
-            b.title=name+(cost?' · '+cost+' CR':'')
-            b.classList.toggle('unbought',!!cost);b.setAttribute('aria-label',label+' · '+b.title)
-            b.style.setProperty('--chip',hex(n));colors.append(b)
-          })
-          div.append(colors);reflect()
-        }
-      }
-      root.append(div)
+    const grid=group('styleParts')
+    for(const part of sections[tab]){
+      const b=button('',()=>openDetail(part),'stylePick')
+      const id=part.keys[0]
+      b.id='style-'+id
+      const value=fields[tab][id][1][draft.look[tab][id]]
+      b.append(icon(part.symbol),el('b',part.title),el('span',value))
+      grid.append(b)
     }
+    root.append(grid)
     root.scrollTop=0;draw()
+  }
+  function showFields(root){
+    const back=button('‹ '+categoryNames[tab],overview)
+    back.id='lookBack'
+    const head=group('styleHead',back,el('h3',detail.title))
+    const div=group('editSection',head)
+    if(tab==='artist'&&['face','hair'].includes(detail.keys[0])){
+      const b=button('See eyes',()=>{
+        showEyes=!showEyes;zoom=true;$('zoom').textContent='Full body';draw()
+      })
+      b.id='eyeView';b.title='Hide eyewear in the face preview only'
+      head.append(b)
+    }
+    for(const id of detail.keys){
+      const [label,choices,paints]=fields[tab][id]
+      const row=el('label',label,'editField')
+      const value=el('select');value.id='pick-'+id
+      value.setAttribute('aria-label',label)
+      choices.forEach((name,i)=>{
+        const cost=costOf(s,tab,id,i)
+        value.add(new Option(name+(cost?' · '+cost+' CR':''),i))
+      })
+      value.value=draft.look[tab][id];row.append(value);div.append(row)
+      const colors=group('swatches')
+      const reflect=()=>{
+        for(const [i,b] of Array.from(colors.children).entries()){
+          b.setAttribute('aria-pressed',String(i===+value.value))
+        }
+      }
+      value.onchange=()=>{
+        if(id==='accessory')showEyes=false
+        draft.look[tab][id]=+value.value;reflect();draw()
+      }
+      if(paints){
+        paints.forEach(([name,n],i)=>{
+          const b=button('',()=>{value.value=i;value.onchange()})
+          const cost=costOf(s,tab,id,i)
+          b.title=name+(cost?' · '+cost+' CR':'')
+          b.classList.toggle('unbought',!!cost);b.setAttribute('aria-label',label+' · '+b.title)
+          b.style.setProperty('--chip',hex(n));colors.append(b)
+        })
+        div.append(colors);reflect()
+      }
+    }
+    root.append(div)
   }
   $('shuffleLook').onclick=()=>{
     const options=fields[tab]
     for(const [id,[,choices]] of Object.entries(options)){
+      if(detail&&!detail.keys.includes(id))continue
       const owned=choices.map((_,i)=>i).filter(i=>!costOf(s,tab,id,i))
       draft.look[tab][id]=owned[Math.floor(Math.random()*owned.length)]
     }
@@ -178,17 +236,15 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
   })
   window.addEventListener('pointermove',e=>{if(dragX!=null&&active()&&tab==='artist'){rotate((e.clientX-dragX)*.014);dragX=e.clientX}})
   for(const end of ['pointerup','pointercancel','blur'])window.addEventListener(end,()=>{dragX=null})
-  return {active,cancel,open(key,pick=null,back=null){
-    tab=key;rotation=0;zoom=false;showEyes=false
+  return {active,cancel:()=>detail?overview():cancel(),open(key,pick=null,back=null){
+    tab=key;rotation=0;zoom=false;showEyes=false;detail=null;priorZoom=false
     audition.value=0;audition.classList.remove('on')
     backTo=back
     draft={look:normalizeLook(s.look),name:s.name,presets:s.presets}
-    if(pick){
+    const group=pick&&sections[key].find(v=>v.keys.includes(pick.id))
+    if(group){
       draft.look[key][pick.id]=pick.i
-      zoom=key==='artist'&&['hat','ears','accessory','phones','art','piercing','liner','lip'].includes(pick.id)
-      showEyes=key==='artist'&&pick.id==='liner'
-    }
-    show()
-    if(pick)$('pick-'+pick.id)?.scrollIntoView({block:'center'})
+      openDetail(group,pick.id)
+    }else show()
   }}
 }

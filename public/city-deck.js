@@ -19,6 +19,11 @@ function job(action,data,running){
     worker.postMessage({action,...data})
   })
 }
+export async function printShow(title,cells){
+  if(cells?.length!==4)throw Error('Finish a street show first.')
+  const {blob}=await job('save',{title,ticket:{cells}},new Map())
+  return blob
+}
 function makeBuffer(ctx,a){
   const b=ctx.createBuffer(2,a.frames,a.rate)
   b.copyToChannel(a.left,0);b.copyToChannel(a.right,1)

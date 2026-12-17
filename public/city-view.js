@@ -5,6 +5,9 @@ import {blocks,cityWidth,pavement,streetscape,animateStreet} from './city-map.js
 import {skyline,train} from './city-sky.js'
 import {ground} from './city-pavement.js'
 import {buildRow} from './city-fronts.js'
+import {afterDark} from './city-night.js'
+import {buildPopUp} from './city-stage.js'
+import {neighbors} from './street-stories.js'
 
 const up=new T.Vector3(0,1,0)
 const floor=new T.Plane(up,0),glass=new T.Plane(new T.Vector3(0,0,1),2.25)
@@ -24,16 +27,17 @@ export function streetView(canvas,settings){
     current.reflections?.dispose()
     current=null
   }
-  function load(id,profile){
+  function load(id,s){
     reset()
     const scene=new T.Scene()
     const rig=scenery(scene),members=streetscape(id)
     scene.background=new T.Color([0x40234c,0x172342,0xbb6162,0x201537][id])
-    current={scene,members,id}
+    current={scene,members,id,profile:s}
     skyline(rig,id)
     current.train=train(rig,id)
     current.reflections=ground(rig,id)
     current.row=buildRow(rig,id)
+    current.details=afterDark(rig,id,s)
     rig.finish()
     const day=id===2
     const sky=new T.HemisphereLight(day?0xffd9b0:0xbfcfff,day?0xf08366:0x985ea0,day?1.59:1.224)
@@ -44,7 +48,9 @@ export function streetView(canvas,settings){
     const fill=new T.DirectionalLight(day?0xffcd9b:0x8cb7ff,.61)
     fill.position.set(4,2,4)
     scene.add(sky,key,rim,fill)
-    current.cast=dancers(scene,0,{street:members,look:profile,seed:551+id*37})
+    current.cast=dancers(scene,0,{street:members,look:s.look,seed:551+id*37})
+    current.faceLight=new T.PointLight(0xffedeb,0,4.7,1.8)
+    scene.add(current.faceLight)
     const marker=(hue,r,thick)=>{
       const ring=new T.Mesh(new T.RingGeometry(r-thick,r,48),new T.MeshBasicMaterial({color:hue,transparent:true,opacity:.92,depthWrite:false}))
       ring.rotation.x=-Math.PI/2;scene.add(ring);return ring
@@ -59,31 +65,82 @@ export function streetView(canvas,settings){
     }
     first=true
   }
-  function draw(hero,goal,dt,time,beat=time*2){
+  function draw(hero,goal,dt,time,beat=time*2,meeting=null){
     still=settings().still
-    const {scene,cast,members,row,train,ring,dot,reflections}=current
-    if(w!==canvas.clientWidth||h!==canvas.clientHeight){
+    const {scene,cast,members,row,train,ring,dot,reflections,details,faceLight}=current
+    const chat=meeting?.mode==='chat',duet=meeting?.mode==='duet',show=meeting?.mode==='show'
+    const point=meeting?.point
+    if(w!==canvas.clientWidth||h!==canvas.clientHeight||current.shot!==meeting){
       w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight)
-      const scale=Math.min(.92,1180/w,740/h)
+      current.shot=meeting;current.cut=time
+      const scale=Math.min(chat?1:.92,1280/w,800/h)
       renderer.setSize(Math.floor(w*scale),Math.floor(h*scale),false)
+      camera.clearViewOffset()
       camera.aspect=w/h
-      camera.fov=mode===1?55:mode===2?43:camera.aspect<1?61:49
+      camera.fov=chat?39:duet?43:show?45:mode===1?55:mode===2?43:camera.aspect<1?61:49
+      if(chat){
+        const portrait=w<=730&&h>490
+        camera.setViewOffset(w,h,portrait?0:w*.245,portrait?h*.214:0,w,h)
+      }
+      if(duet)camera.setViewOffset(w,h,0,h*.056,w,h)
+      if(show)camera.setViewOffset(w,h,0,h*(w<730?.109:.045),w,h)
       camera.updateProjectionMatrix()
+      first=true
     }
-    const framing=mode===2?.82:mode===1?1.24:1
+    const framing=mode===2?.82:Math.max(mode===1?1.24:1,.865*h/w)
     const desired=hero.x+(Math.abs(hero.x)<14?-Math.sin(hero.angle)*hero.gait*.55:0)
     eyeX+=(desired-eyeX)*(first||still?1:1-Math.exp(-7.5*dt))
     const z=hero.z
     const side=mode===2?1.46:Math.min(.94,w/h*.474)
-    camera.position.set(eyeX+side,mode===1?4.38:2.28,z+6.95*framing)
-    look.set(eyeX-side*.088,mode===1?1.46:mode===2?1.604:2.135,z-.08)
+    if(chat){
+      const portrait=w<=730&&h>490
+      const dist=(portrait?3.65:2.3)+(still?0:.2*Math.exp(-6*(time-current.cut)))
+      camera.position.set(point.x-.51*point.side,1.51,point.z+dist)
+      look.set(point.x,portrait?1.495:1.26,point.z)
+    }else if(duet){
+      const center=point.x-point.side*.68
+      camera.position.set(center+(still?0:.41*Math.sin(beat*.18)),1.35,point.z+Math.max(4,3.59*h/w))
+      look.set(center,1.09,point.z)
+    }else if(show){
+      const orbit=still?0:Math.sin(beat*Math.PI/32)*Math.min(1,w/h)
+      camera.position.set(orbit*1.07,2.06,Math.max(6.18,5.32*h/w))
+      look.set(0,1.399,-.06)
+    }else{
+      camera.position.set(eyeX+side,mode===1?4.38:2.28,z+6.95*framing)
+      look.set(eyeX-side*.088,mode===1?1.46:mode===2?1.604:2.135,z-.08)
+    }
     camera.lookAt(look);camera.updateMatrixWorld()
     const t=still?0:time
     train(t);row(t)
+    details.draw(t,still?0:beat,duet?point:null)
     animateStreet(members,hero,still?0:time)
-    cast.stroll(hero,beat,time,camera)
+    let player=hero
+    faceLight.intensity=0
+    if(current.popUp)current.popUp.group.visible=show
+    if(show){
+      const stage=current.popUp??=buildPopUp(scene,members,current.profile)
+      stage.perform(meeting,beat,dt,still,settings().soft)
+      player=stage.hero
+      faceLight.position.set(1.44,2.91,.81)
+      faceLight.intensity=4
+    }else if(meeting){
+      const actor=neighbors[point.key],friend=members.find(m=>m.key===point.key)
+      const stage=beat%8
+      friend.gesture=actor.gesture
+      friend.angle=Math.PI-point.side*(chat?.25:.12)
+      friend.reaction=still?0:duet?.53*Math.max(0,Math.sin(stage*Math.PI/4)):.28+.2*Math.sin(time*1.3)
+      friend.a=duet?.95:.12
+      friend.move=duet?actor.move:null
+      // Staging the pair never moves the walkable avatar or their next stop.
+      player={...hero,x:chat?point.x+24:point.x-point.side*1.36,z:point.z+.02,
+        angle:Math.PI+point.side*.12,gait:0,turn:0,a:.93,move:meeting.copy?actor.move:null}
+      faceLight.position.set(point.x-.6*point.side,1.97,point.z+1.44)
+      faceLight.intensity=chat?2.5:2
+    }else for(const p of members)if(p.host)p.move=null
+    cast.stroll(player,beat,time,camera,show?current.popUp.guests:null)
+    ring.visible=!meeting
     ring.position.set(hero.x,.017,hero.z)
-    dot.visible=!!goal
+    dot.visible=!meeting&&!!goal
     if(goal)dot.position.set(goal.x,.021,goal.z)
     reflections.reflect(renderer,camera,look)
     renderer.render(scene,camera)
@@ -109,7 +166,7 @@ export function streetView(canvas,settings){
     if(ray.ray.intersectPlane(floor,spot))return {goal:pavement(spot.x,spot.z)}
     return {}
   }
-  return {load,draw,project,pick,
+  return {load,draw,project,pick,updateFlyers:s=>current?.details?.update(s),
     angle:i=>{mode=i;w=0;first=true},
     close:()=>{reset();renderer.dispose();renderer.forceContextLoss()}}
 }

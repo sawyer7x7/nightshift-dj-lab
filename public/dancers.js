@@ -629,19 +629,23 @@ export function dancers(scene,room,options={}){
   }
   // Use the same skeleton, wardrobe, face atlas, joint constraints and
   // planted footsteps for the promenade. There is no simulated gig here.
-  function stroll(hero,beat,t,camera){
+  function stroll(hero,beat,t,camera,guests=null){
     const place=(p,m,w)=>{
       p.x=w.x;p.z=w.z;p.angle=w.angle
       m.route=w;m.route.away=true
+      m.streetStyle??=m.style
+      const next=w.move||m.streetStyle
+      if(next!==m.style){m.old=m.style;m.style=next;m.weight=0;m.changedAt=t}
+      if(m.changedAt!=null)m.weight=Math.min(1,(t-m.changedAt)*2.7)
       m.tracking=.39
       m.a=w.a??.089
       m.smile=w.host?.87:.48
       m.reaction=w.reaction||0
       if(w.gesture)m.gesture=w.gesture
     }
-    for(let i=0;i<street.length;i++)place(people[i],audience.people[i],street[i])
+    for(let i=0;i<street.length;i++)place(people[i],audience.people[i],(guests||street)[i])
     place(dj,player,hero)
-    drawCast(beat,t,'street',camera,false)
+    drawCast(beat,t,'street',camera,!!guests)
   }
   function drawCast(beat,t,view,camera,atBooth){
     if(!first&&!home)cast.cull(camera,people,audience.people)

@@ -49,10 +49,12 @@ function tiles(g,w,h,id){
 // A small mirrored pass gives moving feet, signs and train lights their
 // own reflection. Resolve the glossy layer in linear light on the paving.
 export function ground(rig,id){
-  const surface=rig.surface(0,-.003,2.28,50,12,2048,492,(g,w,h)=>tiles(g,w,h,id))
+  // Keep the shop-front UVs fixed. The wide portrait camera also sees a
+  // second strip in front of the walkable curb.
+  const surface=rig.surface(0,-.003,8.28,50,24,2048,492,(g,w,h)=>tiles(g,w,h,id))
   const {m,tex}=surface
   m.rotation.x=-Math.PI/2;m.material.dispose()
-  tex.magFilter=T.LinearFilter
+  tex.magFilter=T.LinearFilter;tex.wrapT=T.MirroredRepeatWrapping
   const mirror=new T.PerspectiveCamera(),target=new T.WebGLRenderTarget(352,210,{depthBuffer:true})
   const uniforms={road:{value:tex},puddle:{value:target.texture},amount:{value:[.44,.52,.18,.39][id]}}
   m.material=new T.ShaderMaterial({
@@ -61,7 +63,7 @@ export function ground(rig,id){
       varying vec2 st;
       varying vec4 clip;
       void main(){
-        st=uv;clip=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        st=vec2(uv.x,uv.y*2.-1.);clip=projectionMatrix*modelViewMatrix*vec4(position,1.);
         gl_Position=clip;
       }`,
     fragmentShader:`

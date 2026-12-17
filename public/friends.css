@@ -1,0 +1,253 @@
+/* Keep a clear line of sight to the person speaking. The street keeps moving. */
+#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show]) .ctWorld>:not(canvas,.ctShade){visibility:hidden}
+#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show]) .ctSheet{
+  backdrop-filter:none;padding:clamp(14px,4vw,70px);background:linear-gradient(90deg,transparent 22%,#0a081740 44%,#0a0718d9);justify-items:end
+}
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]){
+  overflow:auto;max-height:92dvh;width:min(48vw,550px);border-radius:17px;box-shadow:0 17px 70px #05031688;
+  background:linear-gradient(140deg,#241c38f7,#100e20fc 62%);border-color:#bfb1dc70
+}
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]) .ctPaper{padding:0}
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]) .ctNav{
+  position:absolute;left:clamp(14px,3vw,50px);top:clamp(14px,4vh,50px);padding:0;
+  border:0;gap:15px;background:transparent;flex-direction:row-reverse
+}
+#city .ctInner[data-view=chat] .ctNav label{display:none}
+#city :is([data-view=chat],[data-view=duet],[data-view=show]) #ctExit{padding:10px 18px;background:#0c0a1cf2;font-size:16px}
+.friendCard{padding:clamp(20px,2.2vw,36px);border-top:5px solid var(--ctNote);border-radius:16px}
+.friendWho,.friendFoot,.friendHearts,.friendChoice,.duetActions,.duetBeats{display:flex;align-items:center;gap:12px}
+.friendWho .avatar,.ctLocal .avatar{width:66px;height:66px;image-rendering:pixelated;border-radius:9px;border:1px solid #fffcf973;flex:none}
+.friendWho .friendHearts{margin-left:auto}
+.friendWho small{font-size:14px;letter-spacing:.11em}
+.friendWho h2{font:900 clamp(26px,3vw,44px)/1 'Arial Black','Segoe UI',sans-serif;margin:3px 0 0}
+.friendHearts{gap:3px;color:#736986}
+.friendHearts svg{width:21px;height:21px;display:block}
+.friendHearts svg.filled{fill:currentColor;color:#ff92bf}
+#city .friendLine{outline:none;font:500 clamp(19px,1.69vw,26px)/1.43 'Segoe UI',sans-serif;color:#fffbf2;letter-spacing:-.01em;margin:clamp(18px,3vh,30px) 0}
+.friendResult{font-size:15px;line-height:1.38;font-weight:650;color:var(--ctNote);margin:-4px 0 17px}
+.friendResult:empty{display:none}
+.friendChoices{display:grid;gap:10px}
+#city .friendChoice{
+  width:100%;text-align:left;border:1px solid #b5a9dc58;border-radius:9px;min-height:61px;
+  color:#f6f6ff;background:#ffffff0a;font-size:clamp(16px,1.32vw,21px);line-height:1.35;padding:12px 17px
+}
+#city .friendChoice:is(:hover,:focus-visible){background:#ffffff18;border-color:var(--ctNote);color:var(--ctNote)}
+.friendChoice .friendNum,.friendChoice svg,.friendChoice i{color:var(--ctNote);flex-shrink:0}
+.friendNum{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#0e0c1d;font:700 16px var(--mono)}
+.friendChoice i{font:400 26px/1 Arial;margin-left:auto}
+.friendChoice div span{display:block;color:#d7d3e5;font-size:.87em;font-weight:500;margin-top:3px}
+.friendFoot{gap:7px;flex-wrap:wrap;margin-top:17px}
+#city .friendFoot button{display:flex;gap:8px;align-items:center;background:transparent;border-color:transparent;color:#e2d9f2;font-size:15px;padding:9px 7px}
+#city .friendFoot button:is(:hover,:focus-visible){border-color:#cab5f985;color:var(--ctNote)}
+#ctLeave{margin-left:auto}
+#city[data-flat=true][data-overlay=chat] .ctSheet{justify-items:center}
+#city[data-flat=true] .friendWho .avatar{width:90px;height:90px}
+#city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{place-items:end center;padding:18px;background:linear-gradient(transparent 66%,#070515b8)}
+#city .ctInner[data-view=duet]{width:min(920px,96vw)}
+#city :is([data-view=duet],[data-view=show]) .ctNav label{background:var(--ctPanel);padding:11px;border-radius:6px}
+.duetStrip{display:grid;align-items:center;grid-template-columns:1fr 1fr auto;gap:27px;padding:16px 21px;outline:0}
+.duetTitle{min-width:0}
+.duetTitle small,.duetTitle b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.duetTitle b{font-size:21px;letter-spacing:-.025em}
+.duetCount{font:700 15px var(--mono)}
+.duetBeats{gap:4px;margin-top:8px}
+.duetBeats i{flex:1;background:#645977;height:8px;border-radius:2px}
+.duetBeats .lit{background:var(--volt);box-shadow:0 0 9px #d6fc5650}
+#city .duetActions button{white-space:nowrap}
+#city #ctFollow{background:var(--volt);color:#13111c}
+#city .ctTag{padding:8px 11px;background:#120e22f7;border-radius:7px}
+#city .ctTag b{font-size:15px}
+#city .ctTag span{color:var(--ctWho);font-size:13px;font-family:'Segoe UI',sans-serif;text-transform:none}
+#city .ctNew:before{content:'';width:8px;height:8px;flex:none;border-radius:50%;background:var(--ctWho);box-shadow:0 0 10px var(--ctWho)}
+@media(max-width:970px),(max-height:595px){
+  #city .ctInner[data-view=chat]{width:min(54vw,520px)}
+  .friendWho .avatar{width:48px;height:48px}
+  .friendWho{gap:9px}
+  .friendWho small{font-size:12px}
+  .friendHearts{gap:2px}
+  .friendHearts svg{width:16px;height:16px}
+  .friendCard{padding:17px}
+  #city .friendLine{font-size:18px;margin:16px 0}
+  #city .friendChoice{min-height:49px;padding:9px 12px}
+  .friendFoot{margin-top:10px}
+  .duetStrip{gap:13px}
+}
+@media(max-width:730px) and (min-height:491px){
+  #city[data-overlay=chat] .ctSheet{place-items:end center;padding:10px;background:linear-gradient(transparent 20%,#0d0a20c9)}
+  #city .ctInner[data-view=chat]{width:min(540px,100%);max-height:60dvh}
+  .duetStrip{grid-template-columns:1fr 1fr;padding:13px}
+  .duetActions{grid-column:span 2;justify-content:center}
+  .duetActions button{flex:1}
+  #city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{padding:10px}
+}
+@media(max-width:515px),(max-height:490px){
+  .friendCard{padding:14px}
+  #city .friendLine{font-size:17px;line-height:1.36;margin:13px 0}
+  .friendWho small{font-size:11px}
+  .friendWho h2{font-size:24px}
+  .friendChoices,.friendFoot{gap:6px}
+  #city .friendChoice{padding:9px 10px;font-size:16px;gap:9px;min-height:46px}
+  #city .friendFoot button{font-size:14px;gap:4px;padding:7px 5px}
+  .friendResult{font-size:14px;margin:0 0 10px}
+  #city .ctTag b{font-size:14px}
+  #city .ctNav label{font-size:0;gap:0}
+  #city .ctNav input{width:95px}
+  .duetActions{gap:6px}
+  .duetTitle b{font-size:17px}
+  .duetTitle small{font-size:11px}
+}
+@media(max-height:490px){
+  #city .ctInner[data-view=chat]{width:min(61vw,520px);max-height:95dvh}
+  #city[data-overlay=chat] .ctSheet{padding:6px}
+  #city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{padding:7px}
+  .duetStrip{padding:7px 10px}
+}
+@media(max-width:520px) and (max-height:490px){
+  #city .ctInner[data-view=chat]{width:96vw;max-height:78dvh}
+  #city[data-overlay=chat] .ctSheet{align-items:end}
+  .duetProgress,.duetTitle small{display:none}
+  .duetStrip{grid-template-columns:1fr auto}
+}
+@media(max-width:645px){
+  #city .ctLocal .avatar{width:52px;height:52px}
+  #city .ctApproach:after{content:none}
+}
+#city .friendChoice b,.ctRail b,.ctStopLabel b{font-weight:700}
+#city button:focus-visible,#phone button:focus-visible,summary:focus-visible{outline:3px solid #93e4ff;outline-offset:2px}
+
+/* A single doorway to the friendship keeps the messages readable. */
+#phone{width:min(454px,96vw);height:min(790px,95dvh)}
+#phone #apps button,#phoneStatus,#phone #saves{font-size:14px}
+#phoneView .thread p,#phoneView .intro{font-size:15px;line-height:1.4;color:#d6d0e0}
+#phoneView .threadTop strong,#phone .contactTop b{font-size:18px}
+#phoneView .thread small{font-size:13px}
+#phone .bubble{font-size:16px;line-height:1.46}
+#phone .replyOption{font-size:15px}
+#phone .replyOption small{font-size:13px;color:#ddd7e9}
+#phone .palHeading,#phone .palSwitch,#phone .palCard{display:flex;align-items:center;gap:9px}
+#phone .palHeading{justify-content:space-between;margin:0 0 12px}
+#phone .palHeading .palBack{margin:0}
+#phone .palSwitch{font-size:15px;padding:9px 11px;gap:6px;border-color:#bb92bc7d}
+#phone .palSwitch svg{width:18px;height:18px;color:#ff98cd}
+#phone .palSwitch span{background:#ff98cd;color:#231724;min-width:20px;line-height:20px;font-weight:800;border-radius:50%}
+#phone .palGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#phone .palCard{padding:12px 9px;gap:10px;text-align:left;background:#242035;border:1px solid #554a68;border-radius:11px}
+#phone .palCard:hover,#phone .palCard:focus-visible{border-color:var(--ctNote);background:#342a47}
+#phone .palCard .avatar{width:54px;height:62px;object-fit:cover;border-radius:8px}
+#phone .palCard b{font-size:17px}
+#phone .palCard span{display:block;font-size:14px;color:#e3d8f3;font-weight:500}
+#phone .palCard .palReady{color:var(--volt);font-weight:700}
+#phone .palCard .friendHearts{margin:5px 0;gap:2px;color:#988ba9}
+#phone .palCard .friendHearts svg{width:15px;height:15px}
+#phone .palIntro{display:flex;width:100%;margin-top:13px;text-align:left;gap:14px;align-items:center;border-color:#755d88;padding:14px;background:#1d1830}
+#phone .palIntro .avatar{width:55px;height:55px}
+#phone .palIntro small{color:#ffa1cf;font-size:14px}
+#phone .palIntro span{display:block;font-size:15px;font-weight:400;line-height:1.35;margin:5px 0 9px}
+#phone .palIntro b{font-size:15px;color:var(--mint)}
+#phone .palIntro:hover{border-color:var(--mint);color:white}
+@media(max-width:422px){
+  #phone .palCard{padding:9px 5px;gap:6px;justify-content:center}
+  #phone .palCard .avatar{width:44px;height:50px}
+  #phone .palCard .friendHearts svg{width:13px;height:13px}
+  #phone .palGrid{gap:7px}
+}
+@media(max-width:360px){
+  #phone .palHeading h2{font-size:21px}
+  #phone .palSwitch{padding:8px;font-size:14px}
+  #phone .palCard{flex-direction:column;text-align:center}
+  #phone .palCard .avatar{width:52px;height:52px}
+  #phone .palCard .friendHearts{justify-content:center}
+}
+#phone .palLink,#phone .palFlyer,#phone .friendNight,#phone .friendPage>.visitLink,#phone #friendMeet{display:flex;align-items:center;gap:12px}
+#phone .palLink,#phone .palFlyer{
+  width:100%;text-align:left;padding:14px;font-size:16px;background:#26213a;border-radius:10px;
+  border-color:#a092b373;margin-top:14px
+}
+#phone .palLink svg,#phone .palFlyer i,#phone .palLink i{color:#ff98cd;flex:none;width:23px;height:23px}
+#phone .palLink i,#phone .palFlyer i{font:26px/1 sans-serif;text-align:center}
+#phone .palLink small,#phone .palFlyer small{display:block;color:#ded6ea;font-size:14px;text-transform:none;line-height:1.33;letter-spacing:0;margin:4px 0 0}
+#phone .palBack{background:transparent;color:#e1d6f6;font-size:16px;margin:0 0 13px;padding:8px 11px}
+#phone .friendWho{margin:0 0 12px;gap:15px}
+#phone .friendWho small,#phone .friendNightLog small{color:var(--ctNote);font:700 14px var(--mono)}
+#phone .friendWho .avatar{width:75px;height:75px}
+#phone .friendWho h2{font-size:30px;margin:6px 0 0}
+#phone .friendNight{padding:7px 0 13px;justify-content:space-between;color:#ecdef5;font-size:14px;text-align:right}
+#phone .friendNight b{font-weight:600}
+#phone .friendPage>.visitLink,#phone #friendMeet,#phone .palStep{justify-content:center;width:100%;padding:12px;font-size:16px;border-radius:8px}
+#phone .friendPage>.visitLink{margin-bottom:17px}
+#phone .friendPage button svg{width:20px;height:20px}
+#phone .friendDrawer{border-top:1px solid #ffffff36;margin-top:13px}
+#phone .friendDrawer summary{font-size:16px;font-weight:700;padding:13px 5px;cursor:pointer;color:#efe9ff}
+#phone .friendDrawer summary:hover{color:var(--ctNote)}
+#phone .friendNightLog{margin:9px 0 22px}
+#phone .friendNightLog p{background:#242037;line-height:1.44;border-radius:9px;max-width:90%;padding:10px 12px;font-size:16px;color:#fff5fa;overflow-wrap:anywhere}
+#phone .friendNightLog p.myLine{text-align:right;margin-left:auto;background:#322550;color:var(--ctNote)}
+#phone .palStep[aria-pressed=true]{color:var(--ctNote);border-color:var(--ctNote)}
+#phone .friendDrawer .classLink,#phone .friendDrawer .bookPeople{width:100%;margin:5px 0}
+#phone .streetPrint{display:block;width:auto;max-width:100%;height:auto;max-height:min(52vh,490px);margin:0 auto 11px}
+#phone .palFlyer .streetPrint{width:48px;margin:0}
+@media(max-width:405px){
+  #phone .phoneTop{padding:11px}
+  #phone #phoneStatus{font-size:12px;line-height:1.4}
+  #phoneView{padding:13px}
+  #phone .contactTop{gap:6px}
+  #phone .friendNight svg{width:15px;height:15px}
+  #phone .palLink{padding:11px;gap:8px}
+}
+#city .ctInner[data-view=show]{width:min(1020px,96vw)}
+.showStrip{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.2fr);gap:21px;align-items:center;outline:none;padding:18px 22px}
+.showCaller,.showClock,.showCountdown,.showBeats,.showPicks,.palPrintBar{display:flex;align-items:center;gap:12px}
+.palPrintBar{gap:6px;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.palNotice{font-size:15px;color:#ffdbb3}
+#phone .palPrintBar .palBack{margin:0}
+#phone .palDownload{font-size:15px;color:var(--mint);padding:9px 11px}
+#phone #friendSave{margin-left:auto}
+#phone .palPrintBar:has(#friendWav)~.streetPrint{max-height:min(47vh,440px)}
+@media(max-width:440px){
+  #phone .palPrintBar button{font-size:14px;padding:8px 7px}
+}
+#phone .palReview{text-align:center;font-size:15px;color:#e2e1f6}
+.showClock{position:absolute;right:clamp(14px,3vw,50px);top:clamp(14px,4vh,50px);border:1px solid #e6ddff42;background:var(--ctPanel);border-radius:7px;padding:11px 15px}
+.showClock b{font:700 16px var(--mono);color:var(--volt)}
+.showClock span{font-weight:700;font-size:16px}
+.showCaller .avatar{width:62px;height:62px;image-rendering:pixelated;border-radius:8px;flex:none}
+#city p.showCall{font-size:18px;line-height:1.33;font-weight:600;color:#fffaf4;margin:3px 0 0}
+.showCountdown{margin:0 0 9px}
+.showPhase{font-weight:650;color:#e1def0;font-size:15px}
+.showBeats{flex:1;gap:4px}
+.showBeats i{flex:1;background:#554f68;height:8px;border-radius:2px}
+.showBeats i:nth-child(4n+5){margin-left:4px}
+.showBeats i.lit{background:var(--ctHue)}
+.showPicks{gap:9px;min-height:54px}
+.showPicks b{font-size:19px;color:var(--volt)}
+#city .showPicks button{flex:1;text-align:left;display:flex;gap:9px;align-items:center;padding:12px 13px;border-radius:9px;font-size:16px;line-height:1.24;min-height:54px}
+#city .showPicks button[aria-pressed=true]{color:#13111f;background:var(--volt)}
+.showPicks kbd{display:grid;place-items:center;min-width:23px;height:24px;border-radius:4px;border:1px solid currentColor;font:700 15px var(--mono)}
+@media(max-width:830px){
+  .showStrip{padding:12px;gap:12px;grid-template-columns:.87fr 1.36fr}
+  #city p.showCall{font-size:16px}
+  .showCaller .avatar{width:43px;height:43px}
+  #city .showPicks button{font-size:15px;padding:8px 9px}
+  .showClock span{display:none}
+}
+@media(max-width:700px) and (min-height:491px){
+  .showStrip{grid-template-columns:1fr;gap:10px}
+  #city [data-view=show] .ctNav{gap:6px;left:10px}
+  #city [data-view=show] .ctNav label{font-size:0;gap:0}
+  #city [data-view=show] .ctNav input{width:68px}
+  #city [data-view=show] #ctExit{padding:9px}
+  .showClock{right:10px;padding:10px 8px}
+  .showClock b{font-size:14px}
+  .showBeats{gap:3px}
+  .showPhase{font-size:14px}
+  .showPicks kbd{display:none}
+  #city .showPicks button{justify-content:center;text-align:center}
+}
+@media(max-height:490px){
+  .showStrip{padding:8px 10px;gap:8px}
+  .showCountdown{margin-bottom:4px}
+  .showPicks kbd,.showCaller .avatar{display:none}
+  #city .showPicks button{padding:5px 8px;min-height:38px}
+  .showPicks{min-height:38px}
+  #city p.showCall{font-size:15px}
+}

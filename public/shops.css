@@ -6,7 +6,7 @@
 #shop form .x{float:none;margin:0}
 .shopBalance,#storeTools,.marketRow,.costLine{display:flex;align-items:center;gap:13px}
 #shop .rowTitle{margin-bottom:13px}
-#shopTabs{display:grid;grid-template-columns:repeat(9,1fr);margin:0 0 10px;background:#100f20;gap:3px;border-radius:6px}
+#shopTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 10px;background:#100f20;gap:3px;border-radius:6px}
 #shopTabs button{display:grid;justify-items:center;gap:5px;padding:10px 3px;background:transparent;border:1px solid transparent;border-radius:5px;font-size:13px}
 #shopTabs svg{width:22px;height:22px}
 #shopTabs button[aria-pressed=true]{background:var(--inkShop);color:#151327}
@@ -65,7 +65,7 @@
 }
 @media(max-width:600px){
  #shop[open]{padding:12px;height:95dvh;max-height:95dvh}
- #shopTabs{grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:8px}
+ #shopTabs{gap:3px;margin-bottom:8px}
  #shopTabs svg{display:none}
  #shopTabs button{font-size:12px;padding:6px 2px}
  #shop .caption{font-size:11px}
@@ -203,4 +203,46 @@
  #shop #stock .estateItem .estateCard{width:100%}
  #shop #stock .estateItem .itemDetails p{font-size:12px}
  #shop #stock .marketRow .savePin svg{width:16px;height:16px}
+}
+#shopTabs button{font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 3px}
+#shopAisles{display:flex;gap:10px;align-items:center;margin:-1px 0 9px}
+#shopAisles button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;background:transparent;padding:8px 16px;border-color:transparent}
+#shopAisles svg{width:18px;height:18px}
+#shopAisles [aria-pressed=true]{background:#ffffff0c;color:var(--inkShop);border-color:var(--inkShop)}
+#shop #storeTools p,#shop #shopHint{font-size:15px}
+#shop .productCard .itemDetails b{font-size:16px}
+#shop .productCard .itemDetails small{font-size:14px}
+#shop #stock .productCard button:not(.savePin){font-size:14px}
+#shop .productCard .itemDetails{overflow-wrap:anywhere}
+#shop .gapBadge,#savingGoal small{font-size:13px}
+@media(max-width:670px){
+  #shopTabs button{flex-direction:column;padding:7px 1px;gap:5px;font-size:14px}
+  #shopTabs svg{display:block;width:20px;height:20px}
+  #shopAisles{gap:4px}
+  #shopAisles button{padding:8px;flex:auto;font-size:14px}
+  #shopAisles svg{display:none}
+  #shop #storeTools p,#shop #shopHint,#shop .productCard .itemDetails small{font-size:13px}
+  #shop .productCard .itemDetails b{font-size:15px}
+  #shop .gapBadge{font-size:12px}
+}
+@media(max-width:380px){
+  #shopTabs button{font-size:12px}
+  #shopTabs{gap:0}
+}
+@media(max-width:540px){
+  #shop #storeTools #shopFilter{flex:0 0 105px;min-width:0;font-size:14px;padding-inline:5px}
+  #shop #storeTools:not(:has(#storeSection)) p{flex:1 1 36%}
+  #shop #storeTools select#storeSection{font-size:14px;padding-inline:5px}
+  #savingGoal{gap:6px 8px;padding:8px}
+  #savingGoal .goalEstimate{flex-wrap:wrap;gap:6px}
+  #savingGoal .goalEstimate select{flex:none;padding:6px;width:79px;font-size:13px}
+  #savingGoal .goalEstimate small{display:none}
+  #savingGoal .goalGo{padding:7px}
+  #savingGoal .goalInfo small{font-size:12px}
+  #shop #stock .productCard .itemDetails b{font-size:15px}
+}
+@media(max-height:490px){
+  #shop[open]{overflow:auto;display:block}
+  #shop .rowTitle{position:sticky;top:0;background:#19172d;z-index:4}
+  #shop #stock{overflow:visible;height:auto}
 }

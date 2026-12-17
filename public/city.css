@@ -13,7 +13,7 @@
 .ctShade,.ctBadges{pointer-events:none}
 .ctShade{background:linear-gradient(#040514c9,transparent 18%,transparent 78%,#070519dc),radial-gradient(ellipse at center,transparent 41%,#08041936)}
 .ctShade:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#0306110f 3px,#0306110f 4px)}
-.ctHead,.ctBase,.ctQuick,.ctHead button,.ctQuick button,.ctAction,.ctTag,.ctMapTicket,.ctButtons,.ctMapTicket button,.ctLine,.ctPassport,.ctPeopleHead,.ctLoop,.ctNav,.ctNav label,.ctMove,.ctPrompt,.ctName,.ctControl{display:flex;align-items:center;gap:8px}
+.ctHead,.ctBase,.ctQuick,.ctHead button,.ctQuick button,.ctAction,.ctTag,.ctButtons,.ctPassport,.ctPeopleHead,.ctLoop,.ctNav,.ctNav label,.ctMove,.ctPrompt,.ctName,.ctControl{display:flex;align-items:center;gap:8px}
 .ctHead,.ctBase{z-index:2;position:absolute;left:var(--frame);right:var(--frame);pointer-events:none}
 .ctHead{top:clamp(14px,3.3vh,41px)}
 .ctHead button,.ctQuick button,.ctView,#ctEnter,.ctTag,.ctSide,.ctSound,.ctPad button,.ctRadioName:not(:empty){pointer-events:auto;background:var(--ctPanel);border-color:#e0d9ff58;box-shadow:0 3px 12px #06031722}
@@ -21,14 +21,14 @@
 .ctHead svg,.ctQuick svg{color:var(--ctHue)}
 .ctName,.ctPrompt,.ctMove,.ctControl{flex-direction:column;align-items:flex-start;gap:4px;text-shadow:0 2px 6px #060513bf}
 .ctName{margin-right:auto}
-.ctCity small,.ctMoney,.ctHintLine,.ctMove div,.ctCurrent,.ctLoop b,.ctRadioName,.ctLoop span,.ctMapTicket>span,.ctPassport span{font:bold 12px/1.33 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ctCity small,.ctMoney,.ctHintLine,.ctMove div,.ctCurrent,.ctLoop b,.ctRadioName,.ctLoop span,.ctPassport span{font:bold 12px/1.33 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .ctName strong{display:inline-block;font:900 clamp(22px,3.25vw,48px)/1 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.062em;transform:skew(-8deg);text-transform:uppercase}
 .ctCity small,.ctHintLine,.ctMove div{color:var(--ctNote)}
 .ctMoney{color:var(--volt);margin-right:14px;font-size:14px;text-shadow:0 1px 6px #060513}
 .ctTapeButton span{font:700 13px var(--mono);color:var(--volt)}
 .ctBase{bottom:clamp(16px,3.6vh,44px);align-items:flex-end;display:grid;grid-template-columns:1fr auto 1fr}
 .ctMove{align-self:end}
-.ctMove span,.ctBlock span,.ctQueue span{font-size:13px;color:var(--ctPale)}
+.ctMove span,.ctQueue span{font-size:13px;color:var(--ctPale)}
 .ctControl{align-items:flex-end;position:relative}
 .ctSound{position:absolute;right:0;bottom:100%;margin-bottom:7px;border:1px solid var(--line);padding:12px 15px 9px;border-radius:7px}
 .ctSound input,.ctNav input{cursor:pointer;accent-color:var(--volt);width:130px;min-width:64px}
@@ -65,32 +65,81 @@
 .ctPaper .ctHint{font-size:14px;color:#efe8fb;border-left:3px solid var(--ctNote);padding:9px 14px;background:#362c4669}
 .ctPaper button{padding:10px 14px}
 .ctPaper .primary{padding:10px 16px;font-size:15px}
-.ctMapTicket,.ctPassport,.ctButtons{flex-wrap:wrap}
+.ctPassport,.ctButtons{flex-wrap:wrap}
 .ctButtons{margin-top:12px}
 .ctFooter{margin-top:19px;padding-top:15px;border-top:1px solid var(--ctEdge)}
 .ctFooter button:not(.primary),.ctMore button{font-size:13px;padding:9px 12px;color:#e4dafb}
 .ctPassport{color:var(--ctPale);margin:16px 0 11px}
 .ctPassport span{border-radius:5px;border:1px solid var(--ctEdge);padding:9px}
-.ctInner[data-view=map]{width:min(1120px,96vw)}
-.ctMapTicket{justify-content:space-between;margin:13px 0;color:var(--ctPale)}
-.ctMapTicket button{color:var(--volt)}
-.ctPlaces,.ctQueue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ctBlock{border-radius:7px;padding:14px 12px;background:#ffffff05;border:1px solid #ffffff1e;border-top:3px solid var(--ctHue)}
-.ctBlock button,.ctQueue button{text-align:left;width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0}
-.ctPaper .ctTrainStop{gap:6px;flex-direction:column;background:transparent;border-color:transparent;padding:0 2px}
-.ctLine{width:100%;gap:6px}
-.ctLine b,.ctBlock .ctPeople span,.ctQueue small{color:var(--ctHue)}
-.ctLine b{font:bold 14px var(--mono)}
-.ctLine strong{font-size:18px;letter-spacing:-.022em}
-.ctLine small{margin-left:auto;font-size:10px;color:var(--volt)}
-.ctBlock button:hover .ctLine{color:var(--volt)}
-.ctPeople{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:14px 0}
-.ctPeople button,.ctQueue button{flex-direction:column;overflow-wrap:anywhere}
-.ctPeople button{background:#1c1728;padding:9px 7px;border-color:var(--ctHue)}
-.ctDoors{display:grid;gap:5px}
-.ctPaper .ctDoors button{padding:9px 8px;align-items:center;background:#08081377}
-.ctDoors span{text-align:right;font-size:12px}
-.ctVenueDoor b{color:var(--ctHue)}
+/* Route selection is a preview. Travel only on a stop or an explicit ride. */
+.ctInner[data-view=map]{width:min(785px,96vw)}
+.ctInner:is([data-view=map],[data-view=gig]) .ctNav label{display:none}
+.ctInner:is([data-view=map],[data-view=gig]) .ctNav{justify-content:flex-end}
+.ctMapTitle,.ctMapTitle button,.ctStation,.ctStation button,.ctStops,.ctStops button,.ctPlace,.ctLocal{display:flex;align-items:center;gap:10px}
+.ctMapTitle,.ctStation{justify-content:space-between}
+.ctMapTitle h2{font-size:clamp(32px,3.2vw,43px)}
+.ctMapTitle small{font-size:13px;color:#c7c5dc}
+.ctPaper .ctMapTitle button{color:#e2d9ff;background:#100e1c;font-size:15px}
+.ctRail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin:18px 0}
+.ctRail:before{content:'';position:absolute;top:23px;height:4px;left:12.5%;right:12.5%;background:#827494}
+.ctPaper .ctStationTab{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;color:#ddd9ee;padding:3px;border:0;font-size:16px}
+.ctStationTab span{display:grid;place-items:center;font:700 17px var(--mono);width:40px;height:40px;border:2px solid var(--stop);color:var(--stop);border-radius:50%;background:#171325}
+.ctStationTab[aria-pressed=true] span{background:var(--stop);color:#11101c;box-shadow:0 0 17px color-mix(in srgb,var(--stop) 33%,transparent)}
+.ctStationTab[aria-pressed=true] b,.ctStationTab:hover b{color:var(--stop)}
+.ctStation{background:#0c091a99;padding:17px 20px;border-radius:8px;border-left:4px solid var(--ctNote);margin:17px 0}
+.ctStation h3{font-size:23px;letter-spacing:-.02em;margin:0 0 3px;color:var(--ctNote)}
+.ctStation span{color:#ded6e8;font-size:15px}
+.ctStation button{flex:none}
+.ctStops{gap:20px;border-bottom:1px solid #b9aece45}
+.ctPaper .ctStops button{padding:7px 10px 11px;font-size:17px;color:#c8c3dd;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0}
+.ctPaper .ctStops [aria-pressed=true]{border-color:var(--ctNote);color:var(--ctNote)}
+.ctDestinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0 3px}
+.ctPaper .ctLocal,.ctPaper .ctPlace{text-align:left;padding:14px;gap:14px;border-color:#695a81;background:#ffffff06;border-radius:9px}
+.ctPaper .ctLocal{display:grid;grid-template-columns:auto 1fr}
+.ctStopLabel{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ctStopLabel b{font-size:18px;line-height:1.2;letter-spacing:-.016em}
+.ctStopLabel>span{font-size:15px;font-weight:500;color:#d0ccdf}
+.ctLocal .friendHearts{margin-top:3px}
+#city .ctLocal .friendHearts svg{width:16px;height:16px}
+.ctApproach{grid-column:1/-1;color:var(--who);font-size:15px;line-height:1.4}
+.ctApproach:after{content:' ›'}
+.ctPlace svg,.ctPlace i{color:var(--ctNote)}
+.ctPlace i{font:normal 27px/1 sans-serif;margin-left:auto}
+.ctStudy{margin-top:16px}
+.ctStudy summary{cursor:pointer;font-weight:600;color:#d7cee5}
+.ctStudy summary:hover{color:var(--volt)}
+@media(max-width:645px){
+  .ctMapTitle{flex-wrap:wrap}
+  .ctMapTitle h2{font-size:27px}
+  .ctMapTitle small{font-size:11px}
+  .ctPaper .ctMapTitle button{font-size:14px;padding:7px}
+  .ctPaper .ctStationTab{font-size:14px;line-height:1.24}
+  .ctStationTab b{max-width:77px}
+  .ctStation{padding:11px;margin:13px 0}
+  .ctStation h3{font-size:19px}
+  .ctStation span{font-size:14px}
+  .ctStation button{padding:8px}
+  .ctStation button svg{display:none}
+  .ctPaper .ctStops button{font-size:16px}
+  .ctDestinations{grid-template-columns:1fr;gap:8px}
+  .ctPaper .ctLocal,.ctPaper .ctPlace{display:flex;padding:11px;gap:9px}
+  .ctLocal .avatar{width:49px;height:49px}
+  .ctApproach{margin-left:auto;text-align:right;font-size:14px}
+  .ctStopLabel b{font-size:16px}
+  .ctStopLabel>span{font-size:14px}
+  #city .ctLocal .friendHearts svg{width:13px;height:13px}
+}
+@media(max-width:400px){
+  .ctPaper .ctMapTitle button{font-size:13px;gap:3px}
+  .ctMapTitle small{display:none}
+  .ctPaper .ctStationTab{font-size:13px}
+  .ctStationTab b{max-width:56px}
+  .ctPaper .ctLocal{padding:10px 6px}
+  .ctApproach{max-width:66px}
+}
+.ctQueue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ctQueue button{text-align:left;width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0;flex-direction:column;overflow-wrap:anywhere}
+.ctQueue small{color:var(--ctHue)}
 .ctPeopleHead{justify-content:space-between;flex-wrap:wrap}
 .ctLoop{align-items:flex-start;flex-direction:column;gap:3px;max-width:100%}
 .ctLoop span{color:var(--ctPale);font-size:11px;letter-spacing:.033em}
@@ -133,11 +182,7 @@
 .ctLocked>button:first-child{border-color:transparent}
 .ctLocked>button:last-child{grid-column:2/-1;text-align:left;font-size:13px;color:var(--ctPale);font-weight:600;padding:7px 15px;background:#ffffff04}
 @media(max-width:1090px){
-  .ctPlaces{grid-template-columns:1fr 1fr}
-  .ctPeople{margin:9px 0}
-  .ctPeople button{flex-direction:row}
   .ctQuick button{padding:8px 9px}
-  .ctBlock{padding:11px 10px}
 }
 @media(max-width:936px){
   .ctMove span{max-width:165px}
@@ -186,11 +231,6 @@
   .ctQuick button{padding:8px 9px}
   .ctTag b{font-size:12px}
   .ctRadioName{max-width:160px}
-  .ctPlaces{grid-template-columns:1fr}
-  .ctDoors{grid-template-columns:1fr 1fr}
-  .ctDoors button{flex-direction:column}
-  .ctDoors button:nth-child(3){grid-column:1/-1;flex-direction:row}
-  .ctBlock .ctPeople button{flex-direction:column}
   .ctGrid{margin-top:10px}
   .ctSteps,.ctStemLine{grid-template-columns:64px repeat(8,minmax(0,1fr));gap:2px}
   .ctStemLine button:first-child{font-size:12px;padding:4px 3px;line-height:1.09}

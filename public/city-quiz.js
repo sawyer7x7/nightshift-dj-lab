@@ -14,7 +14,7 @@ function barGraph(){
   return meters
 }
 export function ctListen(ctx,point,hard){
-  const {host,s,go,deck,back,depart,tape,save,again}=ctx
+  const {host,s,go,deck,talk,depart,tape,save,again}=ctx
   const who=point.key,take=contributor[who],artist=regulars[who]
   const bit=1<<take.lane
   const held=!!(s.street.parts&bit),foil=!!(s.street.foil&bit)
@@ -96,14 +96,19 @@ export function ctListen(ctx,point,hard){
       heard=3;drawMarks();status.textContent='Reading mode · choose from the notes.'
     }
   })
+  const extras=el('details','','ctStudy')
+  const options=group('ctButtons')
+  extras.append(el('summary','More options'),options)
+  const chat=action('Back','Chat with '+artist.name,()=>talk(point),'','chat')
   const more=action('Mentor',byMentor[who].name+' workshop ↗',()=>depart('mentor',take.skill))
   const story=action('Story','Guestbook ↗',()=>depart('story',chapters.findIndex(c=>c.person===who)))
-  actions.append(action('Back','Back outside',back),more,story)
+  actions.append(chat)
+  options.append(more,story)
   if(held){
-    actions.append(action('Difficulty',hard?'Standard round':'Try close call',()=>again(point,!hard)))
+    options.append(action('Difficulty',hard?'Standard round':'Try close call',()=>again(point,!hard)))
     actions.append(action('OpenTape','City tape',tape))
   }
-  host.append(figure,vibe,question,listen,group('ctButtons ctMore',both,hint,transcript),help,assistText,status,picks,feedback,actions)
+  host.append(figure,vibe,question,listen,group('ctButtons ctMore',both,hint,transcript),help,assistText,status,picks,feedback,actions,extras)
   drawMarks()
   function choose(i){
     if(answered||heard!==3)return
@@ -128,14 +133,14 @@ export function ctListen(ctx,point,hard){
     feedback.setAttribute('role','status')
     hint.hidden=true;transcript.hidden=true;assistText.hidden=help.hidden=true
     vibe.hidden=picks.hidden=status.hidden=true
-    actions.replaceChildren()
+    actions.replaceChildren();options.replaceChildren(more,story);extras.open=false
     const next=nextNeighbor(s.street,who,hard)
     if(!matched)actions.append(action('Retry','Try again',()=>again(point,hard),'primary'))
-    if(matched&&next)actions.append(action('NextNeighbor','Meet '+next.p.name+' →',()=>go(next.i,next.p),'primary'))
-    if(matched&&!hard)actions.append(action('Hard','Try close call',()=>again(point,true)))
-    else if(matched&&hard)actions.append(action('Standard','Standard round',()=>again(point,false)))
+    if(matched&&next)actions.append(action('NextNeighbor','Listen with '+next.p.name+' →',()=>go(next.i,next.p,true),'primary'))
+    if(matched&&!hard)options.append(action('Hard','Try close call',()=>again(point,true)))
+    else if(matched&&hard)options.append(action('Standard','Standard round',()=>again(point,false)))
     const visit=action('OpenTape','City tape · '+countStamps(s.street.parts)+' / 8',tape,!next&&matched?'primary':'')
-    actions.append(visit,more,action('Back','Back outside',back))
+    actions.append(visit,chat)
     actions.firstChild.focus({preventScroll:true})
     feedback.scrollIntoView({block:'nearest'})
     drawMarks()

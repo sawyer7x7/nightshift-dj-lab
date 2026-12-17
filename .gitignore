@@ -41,6 +41,8 @@ coverage/
 !/public/shop-previews.webp
 !/docs/sublevel.png
 !/docs/east-line.png
+!/docs/zig.png
+!/docs/street-show.png
 !/docs/booth.png
 !/docs/quick-edit.png
 *.csv

@@ -17,7 +17,7 @@ const keys=[
   ['Playable gigs',pads.map(([,key,name])=>[key,name]).concat([[' , . ','Freestyle fader']])],
   ['Mix room',[['B / M','Cue both / master'],['J / K','Nudge B'],['W','Trade the lows'],['Z / X','Hooks A / B'],[', .','Crossfader'],['Esc','Finish practice']]],
   ['Playable B2B',[['Q','Eight-bar blend'],['W','Trade the lows'],['R','Cut across'],[', .','Blend manually']]],
-  ['Night Line',[['WASD / arrows','Walk · hold Shift to run'],['E','Meet or enter'],['G','Dance'],['R','Street radio'],['M / T','City map / tape'],['C','Change view']]],
+  ['Night Line',[['WASD / arrows','Walk · hold Shift to run'],['E','Meet or enter'],['1 / 2','Reply or cue the next sound'],['G','Dance'],['R','Street radio'],['M / T','City map / tape'],['C','Change view']]],
   ['Booth replay',[['← →','Step a bar or two seconds'],['M','Tag to retry'],['Shift + M','Tag to keep'],['Space','Answer in Listen first']]],
   ['Set builder · Play here',[['Q','Ride fader'],['W','Trade bass'],['E','Carry or release hook'],['R','Cut'],['F / S','Start / Sync'],['[ ]','Nudge 0.05 beat'],['Z / X','Hooks A / B'],['U','Cue both / master'],[', .','Crossfader'],['Space','Pause practice']]],
   ['Live B2B · closer',[['B','Start a blend count'],['M','Mark your bass trade']]],
@@ -64,16 +64,28 @@ export function fieldGuide({s,state,launch}){
         tile(1,'learn','Learn a move','Compare two mixes by ear. Repair the weaker one, then try it on two decks.','Cue Lab','lab'),
         tile(2,'deck','Bring your music','Check your master feed and practice a set at any venue with your FLX10.','Connect VirtualDJ','setup'),
         tile(3,'date','Build a career','Start at home. Earn repeat bookings, meet the regulars and unlock eight venues.','Tour book','tour'))
+      area.append(cards)
       const last=s.journal[0]
-      area.append(cards,last?
-        group('bookNext',copy('Last take · '+rooms[last.room].name,byLesson[last.focus].transfer),link(byLesson[last.focus].name,'lab',last.focus)):
-        group('bookNext',copy('Playing with a guest?','Try a three-track opener and mix out of the last record, in the game or on your decks.'),link('Back-to-back','guest')))
-      area.append(group('bookNext',copy('Mix without hardware','Start in Mix. Count to 16 twice. Trade the bass on one. M shows the detailed controls.'),link('Desktop decks','club')))
-      area.append(group('bookNext',copy('Try a short set','Choose Try a short set → Play here. Blend three originals, inspect your fader moves and replay one change.'),link('Set builder','set')))
-      area.append(group('bookNext',copy('Hear the switch','In Mix journal, open Booth replay → Try Trade places. Spot the bass exchange by ear and compare both decks.'),link('Mix journal','journal')))
-      area.append(group('bookNext',copy('Collect the city','Walk to Zig or use the map. Earn eight parts by ear, then arrange your own four-bar loops into a practice track.'),link('Explore city','city')))
-      area.append(group('bookNext',copy('Meet a regular','Take two return dates in one room. Choose what to play and keep the signed postcard.'),link('Guestbook','people')))
-      area.append(group('bookNext',copy('Edit a track','Choose a booth track, try Long blend, then Save & mix. Open Edit music to move a bass entry or change the hook.'),link('Records','record')))
+      if(last)area.append(group('bookNext',copy('Last take · '+rooms[last.room].name,byLesson[last.focus].transfer),link(byLesson[last.focus].name,'lab',last.focus)))
+      const shelf=(title,rows)=>{
+        const list=el('details','','bookShelf')
+        list.name='guideTopic'
+        list.append(el('summary',title))
+        for(const [label,id,body] of rows)list.append(group('bookNext',el('p',body),link(label,id)))
+        area.append(list)
+      }
+      shelf('Mixing tools & B2B',[
+        ['Desktop decks','club','Count to 16 twice. Trade the bass on one. M opens the controller.'],
+        ['Back-to-back','guest','Mix out of a guest’s third track in the game or on your decks.'],
+        ['Set builder','set','Choose Try a short set → Play here. Blend three originals and inspect your fader moves.'],
+        ['Mix journal','journal','Open Booth replay → Try Trade places. Listen for the bass swap.']
+      ])
+      shelf('City, friends & records',[
+        ['Explore city','city','Tap a name and choose 1 or 2. Visit again after a career gig. Three chats unlock a street show.'],
+        ['Friends','pals','Phone → Friends puts new stories first. Revisit a step, a conversation or a show.'],
+        ['Guestbook','people','Play two return dates at one venue to work toward a signed postcard.'],
+        ['Records','record','Choose a booth track, try Long blend, then Save & mix.']
+      ])
     }
     function path(){
       area.append(el('p','Start with four single clips in Cue Lab’s warm-up, or pick a skill here. Correct an ear test, practice in the booth, then answer your mentor to collect a signed slipmat.','bookIntro'))
@@ -94,23 +106,33 @@ export function fieldGuide({s,state,launch}){
       area.append(grid,group('bookLinks',link('Read the floor','reads'),link('Set builder','set'),link('Mix journal','journal'),link('Mix room','studio'),link('Workshops','mentor')))
     }
     function inputs(){
+      const desktop=navigator.userAgent.includes('Electron/')
       area.append(group('bookSetup',
-        copy('01  /  Get the master only','Play a record in VirtualDJ. Try window audio first. For ASIO or silent capture, use a clean record feed. On Windows you can also enable the optional Nightshift Master add-on on the master bus, then choose Use Master FX. Check that cue and talkback stay out.'),
-        copy('02  /  Add deck context','In Inputs, choose OSC or Master FX beta 2. Try Guided deck check to verify titles, tempo and on-air changes. Use MIDI only if the FLX10 can share. Leave your mapping in place.'),
-        copy('03  /  Try a short take','Choose a room, press Start and select only the VirtualDJ window with audio, or your tested live input. The clock waits for music. Use Mini above your decks, or play a recording.'),
-        copy('04  /  Listen back','Set the first beat with B and mark a handoff with M. For live replay, enable short replays in Inputs before starting. Clips clear when you close the report.')))
-      area.append(group('bookLinks',link('Inputs','config',null,true),link('Window','window'),link('Live input','live'),link('Recording','file'),link('B2B','guest')))
-      area.append(el('p','Tempo, energy and simulated crowd reactions are coaching estimates. Check the sound in your headphones.','bookIntro'))
+        copy('01  /  Music',desktop?'Choose a clean master input or Use Master FX with the Windows add-on. Check that headphones and talkback stay out.':'Share only the VirtualDJ window with audio. For silent ASIO capture, try a clean master input or the Windows add-on. Check that cue and talkback stay out.'),
+        copy('02  /  VirtualDJ & FLX10','Use the VirtualDJ tab for deck readings and Guided deck check. The FLX10 tab is optional. Use MIDI only if the controller can share.'),
+        copy('03  /  Play a short set','Pick a venue and start the set. The live clock waits for music. Press B on beat one and M at a handoff.'),
+        copy('04  /  Listen back','Enable short replays under Inputs → Music before playing. Clips clear when you close the report.')))
+      const links=group('bookLinks',link('Inputs','config',null,true))
+      if(!desktop)links.append(link('Window','window'))
+      links.append(link('Live input','live'),link('Recording','file'),link('B2B','guest'))
+      area.append(links,el('p','Tempo, energy and crowd reactions are estimates. Trust your ears.','bookIntro'))
     }
     function controls(){
-      const groups=group('bookKeys')
-      const first=mode==='club'?keys.findIndex(k=>k[0]==='Desktop decks'):mode==='reads'?keys.length-1:mode==='liveGuest'?5:mode==='mix'?3:mode==='guest'?4:mode==='game'?2:0
-      for(const [title,data] of [keys[first],...keys.filter((v,i)=>i!==first)]){
-        const cell=group('bookMap',el('small',title))
-        for(const [k,name] of data)cell.append(group('',el('kbd',k),el('span',name)))
-        groups.append(cell)
+      const first={club:'Desktop decks',reads:'Read the floor',liveGuest:'Live B2B · closer',mix:'Mix room',guest:'Playable B2B',game:'Playable gigs'}[mode]||'Live & recordings'
+      const page=group('bookMap'),topic=el('select')
+      topic.id='keyTopic'
+      const title=el('label','Controls for')
+      title.htmlFor=topic.id
+      keys.forEach(([name])=>topic.add(new Option(name,name)))
+      topic.value=first
+      topic.onchange=()=>{
+        const [,data]=keys[topic.selectedIndex]
+        page.classList.toggle('keyColumns',data.length>6)
+        page.replaceChildren(...data.map(([key,name])=>group('',el('kbd',key),el('span',name))))
       }
-      area.append(groups,el('p','Press ? for this guide. Keyboard shortcuts work when this window has focus. The top volume controls game playback. Optional crowd sound is under Inputs. In a gig, press J for an unscored eight-count gesture. See what the room does on five. Try the moves in Customize → Artist.','bookIntro'))
+      topic.onchange()
+      area.append(group('bookFilter',title,topic),page,
+        el('p','Press ? for this guide. Esc returns to the game. Crowd volume is in Inputs → Game.','bookIntro'))
     }
     function show(i){
       if(!run)selected=i

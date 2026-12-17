@@ -6,7 +6,7 @@
 
 **Your first goal is to finish a blend and still hear one clear kick and one clear lead.** Keep your playback at a comfortable, consistent level. Use your ears before opening the graphs.
 
-1. **Two minutes, listen.** Pick **Cue Lab → Start warm-up** for four short clips. Decide what sounds off. Play the reference and change one thing. For targeted A/B practice, choose **Trade the lows** or **Clear the hook**.
+1. **Two minutes, listen.** Pick **More → Cue Lab → Start warm-up** for four short clips. Decide what sounds off. Play the reference and change one thing. For targeted A/B practice, choose **Trade the lows** or **Clear the hook**.
 2. **Two minutes, watch.** Open **Mix room → Afterglow → Watch mix**. Follow Ember Sky into Lunar Pool at 124 BPM. Pause at the change, repeat the step and name the part of the old record you can still hear.
 3. **Three minutes, play.** Choose **Your turn** or **Guided**. Match tempo, then align the kicks. Keep A's bass and lead. Introduce B's backing. Trade the low end on a downbeat. Let the old hook end before opening the other. Fade A away.
 4. **Two minutes, repeat by ear.** Pick **By ear**. Leave the grids hidden for your first try. If the kicks go from one thud to two, check again a few bars later. If the gap widens, adjust speed first. A fixed gap suggests a nudge.
@@ -56,7 +56,7 @@ A missing control appears as a dash. Low EQ is a control position, with 50% at c
 
 ## Lead the room
 
-**Goal**  Give people enough time to read what you want, then leave space to answer. Try this first in Free play with the 32-second soundcheck. Put the camera on 6. Press **J** or click **Crowd** once the music starts. The gesture follows the next dance beat. The first count can land anywhere in a bar, so listen before you start. If you want audible replies, raise crowd sound in Inputs. It starts muted.
+**Goal**  Give people enough time to read what you want, then leave space to answer. Try this first in Free play with the 32-second soundcheck. Put the camera on 6. Press **J** or click **Crowd** once the music starts. The gesture follows the next dance beat. The first count can land anywhere in a bar, so listen before you start. If you want audible replies, raise crowd sound in **Inputs → Game**. It starts muted.
 
 1. Count the pulse for four beats. Just before the next downbeat, tap **Clap** or **Shift + 5**. Watch your DJ clap on two and four. At four, switch to camera 2. Wait for six and eight. Did anyone take the second bar?
 2. Cue **Wave** on a smooth blend. Follow a ripple across the room. Press **7** and **V** to see a guest's hands and feet together.
@@ -67,7 +67,7 @@ The counts are movement cues. People join in according to their interests, timin
 
 ## Read the floor
 
-Open **Cue Lab → Read the floor**. The game gives you a musical brief and three ways through an eight-bar transition. You can try all eight rooms in any order. A correct choice fills the guest’s request. It does not change your credits, booking or promoter grade.
+Open **More → Cue Lab → Read the floor**. The game gives you a musical brief and three ways through an eight-bar transition. You can try all eight rooms in any order. A correct choice fills the guest’s request. It does not change your credits, booking or promoter grade.
 
 1. Start with **Nate**. Play the opening with deck A, then select a private preview with **1 Cue**, **2 Cue** or **3 Cue**. The shortcuts are **Z / X / C**. The game plays the preview over your speakers or headphones. The simulated audience keeps hearing the original deck. There is no separate hardware cue output.
 2. Count four beats per bar. The first two bars are identical. For a quicker comparison, use **From bar 3**. Replay the candidate or choose **Hear room** to get back to the original groove. A listening tip is available on the card.
@@ -144,7 +144,7 @@ Use this exercise with **the two WAVs for the selected pair at their original te
 
 ### Try it first on headphones
 
-Open **Cue Lab → Mix room → Afterglow → Check my mix**. Use **Late entrance**, then **Jog correction**. Compare each with **Play reference**. The late record has two attacks throughout the overlap. The corrected one tightens up partway through. Click **Timing** and follow the dots. A blank interval means the parts were too hard to separate there. Try **Bass overlap** and **Bass gap** with the Lows graph hidden behind the timing display. Replay a four-bar loop at the trade before opening Lows.
+Open **More → Cue Lab → Mix room → Afterglow → Check my mix**. Use **Late entrance**, then **Jog correction**. Compare each with **Play reference**. The late record has two attacks throughout the overlap. The corrected one tightens up partway through. Click **Timing** and follow the dots. A blank interval means the parts were too hard to separate there. Try **Bass overlap** and **Bass gap** with the Lows graph hidden behind the timing display. Replay a four-bar loop at the trade before opening Lows.
 
 Choose **Mystery mix** for a new exercise. Listen to the example, call B early, together, late or shifting, and decide whether you heard a hole, one bass, or two. Reveal the notes to see where you agreed. Each pair keeps a separate streak. Skipping to notes leaves it unchanged. You can also select **Let me listen before the notes** for your own takes.
 
@@ -174,7 +174,7 @@ The career keeps up to 24 small exercise summaries. Meeting a goal on your own l
 
 ## Build a transition with your music
 
-1. **Cue Lab → Mix room → Prep a blend.** Use a practice pair or two browser-decodable tracks. Each should be 5 seconds to 12 minutes and at most 160 MB. Pick a section with enough audio after your intended cue.
+1. **More → Cue Lab → Mix room → Prep a blend.** Use a practice pair or two browser-decodable tracks. Each should be 5 seconds to 12 minutes and at most 160 MB. Pick a section with enough audio after your intended cue.
 2. Click the waveform to set each first beat. Zoom in and nudge the cue. Check the suggested BPM, listen and correct it. Use half or double time when needed. A single estimated grid can drift on live drums.
 3. Start with an 8-bar trade. Try 16 and 32 bars with space for each record's melody. Set where you want the low end to change hands. **Match tempo** changes B's speed and pitch within 18%. **Match RMS** turns the louder excerpt down to ease comparison. Neither setting predicts the exact sound of your physical decks.
 4. Compare **Hear blend** and **Try by hand**. Use comma and period or drag the fader. Use W for a bass trade. Space stops. **My take** plays your recorded control moves over the same files. Closing the panel releases them.
@@ -182,7 +182,7 @@ The career keeps up to 24 small exercise summaries. Meeting a goal on your own l
 
 ## Plan a set
 
-**Start with one decision.** Can you take a floor from a mellow opening to a stronger close without both leads or basslines competing? Open **Cue Lab → Set builder → One more sunrise**. Choose **Listen → Build reference mix**. Select a track and press **Hear transition** to start five seconds before it comes in. The reference is one possible performance. Listen before deciding what you would keep.
+**Start with one decision.** Can you take a floor from a mellow opening to a stronger close without both leads or basslines competing? Open **More → Cue Lab → Set builder → One more sunrise**. Choose **Listen → Build reference mix**. Select a track and press **Hear transition** to start five seconds before it comes in. The reference is one possible performance. Listen before deciding what you would keep.
 
 | Time | Track coming in | Exercise |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ Every ear skill has three levels. **Beat trainer** adds pulse, missing drums, do
 
 ## Take the last record from a guest
 
-Try **Back-to-back → Ren → Closer only** with the [VirtualDJ steps](Soundcheck.md#back-to-back-on-real-decks). Cue Lunar Pool, 124 BPM. Let the first four bars of Night Ferry play. Start Lunar Pool on the next downbeat and press **B**. For an eight-bar blend, bring in the new hats, trade bass on bar 5 and let just one melody take the lead. Press **M** when the low end changes hands. Ease Ren out by the end of bar 8, then confirm when your record is playing alone. Try a second pass over 16 bars with the trade in bar 9. A 32-bar blend needs more room. Loop Ren’s final eight bars in VirtualDJ if necessary.
+Try **More → B2B → Ren → Closer only** with the [VirtualDJ steps](Soundcheck.md#back-to-back-on-real-decks). Cue Lunar Pool, 124 BPM. Let the first four bars of Night Ferry play. Start Lunar Pool on the next downbeat and press **B**. For an eight-bar blend, bring in the new hats, trade bass on bar 5 and let just one melody take the lead. Press **M** when the low end changes hands. Ease Ren out by the end of bar 8, then confirm when your record is playing alone. Try a second pass over 16 bars with the trade in bar 9. A 32-bar blend needs more room. Loop Ren’s final eight bars in VirtualDJ if necessary.
 
 The guest note tells you where you marked the change relative to your count, or where two on-air EQ readings suggest it happened. A mark records your observation. EQ movement alone cannot establish whether the mix sounded clean. Neither changes your score. The count uses your starting tempo, so restart after a large tempo change. B and M return to phrase and review controls once your own set begins.
 
@@ -229,7 +229,7 @@ The guest note tells you where you marked the change relative to your count, or 
 
 - **C** opens the coach. Set **B** on the first beat of a musical phrase, then choose 8, 16 or 32 bars in 4/4. Reset B if the record changes meter, the count drifts or a tempo change resets the guide. A beat grid alone cannot know which bar starts your chorus.
 - **T** taps a tempo when no fresh DJ clock is leading. The tempo estimate can read half or double. The visual pulse follows OS2L, an audible deck, your taps or the audio estimate in that order.
-- **M** bookmarks up to 12 moments. For live audio, optionally enable **Keep short replays** before the set. The marked clip can include up to five seconds before and seven after the press. **Mini** can float the clock and marker controls above VirtualDJ in browsers with [document picture-in-picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Game shortcuts work when that game window has focus.
+- **M** bookmarks up to 12 moments. For live audio, optionally enable **Inputs → Music → Keep short replays** before the set. The marked clip can include up to five seconds before and seven after the press. **Mini** can float the clock and marker controls above VirtualDJ in browsers with [document picture-in-picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Game shortcuts work when that game window has focus.
 - Pick **End set** when you want a review. In a career gig, finish the slot to earn credit. In Free play, the energy brief uses the actual length you played. During a guest warm-up, wait for the handoff before starting your own graded take.
 
 ## Review the evidence
@@ -238,12 +238,12 @@ The guest note tells you where you marked the change relative to your count, or 
 2. Open **Deck transitions** when fresh on-air data was available. Look for the overlap length, estimated grid separation and changes in level. An inaccurate grid, a pause or a delayed data feed can fool these estimates. Check the audio before moving a cue.
 3. **Low end & level** compares relative energy below roughly 155 Hz with overall level around a mark. A low bump can mean overlapping kicks or a fuller record. A dip may be intentional. These are comparisons inside your signal, never a calibrated loudness meter.
 4. Use **Read the room** for eight groups. Find who preferred the lower-energy passage and who came back for the release. These are simulated tastes. The promoter score is independent of the crowd count.
-5. **Compare two transitions** or **Cue Lab → Compare mixes** lets you pick passages from recordings or temporary clips. Choose seconds or bars, turn on level matching and hide the labels. Pick X or Y before revealing them. If assessing the gain difference itself, repeat with matching off.
+5. **Compare two transitions** or **More → Cue Lab → Compare mixes** lets you pick passages from recordings or temporary clips. Choose seconds or bars, turn on level matching and hide the labels. Pick X or Y before revealing them. If assessing the gain difference itself, repeat with matching off.
 6. Save a text report if you want a copy. In **Mix journal**, flag a take for another try or keep it. Add a short note, revisit the suggested ear test and play the room again. It keeps the most recent 40 qualifying entries. Allow at least 12 seconds with audible music. To compare recordings later, select the original files again.
 
 ## Scan a recording without playing the whole set
 
-**Cue Lab → Scan a set** works locally. Use a mono or stereo PCM WAV (16, 24 or 32 bit, or 32-bit float) or a supported MP3. It reads in chunks and accepts sets up to four hours. MP3 decoding depends on [WebCodecs support](https://www.w3.org/TR/webcodecs-mp3-codec-registration/). If unsupported, use a WAV. Scan makes a listening map without a gig grade.
+**More → Cue Lab → Scan a set** works locally. Use a mono or stereo PCM WAV (16, 24 or 32 bit, or 32-bit float) or a supported MP3. It reads in chunks and accepts sets up to four hours. MP3 decoding depends on [WebCodecs support](https://www.w3.org/TR/webcodecs-mp3-codec-registration/). If unsupported, use a WAV. Scan makes a listening map without a gig grade.
 
 You can load a single-recording .cue tracklist, such as one made with VirtualDJ's [recordWriteCueFile option](https://virtualdj.com/manuals/virtualdj/appendix/optionslist.html). The scanner reads INDEX 01 positions in [CD frame time](https://www.gnu.org/software/ccd2cue/manual/ccd2cue.pdf#page=57). Check the first audible handoff. If the listed times land early, add a positive offset in seconds. A listed track start can differ from a bass handoff.
 
