@@ -82,7 +82,7 @@ export function fieldGuide({s,state,launch}){
       ])
       shelf('City, friends & records',[
         ['Explore city','city','Tap a name or open Tonight. Play a career gig to advance the night. Three chats unlock a street show.'],
-        ['Friends','pals','Phone → Friends puts new stories first. Revisit a step, a conversation or a show.'],
+        ['Friends','pals','Pick a friend to catch up, revisit a chat or play a street show.'],
         ['Guestbook','people','Play two return dates at one venue to work toward a signed postcard.'],
         ['Records','record','Choose a booth track, try Long blend, then Save & mix.']
       ])

@@ -149,8 +149,9 @@ test('walks visit unlocked doors, remember real highlights and reach the same sp
     assert.equal(finishNightOut(s,pick,{door:pick.walk}).earned,1)
     assert.equal(bookingCast(s,pick.walk).friends[0],key)
     assert.ok(walkLine(s,key))
-    s.history=[{id:2,friends:[{key,kind:'swap',t:87}]}]
-    assert.match(walkLine(s,key),/1:27 at Sublevel/)
+    s.history=[{id:2,night:7,friends:[{key,kind:'swap',t:87}]}]
+    assert.match(walkLine(s,key),/Sublevel.*bass swap/)
+    assert.doesNotMatch(walkLine(s,key),/1:27/)
     assert.equal(loadCareer(s).neighborhood.entries[0].walk,pick.walk)
     if(pick.walk>0)assert.equal(readNightOut(s.neighborhood,8,0).entries.length,0)
   }

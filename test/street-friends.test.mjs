@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {newCareer,loadCareer,settle,line,streetReply,invite,available,helpers,collectLoop} from '../public/career.js'
+import {newCareer,loadCareer,settle,line,streetReply,invite,available,helpers,collectLoop,unread} from '../public/career.js'
 import {blocks,addresses,friends,landingFor,nearest,walker,advance} from '../public/city-map.js'
 import {nextNeighbor} from '../public/city-sheet.js'
 import {neighbors,introduction} from '../public/street-stories.js'
+import {gigChat,visitNote} from '../public/night-out.js'
 import {meet,readBonds,memories,keepsake,hasStep,learnStep,askMore} from '../public/street-friends.js'
 import {canVisit,completeVisit,friendList} from '../public/visits.js'
 import {exportSave,parseSave,installSave} from '../public/savefile.js'
@@ -38,28 +39,37 @@ test('All 64 three-night paths recall both replies, store optional questions and
         assert.equal(m.invite,i?actor.invites[i-1][(path>>(i-1))&1]:'')
         if(i)assert.notEqual(actor.invites[i-1][0],actor.invites[i-1][1])
         assert.equal(scene.replies.length,2)
-        assert.notEqual(scene.replies[0][0],scene.replies[1][0])
+        assert.notEqual(scene.replies[0].answer,scene.replies[1].answer)
+        assert.notEqual(scene.replies[0].ask,scene.replies[1].ask)
         if(i)assert.notEqual(scene.prompt[0],scene.prompt[1])
         assert.equal(streetReply(s,key,i+1,choice),null)
         assert.equal(askMore(s,key,i),false)
-        assert.equal(streetReply(s,key,i,choice).earned,hearts===5?0:1)
+        const known=canVisit(s,key),messages=s.messages.length
+        const result=streetReply(s,key,i,choice)
+        assert.equal(result.earned,hearts===5?0:1)
+        const reply=scene.replies[choice]
+        assert.equal(result.response,reply.response)
         assert.equal(streetReply(s,key,i,1-choice),null)
         assert.equal(meet(s,key).ready,false)
         assert.equal(meet(s,key).invite,'')
-        assert.equal(meet(s,key).line,scene.replies[choice][1])
-        if(i===0)assert.equal(s.messages.at(-1).body,actor.text)
+        assert.equal(meet(s,key).line,actor.back[i])
+        assert.notEqual(meet(s,key).line,result.response)
+        assert.equal(meet(s,key).follow.ask,reply.ask)
+        if(i===0&&!known)assert.equal(s.messages.at(-1).body,actor.text)
+        if(i===0&&known)assert.equal(s.messages.length,messages)
         if(i===2)assert.equal(s.messages.at(-1).body,actor.ends[choice].reply)
         assert.ok(canVisit(s,key))
         if(choice){
           assert.ok(askMore(s,key,i))
+          assert.equal(meet(s,key).follow,null)
           assert.ok(!askMore(s,key,i))
         }
         assert.deepEqual(earned(s),before)
         s=save(s)
         const log=memories(s,key)
         assert.equal(log.length,i+1)
-        assert.deepEqual(log.at(-1),{night:i+1,prompt:m.prompt,answer:scene.replies[choice][0],
-          response:scene.replies[choice][1],extra:choice?[scene.ask,scene.aside]:null})
+        assert.deepEqual(log.at(-1),{night:i+1,prompt:m.prompt,answer:reply.answer,
+          response:reply.response,extra:choice?[reply.ask,reply.aside]:null})
         assert.equal(keepsake(s,key),i===2?actor.ends[choice]:null)
         assert.equal(meet(s,key).ready,false)
         assert.ok(settle(s,show))
@@ -73,6 +83,97 @@ test('All 64 three-night paths recall both replies, store optional questions and
     }
   }
   assert.equal(titles.size,16)
+})
+
+test('Every street exchange fits one short turn, with a different optional question for either reply',()=>{
+  const short=(line,n)=>{
+    assert.equal(typeof line,'string')
+    assert.ok(line.trim()&&line.trim().split(/\s+/).length<=n,line)
+  }
+  for(const [key,actor] of Object.entries(neighbors)){
+    short(actor.scenes[0].prompt,12)
+    assert.equal(actor.back.length,actor.scenes.length)
+    for(const greeting of actor.back)short(greeting,12)
+    for(const [i,scene] of actor.scenes.entries()){
+      for(const prompt of [scene.prompt].flat())short(prompt,16)
+      for(const [choice,r] of scene.replies.entries()){
+        short(r.answer,10);short(r.response,16);short(r.ask,10);short(r.aside,16)
+        assert.ok(r.ask.endsWith('?'))
+        const s=newCareer()
+        for(let j=0;j<i;j++){streetReply(s,key,j,0);s.night++}
+        const reply=streetReply(s,key,i,choice)
+        assert.equal(reply.response,r.response)
+        assert.equal(askMore(s,key,i),true)
+        assert.deepEqual(memories(save(s),key).at(-1).extra,[r.ask,r.aside])
+      }
+    }
+  }
+})
+
+test('People already in the phone do not reintroduce themselves or bury unanswered texts',()=>{
+  const s=newCareer()
+  const old=line(s,'nate','I can help with sound.','regular')
+  const before=unread(s)
+  for(const who of ['zig','nate']){
+    const messages=structuredClone(s.messages)
+    streetReply(s,who,0,1)
+    assert.deepEqual(s.messages,messages)
+    assert.equal(unread(s),before)
+  }
+  streetReply(s,'mila',0,0)
+  assert.equal(unread(s),before+1)
+  assert.equal(s.messages.at(-1).body,neighbors.mila.text)
+  assert.ok(!old.seen&&old.selected==null)
+})
+
+test('After a flyer, casual questions rotate without editing the three saved chats or awarding more hearts',()=>{
+  for(const who of keys)for(const ending of [0,1]){
+    const s=newCareer(),lines=new Set(),questions=new Set()
+    for(let i=0;i<3;i++){
+      streetReply(s,who,i,ending)
+      if(ending)askMore(s,who,i)
+      s.night++
+    }
+    for(let n=0;n<3;n++,s.night++){
+      const before=structuredClone(s),m=meet(s,who)
+      assert.equal(m.status,'Hang out')
+      assert.ok(!m.ready&&!m.invite&&m.line&&m.follow.ask&&m.follow.aside)
+      assert.equal(askMore(s,who,2),false)
+      assert.equal(streetReply(s,who,2,0),null)
+      assert.deepEqual(meet(save(s),who).follow,m.follow)
+      assert.deepEqual(s,before)
+      questions.add(m.follow.ask)
+      lines.add(m.line)
+    }
+    assert.equal(lines.size,3)
+    assert.equal(questions.size,3)
+  }
+})
+
+test('A street callback needs a real reaction from this friend at the last booking. The exact time stays in the log',()=>{
+  const s=newCareer()
+  for(let i=0;i<3;i++){
+    streetReply(s,'nate',i,0)
+    askMore(s,'nate',i)
+    const floor={regulars:[{key:'nate',favorite:'swap',t:87}]}
+    settle(s,{...show,floor})
+    if(i<2)assert.equal(meet(s,'nate').line,neighbors.nate.scenes[i+1].prompt[0])
+  }
+  const loaded=save(s),m=meet(loaded,'nate')
+  assert.match(m.line,/Velvet Room/)
+  assert.match(m.follow.aside,/bass swap/)
+  assert.doesNotMatch(m.line+m.follow.aside,/1:27/)
+  assert.match(visitNote(loaded.history[0].friends[0]),/1:27/)
+  assert.equal(gigChat(loaded,'zig'),null)
+  const guest=loaded.history[0].friends[0]
+  for(const kind of [undefined,'constructor','__proto__','unknown']){
+    guest.kind=kind
+    assert.equal(gigChat(loaded,'nate'),null)
+  }
+  guest.kind='swap'
+  loaded.night++
+  assert.equal(gigChat(loaded,'nate'),null)
+  assert.doesNotMatch(meet(loaded,'nate').line,/Velvet Room/)
 })
 
 test('One introduction at a time reaches every neighbor without duplicates from any arrival order',()=>{
@@ -150,7 +251,7 @@ test('A casual conversation cannot farm rewards or change a promoter result. Hom
   assert.equal(a.support,'ara')
 })
 
-test('Choices are bounded and sanitized. Old careers keep their contacts and receive empty stories',()=>{
+test('Choices are bounded and sanitized. Old careers keep their contacts and start with empty chat logs',()=>{
   const old=newCareer()
   delete old.bonds;delete old.streetStep
   const migrated=loadCareer(old)

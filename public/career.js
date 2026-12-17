@@ -1,6 +1,7 @@
 import {dollars,dollarRange,oldReceipt,oldNotice} from './money.js'
 import {ticket,writePart} from './city-listening.js'
 import {readBonds,chooseLine,hasStep} from './street-friends.js'
+import {canVisit} from './visits.js'
 import {readNightOut,scheduleNight,rememberNight,frontRow,friendsPresent,readAttendance} from './night-out.js'
 import {guestbook,restoreGuestbook,returnNight,chooseStory,chapters,pendingStory} from './guestbook.js'
 import {choiceBook} from './floor-choices.js'
@@ -174,8 +175,9 @@ export function newCareer(){
   return s
 }
 export function streetReply(s,who,index,answer){
+  const known=canVisit(s,who)
   const result=chooseLine(s,who,index,answer)
-  if(result?.contact)line(s,who,result.contact)
+  if(result?.contact&&!known)line(s,who,result.contact)
   if(result?.ending)line(s,who,result.ending.reply)
   if(result)scheduleNight(s)
   return result

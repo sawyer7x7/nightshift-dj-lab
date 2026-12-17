@@ -9,7 +9,7 @@ import {neighbors} from './street-stories.js'
 import {bondMeter} from './friend-meter.js'
 import {action} from './city-sheet.js'
 
-export function conversation(ctx,point,opening=''){
+export function conversation(ctx,point,opening='',returnLine=''){
   const {s,host,save,back,again,depart,pairUp,playShow,flat,panel}=ctx
   const key=point.key,name=regulars[key].name,actor=neighbors[key],loop=contributor[key]
   host.style.setProperty('--ctNote',actor.color)
@@ -17,16 +17,21 @@ export function conversation(ctx,point,opening=''){
   const face=portrait(key,s.look.artist,actor.color)
   const status=el('div','','friendResult')
   status.setAttribute('role','status')
+  const mine=el('p','','friendSaid')
   const spoken=el('p','','friendLine')
   spoken.setAttribute('aria-live','polite')
   const choices=group('friendChoices'),foot=group('friendFoot')
   const who=group('friendWho',face,group('',el('small',actor.role),el('h2',name)))
-  card.append(who,spoken,status,choices,foot)
+  card.append(who,mine,spoken,status,choices,foot)
   host.append(card)
-  function render(line,feedback=''){
+  // Keep just the most recent exchange on screen, including when returning
+  // from Hang out. The full history is optional on the friend's phone page.
+  let said='',answer=returnLine,askedFollowUp=false
+  function render(line,feedback='',player=''){
     choices.replaceChildren();foot.replaceChildren()
     who.querySelector('.friendHearts')?.remove()
     who.append(bondMeter(s,key))
+    mine.textContent=player
     status.textContent=feedback;spoken.textContent=line
     panel.scrollTop=0
     spoken.tabIndex=-1;spoken.focus({preventScroll:true})
@@ -40,6 +45,7 @@ export function conversation(ctx,point,opening=''){
     return b
   }
   const done=()=>foot.append(action('Leave','See you',back))
+  const listen=()=>action('Session',s.street.parts&(1<<loop.lane)?'Listen again':'Listen together',()=>again(point),'','learn')
   function support(){
     const remove=s.support===key,other=s.support&&!remove?contacts[s.support].name:''
     render(helpers[key].note,other?'Currently helping you · '+other:'')
@@ -51,47 +57,47 @@ export function conversation(ctx,point,opening=''){
   }
   function activities(note=''){
     const ready=available(s,key),asked=s.support===key
-    render('What do you feel like doing?',note)
+    render('What’s the plan?',note)
     if(!flat)choice('DanceWith','Dance together',()=>pairUp(point),'play',dances[actor.move]+' · 16 sec')
     choice('InviteHome','Invite over',()=>depart('visit',key),'home','Talk or play a 32-second mix')
     if(Object.hasOwn(acts,key))choice('B2B','Play a B2B',()=>depart('duo',key),'deck',acts[key].style+' · '+acts[key].bpm+' BPM')
     if(ready||asked)choice('Support',asked?'Helping next gig ✓':'Ask for gig support',support,'heart',helpers[key].label)
     else if(!note)status.textContent=plans[s.plan]?.need===key?'Already on the bill tonight':'Two hearts unlock gig support'
-    foot.append(action('Resume','‹ Chat',()=>chat()))
+    foot.append(action('Resume','‹ Chat',()=>chat()),listen())
     done()
   }
-  function chat(feedback='',aside=false){
-    const {scene,ready,index,line,last,ending}=meet(s,key)
-    const held=!!(s.street.parts&1<<loop.lane)
-    const note=feedback||(!ready&&!ending?'New story after your next career gig':'')
-    render(aside?scene.aside:line,note)
-    if(ready)scene.replies.forEach(([label],i)=>{
+  function chat(feedback=''){
+    const {scene,ready,index,line,last,ending,follow}=meet(s,key)
+    // Let a finished dance or set end naturally. If the player went
+    // straight to dancing, they can still start tonight’s chat.
+    const wrappingUp=answer&&!said
+    render(answer||line,feedback,said)
+    if(ready&&wrappingUp)choice('CatchUp','Catch up',()=>{answer='';chat()})
+    else if(ready)scene.replies.forEach(({answer:label},i)=>{
       choice('Reply'+i,label,()=>{
         const result=streetReply(s,key,index,i)
         if(!result)return
         save()
-        const bits=[]
-        if(result.earned)bits.push('+1 ♥')
-        if(result.ending)bits.push('New flyer · '+result.ending.title)
-        else if(result.contact)bits.push('Now in your phone')
-        else bits.push('Next story after a gig')
-        chat(bits.join('   ·   '))
+        said=label
+        answer=result.response
+        chat()
       },String(i+1))
     })
     else{
-      if(!aside&&!last.aside)choice('Ask',scene.ask,()=>{
+      if(!wrappingUp&&!askedFollowUp&&follow)choice('Ask',follow.ask,()=>{
         if(askMore(s,key,index))save()
-        chat('',true)
+        said=follow.ask
+        answer=follow.aside
+        askedFollowUp=true
+        chat()
       })
       if(ending&&!flat){
         choice('Show',(last.mix===undefined?'Play ':'Replay ')+ending.title,()=>playShow(point),'deck','Street show · 32 sec')
       }
-      if(ending&&!flat&&!last.aside)foot.append(action('Together','Hang out',()=>activities()))
-      else choice('Together','Hang out',()=>activities(),'heart')
     }
-    if(ready&&last)foot.append(action('Together','Hang out',()=>activities()))
-    foot.append(action('Session',held?'Listen again':'Listen together',()=>again(point),'','learn'))
-    if(!ready&&ending)foot.append(action('Flyer','Our flyer',()=>depart('friend',key),'','vinyl'))
+    if(last)foot.append(action('Together','Hang out',()=>activities(),'','heart'))
+    if(ending)foot.append(action('Flyer','Our flyer',()=>depart('friend',key),'','vinyl'))
+    else foot.append(listen())
     done()
   }
   chat(opening)
@@ -117,7 +123,7 @@ export function danceWith(ctx,point,scene){
   deck.start('tape',{index:6,cells:[0,0,0,0,0,0,31&~lead,95|lead],done:()=>{
     const known=hasStep(s,key)
     if(learnStep(s,key))save()
-    talk(point,(known?'Dancing together · ':'Step learned · ')+move+' · Try Dance outside')
+    talk(point,(known?'':'Step learned · ')+move,'That was fun. Thanks for dancing with me.')
   }})
   return state=>{
     if(state?.mode!=='tape')return

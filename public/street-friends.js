@@ -1,4 +1,5 @@
-import {neighbors} from './street-stories.js'
+import {neighbors,catchUp} from './street-stories.js'
+import {gigChat} from './night-out.js'
 
 // Store only the choices the player made. Lines and art come from this build.
 // One new conversation per person per career night, separate from home visits.
@@ -31,12 +32,16 @@ export function meet(s,key){
   const index=ready?path.length:path.length-1
   const scene=actor.scenes[index],ending=keepsake(s,key)
   const prompt=index===0?scene.prompt:scene.prompt[path[index-1].reply]
-  const reply=ready?'':scene.replies[last.reply][1]
   // A single, quiet invitation on the friend's page. It expires when answered.
   const invite=ready&&last?actor.invites[index-1][last.reply]:''
-  return {actor,index,prompt,scene,ready,ending,last,reply,invite,
-    line:ready?prompt:ending&&last.night<s.night?ending.after:reply,
-    status:ready?path.length?'New story':'Say hello':ending?ending.title:'Hang out'}
+  // A fresh visit is a greeting. The answer to a choice belongs only to
+  // the exchange in progress, even if you drop by again on the same night.
+  const later=ending&&last.night<s.night
+  const chat=later?(gigChat(s,key)||catchUp(key,ending,s.night-last.night)):null
+  return {actor,index,prompt,scene,ready,ending,last,invite,
+    line:ready?prompt:chat?.line??actor.back[index],
+    follow:chat??(!ready&&!last.aside?scene.replies[last.reply]:null),
+    status:ready?path.length?'Catch up':'Say hello':'Hang out'}
 }
 export function chooseLine(s,key,index,choice){
   const m=meet(s,key)
@@ -45,12 +50,13 @@ export function chooseLine(s,key,index,choice){
   path.push({night:s.night,reply:choice,aside:false,danced:false})
   const before=s.hearts[key]||0
   s.hearts[key]=Math.min(5,before+1)
-  return {earned:s.hearts[key]-before,ending:keepsake(s,key),contact:index===0?m.actor.text:''}
+  return {earned:s.hearts[key]-before,ending:keepsake(s,key),contact:index===0?m.actor.text:'',
+    response:m.scene.replies[choice].response}
 }
 export function askMore(s,key,index){
   if(!known(key))return false
   const path=s.bonds[key]
-  if(!path?.length||path.length-1!==index||path[index].aside)return false
+  if(!path?.length||path.length-1!==index||path[index].night!==s.night||path[index].aside)return false
   path[index].aside=true
   return true
 }
@@ -60,8 +66,8 @@ export function memories(s,key){
   return path.map(({night,reply,aside},i)=>{
     const scene=neighbors[key].scenes[i]
     const prompt=i?scene.prompt[path[i-1].reply]:scene.prompt
-    const [answer,response]=scene.replies[reply]
-    return {night,prompt,answer,response,extra:aside?[scene.ask,scene.aside]:null}
+    const {answer,response,ask,aside:detail}=scene.replies[reply]
+    return {night,prompt,answer,response,extra:aside?[ask,detail]:null}
   })
 }
 

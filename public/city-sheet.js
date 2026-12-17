@@ -59,11 +59,11 @@ export function ctMap({host,go,s,here,tape,flat,openTonight}){
       const goTo=action('Visit'+pt.id,'',()=>go(index,pt),people?'ctLocal':'ctPlace')
       const label=group('ctStopLabel',el('b',pt.name))
       if(people){
-        const {actor,status,ending}=meet(s,pt.key)
+        const {actor,status}=meet(s,pt.key)
         label.append(el('span',actor.role),bondMeter(s,pt.key))
         goTo.style.setProperty('--who',actor.color)
         goTo.append(portrait(pt.key,s.look.artist,actor.color),label,
-          el('div',ending?'Hang out':status,'ctApproach'))
+          el('div',status,'ctApproach'))
       }else{
         const gig=pt.kind==='gig'
         const glyph=gig?'stage':pt.kind==='shop'?'shop':({den:'home',press:'vinyl',radio:'learn',dates:'date',archive:'history'})[pt.id]

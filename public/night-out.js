@@ -19,38 +19,38 @@ export const streetParties=[
 ]
 
 const prompts={
-  zig:['I saved the last two shots on this roll. Want one under the sign?',
-    'I keep ending up behind the camera. Want to get in the frame together?',
-    'That one’s going up over my desk.','I look like I’m about to drop the camera. Perfect.',
-    'I’ve got a flash for the downbeat. Can you clap it back?'],
-  vinyl:['The shop’s closed. Want a photo in the window before I kill the lights?',
-    'I need a picture for the staff picks shelf. You count as staff by now.',
-    'That’s the next staff picks cover.','I’m keeping the outtake, too.',
-    'I found a disco break on the last record in the crate. Let’s try it outside.'],
-  ren:['Before you ask, no scores tonight. Just a photo by the canal?',
-    'I need proof we can stand together without arguing over the next track.',
-    'Let’s put that one on a bill someday.','Okay, your pose wins. Don’t tell the others.',
-    'We dragged the sound system out by the canal. Want to trade a few bars?'],
-  nate:['I finally fixed that blue sign. Come stand under it with me?',
-    'Got the whole block glowing again. Quick shot before somebody blows a fuse?',
-    'Look at that blue. Worth the climb.','We look like a band. I call drums.',
-    'The speakers are back together. Come try a rhythm with me by the water.'],
-  mila:['The sky is the same color as my new print. Come be on the cover?',
-    'I’m making a little zine about people I like. Can we get one picture?',
-    'I’m giving this one a whole page.','That pose is going on a sticker.',
-    'We’ve got a sunset, a drum and a few friends. Come join our circle.'],
-  ellis:['I swapped a shift. Want a sunset picture while I’m on this side of the door?',
-    'You know everyone in my pictures except me. Time we fixed that.',
-    'I’m glad I took the night off.','This is going in the staff room.',
-    'The line outside started dancing. Help me teach them the next four beats?'],
-  ara:['I got the lights to follow us. Come test them before the last train?',
-    'I found a spot where the whole station looks purple. Meet me for a picture?',
-    'That’s my new lighting reference.','We look like a bootleg sci-fi movie. I love it.',
-    'I wired the lights to the drums. Play a few hits and watch the floor.'],
-  solis:['I know where to stand to get the whole sky behind us. One picture?',
-    'We keep taking this train together. Let’s get a picture at our stop.',
-    'That one makes me want to stay.','We missed a train for this. Absolutely worth it.',
-    'The late train is ours for a few bars. Can you echo what I play?']
+  zig:['The light’s good here. Want a photo together?',
+    'Want a shot of the two of us?',
+    'That one’s going up over my desk.','I like that pose.',
+    'We’re clapping along to a disco track. Want to join?'],
+  vinyl:['Want a photo outside the shop?',
+    'I’ve got a minute before my shift. Quick photo?',
+    'I like that one.','Send me a copy of that one.',
+    'Found a great disco break. Want to clap along?'],
+  ren:['Quick photo by the canal?',
+    'Want a picture of us for a flyer?',
+    'That’d look good on a flyer.','Okay, your pose wins.',
+    'We’ve got music down by the canal. Want to join in?'],
+  nate:['The lights look good tonight. Want a picture?',
+    'Got time for a photo by the canal?',
+    'That came out nice.','We look like a band. I call drums.',
+    'I’ve got the speakers set up. Want to try a beat?'],
+  mila:['Love the colors out here. Want a photo together?',
+    'I could use a photo to sketch from. You in?',
+    'I might draw this one.','That pose would make a good sticker.',
+    'A few of us are dancing by the beach. Come join us?'],
+  ellis:['I’m on a break. Want to get a picture?',
+    'Got a second for a photo together?',
+    'Glad we got one together.','That’s going in the staff room.',
+    'People are dancing outside. You in?'],
+  ara:['Want a picture under the station lights?',
+    'I like how the light looks here. Quick photo?',
+    'I like how those colors turned out.','We look like we’re in a sci-fi movie.',
+    'The lights follow the beat. Want to try clapping along?'],
+  solis:['Want a photo before the next train?',
+    'Got time for a picture at the station?',
+    'You can see the whole sky back there.','That was worth the stop.',
+    'Got a minute before the train? Try clapping this back.']
 }
 
 const doorways=(key,limit)=>blocks[district(key)].places.filter(p=>p.kind==='gig'&&p.room<=limit)
@@ -148,10 +148,10 @@ export function outingLine(p,outcome){
   if(!p.party)return prompts[p.key][outcome.pose+2]
   if(!outcome.hits)return outcome.taps?'Try counting four before you clap back.':'Glad you stayed for the last bar.'
   if(outcome.extra>1)return 'You caught the groove. Try leaving the dark beats quiet.'
-  if(outcome.hits===outcome.total)return 'Every echo landed. That last one got the whole block moving.'
+  if(outcome.hits===outcome.total)return 'Every echo was right on time. Nice!'
   if(outcome.late>1&&outcome.late>outcome.early)return 'Try clapping a touch earlier. Count along with me.'
   if(outcome.early>1)return 'Let the kick come to you. You were just ahead of it.'
-  return 'That corner is going to be our spot from now on.'
+  return 'That was fun. Thanks for joining in.'
 }
 
 export const nightLabel=e=>e.walk!=null?'Walk to '+rooms[e.walk].name:e.party?streetParties[e.area].name:'Photo walk'
@@ -201,6 +201,26 @@ export const momentAt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 export function visitNote(p){
   if(!p.kind)return 'In the front row'
   return 'Loved the '+reactions[p.kind]+' at '+momentAt(p.t)
+}
+// Timestamps belong in the phone log. On the street, only mention a
+// moment this friend actually reacted to at the most recent booking.
+const highlights={
+  swap:'I loved that bass swap.',
+  return:'I jumped when the kick came back in.',
+  break:'I liked that quiet bit in the breakdown.',
+  peak:'You had me dancing with both hands up.',
+  blend:'That blend was so smooth I missed the switch.',
+  transition:'I liked how you brought the next track in.',
+  melody:'I’m still humming that melody.',
+  vocal:'I’m still singing that hook.',
+  drums:'I loved when you switched up the drums.',
+  mashup:'Those two tracks sounded so good together.'
+}
+export function gigChat(s,key){
+  const gig=s.history?.[0],room=rooms[gig?.id]
+  const guest=gig?.friends?.find(f=>f.key===key)
+  if(!room||!guest||!Object.hasOwn(highlights,guest.kind)||gig.night!==s.night-1)return null
+  return {line:'I caught your set at '+room.name+'.',ask:'What did you think?',aside:highlights[guest.kind]}
 }
 export function readAttendance(data){
   if(!Array.isArray(data))return []

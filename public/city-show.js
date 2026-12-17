@@ -62,7 +62,7 @@ export function streetShow({host,s,save,deck,talk},scene){
   strip.tabIndex=-1;strip.focus({preventScroll:true})
   deck.start('tape',{index:4,cells:showCells(set,mix),done:()=>{
     if(rememberShow(s,key,mix))save()
-    talk(point,'Played '+title+' · Mix saved on your flyer')
+    talk(point,'Mix saved on your flyer','That was fun. Let’s play again sometime.')
   }})
   return state=>{
     if(state?.mode!=='tape')return

@@ -92,7 +92,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       link.prepend(icon('heart'))
       if(inviting){
         link.append(el('span',inviting))
-        link.setAttribute('aria-label','Friends · '+inviting+(inviting===1?' new story':' new stories'))
+        link.setAttribute('aria-label','Friends · '+inviting+' to catch up with')
       }
       heading.append(link)
     }
@@ -119,8 +119,8 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       const h=contacts[key],items=s.messages.filter(m=>m.from===key)
       const last=items.at(-1),unread=items.filter(m=>!m.seen&&!m.mine).length,pending=items.some(m=>m.reply&&m.selected==null)
       const open=button('',()=>thread(key),'thread')
-      const story=s.bonds[key]&&meet(s,key).ready
-      const when=small(unread?unread+' new':pending?'Reply':story?'New story':'↗',unread||story?'new':'')
+      const chat=s.bonds[key]&&meet(s,key).ready
+      const when=small(unread?unread+' new':pending?'Reply':chat?'Catch up':'↗',unread||chat?'new':'')
       const top=group('threadTop',el('strong',h.name),when)
       open.append(avatar(key,s),group('details',top,small(h.role),el('p',last?.body||'Find me in the city.')))
       if(index<3)view.append(open)
@@ -166,7 +166,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       const link=button('',()=>openFriend(key),'palLink')
       link.id='friendOpen'
       link.append(icon('heart'),group('details',el('b','Hang out with '+who.name),
-        small(info.ending?'Our flyer · '+info.ending.title:info.ready&&info.last?'New story':'Meet in town or invite over')),el('i','›'))
+        small(info.ending?'Our flyer · '+info.ending.title:info.invite?'Catch up':'Meet in town or invite over')),el('i','›'))
       list.append(link)
     }
     view.scrollTop=view.scrollHeight

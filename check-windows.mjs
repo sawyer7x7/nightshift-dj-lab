@@ -66,8 +66,14 @@ async function smoke(){
     $('#ctPeople').click();$('#ctVisitren').click()
     await wait(()=>$('#ctReply0')?.clientWidth,'talk to Ren')
     if($('#city').dataset.flat==='true'||!$('#ctStreet').getContext('webgl2'))throw Error('No 3D street view')
-    $('#ctReply0').click();$('#ctAsk').click()
-    if(!career().bonds.ren[0].aside||career().hearts.ren!==1||$('#ctReply0'))throw Error('Street story not saved')
+    const reply=$('#ctReply0 b').textContent
+    $('#ctReply0').click()
+    if($('.friendSaid').textContent!==reply||!$('#ctAsk'))throw Error('Missing reply or follow-up')
+    const question=$('#ctAsk b').textContent
+    $('#ctAsk').click()
+    if($('.friendSaid').textContent!==question||$('#ctAsk'))throw Error('Follow-up did not finish')
+    const aside=$('.friendLine').textContent
+    if(!career().bonds.ren[0].aside||career().hearts.ren!==1||$('#ctReply0'))throw Error('Street chat not saved')
     $('#ctTogether').click();$('#ctDanceWith').click()
     await wait(()=>$('.duetCount')?.textContent.startsWith('Bar '),'street audio')
     $('#ctFollow').click();$('#ctEndDance').click()
@@ -96,9 +102,10 @@ async function smoke(){
     $('.palCard[data-person=ren]').click()
     if(!career().messages.some(m=>m.from==='ren'&&!m.seen))throw Error('Friends incorrectly marked a text as read')
     $('.friendPage .palSwitch').click();$('#friendOpen').click()
-    if(!$('.friendLog')?.textContent.includes('midnight'))throw Error('No friendship memory')
+    const log=$('.friendLog')?.textContent
+    if(![reply,question,aside].every(x=>log?.includes(x)))throw Error('Incomplete chat log')
     $('#friendMeet').click()
-    if(!$('#ctTogether')||$('#ctReply0'))throw Error('A street reply was repeated on the same night')
+    if(!$('#ctTogether')||$('#ctReply0')||$('#ctAsk')||$('.friendSaid').textContent||$('.friendLine').textContent===aside)throw Error('A street reply was repeated on the same night')
     $('#ctLeave').click();$('#ctHome').click()
     $('#gigsLink').click();$('#venueLink').click()
     if(!$('#venuePicker').open||count('#venues button')!==8)throw Error('Venue picker missing')

@@ -1,35 +1,19 @@
 import {addresses,walker,advance} from './city-map.js'
-import {rooms} from './engine.js'
-import {momentAt} from './night-out.js'
+import {gigChat} from './night-out.js'
 
 const smallTalk={
-  zig:'I take the best pictures right before the drop. Everyone holds their breath.',
-  vinyl:'I brought a record with a long intro. Listen for the little guitar halfway in.',
-  nate:'I like to stand near the subs. You can feel when one bassline gives way to the next.',
-  ren:'My first time here I played the closer first. Rough hour after that.',
-  mila:'I always start at the edge. A long, easy groove pulls me in.',
-  ellis:'I can tell when the floor’s good. Nobody comes outside for a break.',
-  ara:'When the drums cut out, watch the ceiling. That’s my cue.',
-  solis:'Last train’s a long way off. Leave us some room to build.'
-}
-const memory={
-  swap:'I felt that bass swap through the soles of my shoes.',
-  return:'That first kick back in made us all jump.',
-  break:'I loved having room to breathe in that breakdown.',
-  peak:'I was right up front for that lift.',
-  blend:'I could’ve danced to that blend for hours.',
-  transition:'I liked the way you brought in the next tune.',
-  melody:'That melody’s still in my head.',
-  vocal:'I’m still singing that vocal.',
-  drums:'That drum switch got me moving.',
-  mashup:'You made those two tracks sound like one.'
+  zig:'I get my best shots right before the drop.',
+  vinyl:'I almost stopped at the record shop again.',
+  nate:'I like standing near the subs. You can feel the kick.',
+  ren:'I played my closer first once. Long hour after that.',
+  mila:'I like to start out dancing near the edge.',
+  ellis:'It’s nice walking past the line on my night off.',
+  ara:'I always end up watching the lights when I go out.',
+  solis:'We’ve got plenty of time before the last train.'
 }
 export function walkLine(s,key){
-  const last=s.history[0]
-  const guest=last?.friends?.find(f=>f.key===key)
-  if(!guest?.kind||!memory[guest.kind])return smallTalk[key]
-  const stamp=momentAt(guest.t)
-  return 'Remember '+stamp+' at '+rooms[last.id].name+'? '+memory[guest.kind]
+  const chat=gigChat(s,key)
+  return chat?chat.line+' '+chat.aside:smallTalk[key]
 }
 
 // The walk is staged separately from free movement. Both bodies use the

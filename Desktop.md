@@ -111,13 +111,15 @@ The booking screen names friends coming to your gig. When the music starts, sele
 
 Choose **City** and tap Zig or Bea on East Line. **Map → People** takes you straight to any neighbor. **Places** lists the venues, shops and other stops in that district.
 
-- Press **1** or **2** to answer, or pick a reply on screen. Each person has three conversations. Play a career gig to advance to the next night. Either answer works. Asking a follow-up is optional.
-- **Hang out** lets you dance together or invite the person home. Finish a 16-second dance to learn a step. Press **G** on the street to use it. At two hearts you can ask for gig support. Zig, Ren and Bea also have B2B sets.
-- **Phone → Friends** puts new stories first. Tap a portrait to see an invitation, a past conversation, a learned move or a flyer. Look below the portraits for an introduction to someone new. Reading invitations here leaves your unread texts alone.
-- The third conversation unlocks a **32-second street show**. During each of the first three 16-beat phrases, use **1** or **2** to queue the next sound. Leave the highlighted choice alone to follow your friend. Finish the last phrase to save the arrangement.
+- Press **1** or **2** or tap a reply. Either answer counts toward friendship. Ask a follow-up if you’re curious, or choose **See you** to head back outside. Play a career gig to advance to the next night.
+- **Hang out** lets you dance, listen together or invite someone home. Finish a 16-second dance to learn a step. Press **G** on the street to use it. At two hearts you can ask for gig support. Zig, Ren and Bea also have B2B sets.
+- **Phone → Friends** puts people ready to catch up first. Tap a portrait for invitations, past chats, dance steps and flyers. Reading invitations leaves your unread texts alone.
+- The third chat on separate nights unlocks a **32-second street show**. During each of the first three 16-beat phrases, use **1** or **2** to queue the next sound. Leave the highlighted choice alone to follow your friend. Finish the last phrase to save the arrangement.
 - **Our flyer** lets you save the art and replay the show. After a full set, **Save WAV** renders the chosen arrangement at 120 BPM in D minor. The stereo WAV has a cue every four bars. You can load the file in your DJ software. Leaving a replay early keeps the previous take.
 
-Walking, conversations, dancing, visits and street shows are optional. Older careers keep their existing friendships. Chatting does not change your promoter score. Use **City tape** for listening exercises without a story requirement.
+You can keep chatting after the show unlocks. Friends who caught your last gig might mention a moment they liked. The exact time stays in **Nights together**. These chats are optional and leave your DJ score alone. **City tape** opens the listening exercises directly.
+
+Older saves keep hearts, choices, flyers and recorded mixes. **Our conversations** displays saved choices using the current dialogue.
 
 ## Live input and saves
 

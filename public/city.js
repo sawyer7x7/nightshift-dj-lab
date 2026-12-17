@@ -302,8 +302,8 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     const review=memory||{entry:{...pick,...outcome},line:outingLine(pick,outcome)}
     popup('souvenir',ctx=>showSouvenir(ctx,pick,photo,review))
   }
-  function talk(point,feedback){
-    popup('chat',ctx=>conversation(ctx,point,feedback),{point,mode:'chat'})
+  function talk(point,feedback,line){
+    popup('chat',ctx=>conversation(ctx,point,feedback,line),{point,mode:'chat'})
   }
   function pairUp(point){
     const scene={point,mode:'duet',copy:true,bar:0}

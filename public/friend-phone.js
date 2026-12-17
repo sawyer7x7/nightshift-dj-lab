@@ -18,11 +18,11 @@ export function friendsPage({s,view,people,open,back,street}){
   all.id='friendMessages'
   const grid=group('palGrid')
   for(const key of people){
-    const {actor,invite,ending,last}=meet(s,key)
+    const {actor,invite,ending,status}=meet(s,key)
     const link=button('',()=>open(key),'palCard')
     link.dataset.person=key
     link.style.setProperty('--ctNote',actor.color)
-    const label=invite?'New story':ending?'Our flyer':last?'Hang out':'Say hello'
+    const label=ending?'Our flyer':status
     link.append(portrait(key,s.look.artist,actor.color),group('details',el('b',regulars[key].name),
       bondMeter(s,key),el('span',label,invite?'palReady':'')))
     grid.append(link)
@@ -84,11 +84,11 @@ function printPage({view,s,key,street},back){
 }
 export function friendPhone(ctx,flyer=false){
   const {view,key,s,back,visit,street,save,extras,message}=ctx
-  const {actor,ending,ready,last,invite:note}=meet(s,key)
+  const {actor,ending,status,invite:note}=meet(s,key)
   const name=regulars[key].name,block=blocks.find(b=>b.people.includes(key))
   if(flyer&&ending){printPage(ctx,()=>friendPhone(ctx));return}
   const top=group('friendWho',portrait(key,s.look.artist,actor.color),group('details',el('small',actor.role),el('h2',name)))
-  const meta=group('friendNight',bondMeter(s,key),el('b',ending?'Story complete':!last?'Say hello':ready?'New story':'More after a career gig'))
+  const meta=group('friendNight',bondMeter(s,key),el('b',status))
   const walk=button('Meet at '+block.name,()=>street(key),'primary')
   walk.prepend(icon('city'));walk.id='friendMeet'
   const invite=button('Invite over',()=>visit(key),'visitLink')

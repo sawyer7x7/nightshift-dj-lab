@@ -10,79 +10,79 @@ const drums=kick|clap|hat,groove=drums|low,band=groove|keys|guitar
 const call=(line,left,a,right,b)=>({line,options:[[left,a],[right,b]]})
 
 // Each host brings a different arrangement of the eight original loops.
-// The warm-up follows the story ending. The three calls are always optional.
+// The opening follows the flyer. The three calls are always optional.
 const invitations={
   zig:{
     intro:[drums|guitar,drums|air],
     cues:[
-      call('I’ve got the camera. What brings the hands up?','Bring in the bass',groove|voice,'Lead with the keys',drums|keys|air),
-      call('Give me a close-up.','Cut to the vocal',voice|air|clap,'Ride the drums',drums|guitar),
-      call('One frame left.','Full band',band|voice,'Soft landing',keys|air|voice)
+      call('What gets people dancing?','Bring in the bass',groove|voice,'Lead with the keys',drums|keys|air),
+      call('What should stand out here?','Cut to the vocal',voice|air|clap,'Ride the drums',drums|guitar),
+      call('One last shot. How do we finish?','Full band',band|voice,'Soft landing',keys|air|voice)
     ],
-    finish:['You got the whole block jumping. I nearly dropped the camera.','I caught the two of us in the window, singing the last line.']
+    finish:['Now that’s a good crowd shot.','I like hearing that voice over the keys.']
   },
   vinyl:{
     intro:[hat|guitar|air,keys|kick|clap],
     cues:[
-      call('June’s here. Which side first?','Hats and bass',groove|guitar,'Hats and keys',drums|keys),
-      call('Her sister’s trying to sing along.','Isolate the hook',voice|air,'Keep the shuffle',hat|keys|voice|clap),
-      call('One for the café?','Drop the bass back',groove|voice|keys,'Let June sing',voice|keys|hat)
+      call('What goes with those hats?','Hats and bass',groove|guitar,'Hats and keys',drums|keys),
+      call('Here comes the hook.','Isolate the hook',voice|air,'Keep the shuffle',hat|keys|voice|clap),
+      call('Want the bass back?','Bring the bass back',groove|voice|keys,'Keep it light',voice|keys|hat)
     ],
-    finish:['The café just emptied onto the pavement. Even the cook came out.','June and her sister just sang the whole thing. Both parts.']
+    finish:['That bass sounds good with the keys.','I’d play this on a Sunday.']
   },
   ren:{
     intro:[air|guitar|clap,air|hat|keys],
     cues:[
-      call('The red light’s on. You’re up.','Four on the floor',groove|keys,'Keep it weightless',hat|keys|voice|air),
-      call('Time for a station break.','Kick under the voice',kick|voice|air,'Keys under the voice',keys|voice),
-      call('The night bus is listening.','Drive it home',band,'Fade to the skyline',keys|air|guitar)
+      call('You’re up. Kick or no kick?','Four on the floor',groove|keys,'Keep it light',hat|keys|voice|air),
+      call('What goes under the vocal?','Kick under the voice',kick|voice|air,'Keys under the voice',keys|voice),
+      call('How would you close it out?','Full band',band,'Drop the drums',keys|air|guitar)
     ],
-    finish:['Mum just texted. “Turn it up.” That’s a first.','The driver asked if you’re on air again next week.']
+    finish:['I might borrow that ending for the radio.','Good call leaving that guitar in.']
   },
   nate:{
     intro:[kick|clap|guitar,drums|keys],
     cues:[
-      call('How much can that little speaker take?','Solo the low end',kick|low,'Keep the mids',groove|guitar),
-      call('Give that speaker a breather.','Take out the kick',air|guitar|hat|low,'Take out the bass',drums|keys|voice),
-      call('Bring the weight back.','Bass and keys',groove|keys,'Drums and bass only',groove)
+      call('Want to hear just the low end?','Kick and bass',kick|low,'Keep the guitar',groove|guitar),
+      call('Which part should we cut?','Take out the kick',air|guitar|hat|low,'Take out the bass',drums|keys|voice),
+      call('Let’s bring the bass and kick together.','Bass and keys',groove|keys,'Drums and bass only',groove)
     ],
-    finish:['That chord bounced off the bridge twice. My brother’s still counting.','The whole speaker slid six inches. I measured.']
+    finish:['Those chords sound good over the bass.','I could listen to just the drums and bass all night.']
   },
   mila:{
     intro:[keys|hat|air,guitar|kick|air],
     cues:[
-      call('First stop. Who gets on?','Keys over bass',groove|keys,'Guitar over keys',guitar|keys|drums),
-      call('The bus is turning the corner.','Take the drums out',keys|air|voice,'Hold the pulse',kick|keys|clap),
-      call('Almost at my stop.','Everyone in',band|voice,'Leave the keys',keys|air)
+      call('What should go with the keys?','Keys over bass',groove|keys,'Guitar over keys',guitar|keys|drums),
+      call('How about a little break?','Take the drums out',keys|air|voice,'Keep the beat',kick|keys|clap),
+      call('Big finish or a quiet one?','Everyone in',band|voice,'Leave the keys',keys|air)
     ],
-    finish:['A whole queue of people dancing. I know what I’m drawing tomorrow.','I missed my stop trying to sketch your hands.']
+    finish:['I wish I’d brought my sketchbook.','I like how the keys sound on their own.']
   },
   ellis:{
     intro:[guitar|clap|hat,guitar|air|keys],
     cues:[
-      call('Our new friend is by the door.','Start a guitar groove',guitar|groove,'Let the hook in',guitar|voice|drums),
-      call('They’re teaching me the shuffle.','Give them space',hat|guitar|clap,'Give them a kick',kick|low|guitar),
-      call('Who gets the last dance?','Guitar and friends',band|voice,'One last riff',guitar|keys|air)
+      call('Think we should bring the hook in?','Start a guitar groove',guitar|groove,'Let the hook in',guitar|voice|drums),
+      call('What would you dance to?','Hats and claps',hat|guitar|clap,'Kick and bass',kick|low|guitar),
+      call('One last dance?','Full band',band|voice,'One last riff',guitar|keys|air)
     ],
-    finish:['They got me doing the shuffle all the way to coat check.','Nobody’s leaving. They’re all playing air guitar.']
+    finish:['Glad I took a break for this.','I’m gonna have that riff stuck in my head.']
   },
   ara:{
     intro:[air|voice|hat,air|keys|clap],
     cues:[
-      call('Give me something to light.','Light the drums',drums|air|guitar,'Light the chords',keys|air|kick|low),
-      call('I can make the whole street go dark.','Just the pad',air,'Keep one heartbeat',kick|air),
-      call('Bring the lights back.','Big drop',band|air|voice,'Slow sunrise',guitar|air|keys|voice)
+      call('What should the lights follow?','Light the drums',drums|air|guitar,'Light the chords',keys|air|kick|low),
+      call('Want to keep the kick going?','Just the pad',air,'Kick and pad',kick|air),
+      call('How should we bring it back?','Big drop',band|air|voice,'Soft return',guitar|air|keys|voice)
     ],
-    finish:['Somebody held a rabbit up in the beam just as the bass hit.','I left the lights on for the last chord. Everyone stayed.']
+    finish:['That’s my cue to bring the lights up.','I love that last chord.']
   },
   solis:{
     intro:[clap|keys|kick,clap|air|voice],
     cues:[
-      call('Four bars before the band comes in.','Bass with the claps',groove,'Guitar with the claps',clap|guitar|hat),
-      call('I’ll count the next one.','Clap break',clap|voice,'Build with hats',clap|hat|kick|air),
-      call('Last train. Make this one good.','Whole band',band,'One last chorus',clap|guitar|voice|keys)
+      call('What goes with the claps?','Bass with the claps',groove,'Guitar with the claps',clap|guitar|hat),
+      call('Ready for a break?','Clap break',clap|voice,'Build with hats',clap|hat|kick|air),
+      call('Got time for one more chorus?','Whole band',band,'One last chorus',clap|guitar|voice|keys)
     ],
-    finish:['They let me play triangle on the last beat. Right on time.','The train doors closed and they were still singing.']
+    finish:['That bass makes me want to stay out longer.','Now I’ve got something to sing on the way home.']
   }
 }
 export function setList(key,ending){

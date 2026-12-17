@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.20 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.20.1 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -60,13 +60,13 @@ Look for a friend’s name above the venue. Tap their hello when the music start
 
 From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
 
-Tap a name or pick **Map → People**. Reply with **1** or **2**. A friend remembers your answer the next night. Play a career gig to advance time. **Hang out** lets you learn a dance, invite someone over or ask for help. For a quick listen, choose **Listen together** or go straight to **City tape**.
+Tap a name or pick **Map → People**. Reply with **1** or **2**, then ask a follow-up or say **See you**. Either reply counts. **Hang out** lets you learn a dance, invite someone over or ask for help.
 
-Visit **Phone → Friends** for new stories. Pick a portrait to read an invitation or revisit a conversation. Friends can introduce you to someone else in town, one person at a time. You can also meet anyone directly on the map.
+Open **Phone → Friends** to catch up after a career gig. Tap a portrait to check an invitation or revisit a conversation. Friends can also introduce you to someone new.
 
-![Zig asking for help with the last photo on a roll](docs/zig.png)
+![Chatting with Zig about last night’s photos on East Line](docs/zig.png)
 
-Each of the eight stories ends with a flyer and a **32-second street show**. Choose what comes in on the next 16-count, or leave your friend in charge. Finish the last phrase to save your arrangement. Open the flyer to export a PNG and a stereo WAV with four cue markers. [Play a street show](Desktop.md#street-friendships)
+Chat with the same person on three different nights to unlock a flyer and a **32-second street show**. Choose what comes in on the next 16-count or leave your friend in charge. Finish the last phrase to save your arrangement. Open the flyer to export a PNG and a stereo WAV with four cue markers. [Play a street show](Desktop.md#street-friendships)
 
 ![A street show with two upcoming mix choices](docs/street-show.png)
 
