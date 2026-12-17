@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {el,button,group,$} from './ui.js'
 import {rooms,repNeeded,venueGate} from './engine.js'
 import {bookingPay,gateText,ranks,rank} from './career.js'
@@ -54,15 +55,15 @@ export function tourBook({s,save,practice,career,ear,refresh}){
       const story=group('tourBrief',cap(r.host+'  /  '+r.city),el('h4',r.name),el('p','“'+r.brief+'”'),briefBars(i))
       const gate=venueGate(s,locked?i-1:i)
       const note=locked?'Unlock · '+gateText(s,i-1):r.pass+'+ pts to rebook  ·  Best '+s.best[i]+'/100'
-      const upcoming=locked?'Practice here for free. Earn REP at any open venue.':earned>=3?'Resident · 60 CR extra included.':
-        (earned||0)+' / 3 rebookings for residency · +60 CR on future gigs'
+      const upcoming=locked?'Practice here for free. Earn REP at any open venue.':earned>=3?'Resident · $60 extra included.':
+        (earned||0)+' / 3 rebookings for residency · +$60 on future gigs'
       story.append(el('strong',note),el('small',upcoming))
       if(!locked&&gate&&i===s.unlocked)story.append(el('div',gateText(s,i)+' → '+rooms[gate.next].name,'tourUnlock'))
       const rates=group('tourRates')
       rates.setAttribute('aria-label','Standard successful gig, including equipment and promoter bonuses')
       for(const n of [0,10,30,60]){
         const quote=bookingPay(s,i,n,n?'club':'arcade',r.pass,0)
-        rates.append(group('',el('small',n?n+' min':'Pads'),el('b',quote.total+' CR')))
+        rates.append(group('',el('small',n?n+' min':'Pads'),el('b',dollars(quote.total))))
       }
       story.append(rates)
       if(!locked&&held&&held.room!==i)story.append(el('small','Playing here in career releases your date at '+rooms[held.room].name+'.','dateAlert'))

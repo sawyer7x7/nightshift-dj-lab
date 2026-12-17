@@ -2,6 +2,7 @@ import {button,el,group,icon} from './ui.js'
 import {portrait} from './portrait.js'
 import {bondMeter} from './friend-meter.js'
 import {meet} from './street-friends.js'
+import {tonight} from './night-out.js'
 import {regulars} from './regulars.js'
 import {rooms} from './engine.js'
 import {addresses,blocks} from './city-map.js'
@@ -16,7 +17,7 @@ export function action(id,label,fn,cls='',symbol=''){
 export function title(kicker,text){
   return group('ctTitle',el('small',kicker),el('h2',text))
 }
-export function ctMap({host,go,s,here,tape,flat}){
+export function ctMap({host,go,s,here,tape,flat,openTonight}){
   const rail=group('ctRail'),station=group('ctStation'),list=group('ctDestinations')
   const stops=group('ctStops'),count=countStamps(s.street.parts)
   let index=here,people=true
@@ -72,7 +73,14 @@ export function ctMap({host,go,s,here,tape,flat}){
       list.append(goTo)
     }
   }
-  host.append(intro,rail,station,stops,list)
+  host.append(intro,rail)
+  const pick=tonight(s,true,true)
+  if(pick){
+    const plan=action('MapTonight','',()=>openTonight(),'ctMapPlan',pick.party?'vinyl':'heart')
+    plan.append(el('span',pick.replay?'Replay':'Tonight'),el('b',pick.title+' · '+pick.place),el('i','›'))
+    host.append(plan)
+  }
+  host.append(station,stops,list)
   select(index)
 }
 export function ctGig({host,s,back,depart},point){
@@ -84,7 +92,7 @@ export function ctGig({host,s,back,depart},point){
   const row=group('ctButtons',action('Practice','Practice here ↗',()=>depart('practice',id),open?'':'primary'))
   if(open){
     row.prepend(action('Booking','Career booking ↗',()=>depart('booking',id),'primary'))
-    host.append(el('p',s.intro==='new'?'Taking a career booking skips the bedroom intro. You can return home for the 50 CR lesson any time.':'Choose a short set or a 10, 30 or 60 minute booking in the lobby.'))
+    host.append(el('p',s.intro==='new'?'Taking a career booking skips the bedroom intro. You can return home for the $50 lesson any time.':'Choose a short set or a 10, 30 or 60 minute booking in the lobby.'))
   }else host.append(el('p','Free practice is open now. Continue your career from '+rooms[s.unlocked].name+' to reach this booking.'))
   host.append(row,group('ctButtons',action('Stories','Guestbook ↗',()=>depart('story',id)),action('Street','Back outside',back)))
 }

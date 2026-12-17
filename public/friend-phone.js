@@ -1,6 +1,8 @@
 import {el,button,group,icon} from './ui.js'
 import {portrait} from './portrait.js'
 import {blocks} from './city-map.js'
+import {rooms} from './engine.js'
+import {nightLabel,nightDetail,visitNote} from './night-out.js'
 import {regulars,dances} from './regulars.js'
 import {introduction,neighbors} from './street-stories.js'
 import {meet,memories,hasStep} from './street-friends.js'
@@ -113,6 +115,20 @@ export function friendPhone(ctx,flyer=false){
       memoriesList.append(entry)
     }
     intro.append(drawer('Our conversations',memoriesList))
+  }
+  const nights=s.neighborhood.entries.filter(e=>e.key===key).map(e=>({
+    night:e.night,name:nightLabel(e),note:blocks[e.area].name+' · '+nightDetail(e)
+  }))
+  for(const gig of s.history){
+    const visit=gig.friends?.find(p=>p.key===key)
+    if(visit)nights.push({night:gig.night,name:rooms[gig.id].name,note:visitNote(visit)})
+  }
+  if(nights.length){
+    const list=group('nightMemories')
+    for(const item of nights.sort((a,b)=>b.night-a.night).slice(0,8)){
+      list.append(group('nightMemory',el('small','Night '+item.night),group('details',el('b',item.name),el('span',item.note))))
+    }
+    intro.append(drawer('Nights together',list))
   }
   if(hasStep(s,key)){
     const move=dances[actor.move]

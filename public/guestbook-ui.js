@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {button,el,group,$} from './ui.js'
 import {chapters,keepsakes,storyPage,guestMode,storyTarget,storyTip,storyBonus,supportedStory,
   pendingStory,pinCard,pinnedCard,rewindStory,expectedProof,ending} from './guestbook.js'
@@ -138,7 +139,7 @@ export function storyDesk({s,save,refresh,launch,practice}){
         const b=btn('gbReply'+k,'',()=>{
           if(replyToStory(s,i,active?-1:k))update('gbReply'+k)
         })
-        const pay=page.ends.length?'Replay':('+'+bonus.cash+' CR  /  +'+bonus.fans+' fans')
+        const pay=page.ends.length?'Replay':('+'+dollars(bonus.cash)+'  /  +'+bonus.fans+' fans')
         b.append(group('gbPay',el('b',active?'✓ '+reply.short:reply.short),small(pay)),el('span',reply.say),
           el('span',supported?storyTarget(i,stage,reply.goal,mode,s.pattern):'Switch to playable decks or live input','gbNeed'))
         b.setAttribute('aria-pressed',String(active))

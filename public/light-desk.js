@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {$,el,group,button} from './ui.js'
 import {rooms} from './engine.js'
 import {fields} from './look.js'
@@ -101,7 +102,7 @@ export function lightDesk({s,save,warn,playing}){
         const items=[[-1,'Use stage look']]
         values.forEach((name,i)=>{
           const price=costOf(s,'stage',k,i)
-          items.push([i,name+(price?' · '+price+' CR':''),price])
+          items.push([i,name+(price?' · '+dollars(price):''),price])
         })
         choices.append(setting(label,'cue-'+k,items,item[k],v=>edit(k,v)))
       }

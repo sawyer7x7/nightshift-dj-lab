@@ -62,7 +62,7 @@ export function kitGuide(r,pair){
     '',
     '4   Try a different arrangement',
     'Open the song file in Records and change the intro or the hook. Listen again before pressing a remix.',
-    'Song files contain notes and artwork settings. Credits, career progress and recordings stay out of them.',
+    'Song files contain notes and artwork settings. Cash, career progress and recordings stay out of them.',
     'Guest parts require two hearts with that artist in the destination career.',
     '',
     'All coaching is for practice. A timing estimate cannot tell you whether the phrasing felt right.'

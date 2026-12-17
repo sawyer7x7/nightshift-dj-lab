@@ -1,5 +1,7 @@
+import {dollars,dollarRange,oldReceipt,oldNotice} from './money.js'
 import {ticket,writePart} from './city-listening.js'
 import {readBonds,chooseLine,hasStep} from './street-friends.js'
+import {readNightOut,scheduleNight,rememberNight,frontRow,friendsPresent,readAttendance} from './night-out.js'
 import {guestbook,restoreGuestbook,returnNight,chooseStory,chapters,pendingStory} from './guestbook.js'
 import {choiceBook} from './floor-choices.js'
 import {catalogState,artistShow} from './label.js'
@@ -29,16 +31,16 @@ export const products=[
   {id:'monitor',name:'Nearfield pair',type:'Studio',price:120,what:'See a live bass, mid and high meter while you play. Adds larger speakers at home and on stage.'},
   {id:'crate',name:'Rare grooves',type:'Records',price:170,what:'Unlock disco, broken beat and late-night hip-hop arrangements for the playable decks. Two more crates at home.'},
   {id:'mini',name:'Pocket two',type:'Deck',price:0,deck:0,what:'Your original two-channel setup. Every gig can be won on this kit.'},
-  {id:'link',name:'Link 4',type:'Deck',price:295,deck:1,what:'Four mixer channels, echo throws and a 6 CR endorsement per booking.'},
-  {id:'pro',name:'Vision 4',type:'Deck',price:710,deck:2,what:'Dual displays and larger jog wheels. Includes echo throws, an eight-beat cue preview and 12 CR per booking.'},
-  {id:'gold',name:'Aurora gold',type:'Deck',price:1250,deck:3,what:'Gold finish, extra voice chops, Vision controls and 18 CR per booking.'},
+  {id:'link',name:'Link 4',type:'Deck',price:295,deck:1,what:'Four mixer channels, echo throws and a $6 endorsement per booking.'},
+  {id:'pro',name:'Vision 4',type:'Deck',price:710,deck:2,what:'Dual displays and larger jog wheels. Includes echo throws, an eight-beat cue preview and $12 per booking.'},
+  {id:'gold',name:'Aurora gold',type:'Deck',price:1250,deck:3,what:'Gold finish, extra voice chops, Vision controls and $18 per booking.'},
   {id:'stream',name:'Clip kit',type:'Social',price:210,what:'A camera and ring light in your bedroom. Recap posts earn 50% more followers.'},
   {id:'mirror',name:'Mirror ball',type:'Home',price:90,what:'A spinning disco ball and tiny reflections on the bedroom wall.'},
   {id:'prism',name:'Prism rig',type:'Stage',price:410,what:'Two extra towers of animated lights and a shower of stars when the bass returns.'},
-  {id:'merch',name:'Merch table',type:'Business',price:145,what:'Print your artist name on tees. Earn 12–32 CR per booking as your following grows.'},
-  {id:'passes',name:'Night bus pass',type:'Business',price:105,what:'Your travel rebate brings 9–23 CR per booking, with more for distant gigs.'},
-  {id:'press',name:'Vinyl press',type:'Business',price:260,what:'Sell a limited edition at each gig for 22 CR.'},
-  {id:'broadcast',name:'Pirate radio',type:'Business',price:190,what:'An aerial and little radio at home. Your simulated broadcast pays 16 CR per booking.'},
+  {id:'merch',name:'Merch table',type:'Business',price:145,what:'Print your artist name on tees. Earn $12–$32 per booking as your following grows.'},
+  {id:'passes',name:'Night bus pass',type:'Business',price:105,what:'Your travel rebate brings $9–$23 per booking, with more for distant gigs.'},
+  {id:'press',name:'Vinyl press',type:'Business',price:260,what:'Sell a limited edition at each gig for $22.'},
+  {id:'broadcast',name:'Pirate radio',type:'Business',price:190,what:'An aerial and little radio at home. Your simulated broadcast pays $16 per booking.'},
   {id:'halo',name:'Halo towers',type:'Stage',price:315,what:'Pulsing rings rise over the speaker stacks, tuned to the low end.'},
   {id:'confetti',name:'Star shower',type:'Stage',price:485,what:'A burst of paper stars on the biggest kick returns.'},
   {id:'marbles',name:'Orbit mobile',type:'Home',price:135,what:'Four tiny planets spin around a sun above your desk.'},
@@ -57,21 +59,21 @@ export const ranks=[['Bedroom DJ',0],['Local opener',62],['Selector',160],['Resi
 export function rank(s){return ranks.findLast(([name,n])=>s.rep>=n)[0]}
 export const plans=[
   {title:'Keep it simple',cost:0,desc:'Take the standard fee. No extra pressure.'},
-  {title:'Print flyers',cost:35,desc:'Spend 35 CR to attract 24 additional followers.'},
-  {title:'Back yourself',cost:0,desc:'Score 85+ for 50% extra base pay (up to 90 CR). Miss and earn half the base fee.'},
+  {title:'Print flyers',cost:35,desc:'Spend $35 to attract 24 additional followers.'},
+  {title:'Back yourself',cost:0,desc:'Score 85+ for 50% extra base pay (up to $90). Miss and earn half the base fee.'},
   {title:'Film with Zig',cost:0,need:'zig',desc:'Zig films the set for 15 extra followers. Requires 2 hearts with Zig.'},
   {title:'Co-bill',cost:0,need:'ren',desc:'Ren joins the stage. Double organic followers for 75% pay. Requires 2 hearts with Ren.'},
-  {title:'DJ battle',cost:0,need:'ren',desc:'Play against Ren’s ghost score. Win 110 CR or give up a quarter of the fee. Requires 2 hearts with Ren.'}
+  {title:'DJ battle',cost:0,need:'ren',desc:'Play against Ren’s ghost score. Win $110 or give up a quarter of the fee. Requires 2 hearts with Ren.'}
 ]
 export const helpers={
   zig:{label:'Photographer',note:'Films your set for 20 extra fans if you get rebooked.'},
-  ren:{label:'Opening DJ',note:'Warms up the room. A rebooking brings an extra 45 CR.'},
+  ren:{label:'Opening DJ',note:'Warms up the room. A rebooking brings an extra $45.'},
   ara:{label:'VJ',note:'Brings the Prism lights for this gig and attracts 14 fans.'},
-  vinyl:{label:'Record scout',note:'Lends three extra playable records. A rebooking adds 25 CR.'},
+  vinyl:{label:'Record scout',note:'Lends three extra playable records. A rebooking adds $25.'},
   mila:{label:'Flyer artist',note:'Your show poster reaches 14 new fans.'},
-  nate:{label:'Sound tech',note:'Brings the three-band meter. A rebooking adds 30 CR.'},
+  nate:{label:'Sound tech',note:'Brings the three-band meter. A rebooking adds $30.'},
   solis:{label:'Local guide',note:'Invites 18 new fans to the show.'},
-  ellis:{label:'Host',note:'A rebooking brings 12 fans and 15 CR.'}
+  ellis:{label:'Host',note:'A rebooking brings 12 fans and $15.'}
 }
 export function rivalScore(s,id){return 72+(id*3+s.night*5)%11+Math.min(9,2*(s.duels?.wins||0))}
 export function available(s,key){
@@ -86,6 +88,9 @@ export function guests(s,i){
   const who=pendingStory(s,i)?chapters[i].person:null
   const names=[who,s.support,s.plan===3?'zig':s.plan===5?'ren':null,...Object.keys(s.promises)]
   return [...new Set(names)].filter(v=>v&&regulars[v]&&!(v==='ren'&&s.plan===4))
+}
+export function bookingCast(s,id,partner=''){
+  return frontRow(s,id,partner,guests(s,id))
 }
 export const challenges={
   clean:{line:'Score at least 85 for flow',index:1,target:85,cash:45,fans:8},
@@ -159,6 +164,7 @@ export function newCareer(){
   const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
     night:1,credits:40,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
   s.bonds={};s.streetStep=''
+  s.neighborhood=readNightOut(null,s.night)
   s.series=restoreSeries(s)
   s.label=catalogState(s)
   line(s,'zig','I heard that bass through the wall. Jo needs an opener tonight. Want a camera in the room?','invite')
@@ -171,7 +177,13 @@ export function streetReply(s,who,index,answer){
   const result=chooseLine(s,who,index,answer)
   if(result?.contact)line(s,who,result.contact)
   if(result?.ending)line(s,who,result.ending.reply)
+  if(result)scheduleNight(s)
   return result
+}
+export function finishNightOut(s,offer,outcome){
+  const memory=rememberNight(s,offer,outcome)
+  if(memory)line(s,memory.entry.key,memory.line).seen=true
+  return memory
 }
 export function collectLoop(s,who,hard=false){
   const prize=writePart(s.street,who,hard)
@@ -179,6 +191,7 @@ export function collectLoop(s,who,hard=false){
   if(!hard){
     line(s,who,prize.take.note)
     s.hearts[who]=Math.min(5,(s.hearts[who]||0)+1)
+    scheduleNight(s)
   }
   if(prize.bonus){
     s.credits+=prize.bonus
@@ -201,6 +214,7 @@ export function respond(s,id,index){
   s.hearts[from]=Math.min(5,(s.hearts[from]||0)+heart)
   s.promises[from]=goal
   line(s,from,reply).seen=true
+  scheduleNight(s)
   return true
 }
 export function replyToStory(s,i,k){
@@ -223,7 +237,7 @@ export function finishBedroom(s,played){
   s.intro=played?'played':'skipped'
   if(played){
     s.credits+=50;logCredits(s,'Bedroom mix',50)
-    line(s,'zig','That hook is going to stick. I left 50 CR for your first upgrade. Jo has you on the list at Velvet Room.')
+    line(s,'zig','That hook is going to stick. I left $50 for your first upgrade. Jo has you on the list at Velvet Room.')
     post(s,'zig','First bedroom tape just dropped. The neighbors are asking for side B.',13)
     return 50
   }
@@ -289,8 +303,7 @@ export function bookingPay(s,id,minutes,kind,score=rooms[id].pass,plan=s.plan){
 export function payRange(s,id,minutes,kind){
   const pass=bookingPay(s,id,minutes,kind)
   const best=bookingPay(s,id,minutes,kind,100)
-  const amount=pass.total===best.total?String(pass.total):pass.total+'–'+best.total
-  return amount+' CR'
+  return dollarRange(pass.total,best.total)
 }
 // Finish the festival debut before suggesting the nearest unfinished residency.
 export function nextRoom(s){
@@ -299,7 +312,7 @@ export function nextRoom(s){
 }
 export function gateText(s,i=s.unlocked){
   const gate=venueGate(s,i)
-  if(!gate||i<s.unlocked)return s.shows[i]>=3?'Resident · +60 CR per gig':s.shows[i]+' / 3 rebookings · '+rooms[i].pass+'+ pts'
+  if(!gate||i<s.unlocked)return s.shows[i]>=3?'Resident · +$60 per gig':s.shows[i]+' / 3 rebookings · '+rooms[i].pass+'+ pts'
   const score=gate.rebooked?'Rebooked ✓':rooms[i].name+' '+gate.pass+'+'
   return score+'  ·  '+(gate.left?s.rep+' / '+gate.need+' REP':gate.need+' REP ✓')
 }
@@ -345,7 +358,7 @@ export function draftText(d,type){
 function story(s,id,g){
   const from='host'+id,regular=s.shows[id],debut=s.history.filter(x=>x.id===id).length===1
   const response=g.best?g.best.lead+' caught the '+cues[g.best.kind].toLowerCase()+'. ':g.moving>=60?'The floor stayed lively. ':'You had a listening crowd tonight. '
-  const verdict=g.passed?(regular===3?'You’ve earned a residency. There’s a 60 CR premium for future nights here.':
+  const verdict=g.passed?(regular===3?'You’ve earned a residency. There’s a $60 premium for future nights here.':
     regular>1?'You’re on my list again.':'I want you back for another night.'):'Call me after another run. Aim for '+rooms[id].pass+' next time.'
   line(s,from,response+verdict,regular===2&&g.passed?'resident':'')
   const has=(who,reply)=>s.messages.some(m=>m.from===who&&m.reply===reply)
@@ -372,22 +385,23 @@ export function settle(s,result){
   if(!eligible||!rooms[id]||id>s.unlocked||!Number.isFinite(result.score)||kind==='demo'||kind==='lesson')return null
   if(kind==='arcade'&&!result.played)return null
   const score=cap(result.score,100),room=rooms[id],prev=s.unlocked
+  const here=friendsPresent(bookingCast(s,id,result.partner).friends,floor.regulars)
   const pay=bookingPay(s,id,result.minutes,kind,score)
   const {passed,plan,long,opposition,earnings}=pay
   let cash=pay.total,fans=4+Math.round(score*.13)+id*3+(passed?6:0)
   const perks=[]
-  if(plan===1){fans+=24;perks.push('Flyers · −35 CR, +24 fans')}
-  if(plan===2)perks.push(score>=85?'High stakes · +'+pay.delta+' CR':'High stakes · half fee')
+  if(plan===1){fans+=24;perks.push('Flyers · −$35, +24 fans')}
+  if(plan===2)perks.push(score>=85?'High stakes · +'+dollars(pay.delta):'High stakes · half fee')
   if(plan===3){fans+=15;perks.push('Zig’s clip · +15 fans')}
   if(plan===4){fans*=2;perks.push('Co-bill · double fans, 75% fee')}
   if(plan===5){
     const won=score>opposition
     s.duels[won?'wins':'losses']++
     if(won)fans+=27
-    perks.push('Ren scored '+opposition+(won?' · won 110 CR and 27 fans':' · 75% fee'))
+    perks.push('Ren scored '+opposition+(won?' · won $110 and 27 fans':' · 75% fee'))
     line(s,'ren',won?'You got me. '+score+' to '+opposition+'. I’m bringing something faster next time.':'I put up '+opposition+'. Catch me at the next show for a rematch.')
   }
-  if(long)perks.push(result.minutes+' minute booking · +'+long+' CR')
+  if(long)perks.push(result.minutes+' minute booking · +'+dollars(long))
   const partner=Object.hasOwn(acts,result.partner)?result.partner:null
   const date=fulfil(s,id,partner,passed)
   cash+=date.cash;fans+=date.fans;perks.push(...date.perks)
@@ -401,7 +415,7 @@ export function settle(s,result){
   const series=recordShow(s,id,score,partner)
   if(series){cash+=series.cash;fans+=series.fans;perks.push(...series.perks)}
   if(earnings.cash){
-    perks.push('Business · +'+earnings.cash+' CR · '+earnings.rows.map(x=>x.name).join(', '))
+    perks.push('Business · +'+dollars(earnings.cash)+' · '+earnings.rows.map(x=>x.name).join(', '))
   }
   if(partner){
     const dj=acts[partner],first=!s.souvenirs.includes(partner)
@@ -416,11 +430,11 @@ export function settle(s,result){
     const addFans=({zig:passed?20:0,ara:14,mila:14,solis:18,ellis:passed?12:0})[key]||0
     const income=passed?({ren:45,vinyl:25,nate:30,ellis:15})[key]||0:0
     cash+=income;fans+=addFans
-    perks.push(contacts[key].name+' helped out'+(income?', +'+income+' CR':'')+(addFans?', +'+addFans+' fans':''))
+    perks.push(contacts[key].name+' helped out'+(income?', +'+dollars(income):'')+(addFans?', +'+addFans+' fans':''))
     if(passed)s.hearts[key]=Math.min(5,(s.hearts[key]||0)+1)
   }
   const host='host'+id
-  if(pay.host)perks.push('Promoter bonus · +'+pay.host+' CR')
+  if(pay.host)perks.push('Promoter bonus · +'+dollars(pay.host))
   const visit=returnNight(s,id,{...result,score},passed)
   if(visit){cash+=visit.cash;fans+=visit.fans;perks.push(...visit.perks)}
   s.night++
@@ -429,15 +443,15 @@ export function settle(s,result){
     const person=contacts[who].name
     if(won){
       cash+=c.cash;fans+=c.fans;s.hearts[who]=Math.min(5,(s.hearts[who]||0)+1)
-      perks.push(person+' · +'+c.cash+' CR, +'+c.fans+' fans')
+      perks.push(person+' · +'+dollars(c.cash)+', +'+c.fans+' fans')
     }else perks.push(person+' · challenge missed')
-    line(s,who,won?(key==='duel'?'You got me. ':key==='arc'?'That buildup was worth the wait. ':'You came through. ')+'Sent your bonus of '+c.cash+' CR and shared your set.':'We missed the target this time. '+c.line+' was a tough ask. Let’s catch the next one.')
+    line(s,who,won?(key==='duel'?'You got me. ':key==='arc'?'That buildup was worth the wait. ':'You came through. ')+'Sent your bonus of '+dollars(c.cash)+' and shared your set.':'We missed the target this time. '+c.line+' was a tough ask. Let’s catch the next one.')
   }
   if(s.trial&&result.trial?.key===s.trial&&Object.hasOwn(trials,s.trial)){
     const goal=trials[s.trial]
     if(result.trial.done){
       cash+=goal.fee;fans+=goal.fans
-      perks.push(goal.name+' · +'+goal.fee+' CR, +'+goal.fans+' fans')
+      perks.push(goal.name+' · +'+dollars(goal.fee)+', +'+goal.fans+' fans')
     }else perks.push(goal.name+(result.trial.gap?' · on hold for deck readings':' · try again next time'))
   }
   if(!result.trial?.gap||result.trial.key!==s.trial)s.trial=''
@@ -452,6 +466,7 @@ export function settle(s,result){
   const g={id,score,minutes:long?result.minutes:0,kind:result.freestyle?'freestyle':kind,passed,next,night:s.night-1,cash,fans,moving:cap(floor.moving,100),perks,
     best:floor.best?{kind:floor.best.kind,lead:floor.best.lead,n:floor.best.n,t:floor.best.t}:null,metrics:metrics.slice(0,4)}
   s.history.unshift(g);s.history.length=Math.min(60,s.history.length)
+  if(here.length)g.friends=here
   s.drafts.unshift({id:unique(s,'d'),room:id,score,cue:g.best?.kind,at:g.night,deck:gear(s).deck})
   s.drafts.length=Math.min(12,s.drafts.length)
   story(s,id,g)
@@ -498,6 +513,7 @@ export function settle(s,result){
     post(s,key,thought||'My favorite moment at '+room.name+'.',6+Math.min(65,storyGuest.reactions))
     Object.assign(s.feed[0],{room:id,at:g.night,moment:{kind:film.kind,t:Math.max(0,Math.round(film.t*10)/10)}})
   }
+  scheduleNight(s)
   if(visit){
     if(visit.text)line(s,visit.from,visit.text)
     if(visit.pulse)post(s,visit.from,visit.pulse,27+id*8)
@@ -537,6 +553,7 @@ export function loadCareer(raw){
   s.presets=s.presets.map((_,i)=>{const v=raw.presets?.[i];return v?{name:identity(v.name),look:normalizeLook(v.look)}:null})
   s.night=Math.max(1,cap(raw.night))
   s.bonds=readBonds(raw.bonds,s.night)
+  s.neighborhood=readNightOut(raw.neighborhood,s.night,s.unlocked)
   if(hasStep(s,raw.streetStep))s.streetStep=raw.streetStep
   s.lastVisit=cap(raw.lastVisit,s.night)
   for(const key of Object.keys(helpers))if(raw.together?.[key])s.together[key]=cap(raw.together[key],s.night)
@@ -557,7 +574,7 @@ export function loadCareer(raw){
   s.label=catalogState(s,raw.label)
   const recordTag=m=>s.label?.items.some(r=>r.id===m.record)?{record:m.record}:{}
   if(Array.isArray(raw.messages))s.messages=raw.messages.filter(m=>m&&safeId(contacts,m.from)&&typeof m.id==='string').slice(-100)
-    .map(m=>({...recordTag(m),id:text(m.id,32),from:m.from,body:text(m.body),at:cap(m.at),mine:!!m.mine,seen:!!m.seen,selected:[0,1].includes(m.selected)?m.selected:undefined,reply:safeId(conversations,m.reply)?m.reply:''}))
+    .map(m=>({...recordTag(m),id:text(m.id,32),from:m.from,body:m.mine?text(m.body):oldNotice(text(m.body)),at:cap(m.at),mine:!!m.mine,seen:!!m.seen,selected:[0,1].includes(m.selected)?m.selected:undefined,reply:safeId(conversations,m.reply)?m.reply:''}))
   if(Array.isArray(raw.feed))s.feed=raw.feed.filter(m=>m&&(m.from==='me'||safeId(contacts,m.from))).slice(0,48)
     .map(m=>({...recordTag(m),id:text(m.id,32),from:m.from,body:text(m.body),at:cap(m.at),likes:cap(m.likes),liked:!!m.liked,
       ...(safeId(regulars,m.from)&&Number.isInteger(m.room)&&rooms[m.room]&&safeId(cues,m.moment?.kind)&&Number.isFinite(m.moment.t)?
@@ -566,7 +583,8 @@ export function loadCareer(raw){
   if(Array.isArray(raw.history))s.history=raw.history.filter(m=>m&&Number.isInteger(m.id)&&rooms[m.id]&&Array.isArray(m.metrics)).slice(0,60)
     .map(m=>({id:m.id,night:cap(m.night),score:cap(m.score,100),cash:cap(m.cash),minutes:[10,30,60].includes(m.minutes)?m.minutes:0,fans:cap(m.fans),moving:cap(m.moving,100),
       kind:['live','file','arcade','window','freestyle','decks','club'].includes(m.kind)?m.kind:'arcade',passed:!!m.passed,next:!!m.next,
-      metrics:m.metrics.slice(0,4).map(n=>cap(n,100)),perks:Array.isArray(m.perks)?m.perks.slice(0,20).map(p=>text(p,110)):[],
+      ...(m.friends?.length?{friends:readAttendance(m.friends)}:{}),
+      metrics:m.metrics.slice(0,4).map(n=>cap(n,100)),perks:Array.isArray(m.perks)?m.perks.slice(0,20).map(p=>oldReceipt(text(p,110))):[],
       best:safeId(cues,m.best?.kind)?{kind:m.best.kind,lead:text(m.best.lead,50),n:cap(m.best.n,300),t:Math.max(0,Number.isFinite(m.best.t)?m.best.t:0)}:null}))
   if(Array.isArray(raw.drafts))s.drafts=raw.drafts.filter(m=>m&&Number.isInteger(m.room)&&rooms[m.room]).slice(0,12)
     .map(m=>({id:text(m.id,32),room:m.room,score:cap(m.score,100),cue:safeId(cues,m.cue)?m.cue:undefined,at:cap(m.at),deck:cap(m.deck,3)}))
@@ -586,5 +604,6 @@ export function loadCareer(raw){
     if(Number.isInteger(i)&&rooms[i]&&s.shows[i])s.frames[home]=i
   }
   s.arrangement=recordOwned(s,raw.arrangement,gear(s,true).crate)&&raw.arrangement<catalog.length?raw.arrangement:0
+  scheduleNight(s)
   return s
 }

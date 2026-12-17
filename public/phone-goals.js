@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {rooms,venueGate} from './engine.js'
 import {reserved} from './calendar.js'
 import {currentStop} from './series.js'
@@ -12,7 +13,7 @@ export function nextGoal(s){
   if(s.intro==='new')return {kind:'map',art:room,title:name,label:'First gig',
     line:'Score '+rooms[room].pass+'+ to get booked again.',action:'Explore career map'}
   if(held)return {kind:'booking',room:held.room,art:held.room,title:held.name,label:'Tonight · '+held.time,
-    line:held.condition,bonus:'+'+held.fee+' CR  ·  +'+held.fans+' fans',action:'Set up '+rooms[held.room].name}
+    line:held.condition,bonus:'+'+dollars(held.fee)+'  ·  +'+held.fans+' fans',action:'Set up '+rooms[held.room].name}
   if(stop!=null){
     const run=s.series.active
     return {kind:'tour',room:stop,art:stop,title:rooms[stop].name,label:'Tour stop '+(run.shows.length+1)+' / '+run.stops.length,

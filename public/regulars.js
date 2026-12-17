@@ -12,10 +12,19 @@ export const regulars={
 export const dances={boxRock:'Box rock',heelDig:'Heel dig',triple:'Triple step',offbeat:'Offbeat kick',fans:'Fan hands',swivel:'Knee swivel',hitStop:'Hit and hold',lace:'Hook behind',liquid:'Liquid hands',strut:'Disco strut',backStep:'Back step',upRock:'Double bounce',charleston:'Charleston',pony:'Pony step',glide:'Side glide',tut:'Tutting',bassDip:'Bass dip',runner:'Running man',salsa:'Salsa rock',vStep:'V-step',funk:'Funk groove',disco:'Disco point',vogue:'Vogue hands',wave:'Body wave',pivot:'Heel pivot',shoulders:'Shoulder groove',heelToe:'Heel and toe',crossStep:'Cross step',kickStep:'Kick step',twoStep:'Two-step',sway:'Slow sway',rock:'Rock step',shuffle:'Shuffle',skate:'Skate',roll:'Body roll',stomp:'Stomp',bounce:'Bounce',jack:'House jack'}
 export const gestureName={wheel:'Circling both hands',pull:'Pulling the bass',salute:'Saluting the DJ',snap:'Finger snaps',wind:'Rolling forearms',heart:'Heart hands',float:'Hands floating',jump:'Jumping',clap:'Clapping',point:'Pointing to the booth',sing:'Singing along',wave:'Waving overhead',trace:'Following the melody',punch:'Pumping a fist'}
 const first=['Tasha','Luka','Taylor','Kai','Zora','Paz','Ezra','Mikael','Hana','Sage','Vin','Lola','Robin','Sasha','Isla','Devon','Inez','Pia','Em','Rory','Luna','Drew']
-export function castFloor(layout,room,guests=[],performer=''){
-  let row=layout.filter(v=>v.row===0)
-  const names=[...new Set([...guests,'nate','mila','ellis','solis'])].filter(k=>regulars[k]&&k!==performer)
-  const front=[...row].sort((a,b)=>Math.abs(a.x)-Math.abs(b.x))
+export function castFloor(layout,room,guests=[],performer='',locals=['nate','mila','ellis','solis']){
+  const row=layout.filter(v=>v.row===0)
+  const valid=k=>Object.hasOwn(regulars,k)&&k!==performer
+  const booked=new Set(guests.filter(valid))
+  const names=[...new Set([...booked,...locals.filter(valid)])]
+  const center=(a,b)=>Math.abs(a.x)-Math.abs(b.x)
+  const front=[...row].sort(center)
+  // Small bars can have more promises than seats by the rail. Keep the
+  // announced friends up front and seat other invited guests just behind them.
+  if(booked.size>row.length){
+    const overflow=layout.filter(v=>v.row===1).sort(center).slice(0,booked.size-row.length)
+    front.push(...overflow);row.push(...overflow)
+  }
   for(let i=0;i<front.length;i++){
     const key=names[i],p=front[i]
     p.name=first[(i+room*3)%first.length];p.role='Guest'
@@ -23,7 +32,7 @@ export function castFloor(layout,room,guests=[],performer=''){
       p.key=key;p.name=regulars[key].name;p.role=regulars[key].role;p.tasteId=regulars[key].taste
     }
   }
-  for(const [i,p] of layout.entries())if(p.row===1)p.name=first[(i+room*3)%first.length]
+  for(const [i,p] of layout.entries())if(p.row===1&&!p.key)p.name=first[(i+room*3)%first.length]
   return row.map(p=>layout.indexOf(p))
 }
 // Return a snapshot from the actual dancer state, including delayed actions.

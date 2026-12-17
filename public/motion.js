@@ -402,6 +402,19 @@ export function pose(out,p,body,beat,t,dj=false,booth=false){
       Y=.103+(tracing?.23:.36)*sin(time*.25+phase+k*.82);Z=-.255-.131*wave
       if(tracing&&!main)f*=.49
     }
+    if(p.route?.portrait){
+      // Keep both faces clear of hands in a close-up. In the quiet pose
+      // the heart sits at chest level. Freestyle opens toward the lens.
+      f=1
+      if(gesture==='heart'){
+        X=k*.067;Y=-.13+.014*slow;Z=-.302
+      }else{
+        const outer=k*p.route.x<0
+        X=k*(outer?.43+.084*wave:.249+.03*wave)
+        Y=outer?.324+.073*slow:-.261+.064*beatAmp
+        Z=outer?-.181:-.205
+      }
+    }
     if(gesture==='clap'&&active>.42)f=min(1,f*1.93)
     s.set(mix(x,X,f),mix(y,Y,f),mix(z,Z,f))
     // During consecutive gestures, blend from the last drawn wrist instead

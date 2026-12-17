@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {cues} from './audience.js'
 // These side objectives use the same validated events as the dance floor.
 // The promoter always grades the performance independently.
@@ -16,7 +17,7 @@ export function trialTip(key,src){
   const v=trials[key]
   const extra=src==='club'?' Use the controls on the desktop mixer.':src==='arcade'?key==='bass'?' Q then W.':key==='handoff'?' Q then R.':key==='layered'?' A or E then S.':key==='release'?' D then F.':'':
     v.requires==='stems'?' Requires on-air decks and stem positions or FLX10 presses.':v.requires?' Requires on-air deck data. Hold both decks for at least eight seconds.':''
-  return v.tip+extra+'   +'+v.fee+' CR / +'+v.fans+' fans'
+  return v.tip+extra+'   +'+dollars(v.fee)+' / +'+v.fans+' fans'
 }
 export class Technique {
   constructor(key,src){

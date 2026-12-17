@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {properties} from './market.js'
 import {normalizeLook} from './look.js'
 import {$} from './ui.js'
@@ -69,6 +70,6 @@ export function setupTours(s,shop,navigate,showScreen,goHome){
     look.home=s.homes[p.id]?{...s.homes[p.id]}:{...normalizeLook().home,...p.base,companion:s.look.home.companion}
     navigate('tour');showScreen(8,{look,property:p.id})
     $('tourCard').hidden=false;$('tourName').textContent=p.name
-    $('tourNote').textContent=p.area+'  /  '+(p.id===s.address?'Current home':s.homes[p.id]?'Owned':p.cost+' CR')+'  ·  Use cameras 1–4 to explore'
+    $('tourNote').textContent=p.area+'  /  '+(p.id===s.address?'Current home':s.homes[p.id]?'Owned':dollars(p.cost))+'  ·  Use cameras 1–4 to explore'
   })
 }

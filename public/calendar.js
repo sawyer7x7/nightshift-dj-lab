@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {rooms} from './engine.js'
 import {acts} from './lineups.js'
 const tracks=['local','relay','spot']
@@ -47,7 +48,7 @@ export function offers(s,night=s.night){
     const who=partner||'host'+room
     return {id:night+'-'+path,night,path,room,partner,from:who,index:i,encore,fee,fans,count,
       name:encore?'Rain check':partner?title+' · '+acts[partner].name:title,
-      description:encore?'You couldn’t make the last date. The promoter kept a place for you and added 16 CR.':copy,
+      description:encore?'You couldn’t make the last date. The promoter kept a place for you and added $16.':copy,
       time:['21:00','22:30','00:00'][i],condition:i===2?'Rebook to earn extras':i===1?'Finish a guest set':'Complete your booking'}
   })
 }
@@ -81,8 +82,8 @@ export function fulfil(s,id,partner,passed){
   d.run++;d.counts[index]++;d.completed++
   const extra=d.run%3===0?35:0
   out.cash=offer.fee+extra;out.fans=offer.fans
-  out.perks.push('Calendar · '+offer.name+' · +'+offer.fee+' CR, +'+offer.fans+' fans')
-  if(extra)out.perks.push('Three kept dates · +35 CR')
+  out.perks.push('Calendar · '+offer.name+' · +'+dollars(offer.fee)+', +'+offer.fans+' fans')
+  if(extra)out.perks.push('Three kept dates · +$35')
   if(count===0||count===1||count===4){
     const next=count===0?['The regulars left a note for you. Come back for the resident slot.','That worked. The next double bill gets a little more promotion.','The radio team is in. Next time, let’s line up a dance floor takeover.']:
       count===1?['You’ve got the hometown weekend slot now.','Two names, one crowd. We’re ready to go bigger.','The editors saved you a spot in the next aftermovie.']:
@@ -92,7 +93,7 @@ export function fulfil(s,id,partner,passed){
   const other=offers(s).find(x=>x.room!==id&&x.index!==index&&x.path!=='relay')
   if(other){
     d.returning={room:other.room,night:s.night+1}
-    out.messages.push([other.from,'Your other gig sounded good. How about '+rooms[other.room].name+' next night? I’ve added 16 CR to a rain check.'])
+    out.messages.push([other.from,'Your other gig sounded good. How about '+rooms[other.room].name+' next night? I’ve added $16 to a rain check.'])
   }
   return out
 }

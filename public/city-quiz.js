@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {action,title,nextNeighbor} from './city-sheet.js'
 import {contributor,countStamps} from './city-listening.js'
 import {collectLoop} from './career.js'
@@ -121,7 +122,7 @@ export function ctListen(ctx,point,hard){
     if(prize){
       headline=hard?'Foil ticket · '+take.kind:'Added '+take.kind.toLowerCase()+' to City tape'
       reward.lastChild.textContent=take.loop+'   /   '+(hard?'Foil earned':'In your tape')
-      if(prize.bonus)headline+='  /  +'+prize.bonus+' CR'
+      if(prize.bonus)headline+='  /  +'+dollars(prize.bonus)
     }
     for(const [j,tab] of tabs.entries()){
       tab.classList.toggle('correct',j===right)

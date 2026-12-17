@@ -31,14 +31,14 @@ export function shopPicks(s,affordable=false){
     const entry=stock.find(p=>!picks.includes(p)&&predicate(p))
     if(entry)picks.push(entry)
   }
-  // A wearable, a bedroom piece, an income stream and three bigger goals.
+  // Start with two things to try today and a deck to save for.
   // Rotate the options as the player buys them. Skip gear below their best deck.
   const best=Math.max(0,...products.filter(p=>p.type==='Deck'&&s.owned.includes(p.id)).map(p=>p.deck))
   const within=p=>p.cost<=s.credits&&!p.look?.swatch
   take(p=>p.store==='artist'&&within(p)&&p.section!=='lip'&&p.section!=='liner')
   take(p=>p.store==='home'&&within(p))
-  take(p=>p.item?.type==='Business'&&incomeChange(s,p.item)>0)
   take(p=>p.item?.type==='Deck'&&p.item.deck>best)
+  take(p=>p.item?.type==='Business'&&incomeChange(s,p.item)>0)
   take(p=>p.store==='stage'&&(!p.look||!fields.stage[p.section][2])&&p.cost>=95)
   take(p=>p.home)
   for(const category of ['records','equipment','home','artist','stage','business']){

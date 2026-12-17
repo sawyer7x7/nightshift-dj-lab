@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {$,el,button,group,icon} from './ui.js'
 import {rooms} from './engine.js'
 import {keepsakes} from './guestbook.js'
@@ -37,14 +38,14 @@ export function calendarUI({s,save,launch,booklet,route,guestbook}){
       const cover=group('contractArt',image,el('b',o.time))
       const tile=group('contract '+o.path,cover,
         el('div',venue.name+'  /  '+venue.host,'mono'),el('h4',o.name),el('p',o.description),
-        group('contractPay',el('small',fee(s,o.room)+' CR base · '+venue.pass+' to rebook'),el('b','+'+o.fee+' CR  /  +'+o.fans+' fans'),el('small',o.condition)),
+        group('contractPay',el('small',dollars(fee(s,o.room))+' base · '+venue.pass+' to rebook'),el('b','+'+dollars(o.fee)+'  /  +'+o.fans+' fans'),el('small',o.condition)),
         choice)
       if(held)tile.classList.add('held')
       options.append(tile)
     }
     const copy=ahead?'Preview of possible dates. New venues, relationships, and rain checks can change the offers.':
       current?current.name+' held. Finish a different booking and this offer becomes a rain check.':'Pick one offer for this night. You can switch until you finish a career gig. Free play and short attempts keep your date.'
-    const footer=group('dateFooter',group('',el('b',d.completed+' dates kept  ·  '+d.run%3+' / 3 toward 35 CR'),el('p',copy)))
+    const footer=group('dateFooter',group('',el('b',d.completed+' dates kept  ·  '+d.run%3+' / 3 toward $35'),el('p',copy)))
     if(!ahead&&current)footer.append(button('Release date',()=>{book(s,'');save();open()}))
     const run=s.series.active
     const link=button(run?'My tours · '+run.shows.length+'/3 ↗':'My tours ↗',route,'routeInvite')

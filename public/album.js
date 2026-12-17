@@ -1,3 +1,4 @@
+import {regulars} from './regulars.js'
 // A small roll of hand-picked WebGL frames. It is entirely local, including
 // the copies used in Pulse and on the home console. One copy per frame.
 export const rollLimit=8,frameLimit=55000
@@ -31,7 +32,10 @@ export function readRoll(raw){
     if(!Number.isInteger(frame.room)||frame.room<0||frame.room>8)continue
     const safe=(n,limit)=>Number.isInteger(n)&&n>0&&n<=limit?n:0
     keys.add(frame.id)
+    const street=frame.room===8&&Number.isInteger(frame.area)&&frame.area>=0&&frame.area<4&&
+      typeof frame.friend==='string'&&Object.hasOwn(regulars,frame.friend)
     roll.push({id:frame.id,room:frame.room,at:safe(frame.at,1e8),seconds:safe(frame.seconds,86400),
+      ...(street?{area:frame.area,friend:frame.friend,party:frame.party===true}:{}),
       camera:safe(frame.camera,8),artist:typeof frame.artist==='string'?frame.artist.slice(0,22):'',image:frame.image})
   }
   return roll

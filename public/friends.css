@@ -1,19 +1,19 @@
 /* Keep a clear line of sight to the person speaking. The street keeps moving. */
-#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show]) .ctWorld>:not(canvas,.ctShade){visibility:hidden}
-#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show]) .ctSheet{
+#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show],[data-overlay=party],[data-overlay=photo],[data-overlay=walk]) .ctWorld>:not(canvas,.ctShade){visibility:hidden}
+#city:is([data-overlay=chat],[data-overlay=duet],[data-overlay=show],[data-overlay=party],[data-overlay=photo],[data-overlay=walk]) .ctSheet{
   backdrop-filter:none;padding:clamp(14px,4vw,70px);background:linear-gradient(90deg,transparent 22%,#0a081740 44%,#0a0718d9);justify-items:end
 }
-#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]){
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show],[data-view=party],[data-view=photo],[data-view=walk]){
   overflow:auto;max-height:92dvh;width:min(48vw,550px);border-radius:17px;box-shadow:0 17px 70px #05031688;
   background:linear-gradient(140deg,#241c38f7,#100e20fc 62%);border-color:#bfb1dc70
 }
-#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]) .ctPaper{padding:0}
-#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show]) .ctNav{
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show],[data-view=party],[data-view=photo],[data-view=walk]) .ctPaper{padding:0}
+#city .ctInner:is([data-view=chat],[data-view=duet],[data-view=show],[data-view=party],[data-view=photo],[data-view=walk]) .ctNav{
   position:absolute;left:clamp(14px,3vw,50px);top:clamp(14px,4vh,50px);padding:0;
   border:0;gap:15px;background:transparent;flex-direction:row-reverse
 }
 #city .ctInner[data-view=chat] .ctNav label{display:none}
-#city :is([data-view=chat],[data-view=duet],[data-view=show]) #ctExit{padding:10px 18px;background:#0c0a1cf2;font-size:16px}
+#city :is([data-view=chat],[data-view=duet],[data-view=show],[data-view=party],[data-view=photo],[data-view=walk]) #ctExit{padding:10px 18px;background:#0c0a1cf2;font-size:16px}
 .friendCard{padding:clamp(20px,2.2vw,36px);border-top:5px solid var(--ctNote);border-radius:16px}
 .friendWho,.friendFoot,.friendHearts,.friendChoice,.duetActions,.duetBeats{display:flex;align-items:center;gap:12px}
 .friendWho .avatar,.ctLocal .avatar{width:66px;height:66px;image-rendering:pixelated;border-radius:9px;border:1px solid #fffcf973;flex:none}
@@ -42,9 +42,9 @@
 #ctLeave{margin-left:auto}
 #city[data-flat=true][data-overlay=chat] .ctSheet{justify-items:center}
 #city[data-flat=true] .friendWho .avatar{width:90px;height:90px}
-#city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{place-items:end center;padding:18px;background:linear-gradient(transparent 66%,#070515b8)}
+#city:is([data-overlay=duet],[data-overlay=show],[data-overlay=party],[data-overlay=photo],[data-overlay=walk]) .ctSheet{place-items:end center;padding:18px;background:linear-gradient(transparent 66%,#070515b8)}
 #city .ctInner[data-view=duet]{width:min(920px,96vw)}
-#city :is([data-view=duet],[data-view=show]) .ctNav label{background:var(--ctPanel);padding:11px;border-radius:6px}
+#city :is([data-view=duet],[data-view=show],[data-view=party],[data-view=photo],[data-view=walk]) .ctNav label{background:var(--ctPanel);padding:11px;border-radius:6px}
 .duetStrip{display:grid;align-items:center;grid-template-columns:1fr 1fr auto;gap:27px;padding:16px 21px;outline:0}
 .duetTitle{min-width:0}
 .duetTitle small,.duetTitle b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
@@ -78,7 +78,7 @@
   .duetStrip{grid-template-columns:1fr 1fr;padding:13px}
   .duetActions{grid-column:span 2;justify-content:center}
   .duetActions button{flex:1}
-  #city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{padding:10px}
+  #city:is([data-overlay=duet],[data-overlay=show],[data-overlay=party],[data-overlay=photo],[data-overlay=walk]) .ctSheet{padding:10px}
 }
 @media(max-width:515px),(max-height:490px){
   .friendCard{padding:14px}
@@ -99,7 +99,7 @@
 @media(max-height:490px){
   #city .ctInner[data-view=chat]{width:min(61vw,520px);max-height:95dvh}
   #city[data-overlay=chat] .ctSheet{padding:6px}
-  #city:is([data-overlay=duet],[data-overlay=show]) .ctSheet{padding:7px}
+  #city:is([data-overlay=duet],[data-overlay=show],[data-overlay=party],[data-overlay=photo],[data-overlay=walk]) .ctSheet{padding:7px}
   .duetStrip{padding:7px 10px}
 }
 @media(max-width:520px) and (max-height:490px){

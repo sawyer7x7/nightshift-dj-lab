@@ -2,7 +2,7 @@ import {audible} from './club-notes.js'
 import {tracks} from './club-crate.js'
 
 // A drill is a second observer. It cannot send a command to a deck, change
-// promoter marks, unlock a booking or award credits. All steps use audio time.
+// promoter marks, unlock a booking or award cash. All steps use audio time.
 export const drills={
   blend:{name:'First handoff',pair:[12,13],tip:'Hear the incoming track privately, share the groove for four bars and trade the bass.'},
   long:{name:'16-bar blend',pair:[11,12],tip:'Hold two melodic house records in time for 16 bars. Leave room for the incoming low end.'},

@@ -62,7 +62,9 @@ export function cityDeck(gain,notify,problem){
   }
   function state(){
     if(!active)return loading?{loading}:null
-    const {mode,start,total,index}=active,at=max(0,ac.currentTime-start)
+    const {mode,start,total,index}=active
+    const heard=mode==='party'?ac.getOutputTimestamp?.().contextTime:0
+    const at=max(0,(heard>0&&heard<=ac.currentTime?heard:ac.currentTime)-start)
     return {mode,at,total,index,column:(index||0)+Math.floor(at/8),fraction:(at/8)%1}
   }
   async function start(mode,settings={}){
@@ -77,15 +79,16 @@ export function cityDeck(gain,notify,problem){
         output.gain.value=gain()
         output.connect(ac.destination)
       }
-      const [rows]=await Promise.all([warm(),ac.resume()])
+      const party=mode==='party'
+      const ready=party?job('party',{area:settings.area,tier:settings.tier},running).then(v=>v?.rows):warm()
+      const [rows]=await Promise.all([ready,ac.resume()])
       if(seq!==tag||!rows)return
-      parts=rows
-      loops??=rows.map(r=>makeBuffer(ac,r))
+      if(!party){parts=rows;loops??=rows.map(r=>makeBuffer(ac,r))}
       const bus=ac.createGain()
       bus.connect(output)
       const list=[],channels=[]
       const index=settings.index||0
-      const total=mode==='radio'?Infinity:mode==='tape'?64-index*8:mode==='pair'?16:8
+      const total=party?rows[0].frames/rows[0].rate:mode==='radio'?Infinity:mode==='tape'?64-index*8:mode==='pair'?16:8
       const add=(buffer,out=bus,loop=false,delay=0)=>{
         const source=ac.createBufferSource()
         source.buffer=buffer;source.loop=loop;source.connect(out)
@@ -93,7 +96,9 @@ export function cityDeck(gain,notify,problem){
         return {source,delay}
       }
       const pending=[]
-      if(mode==='sample'||mode==='pair'){
+      if(party){
+        pending.push(add(makeBuffer(ac,rows[0])))
+      }else if(mode==='sample'||mode==='pair'){
         const pair=examples(parts,settings.who,settings.hard)
         const order=mode==='sample'?[settings.variant]:[settings.variant,1-settings.variant]
         order.forEach((v,i)=>pending.push(add(makeBuffer(ac,pair[v]),bus,false,i*8)))
@@ -112,6 +117,7 @@ export function cityDeck(gain,notify,problem){
       const at=ac.currentTime+.044
       bus.gain.setValueAtTime(0,at);bus.gain.linearRampToValueAtTime(mode==='radio'?.76:1,at+.006)
       active={mode,bus,sources:list,channels,start:at,total,index,done:settings.done}
+      if(party)active.clap=makeBuffer(ac,rows[1])
       if(mode==='tape')update(settings.cells)
       if(mode==='radio')walk(settings.hero,settings.points)
       if(Number.isFinite(total)){
@@ -169,7 +175,15 @@ export function cityDeck(gain,notify,problem){
       }
     })
   }
-  return {start,stop,level,walk,update,state,
+  function clap(locked){
+    if(active?.mode!=='party')return
+    const source=ac.createBufferSource(),vol=ac.createGain()
+    source.buffer=active.clap
+    vol.gain.value=locked?.74:.24
+    source.connect(vol);vol.connect(active.bus)
+    source.start()
+  }
+  return {start,stop,level,walk,update,state,clap,
     async save(ticket,pack){return (await job('save',{ticket,pack},running))?.blob},
     close(){
       stop()

@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {auditions} from './runway.js'
 import {costOf,basket,saveOutfit,getProperty} from './market.js'
 import {checkout} from './register.js'
@@ -37,9 +38,9 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
   function reflectBill(){
     const {items,total}=basket(s,draft.look)
     $('applyLook').textContent=total?'Review · '+total:'Save look'
-    $('cartInfo').textContent=(total?items.length+' new · '+total+' CR':tab==='home'?getProperty(s).name:'Owned choices')+'   /   '+s.credits+' CR available'
+    $('cartInfo').textContent=(total?items.length+' new · '+dollars(total):tab==='home'?getProperty(s).name:'Owned choices')+'   /   '+dollars(s.credits)+' available'
     $('cartInfo').classList.toggle('short',total>s.credits)
-    $('cartInfo').title=items.map(x=>x.name+' · '+x.cost+' CR').join(' / ')
+    $('cartInfo').title=items.map(x=>x.name+' · '+dollars(x.cost)).join(' / ')
   }
   const audition=$('runway')
   for(const [i,step] of auditions.entries())audition.add(new Option(step.name,i))
@@ -154,7 +155,7 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
       value.setAttribute('aria-label',label)
       choices.forEach((name,i)=>{
         const cost=costOf(s,tab,id,i)
-        value.add(new Option(name+(cost?' · '+cost+' CR':''),i))
+        value.add(new Option(name+(cost?' · '+dollars(cost):''),i))
       })
       value.value=draft.look[tab][id];row.append(value);div.append(row)
       const colors=group('swatches')
@@ -171,7 +172,7 @@ export function designer({lighting,s,render,preview,goHome,save,warn}){
         paints.forEach(([name,n],i)=>{
           const b=button('',()=>{value.value=i;value.onchange()})
           const cost=costOf(s,tab,id,i)
-          b.title=name+(cost?' · '+cost+' CR':'')
+          b.title=name+(cost?' · '+dollars(cost):'')
           b.classList.toggle('unbought',!!cost);b.setAttribute('aria-label',label+' · '+b.title)
           b.style.setProperty('--chip',hex(n));colors.append(b)
         })

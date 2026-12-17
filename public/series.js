@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {rooms} from './engine.js'
 import {pay} from './market.js'
 import {acts} from './lineups.js'
@@ -91,13 +92,13 @@ export function recordShow(s,id,score,partner){
   const complete=run.shows.length===3,won=victory(run),fresh=won&&!s.series.tapes[run.code]
   const bonus=won?contract.prize:0
   const perks=[run.name+' · '+run.shows.length+'/3 · '+progress(run)]
-  if(tier.cost)perks.push(tier.name+' · +'+gross+' CR and +'+tier.fans+' fans')
+  if(tier.cost)perks.push(tier.name+' · +'+dollars(gross)+' and +'+tier.fans+' fans')
   if(complete){
     s.series.active=null
     s.series.archive.unshift(run);s.series.archive.length=Math.min(s.series.archive.length,8)
     if(won){
       if(fresh)s.series.tapes[run.code]=run
-      perks.push('Tour complete · +'+bonus+' CR'+(fresh?' · New souvenir tape':''))
+      perks.push('Tour complete · +'+dollars(bonus)+(fresh?' · New souvenir tape':''))
     }else perks.push('Tour ended · Try another route for the souvenir tape')
   }
   return {run,complete,won,fresh,perks,cash:gross+bonus,fans:tier.fans,from:contract.sponsor}

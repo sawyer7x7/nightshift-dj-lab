@@ -1,9 +1,10 @@
 import {streetParts,takeArchive,assemble,takeWave} from './city-audio.js'
+import {partyMusic} from './party-audio.js'
 
 self.onmessage=({data})=>{
   try{
-    const rows=streetParts()
-    if(data.action==='stems'){
+    const rows=data.action==='party'?partyMusic(data.area,data.tier):streetParts()
+    if(data.action==='stems'||data.action==='party'){
       self.postMessage({rows},rows.flatMap(r=>[r.left.buffer,r.right.buffer]))
     }else if(data.action==='save'){
       const book=data.ticket

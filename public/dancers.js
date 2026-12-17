@@ -78,7 +78,7 @@ export function dancers(scene,room,options={}){
   const visitor=home&&options.visitor&&regulars[options.visitor]
   const street=options.street
   const locations=street?street.map(p=>({...p,tasteId:regulars[p.key]?.taste})):home?(visitor?[{x:.882,z:options.playerZ-.05,row:0,angle:PI-.36}]:[]):layout(room,seed)
-  const row=street?[]:castFloor(locations,room,visitor?[options.visitor]:options.guests||[],options.performer||options.cohost)
+  const row=street?[]:castFloor(locations,room,visitor?[options.visitor]:options.guests||[],options.performer||options.cohost,options.locals)
   let watching=Math.max(0,row.findIndex(i=>locations[i].key===options.guests?.[0]))
   if(!options.guests?.[0])watching=Math.max(0,row.findIndex(i=>locations[i].key==='nate'))
   const audience=new Audience(locations,room,seed+48),r=random(seed*3+room*70)
@@ -104,6 +104,7 @@ export function dancers(scene,room,options={}){
     }else watching=(watching+delta+row.length)%row.length
     const i=row[watching]
     const snap=describe(locations[i],audience.people[i],audience.t,people[i].s)
+    if(people[i].hello>.3)snap.activity='Waving hello'
     const u=people[i].cue
     if(u?.amount>.35)snap.activity=stageCalls[u.id].activity
     const member=people[i].circle
@@ -588,6 +589,11 @@ export function dancers(scene,room,options={}){
   }
   function update(beat,e,lift,dt,bpm,audio,events=[],view='gig',lens=null,heard=events,sample=dt){
     const stats=audience.update(beat,e,sample,bpm,audio,heard),t=audience.t
+    const greeting=audio?.arrival
+    for(const i of row){
+      const order=greeting?greeting.friends.indexOf(locations[i].key):-1
+      people[i].hello=order<0?0:max(0,min(1,(greeting.elapsed-order*.71)*2.5,(5.5-greeting.elapsed)*2))
+    }
     const leadDJ=opening?partner:player
     const action=events.find(e=>['vocal','drums','melody','mashup','swap','transition','blend','return','peak'].includes(e.kind))
     followControl(leadDJ,audio?.board?.hand,t)
@@ -629,7 +635,7 @@ export function dancers(scene,room,options={}){
   }
   // Use the same skeleton, wardrobe, face atlas, joint constraints and
   // planted footsteps for the promenade. There is no simulated gig here.
-  function stroll(hero,beat,t,camera,guests=null){
+  function stroll(hero,beat,t,camera,guests=null,booth=false){
     const place=(p,m,w)=>{
       p.x=w.x;p.z=w.z;p.angle=w.angle
       m.route=w;m.route.away=true
@@ -645,14 +651,17 @@ export function dancers(scene,room,options={}){
     }
     for(let i=0;i<street.length;i++)place(people[i],audience.people[i],(guests||street)[i])
     place(dj,player,hero)
-    drawCast(beat,t,'street',camera,!!guests)
+    drawCast(beat,t,'street',camera,booth)
   }
   function drawCast(beat,t,view,camera,atBooth){
     if(!first&&!home)cast.cull(camera,people,audience.people)
     extras.begin()
     for(const m of batches)m.count=0
     for(let i=0;i<people.length;i++)if(cast.visible[i]){
-      drawPerson(people[i],people[i]===cohost?partner:people[i].dj?player:audience.people[i],beat,t,atBooth&&view!=='artist',view)
+      const p=people[i],m=p===cohost?partner:p.dj?player:audience.people[i]
+      // Leave the listener's real reaction, timing and statistics intact.
+      const pose=p.hello>0&&m.reaction<.23&&!m.prop?{...m,gesture:'wave',smile:.98,reaction:.92*p.hello}:m
+      drawPerson(p,pose,beat,t,atBooth&&view!=='artist',view)
       if(first)cast.mark(i)
     }
     for(const m of batches){

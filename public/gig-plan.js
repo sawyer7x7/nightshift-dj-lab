@@ -1,3 +1,4 @@
+import {dollars,dollarRange} from './money.js'
 import {el,button,group,icon,$} from './ui.js'
 import {canPlan,plans,bookingPay,payRange,available,invite,helpers,contacts,skipChallenge,rivalScore} from './career.js'
 import {rooms} from './engine.js'
@@ -28,7 +29,7 @@ export function gigPlan({s,room,save,refresh,commitments}){
     const pair=s.support?contacts[s.support].name:''
     const trial=supportsTrial(s.trial,src)?trials[s.trial].name:''
     const price=payRange(s,room,minutes,src)
-    brief.replaceChildren(group('termsPay',el('b',price+' at '+venue.pass+'+ pts'),el('span',s.credits+' CR in wallet')),
+    brief.replaceChildren(group('termsPay',el('b',price+' at '+venue.pass+'+ pts'),el('span',dollars(s.credits)+' in wallet')),
       el('p',[active.title,pair,trial].filter(Boolean).join('  ·  ')))
     const flags=[s.plan!==0,!!pair,!!trial||!!Object.keys(s.promises).length]
     for(const [i,node] of [...tabs.children].entries()){
@@ -51,7 +52,7 @@ export function gigPlan({s,room,save,refresh,commitments}){
       b.disabled=!allowed
       const pay=score=>bookingPay(s,room,minutes,src,score,i).total
       const floor=pay(venue.pass),best=pay(100)
-      const quote=allowed?(floor===best?floor:floor+'–'+best)+' CR':p.need?'2 ♥ · '+contacts[p.need].name:'Need '+p.cost+' CR'
+      const quote=allowed?dollarRange(floor,best):p.need?'2 ♥ · '+contacts[p.need].name:'Need '+dollars(p.cost)
       const title=i===5?p.title+' · Beat '+rivalScore(s,room):p.title
       const detail=p.need&&s.support===p.need?contacts[p.need].name+' is already helping you. Release them under Support first.':p.desc
       b.append(group('termsPay',el('b',title),el('span',quote)),el('small',detail))

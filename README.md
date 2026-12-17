@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.19 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.20 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -43,6 +43,20 @@ Click the cover of a paused deck to swap records. In the library, click a cover 
 **Phone → Goals** shows your next booking, tour stop or venue unlock. The green button opens setup without starting the set. On your first night it opens the career map. Tap **Collections**, **People & crowd** or **Venues** for the full lists.
 
 ## Explore Night Line
+
+![Night Line pedestrians and the Canal Jam marquee in Factory Row](docs/canal-jam.png)
+
+Look for **Tonight** in City or at the top of your texts. There’s at most one plan per career night. Choose **Maybe later** to tuck it away on the map. You can ignore it with no penalty. Your first outing earns up to one heart. A replay is just for fun.
+
+- **Photo walk** lets you choose a pose with a friend. Save a PNG or keep a shot in **Phone → Pulse → Photo roll**. A full roll keeps all eight photos safe.
+- **Walk to a gig** takes you and a friend to an unlocked venue. They might remember a moment from your last set. Decide at the door whether to play.
+- **Street parties** rotate every third career night. Listen for four beats, then clap the same pattern with **Space** or the on-screen button. You can also just dance. The four short grooves and timing tips are separate from the promoter’s grade.
+
+![A clap and response round with Nate in the street](docs/echo.png)
+
+Look for a friend’s name above the venue. Tap their hello when the music starts to see them on **Fan Cam**. Open **Phone → Friends** and pick a portrait to see **Nights together**. When a dancer reacts to a mix move, the visit can include its timestamp.
+
+![A photo with Zig saved on East Line](docs/night-photo.png)
 
 From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
 
@@ -89,8 +103,8 @@ For a set review, open **Mix journal → Booth replay → Try Trade places**. Pr
 
 **More → Customize → Artist → Try moves…** lets you see how an outfit moves without buying anything. Rotate the model, set a dance, then try the four calls. **My groove** uses your selected booth style. The dance preview resets on close. **Moon patrol**, **Peach club** and **Courtside** include matching artist, stage and room styles. Each tab applies separately. Preview freely and check the itemized price before saving. New hats, shoes, eyewear, tops and bottoms are in Side A. Hair, build and signature moves are free.
 
-In **More → Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **More → Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with 40 CR and one or two basics per paid category. Earlier saves keep their balance and purchases. You can change physical traits for free.
-3. **Bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn 50 CR once. **Career** leaves the lesson available.
+In **More → Customize → Stage & vibe**, preview the booth, room, emblem, lighting and LED program at any venue. In **More → Customize → Home**, try furniture, sky views, fabrics, lights, displays and a pet. Three presets can hold complete looks. New careers start with $40 and one or two basics per paid category. Cash is shown in whole in-game dollars. Earlier saves keep their exact balance and purchases. There are no real-money transactions. You can change physical traits for free.
+3. **Bedroom mix** teaches Q, W, D and F over 32 seconds. Finish, attempt at least two cues in their windows, and match at least one to earn $50 once. **Career** leaves the lesson available.
 4. **Phone → Friends → Zig → Invite over** starts a conversation or a practice routine. One visit each night can gain hearts. Try three correct cues for two hearts. Mentor workshops offer a longer path and collectible slipmats.
 5. Open the **Career map** at home to see the next room, its requirements and expected pay. Choose **Play career** to book a set. Take the standard fee, choose a challenge, or plan the gig with a helper. **More → Calendar** offers competing dates. Take one or play a normal gig. Check the terms before agreeing to a battle, a split fee or an upfront cost.
 6. Afterward, read the promoter's notes and look at **Read the room**. A regular may remember a record or favorite move on another night. Open **Post recap** for a fan highlight, thank-you or gear feature. Attach a picture from the gig. Pulse and texts are fictional and stay in the game.
@@ -108,15 +122,15 @@ In **More → Customize → Stage & vibe**, preview the booth, room, emblem, lig
 | 7 | Lunar Bowl | Nico | Amphitheater | 74 | 625 |
 | 8 | High Voltage | Rae | Festival | 77 | Encore |
 
-A completed, eligible gig earns its score in REP. Meet the current venue's rebooking score once and accumulate enough REP to advance. Revisit earlier rooms to make up REP. Three rebookings at a venue earn a residency and add 60 CR to future base fees there. Four hearts with its promoter add 25 CR. The map tracks both requirements and shows which venues still need a residency.
+A completed, eligible gig earns its score in REP. Meet the current venue's rebooking score once and accumulate enough REP to advance. Revisit earlier rooms to make up REP. Three rebookings at a venue earn a residency and add $60 to future base fees there. Four hearts with its promoter add $25. The map tracks both requirements and shows which venues still need a residency.
 
 ### Life between sets
 
-- **Shop → Picks** shows six suggestions across the stores. Choose **Can afford** to browse everything in reach. Pin an item to see the credits left to save and the estimated number of successful gigs. Change the length to compare pay at the suggested venue. **Money → Ledger** lists transactions. **Booth** groups decks, records and stage equipment. **Home** groups decor and properties. You can win every venue with the starter rig.
-- **Deck upgrades** give a single discount of 40% of the list price of the most expensive cheaper deck you own, rounded to the nearest credit. For example, Link 4 costs 295 CR. Once you own it, Vision 4 costs 592 CR. You keep both. Changing gear never buys a higher grade.
-- **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft (620 CR), Sunset bungalow (1,150), Pine lodge (1,800), Orbital studio (2,950) or The Glasshouse (4,800). Display signed records, a poster, a picture from a set or your tour cassettes.
-- **Gig pay** scales with venue and time. A successful standard 10, 30 or 60 minute audio set pays **140, 320 or 620 CR** at Velvet Room and **280, 600 or 1,180 CR** at High Voltage before bonuses. An eligible miss earns 65% of the base fee plus the time bonus. A short arcade rebooking at the first room pays 65 CR. Business perks add up to 95 CR per booking. Friends can help after two hearts.
-- **More → Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs 60 CR up front and returns 30 per rebooking. Merch truck costs 150 and returns 70. Both add fans. Win each challenge for its cassette.
+- **Shop → Picks** shows three items at a time. **More picks** switches shelves. Choose **Can afford** to browse everything in reach. Pin an item to see how much more to save and the estimated number of successful gigs. Change the length to compare pay at the suggested venue. **Money → Ledger** lists transactions. **Booth** groups decks, records and stage equipment. **Home** groups decor and properties. You can win every venue with the starter rig.
+- **Deck upgrades** give a single discount of 40% of the list price of the most expensive cheaper deck you own, rounded to the nearest dollar. For example, Link 4 costs $295. Once you own it, Vision 4 costs $592. You keep both. Changing gear never buys a higher grade.
+- **Night Keys** lets you move freely among owned addresses. Each has its own decor. Start in the bedroom, then save for the Canal loft ($620), Sunset bungalow ($1,150), Pine lodge ($1,800), Orbital studio ($2,950) or The Glasshouse ($4,800). Display signed records, a poster, a picture from a set or your tour cassettes.
+- **Gig pay** scales with venue and time. A successful standard 10, 30 or 60 minute audio set pays **$140, $320 or $620** at Velvet Room and **$280, $600 or $1,180** at High Voltage before bonuses. An eligible miss earns 65% of the base fee plus the time bonus. A short arcade rebooking at the first room pays $65. Business perks add up to $95 per booking. Friends can help after two hearts.
+- **More → Calendar → My tours** unlocks after rebookings at three different venues. Choose a name and three stops in order. Try Hometown, Double bill, Prime time or Festival return as they open up. Only the next matching paid gig advances the route. DIY is free. Print shop costs $60 up front and returns $30 per rebooking. Merch truck costs $150 and returns $70. Both add fans. Win each challenge for its cassette.
 - **Tour films.** Open a winning tour, play its three-scene film, or export the soundtrack as a WAV. **Make video** runs the reel in real time for a 720p WebM. Keep the tab visible while rendering. The reel uses an original track and recreated scenes. Your live mix, private backdrop and camera feed stay out of the film.
 
 ### The Guestbook
@@ -127,7 +141,7 @@ Find the **Guestbook** in Phone, Calendar, the field guide or the receipt after 
 2. Select how you expect to play. The metric labels reflect that mode, including how many prompts to hit on a guided pattern. Choose a reply. One option uses the score or a mix rating. The other calls for a move or a crowd reaction. The reply goes into the character’s in-game thread. Pick it again to pause that request, or switch to the other answer.
 3. **Set up this gig** opens the room. Your input can still be changed. Finish a qualifying set at that venue. A date and a story can progress together. Check any held booking before playing a different room. Only the story waits indefinitely. Early endings and free play leave it open.
 4. Guided patterns include two prompts for a requested sequence. On Freestyle or live input you pick your own moment. For deck and stem requests, [check readings](Soundcheck.md#guestbook-and-optional-challenges) first. A recording can confirm an energy change but cannot supply deck or stem positions.
-5. Meet the first goal for **15 CR and 5 fans**, then choose your finale. The finale also requires a rebooking. Its first answer earns **35 CR and 8 fans**, its second **15 CR and 24 fans**. Each first-time chapter adds one heart, up to five. All rewards are separate from the promoter grade. After a miss, the Guestbook shows what was measured and a specific thing to try.
+5. Meet the first goal for **$15 and 5 fans**, then choose your finale. The finale also requires a rebooking. Its first answer earns **$35 and 8 fans**, its second **$15 and 24 fans**. Each first-time chapter adds one heart, up to five. All rewards are separate from the promoter grade. After a miss, the Guestbook shows what was measured and a specific thing to try.
 6. Finish both returns to earn a signed postcard. **Pin at home** clips a favorite to the booth at the current property. **Save PNG** includes your current artist name. **Try a different ending** preserves your collection. Each regular has four possible endings. Replays still earn ordinary gig pay and REP. Story bonuses are paid once per chapter.
 
 ## Make and release a record
@@ -143,16 +157,16 @@ Find the **Guestbook** in Phone, Calendar, the field guide or the receipt after 
 
 | Fictional deal | Release party | Each of two more venues | Total possible |
 | --- | --- | --- | --- |
-| Self-release with Zig | 20 CR · 9 fans | 36 CR · 9 fans | 92 CR · 27 fans |
-| Lunar Radio with Bea | 55 CR · 28 fans | 10 CR · 16 fans | 75 CR · 60 fans |
+| Self-release with Zig | $20 · 9 fans | $36 · 9 fans | $92 · 27 fans |
+| Lunar Radio with Bea | $55 · 28 fans | $10 · 16 fans | $75 · 60 fans |
 
-Get rebooked with the record at three different venues, starting with the release party, to earn a gold sleeve. These bonuses affect credits and fans only. You can earn one record bonus per gig. All deals, messages and radio plays stay inside the game.
+Get rebooked with the record at three different venues, starting with the release party, to earn a gold sleeve. These bonuses affect cash and fans only. You can earn one record bonus per gig. All deals, messages and radio plays stay inside the game.
 
 ### One download for the decks
 
 Choose **Export → Studio ZIP**. You get a custom practice sheet, a small editable .nightshift.json file, the sleeve, a section cue sheet, the 64-bar release and instrumental, every nonempty stem and both 40-bar exercise WAVs. The button estimates the download size. Leave the Records window open until it finishes. **Cancel ZIP** stops the render. You can save one part at a time on a lower-memory computer.
 
-**Song file ↓** works even on an unfinished draft. On another computer unzip the pack and choose **Records → Open song**. Preview the file, save the existing draft if you want it, then choose **Replace draft**. Your other demos, messages and credits stay where they are. A guest contribution still needs two hearts with that musician. The editable file contains notes, arrangement, tempo, title, design settings and any video shot list. The filenames, WAV tags, guide and cover use the artist name. Check those before sharing.
+**Song file ↓** works even on an unfinished draft. On another computer unzip the pack and choose **Records → Open song**. Preview the file, save the existing draft if you want it, then choose **Replace draft**. Your other demos, messages and cash stay where they are. A guest contribution still needs two hearts with that musician. The editable file contains notes, arrangement, tempo, title, design settings and any video shot list. The filenames, WAV tags, guide and cover use the artist name. Check those before sharing.
 
 ### Direct a music video
 

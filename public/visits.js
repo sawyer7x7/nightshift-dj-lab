@@ -1,7 +1,8 @@
+import {scheduleNight} from './night-out.js'
 import {meet} from './street-friends.js'
 
 // A visit is a short, optional way to get to know someone. The moves point
-// at that character's own tastes on the dance floor. Credits, promoters and
+// at that character's own tastes on the dance floor. Cash, promoters and
 // booked challenges are deliberately outside this part of the game.
 export const visits={
   zig:{
@@ -62,7 +63,7 @@ export const visits={
   }
 }
 export function canVisit(s,who){
-  return Object.hasOwn(visits,who)&&(!!s.bonds?.[who]?.length||s.messages.some(m=>m.from===who))
+  return Object.hasOwn(visits,who)&&(!!s.bonds?.[who]?.length||s.messages.some(m=>m.from===who)||s.neighborhood?.entries.some(e=>e.key===who)===true)
 }
 // Unanswered invitations are previews of the next conversation. They do not
 // create texts, add badges on the home screen or displace older messages.
@@ -80,5 +81,6 @@ export function completeVisit(s,who,hits=null){
   s.hearts[who]=Math.min(5,prev+(hits>=3?2:1))
   s.lastVisit=s.night
   s.together[who]=(s.together[who]||0)+1
+  if(s.neighborhood)scheduleNight(s)
   return s.hearts[who]-prev
 }

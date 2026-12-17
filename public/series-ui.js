@@ -1,3 +1,4 @@
+import {dollars,signedDollars} from './money.js'
 import {$,button,el,group} from './ui.js'
 import {rooms} from './engine.js'
 import {contacts,line} from './career.js'
@@ -13,7 +14,6 @@ const cap=t=>el('div',t,'caption')
 const link=(id,t,f,cls='')=>{const b=button(t,f,cls);b.id=id;return b}
 const tiny=t=>el('small',t)
 const row=(...items)=>group('runRow',...items)
-const money=n=>(n>0?'+':'')+n+' CR'
 const number=i=>'0'+(i+1)
 function venue(i){
   const v=el('canvas')
@@ -40,7 +40,7 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
   function draw(mode=screen){
     screen=mode
     const count=s.series.tapes.filter(Boolean).length
-    const head=group('labHeader',group('',cap('Night '+s.night+'  /  '+s.credits+' CR  /  '+count+' of 4 tapes'),el('h2','My tours')),close)
+    const head=group('labHeader',group('',cap('Night '+s.night+'  /  '+dollars(s.credits)+'  /  '+count+' of 4 tapes'),el('h2','My tours')),close)
     const tabs=group('runTabs')
     for(const [k,t] of [['book',s.series.active?'On tour':'Book a tour'],['case','Cassette shelf'],['past','Past tours']]){
       const tab=button(t,()=>draw(k));tab.dataset.runPage=k;active(tab,k===mode)
@@ -71,7 +71,7 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
       })
       b.style.setProperty('--run',c.color)
       b.dataset.runCode=i;active(b,i===draft.code);b.disabled=!!lock
-      b.append(el('strong',c.name+(s.series.tapes[i]?' ✓':'')),tiny(lock&&eligible.length>=3?lock:c.brief),el('b','+'+c.prize+' CR'))
+      b.append(el('strong',c.name+(s.series.tapes[i]?' ✓':'')),tiny(lock&&eligible.length>=3?lock:c.brief),el('b','+'+dollars(c.prize)))
       choices.append(b)
     }
     panel.append(goal,choices)
@@ -116,14 +116,14 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
         save();refresh();draw('book');panel.scrollTop=0
       }
       if(!amount){start();return}
-      const area=group('runConfirm',el('p','Pay '+amount+' CR now? Production costs are final. You can play other gigs between stops.'),row(button('Back',()=>draw()),link('runPay','Pay '+amount+' CR',start,'primary')))
+      const area=group('runConfirm',el('p','Pay '+dollars(amount)+' now? Production costs are final. You can play other gigs between stops.'),row(button('Back',()=>draw()),link('runPay','Pay '+dollars(amount),start,'primary')))
       confirm.disabled=true
       right.replaceChildren(preview,area)
     },'primary')
     const spends=budgets.map((v,i)=>{
       const b=button('',()=>{draft.budget=i;select()})
       b.dataset.budget=i
-      b.append(row(el('b',v.name),el('b',v.cost?v.cost+' CR':'Free')),tiny(i?v.sale+' CR per rebooking · '+v.fans+' fans per stop':'Regular gig pay and tour prize only'))
+      b.append(row(el('b',v.name),el('b',v.cost?dollars(v.cost):'Free')),tiny(i?dollars(v.sale)+' per rebooking · '+v.fans+' fans per stop':'Regular gig pay and tour prize only'))
       moneyList.append(b);return b
     })
     right.append(preview,moneyList,message,confirm)
@@ -145,9 +145,9 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
       clear.disabled=!draft.stops.length
       const cost=budgets[draft.budget].cost
       const short=Math.max(0,cost-s.credits)
-      message.textContent=short?'Earn '+short+' more CR or choose DIY.':'No effect on feedback or points. '+(cost?'Paid up front.':'No up-front cost.')
+      message.textContent=short?'Earn '+dollars(short)+' more or choose DIY.':'No effect on feedback or points. '+(cost?'Paid up front.':'No up-front cost.')
       confirm.disabled=!!short||!draft.name.trim()||all.length!==3
-      confirm.textContent=all.length!==3?'Choose '+(3-all.length)+' more':cost?'Review '+cost+' CR ↗':'Book free tour ↗'
+      confirm.textContent=all.length!==3?'Choose '+(3-all.length)+' more':cost?'Review '+dollars(cost)+' ↗':'Book free tour ↗'
       spends.forEach((b,i)=>active(b,i===draft.budget))
       const ctx=preview.getContext('2d')
       ctx.clearRect(0,0,preview.width,preview.height)
@@ -157,8 +157,8 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
   }
   function routeCard(r){
     const production=budgets[r.budget],v=receipts(r)
-    const out=group('routeAccounts',el('b',production.name+'   /   '+money(v.net)+' net  ·  +'+v.fans+' fans'))
-    out.append(tiny((v.outlay?'Paid '+v.outlay+' CR · '+v.revenue+' CR sales · ':'')+v.bonus+' CR prize. Gig fees separate.'))
+    const out=group('routeAccounts',el('b',production.name+'   /   '+signedDollars(v.net)+' net  ·  +'+v.fans+' fans'))
+    out.append(tiny((v.outlay?'Paid '+dollars(v.outlay)+' · '+dollars(v.revenue)+' sales · ':'')+dollars(v.bonus)+' prize. Gig fees separate.'))
     return out
   }
   function following(){
@@ -186,7 +186,7 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
         if(s.series.active!==run)return
         s.series.active=null;save();refresh();draft.stops=[];draw()
       })
-      cancel.replaceWith(group('runConfirm',el('p','Leave this tour? You keep the gigs and their earnings.'+(cost?' The '+cost+' CR production cost stays spent.':'')+' No tape or tour prize.'),row(no,yes)))
+      cancel.replaceWith(group('runConfirm',el('p','Leave this tour? You keep the gigs and their earnings.'+(cost?' The '+dollars(cost)+' production cost stays spent.':'')+' No tape or tour prize.'),row(no,yes)))
     })
     cover.append(el('p','Only a completed career gig at the next stop advances the tour. Practice, missed attempts and other venues won’t move it forward.'),cancel)
     panel.append(group('routeColumns activeRoute',area,cover))

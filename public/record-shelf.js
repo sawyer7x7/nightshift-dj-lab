@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {el,button,group} from './ui.js'
 import {blurb,caption,choose,sleeveTools} from './record-matrix.js'
 import {freshSong} from './draft-tools.js'
@@ -90,8 +91,8 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
       const b=button('',()=>{route=id;select()})
       b.dataset.offer=id
       b.append(el('b',v.name+' · '+(id==='diy'?'Zig':'Bea')),blurb(v.pitch),
-        el('small','Party +'+v.release+' CR · +'+v.fans+' fans'),
-        el('small','Next two rooms +'+v.second+' CR and +'+v.extra+' fans each'))
+        el('small','Party +'+dollars(v.release)+' · +'+v.fans+' fans'),
+        el('small','Next two rooms +'+dollars(v.second)+' and +'+v.extra+' fans each'))
       offers.append(b)
     }
     const commit=named(button(r.route?'Move party':'Plan release',()=>{
@@ -110,7 +111,7 @@ export function shelf({s,record:r,mix,save,openRecord,mark,go,chooseDraft,redraw
       body.append(group('rdStamps',...[0,1,2].map(i=>{
         const room=rooms[r.spins[i]]
         return group('rdStamp'+(room?' on':''),caption((i+1)+'/3'),el('b',room?room.name:'Different venue'))
-      })),blurb(launch.name+' · Released on night '+r.issue+(r.spins.length<3?' · +'+launch.second+' CR and +'+launch.extra+' fans per new room.':' · Gold stamp earned.')))
+      })),blurb(launch.name+' · Released on night '+r.issue+(r.spins.length<3?' · +'+dollars(launch.second)+' and +'+launch.extra+' fans per new room.':' · Gold stamp earned.')))
     }
     body.append(places(s,'Play at',venue,n=>{venue=n;hint()}))
   }

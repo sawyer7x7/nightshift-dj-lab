@@ -67,7 +67,7 @@ The counts are movement cues. People join in according to their interests, timin
 
 ## Read the floor
 
-Open **More → Cue Lab → Read the floor**. The game gives you a musical brief and three ways through an eight-bar transition. You can try all eight rooms in any order. A correct choice fills the guest’s request. It does not change your credits, booking or promoter grade.
+Open **More → Cue Lab → Read the floor**. The game gives you a musical brief and three ways through an eight-bar transition. You can try all eight rooms in any order. A correct choice fills the guest’s request. It does not change your cash, booking or promoter grade.
 
 1. Start with **Nate**. Play the opening with deck A, then select a private preview with **1 Cue**, **2 Cue** or **3 Cue**. The shortcuts are **Z / X / C**. The game plays the preview over your speakers or headphones. The simulated audience keeps hearing the original deck. There is no separate hardware cue output.
 2. Count four beats per bar. The first two bars are identical. For a quicker comparison, use **From bar 3**. Replay the candidate or choose **Hear room** to get back to the original groove. A listening tip is available on the card.
@@ -170,7 +170,7 @@ Choose **Mystery mix** for a new exercise. Listen to the example, call B early, 
 
 Only the shared music is compared. Leading silence and common device delay usually cancel. Include several solo bars from each deck and keep the other deck audible for the blend. A short cut, dropouts, repeated passages, time stretching, key lock processing, or an unexpected loop can make the estimate uncertain or wrong. If you used a different technique, trust what you hear and review it with the regular set tools.
 
-The career keeps up to 24 small exercise summaries. Meeting a goal on your own live take or recording can complete the matching **Workshops** rehearsal for Phrasing, Beatmatching or Bass swap. You still need the ear test and the mentor’s question. Practice recordings, mystery examples and replays never adjust the promoter’s grade, credits or reputation.
+The career keeps up to 24 small exercise summaries. Meeting a goal on your own live take or recording can complete the matching **Workshops** rehearsal for Phrasing, Beatmatching or Bass swap. You still need the ear test and the mentor’s question. Practice recordings, mystery examples and replays never adjust the promoter’s grade, cash or reputation.
 
 ## Build a transition with your music
 
@@ -217,7 +217,7 @@ The career keeps up to 24 small exercise summaries. Meeting a goal on your own l
 
 Every ear skill has three levels. **Beat trainer** adds pulse, missing drums, downbeat and double-time practice. Optional pad timing correction stays on this browser and only affects game timing. It never delays your actual audio or shifts the measured deck grid.
 
-**Workshops** pair each skill with a mentor. Correct the ear exercise, then finish a matching guided pair or play that skill's 32-second pattern with at least three hits. You can also use that skill's live or recording button, play at least 16 seconds of music with a pulse and set a marker. To sign off, you need both the ear correction and one rehearsal, then a listening question. Fit the signed slipmat and check camera 9. The first correction for each skill earns 10 CR and the first guided handoff per pair earns 15 CR.
+**Workshops** pair each skill with a mentor. Correct the ear exercise, then finish a matching guided pair or play that skill's 32-second pattern with at least three hits. You can also use that skill's live or recording button, play at least 16 seconds of music with a pulse and set a marker. To sign off, you need both the ear correction and one rehearsal, then a listening question. Fit the signed slipmat and check camera 9. The first correction for each skill earns $10 and the first guided handoff per pair earns $15.
 
 ## Take the last record from a guest
 
@@ -230,7 +230,7 @@ The guest note tells you where you marked the change relative to your count, or 
 - **C** opens the coach. Set **B** on the first beat of a musical phrase, then choose 8, 16 or 32 bars in 4/4. Reset B if the record changes meter, the count drifts or a tempo change resets the guide. A beat grid alone cannot know which bar starts your chorus.
 - **T** taps a tempo when no fresh DJ clock is leading. The tempo estimate can read half or double. The visual pulse follows OS2L, an audible deck, your taps or the audio estimate in that order.
 - **M** bookmarks up to 12 moments. For live audio, optionally enable **Inputs → Music → Keep short replays** before the set. The marked clip can include up to five seconds before and seven after the press. **Mini** can float the clock and marker controls above VirtualDJ in browsers with [document picture-in-picture](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Game shortcuts work when that game window has focus.
-- Pick **End set** when you want a review. In a career gig, finish the slot to earn credit. In Free play, the energy brief uses the actual length you played. During a guest warm-up, wait for the handoff before starting your own graded take.
+- Pick **End set** when you want a review. In a career gig, finish the slot to get paid. In Free play, the energy brief uses the actual length you played. During a guest warm-up, wait for the handoff before starting your own graded take.
 
 ## Review the evidence
 

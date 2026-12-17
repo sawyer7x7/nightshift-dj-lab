@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {el,button,group,icon,$} from './ui.js'
 import {streetView} from './city-view.js'
 import {cityDeck} from './city-deck.js'
@@ -8,6 +9,11 @@ import {ctListen} from './city-quiz.js'
 import {ctTape} from './city-tape.js'
 import {conversation,danceWith} from './city-chat.js'
 import {streetShow} from './city-show.js'
+import {tonight,outingLine} from './night-out.js'
+import {walkPair} from './street-walk.js'
+import {finishNightOut} from './career.js'
+import {invitation,photoWalk,streetParty,walkToGig} from './city-tonight.js'
+import {souvenir,showSouvenir} from './night-postcard.js'
 import {meet,hasStep} from './street-friends.js'
 import {neighbors} from './street-stories.js'
 import {dances} from './regulars.js'
@@ -17,7 +23,7 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
   page.id='city';page.setAttribute('aria-label','Night Line · Explore the city')
   document.body.append(page)
   let area=0,avatar=walker(),camera=0,visible=false,mode='',audio,view,points,tags,ani
-  let previousGoal=null,goal=null,near=null,last=0,time=0,radioBeat=0,streetTime=0
+  let previousGoal=null,goal=null,near=null,last=0,time=0,radioBeat=0,streetTime=0,arrivalNight=0
   let original='',ui=null,activeBlock=-1,updateSheet=null,renderError=false
   let lastSound=0,glow=0,volumeOpen=false,dance=false,meeting=null,preferred=''
   const arrows=new Set()
@@ -25,7 +31,10 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
   function open(who,perform=false){
     if(visible||!canOpen())return
     const location=blocks.findIndex(b=>b.people.includes(who))
+    const plan=tonight(s)
     if(location>=0)area=location
+    else if(arrivalNight!==s.night&&plan?.party){area=plan.area;avatar=walker()}
+    arrivalNight=s.night
     visible=true;mode='';firstFrame()
     original=s.street.display+'/'+s.street.foil+'/'+s.street.parts
     activeBlock=-1;renderError=false;volumeOpen=false;dance=false
@@ -38,7 +47,8 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     const map=action('Map','Map',showMap,'ctMapButton','city')
     const mix=action('Tape','',showTape,'ctTapeButton')
     const close=action('Home','Home',closeCity,'ctHome','home')
-    const top=group('ctHead',name,money,mix,map,close)
+    const tonightLink=action('Tonight','',()=>openTonight(),'ctTonight')
+    const top=group('ctHead',name,money,tonightLink,mix,map,close)
     const intro=el('span','','ctHintLine'),focus=el('b'),knob=el('small','E')
     const interact=action('Enter','',enter,'ctAction')
     interact.append(knob,focus)
@@ -101,7 +111,7 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     }
     main.append(top,hud,foot,event,prev,next,pad)
     page.append(main,sheet)
-    ui={canvas,main,sheet,host,exit,slider,sheetGain,panel,hud,focus,intro,interact,knob,radio,groove,soundLabel,prev,next,name,money,mix,event}
+    ui={canvas,main,sheet,host,exit,slider,sheetGain,panel,hud,focus,intro,interact,knob,radio,groove,soundLabel,prev,next,name,money,mix,tonightLink,event}
     paintVolume()
     page.showModal()
     audio=cityDeck(()=>Number(slider.value)/100,redraw,msg=>note(msg))
@@ -112,7 +122,8 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     const person=location>=0?addresses(area).find(p=>p.key===who):null
     switchTo(area,person,false)
     canvas.focus({preventScroll:true})
-    if(person&&perform&&!renderError&&meet(s,who).ending)playShow(person)
+    if(perform==='tonight'&&plan)openTonight()
+    else if(person&&perform===true&&!renderError&&meet(s,who).ending)playShow(person)
     else if(person)talk(person)
     else if(renderError)showMap()
     ani=requestAnimationFrame(frame)
@@ -125,7 +136,17 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     if(!ui)return
     const progress=el('span',countStamps(s.street.parts)+'/8')
     ui.mix.replaceChildren(icon('vinyl'),el('b','City tape'),progress)
-    ui.money.textContent=s.credits+' CR'
+    ui.money.textContent=dollars(s.credits)
+    const pick=ui.pick=tonight(s)
+    ui.mix.hidden=!!pick
+    ui.tonightLink.hidden=!pick
+    if(pick){
+      const label=pick.title+' · '+pick.name+' in '+pick.place
+      ui.tonightLink.setAttribute('aria-label','Tonight · '+label)
+      ui.tonightLink.title=label
+      ui.tonightLink.replaceChildren(icon(pick.party?'vinyl':'heart'),el('b','Tonight'),el('span',pick.title))
+      ui.tonightLink.style.setProperty('--call',pick.color)
+    }
     for(const [point,b] of tags||[]){
       const info=meet(s,point.key)
       b.firstChild.textContent=point.name
@@ -193,6 +214,7 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     arrows.clear();goal=previousGoal=null
     if(p.kind==='rail'){ride(p.to===((area+1)%4)?1:-1);return}
     if(p.kind==='gig'){popup('gig',ctx=>ctGig(ctx,p));return}
+    if(p.kind==='outing'){openTonight();return}
     if(p.kind==='person'){talk(p);return}
     if(p.kind==='shop'){depart('shop',p.key);return}
     if(p.id==='den'){closeCity();return}
@@ -209,12 +231,14 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     note(['Street','Wide','Close'][camera]+' view')
   }
   function updateFocus(){
-    const p=near=nearest(avatar,points)
+    const event=ui.pick
+    const onFloor=event?.party&&area===event.area&&Math.hypot(avatar.x,avatar.z-1.49)<1.57
+    const p=near=onFloor?{kind:'outing',tag:event.name+' · Tonight',name:event.title}:nearest(avatar,points)
     let top,bottom
     if(goal&&previousGoal){top='On foot · E to skip';bottom=previousGoal.name}
     else if(p){
       top=p.kind==='person'?neighbors[p.key].role:p.tag
-      bottom=(p.kind==='person'?'Talk to ':p.kind==='gig'?'Visit ':p.kind==='rail'?'Ride to ':p.id==='den'?'Go home':'Enter ')+(p.id==='den'?'':p.name)
+      bottom=(p.kind==='outing'?'Join ':p.kind==='person'?'Talk to ':p.kind==='gig'?'Visit ':p.kind==='rail'?'Ride to ':p.id==='den'?'Go home':'Enter ')+(p.id==='den'?'':p.name)
     }else{
       top=preferred?neighbors[preferred.key].role:'Free travel'
       bottom=preferred?(s.bonds[preferred.key]?'Catch up with ':'Meet ')+preferred.name:'Choose a stop'
@@ -235,10 +259,48 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     ui.panel.dataset.view=which
     ui.sheetGain.value=ui.slider.value
     ui.exit.textContent=renderError&&which==='map'?'Home ×':scene?(renderError?'‹ Map':'‹ Street'):'Close ×'
-    updateSheet=show({host:ui.host,panel:ui.panel,go,map:showMap,tape:showTape,here:area,s,back:outside,again:quiz,talk,pairUp,playShow,flat:renderError,depart,save:apply,deck:audio})
+    updateSheet=show({host:ui.host,panel:ui.panel,go,map:showMap,tape:showTape,here:area,s,back:outside,again:quiz,talk,pairUp,playShow,flat:renderError,depart,save:apply,deck:audio,
+      openTonight,startOuting,finishOuting,snap})
     if(renderError&&which==='map')ui.host.prepend(el('p','3D street unavailable. Pick any stop below.','ctHint'))
     ui.panel.scrollTop=0
-    if(!scene)ui.exit.focus({preventScroll:true})
+    if(!scene&&which!=='souvenir')ui.exit.focus({preventScroll:true})
+  }
+  function openTonight(notice=''){
+    const pick=tonight(s,true,true)
+    if(!pick){outside();return}
+    if(pick.area!==area){
+      outside(true);switchTo(pick.area)
+    }
+    const point=points.find(p=>p.key===pick.key)
+    popup('chat',ctx=>invitation(ctx,pick,notice),{mode:'chat',point,pick})
+  }
+  function startOuting(pick){
+    const point=points.find(p=>p.key===pick.key)
+    if(pick.walk!=null){
+      const scene={mode:'walk',point,pick,trip:walkPair(pick)}
+      popup('walk',ctx=>walkToGig(ctx,scene,settings().still),scene)
+    }else{
+      const scene={mode:pick.party?'party':'photo',point,pick,pose:pick.pose||0}
+      popup(scene.mode,ctx=>(pick.party?streetParty:photoWalk)(ctx,scene),scene)
+    }
+  }
+  function snap(){
+    if(!renderError&&view)try{return view.photo()}catch{}
+    return null
+  }
+  function finishOuting(scene,outcome,frame){
+    if(!visible||meeting!==scene)return
+    const {pick}=scene
+    const memory=finishNightOut(s,pick,outcome)
+    if(memory)apply()
+    if(scene.trip){
+      const landing=landingFor(scene.trip.door)
+      avatar=walker(landing.x,landing.z,landing.angle)
+      return memory
+    }
+    const photo=souvenir(s,pick,frame,scene.pose)
+    const review=memory||{entry:{...pick,...outcome},line:outingLine(pick,outcome)}
+    popup('souvenir',ctx=>showSouvenir(ctx,pick,photo,review))
   }
   function talk(point,feedback){
     popup('chat',ctx=>conversation(ctx,point,feedback),{point,mode:'chat'})
@@ -276,6 +338,7 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
   }
   function note(msg){
     if(!ui)return
+    if(mode==='party'){openTonight(msg);return}
     if((mode==='duet'||mode==='show')&&meeting){talk(meeting.point,msg);return}
     const current=mode?ui.host.querySelector('.ctStatus'):null
     if(current){current.textContent=msg;return}
@@ -324,7 +387,8 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
       if(last&&stamp-last<(meeting.mode==='chat'?41:16))return
       const dt=last?Math.min(.12,(stamp-last)*.001):.017
       last=stamp;streetTime+=dt
-      try{view.draw(avatar,null,dt,streetTime,(state?.at??streetTime)*2,meeting)}
+      const beat=meeting.mode==='party'?(state?.at||0)*meeting.pick.show.bpm/60:(state?.at??streetTime)*2
+      try{view.draw(avatar,null,dt,streetTime,beat,meeting)}
       catch{fallback()}
       return
     }
@@ -345,6 +409,7 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     }
     avatar.a=(avatar.a??.113)+((dance?.82:.113)-(avatar.a??.113))*(1-Math.exp(-dt*4))
     avatar.move=dance?neighbors[s.streetStep]?.move:null
+    avatar.dancing=dance
     streetTime+=dt
     if(state?.mode==='radio'&&time-lastSound>.1){
       const person=audio.walk(avatar,points)
@@ -378,7 +443,8 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     if(original!==s.street.display+'/'+s.street.foil+'/'+s.street.parts)refresh()
   }
   function escape(){
-    if(mode==='duet'||mode==='show')talk(meeting.point)
+    if(mode==='party'||mode==='photo'||mode==='walk'&&!meeting.arrived)openTonight()
+    else if(mode==='duet'||mode==='show')talk(meeting.point)
     else if(mode)outside()
     else if(volumeOpen){
       volumeOpen=false;ui.main.querySelector('.ctSound').hidden=true;ui.canvas.focus()
@@ -389,8 +455,18 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
   page.onkeydown=e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||!visible)return
     if(e.key==='Escape')return
-    if(['chat','show'].includes(mode)&&['1','2'].includes(e.key)&&!e.repeat){
-      e.preventDefault();$((mode==='show'?'ctLayer':'ctReply')+(Number(e.key)-1))?.click();return
+    if(mode==='walk'&&e.code==='Space'&&!meeting.arrived){
+      e.preventDefault()
+      if(!e.repeat)$('ctSkipWalk')?.click()
+      return
+    }
+    if(['photo','party'].includes(mode)&&e.code==='Space'&&e.target.tagName!=='INPUT'){
+      e.preventDefault()
+      if(!e.repeat)$(mode==='party'?'ctClap':'ctShutter')?.click()
+      return
+    }
+    if(['chat','show','photo'].includes(mode)&&['1','2'].includes(e.key)&&!e.repeat){
+      e.preventDefault();$((mode==='show'?'ctLayer':mode==='photo'?'ctPose':'ctReply')+(Number(e.key)-1))?.click();return
     }
     if(mode||e.target.tagName==='INPUT')return
     if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyA','KeyW','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){
@@ -398,14 +474,15 @@ export function nightLine({s,save,settings,launch,refresh,setGain,canOpen}){
     }
     if(e.repeat)return
     const activate=(e.key==='Enter'||e.code==='Space')&&e.target.tagName!=='BUTTON'
-    const fn=activate?enter:({KeyE:enter,KeyM:showMap,KeyT:showTape,KeyC:changeCamera,KeyR:tune,KeyG:toggleDance})[e.code]
+    const fn=activate?enter:({KeyE:enter,KeyM:showMap,KeyT:showTape,KeyN:ui.pick?openTonight:null,KeyC:changeCamera,KeyR:tune,KeyG:toggleDance})[e.code]
     if(fn){e.preventDefault();fn()}
   }
   window.addEventListener('keyup',e=>arrows.delete(e.code))
   window.addEventListener('blur',()=>arrows.clear())
   document.addEventListener('visibilitychange',()=>{if(visible&&document.hidden){
     arrows.clear()
-    if(mode==='duet'||mode==='show')talk(meeting.point,'Paused. Start again whenever you’re ready.')
+    if(mode==='party')openTonight('Paused. Start again whenever you’re ready.')
+    else if(mode==='duet'||mode==='show')talk(meeting.point,'Paused. Start again whenever you’re ready.')
     else audio.stop()
   }})
   return {open,current:()=>visible}

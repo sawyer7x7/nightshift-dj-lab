@@ -34,7 +34,7 @@ Next skips records loaded or loading on any of the four decks. It considers stra
 
 ## Guided drills
 
-Choose a drill at setup for highlighted controls and a live checklist. This loads a suggested pair. You can also free mix. The lesson watches the audio and transport and has no effect on scores or credits. In a recorded set you can listen back to the last step from the promoter report and retry the pair.
+Choose a drill at setup for highlighted controls and a live checklist. This loads a suggested pair. You can also free mix. The lesson watches the audio and transport and has no effect on scores or cash. In a recorded set you can listen back to the last step from the promoter report and retry the pair.
 
 | Drill | Records | What to listen for |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Only the master drives scoring and the saved mix. This is a software cue bus. It
 
 The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset. Open **··· → Grid** to snap cue positions and seeks to beats. **Sync** aligns beats to a playing partner. Listen for phrases yourself.
 
-In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays 140, 320 or 620 CR on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
+In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays $140, $320 or $620 on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
 
 ## Put your own spin on a track
 
@@ -86,6 +86,26 @@ Home keeps **City**, **Phone**, **Shop** and **Records** on the dock. Open **Mor
 Press **?** for the field guide. Under **Controls**, pick the part of the game you want shortcuts for.
 
 For career bookings, **Plan gig** separates the payment terms, support and challenges. Preview helpers without committing. **Invite** or **Replace** confirms the change. The quote starts at the rebooking score and excludes optional rewards.
+
+## Tonight in the city
+
+The game displays prices, pay and savings in whole in-game dollars. Existing balances convert one for one. **Shop → More picks** flips between two shelves of three suggestions. The **Can afford** filter includes every shop.
+
+Open **City → Tonight** or look at the first card in **Phone → Texts**. One plan can appear per career night, and some nights stay quiet. Only career gigs advance the date. A completed outing can add one heart. There is no cash or scoring penalty for skipping an invitation.
+
+| Action | Control |
+| --- | --- |
+| Open tonight’s plan | N or **Tonight** |
+| Find a postponed plan or replay | M → event name |
+| Choose a reply or photo pose | 1 or 2 |
+| Take a photo, skip a walk or clap | Space or tap the action |
+| Leave an activity | Esc or **Street** |
+
+Street parties begin on Night 3 with **Canal Jam** in Factory Row, then **Sunset Steps** at Coral Point, **Orbit Club** at Station 09 and **Needle Drop** in East Line. Each host plays four short patterns. Count each pattern for four beats, then echo the lit beats for the next four. The game uses the built-in soundtrack for this exercise.
+
+Use **Keep in roll** or **Save PNG** after a party or photo. The photo roll holds eight pictures. To display one at home, open **Phone → Pulse → Photo roll**. You can keep a new PNG even if your roll is full.
+
+The booking screen names friends coming to your gig. When the music starts, select a greeting to find them on Fan Cam. A DJ who joins you on stage won’t be in the audience too. **Phone → Friends → a portrait → Nights together** keeps recent outings and visits, including a favorite moment when there was a reaction.
 
 ## Street friendships
 

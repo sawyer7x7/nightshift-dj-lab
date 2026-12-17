@@ -43,7 +43,7 @@ test('Every available plan quotes the actual successful and missed booking fee, 
       assert.equal(plan,quote.plan);assert.equal(quote.host,25)
       const range=payRange(s,id,minutes,kind)
       assert.equal(JSON.stringify(s),before)
-      if(score===room.pass||score===100)assert.ok(range.includes(String(quote.total)))
+      if(score===room.pass||score===100)assert.ok(range.includes('$'+quote.total.toLocaleString('en-US')))
       const balance=s.credits
       const result=settle(s,{eligible:true,id,score,minutes,kind,played:true})
       assert.equal(result.cash,quote.total,[id,minutes,plan,score,result.perks].join(' / '))
@@ -94,7 +94,7 @@ test('The map and progression use the same gate, then point to the closest uncla
   assert.ok(objective(s).includes(rooms[2].name))
   s.shows.fill(3)
   assert.match(objective(s),/Eight residencies/)
-  assert.match(gateText(s,0),/60 CR/)
+  assert.match(gateText(s,0),/\$60/)
   assert.equal(nextRoom(s),7)
 })
 

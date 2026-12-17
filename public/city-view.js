@@ -1,12 +1,14 @@
 import * as T from './vendor/three.module.min.js'
 import {scenery} from './scenery.js'
 import {dancers} from './dancers.js'
-import {blocks,cityWidth,pavement,streetscape,animateStreet} from './city-map.js'
+import {blocks,cityWidth,pavement,streetscape,animateStreet,streetSeed} from './city-map.js'
+import {tonight,thisNight} from './night-out.js'
 import {skyline,train} from './city-sky.js'
 import {ground} from './city-pavement.js'
 import {buildRow} from './city-fronts.js'
 import {afterDark} from './city-night.js'
 import {buildPopUp} from './city-stage.js'
+import {buildParty,circleCast} from './city-party.js'
 import {neighbors} from './street-stories.js'
 
 const up=new T.Vector3(0,1,0)
@@ -30,7 +32,9 @@ export function streetView(canvas,settings){
   function load(id,s){
     reset()
     const scene=new T.Scene()
-    const rig=scenery(scene),members=streetscape(id)
+    const evening=tonight(s,true)||thisNight(s)
+    const party=evening?.party&&evening.area===id
+    const rig=scenery(scene),members=streetscape(id,s.night,party)
     scene.background=new T.Color([0x40234c,0x172342,0xbb6162,0x201537][id])
     current={scene,members,id,profile:s}
     skyline(rig,id)
@@ -39,6 +43,7 @@ export function streetView(canvas,settings){
     current.row=buildRow(rig,id)
     current.details=afterDark(rig,id,s)
     rig.finish()
+    if(party)current.installation=buildParty(scene,id)
     const day=id===2
     const sky=new T.HemisphereLight(day?0xffd9b0:0xbfcfff,day?0xf08366:0x985ea0,day?1.59:1.224)
     const key=new T.DirectionalLight(day?0xffb26e:0xffcdb1,day?2.46:1.82)
@@ -48,7 +53,7 @@ export function streetView(canvas,settings){
     const fill=new T.DirectionalLight(day?0xffcd9b:0x8cb7ff,.61)
     fill.position.set(4,2,4)
     scene.add(sky,key,rim,fill)
-    current.cast=dancers(scene,0,{street:members,look:s.look,seed:551+id*37})
+    current.cast=dancers(scene,0,{street:members,look:s.look,seed:streetSeed(id,s.night)})
     current.faceLight=new T.PointLight(0xffedeb,0,4.7,1.8)
     scene.add(current.faceLight)
     const marker=(hue,r,thick)=>{
@@ -69,11 +74,12 @@ export function streetView(canvas,settings){
     still=settings().still
     const {scene,cast,members,row,train,ring,dot,reflections,details,faceLight}=current
     const chat=meeting?.mode==='chat',duet=meeting?.mode==='duet',show=meeting?.mode==='show'
-    const point=meeting?.point
+    const photo=meeting?.mode==='photo',party=meeting?.mode==='party',together=photo||party
+    const point=meeting?.point,trip=meeting?.trip
     if(w!==canvas.clientWidth||h!==canvas.clientHeight||current.shot!==meeting){
       w=Math.max(1,canvas.clientWidth);h=Math.max(1,canvas.clientHeight)
       current.shot=meeting;current.cut=time
-      const scale=Math.min(chat?1:.92,1280/w,800/h)
+      const scale=Math.min(chat||together?1:.92,1280/w,800/h)
       renderer.setSize(Math.floor(w*scale),Math.floor(h*scale),false)
       camera.clearViewOffset()
       camera.aspect=w/h
@@ -82,8 +88,17 @@ export function streetView(canvas,settings){
         const portrait=w<=730&&h>490
         camera.setViewOffset(w,h,portrait?0:w*.245,portrait?h*.214:0,w,h)
       }
+      if(trip){
+        camera.fov=48
+        camera.setViewOffset(w,h,0,h*(w<650?.094:.058),w,h)
+      }
       if(duet)camera.setViewOffset(w,h,0,h*.056,w,h)
       if(show)camera.setViewOffset(w,h,0,h*(w<730?.109:.045),w,h)
+      if(together){
+        camera.fov=photo?34:43
+        camera.setViewOffset(w,h,0,h*(h<480?.089:w<680?.098:.062),w,h)
+        current.circle=circleCast(members,meeting)
+      }
       camera.updateProjectionMatrix()
       first=true
     }
@@ -92,7 +107,12 @@ export function streetView(canvas,settings){
     eyeX+=(desired-eyeX)*(first||still?1:1-Math.exp(-7.5*dt))
     const z=hero.z
     const side=mode===2?1.46:Math.min(.94,w/h*.474)
-    if(chat){
+    if(trip){
+      const x=(trip.lead.x+trip.dj.x)/2,z=(trip.lead.z+trip.dj.z)/2
+      const forward=trip.side*trip.dj.gait
+      camera.position.set(x+forward*1.44,1.81,z+Math.max(5.72,3.24*h/w))
+      look.set(x+forward*.32,1.63,z)
+    }else if(chat){
       const portrait=w<=730&&h>490
       const dist=(portrait?3.65:2.3)+(still?0:.2*Math.exp(-6*(time-current.cut)))
       camera.position.set(point.x-.51*point.side,1.51,point.z+dist)
@@ -105,6 +125,10 @@ export function streetView(canvas,settings){
       const orbit=still?0:Math.sin(beat*Math.PI/32)*Math.min(1,w/h)
       camera.position.set(orbit*1.07,2.06,Math.max(6.18,5.32*h/w))
       look.set(0,1.399,-.06)
+    }else if(together){
+      const sway=photo||still?0:.48*Math.sin(beat*Math.PI/16)
+      camera.position.set(sway,photo?1.618:1.976,1.68+(photo?Math.max(3.08,3.98*h/w):Math.max(5.73,5.02*h/w)))
+      look.set(0,photo?1.277:1.419,1.65)
     }else{
       camera.position.set(eyeX+side,mode===1?4.38:2.28,z+6.95*framing)
       look.set(eyeX-side*.088,mode===1?1.46:mode===2?1.604:2.135,z-.08)
@@ -113,16 +137,30 @@ export function streetView(canvas,settings){
     const t=still?0:time
     train(t);row(t)
     details.draw(t,still?0:beat,duet?point:null)
-    animateStreet(members,hero,still?0:time)
+    animateStreet(members,trip?.dj||hero,still?0:time,still?0:beat)
     let player=hero
     faceLight.intensity=0
     if(current.popUp)current.popUp.group.visible=show
-    if(show){
+    if(current.installation){
+      current.installation.group.visible=!meeting||party
+      if(current.installation.group.visible)current.installation.draw(still?0:beat,party?meeting:null,still,settings().soft)
+    }
+    if(trip){
+      player=trip.dj
+      trip.extras??=members.map(p=>p.key===point.key?trip.lead:p)
+      faceLight.position.set(player.x-.5,2.37,player.z+1.46)
+      faceLight.intensity=1.9
+    }else if(show){
       const stage=current.popUp??=buildPopUp(scene,members,current.profile)
       stage.perform(meeting,beat,dt,still,settings().soft)
       player=stage.hero
       faceLight.position.set(1.44,2.91,.81)
       faceLight.intensity=4
+    }else if(together){
+      current.circle.perform(beat)
+      player=current.circle.hero
+      faceLight.position.set(.33,2.43,3.6)
+      faceLight.intensity=photo?4.32:3.05
     }else if(meeting){
       const actor=neighbors[point.key],friend=members.find(m=>m.key===point.key)
       const stage=beat%8
@@ -136,8 +174,8 @@ export function streetView(canvas,settings){
         angle:Math.PI+point.side*.12,gait:0,turn:0,a:.93,move:meeting.copy?actor.move:null}
       faceLight.position.set(point.x-.6*point.side,1.97,point.z+1.44)
       faceLight.intensity=chat?2.5:2
-    }else for(const p of members)if(p.host)p.move=null
-    cast.stroll(player,beat,time,camera,show?current.popUp.guests:null)
+    }
+    cast.stroll(player,beat,time,camera,show?current.popUp.guests:together?current.circle.extras:trip?.extras,show)
     ring.visible=!meeting
     ring.position.set(hero.x,.017,hero.z)
     dot.visible=!meeting&&!!goal
@@ -166,7 +204,27 @@ export function streetView(canvas,settings){
     if(ray.ray.intersectPlane(floor,spot))return {goal:pavement(spot.x,spot.z)}
     return {}
   }
-  return {load,draw,project,pick,updateFlyers:s=>current?.details?.update(s),
+  // Render only the 3D scene, with no menus or desktop in the souvenir.
+  function photo(){
+    if(!['photo','party'].includes(current?.shot?.mode))return null
+    const frame=document.createElement('canvas')
+    const lens=camera.clone()
+    // A portrait screen pulls back to frame everyone. Use the full-size
+    // landscape composition for keepsakes regardless of the original screen.
+    const close=current.shot.mode==='photo'
+    lens.clearViewOffset();lens.aspect=16/9;lens.updateProjectionMatrix()
+    lens.position.z=1.68+(close?3.08:5.73)
+    lens.lookAt(0,close?1.277:1.419,1.65)
+    frame.width=1280;frame.height=720
+    const width=canvas.width,height=canvas.height
+    try{
+      renderer.setSize(1280,720,false)
+      renderer.render(current.scene,lens)
+      frame.getContext('2d').drawImage(canvas,0,0)
+      return frame
+    }finally{renderer.setSize(width,height,false)}
+  }
+  return {load,draw,project,pick,photo,updateFlyers:s=>current?.details?.update(s),
     angle:i=>{mode=i;w=0;first=true},
     close:()=>{reset();renderer.dispose();renderer.forceContextLoss()}}
 }

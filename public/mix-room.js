@@ -120,7 +120,7 @@ export function mixRoom({s,save,learn,mentors,enter,leave,hardware}){
     }),'duoLink')
     personal.id='prepOwn'
     const prep=group('prepLink',el('span','Have two tracks? Set cues, audition the blend and take your plan to VirtualDJ.'),personal)
-    const badge=pair.song?'Practice edit · no credits or score change':mode==='free'?'Unlimited practice':s.pairBadges.includes(pair.id)?'★  Handoff completed':'+15 CR for your first handoff with this pair'
+    const badge=pair.song?'Practice edit · no pay or score change':mode==='free'?'Unlimited practice':s.pairBadges.includes(pair.id)?'★  Handoff completed':'+$15 for your first handoff with this pair'
     picker.replaceChildren(group('labHeader',group('',cap('Cue Lab  /  Two decks'),el('h2','Mix room')),x),
       el('p','Pick a pair of original records. Match their tempos, trade the lows and make space for the hook.'),
       list,levels,el('p',modes[mode][1]),stage,prep,group('pairLaunch',el('small',badge),button('Use live input',()=>{
@@ -189,7 +189,7 @@ export function mixRoom({s,save,learn,mentors,enter,leave,hardware}){
     const stats=group('pairReadings',...current.results().map(([k,v,tip])=>group('',cap(k),el('strong',v),el('small',tip))))
     const actions=group('labRow',button('Home',()=>recap.close()),button('Other records',()=>{recap.close();select()}),
       button('Again ↗',()=>{recap.close();start()},'primary'))
-    recap.replaceChildren(title,el('h2',result),el('p',bonus?'First handoff bonus  ·  +15 CR':mode==='free'?'Explore at your own pace. No booking or reputation change.':current.phase+' of 5 steps. '+(current.done?pair.song?'Your rehearsal is marked on the shelf.':'This pair’s reward is already in your wallet.':'Next up · '+path[current.phase].name+'.')),
+    recap.replaceChildren(title,el('h2',result),el('p',bonus?'First handoff bonus  ·  +$15':mode==='free'?'Explore at your own pace. No booking or reputation change.':current.phase+' of 5 steps. '+(current.done?pair.song?'Your rehearsal is marked on the shelf.':'This pair’s reward is already in your wallet.':'Next up · '+path[current.phase].name+'.')),
       stats,el('p',current.used.size?'Assists used · '+[...current.used].join(' / '):'No matching or swap assists used.'),
       el('small','These measurements describe the practice controls. Try the same pair in VirtualDJ and compare by ear.'),actions)
     const any=workshops.filter(w=>w.pair===pair.id&&!s.study.signed.includes(w.id))
@@ -361,7 +361,7 @@ export function mixRoom({s,save,learn,mentors,enter,leave,hardware}){
       status.textContent=free?'Open mix':mix.done?'5 / 5  ·  Complete':'Step 0'+(mix.phase+1)+' / 05'
       score.textContent=(floor.moving||0)+' dancing'
       current.textContent=mix.done?'You’re on deck B':free?pair.name:held.name
-      task.textContent=mix.done?(bonus?'First handoff  ·  +15 CR':'Review your mix, or keep the floor moving.'):free?'Cues are private. The crowd follows the master.':held.copy
+      task.textContent=mix.done?(bonus?'First handoff  ·  +$15':'Review your mix, or keep the floor moving.'):free?'Cues are private. The crowd follows the master.':held.copy
       progress.style.width=(mix.done?100:free?100*s.energy:100*mix.hold/held.hold)+'%'
       tip.textContent=mix.hint(c)
     }

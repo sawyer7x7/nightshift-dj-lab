@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {recordById,recordStage} from './label.js'
 import {recordCover} from './record-art.js'
 import {syllabus} from './lessons.js'
@@ -11,6 +12,7 @@ import {canVisit,friendList} from './visits.js'
 import {friendPhone,friendsPage} from './friend-phone.js'
 import {meet} from './street-friends.js'
 import {goalCard,goalSection} from './phone-goals.js'
+import {tonight} from './night-out.js'
 import {regulars} from './regulars.js'
 import {el,button,group,icon,$} from './ui.js'
 import {helpers,gear,respond,readContact,contacts,conversations,challenges,publish,draftText} from './career.js'
@@ -35,7 +37,7 @@ function commitments(s,arcade,skip){
   for(const [key,goal] of Object.entries(s.promises)){
     const c=challenges[goal]
     const line=targetLine(c,arcade)
-    const task=group('taskRow',avatar(key,s),group('details',el('b',contacts[key].name),el('p',line),small('+'+c.cash+' CR  /  +'+c.fans+' fans')))
+    const task=group('taskRow',avatar(key,s),group('details',el('b',contacts[key].name),el('p',line),small('+'+dollars(c.cash)+'  /  +'+c.fans+' fans')))
     if(skip)task.append(button('Pass',()=>skip(key)))
     out.append(task)
   }
@@ -51,7 +53,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
   const view=$('phoneView'),tabs=$('apps')
   function phoneHeader(){
     $('phoneName').textContent=s.name
-    $('phoneStatus').textContent='Night '+s.night+'  /  '+s.fans+' fans  /  '+s.credits+' CR'
+    $('phoneStatus').textContent='Night '+s.night+'  /  '+s.fans+' fans  /  '+dollars(s.credits)
   }
   function shell(key){
     page=key;threadKey='';phoneHeader();tabs.replaceChildren();view.replaceChildren();view.scrollTop=0
@@ -95,8 +97,25 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       heading.append(link)
     }
     view.append(heading)
-    view.append(openBook())
-    for(const key of new Set([...s.messages.map(m=>m.from).reverse(),...Object.keys(s.bonds)])){
+    const pick=tonight(s)
+    if(pick){
+      const plan=button('',()=>{$('phone').close();street(pick.key,'tonight')},'nightCard')
+      plan.id='phoneTonight';plan.style.setProperty('--nightColor',pick.color)
+      plan.append(avatar(pick.key,s),group('details',small('Tonight · '+pick.name),el('b',pick.title),el('span',pick.place)),el('i','›'))
+      view.append(plan)
+    }
+    const threads=[...new Set([...s.messages.map(m=>m.from).reverse(),...Object.keys(s.bonds),...people])]
+    const incoming=s.messages.filter(m=>!m.seen&&!m.mine)
+    const waiting=new Set(incoming.map(m=>m.from))
+    // Put unread threads first and keep recency order within each group.
+    threads.sort((a,b)=>Number(waiting.has(b))-Number(waiting.has(a)))
+    const extra=el('details','','moreMessages')
+    const hidden=new Set(threads.slice(3))
+    const left=incoming.filter(m=>hidden.has(m.from)).length
+    const rest=el('summary','More conversations · '+(threads.length-3))
+    if(left)rest.append(el('b',left+' unread'))
+    extra.append(rest)
+    for(const [index,key] of threads.entries()){
       const h=contacts[key],items=s.messages.filter(m=>m.from===key)
       const last=items.at(-1),unread=items.filter(m=>!m.seen&&!m.mine).length,pending=items.some(m=>m.reply&&m.selected==null)
       const open=button('',()=>thread(key),'thread')
@@ -104,8 +123,11 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       const when=small(unread?unread+' new':pending?'Reply':story?'New story':'↗',unread||story?'new':'')
       const top=group('threadTop',el('strong',h.name),when)
       open.append(avatar(key,s),group('details',top,small(h.role),el('p',last?.body||'Find me in the city.')))
-      view.append(open)
+      if(index<3)view.append(open)
+      else extra.append(open)
     }
+    if(threads.length>3)view.append(extra)
+    if(!pick)view.append(openBook())
   }
   function recordLink(r){
     const b=button('',()=>{$('phone').close();record(r.id)},'pressLink')
@@ -130,14 +152,14 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
           const c=challenges[goal],a=button(label,()=>{
             if(respond(s,item.id,i)){save();thread(key)}
           },'replyOption')
-          a.append(small(targetLine(c)+' · +'+c.cash+' CR / +'+c.fans+' fans'))
+          a.append(small(targetLine(c)+' · +'+dollars(c.cash)+' / +'+c.fans+' fans'))
           list.append(a)
         }
       }
     }
     if(s.promises[key]){
       const c=challenges[s.promises[key]]
-      list.append(group('promise',small('Next booking'),el('p',targetLine(c)+'  ·  +'+c.cash+' CR / +'+c.fans+' fans')))
+      list.append(group('promise',small('Next booking'),el('p',targetLine(c)+'  ·  +'+dollars(c.cash)+' / +'+c.fans+' fans')))
     }else if(!list.querySelector('.replyOption'))list.append(small('No reply needed','date'))
     if(canVisit(s,key)){
       const info=meet(s,key)
@@ -219,7 +241,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
     const edit=el('textarea');edit.setAttribute('aria-label','Post caption');edit.maxLength=180;edit.rows=4
     edit.placeholder=draftText(d,postKind);edit.value=caption
     edit.oninput=()=>{caption=edit.value}
-    const pitch=postKind==='thanks'?'Grow closer to '+rooms[d.room].host+' and pick up a few fans.':postKind==='gear'?'A gear feature pays 15 CR plus followers.':'A highlight reaches the most new fans.'
+    const pitch=postKind==='thanks'?'Grow closer to '+rooms[d.room].host+' and pick up a few fans.':postKind==='gear'?'A gear feature pays $15 plus followers.':'A highlight reaches the most new fans.'
     const choices=atGig(s,d)
     const images=group('postFrames')
     if(choices.length){
@@ -231,7 +253,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
     }
     const send=button('Post to Pulse',()=>{
       const info=publish(s,d.id,postKind,caption,photo)
-      if(info){save();feed();view.prepend(el('p','Posted · +'+info.fans+' fans'+(info.cash?' · +15 CR':''),'success'))}
+      if(info){save();feed();view.prepend(el('p','Posted · +'+info.fans+' fans'+(info.cash?' · +$15':''),'success'))}
     },'primary')
     view.append(button('‹ Pulse',feed,'textOnly'),el('h2',rooms[d.room].name),small('Night '+d.at+' / '+d.score+' points'),picks,images,edit,el('p',pitch),send,el('p','This post stays inside Nightshift. Keep photos in your roll to show them here.','intro'))
   }
@@ -270,7 +292,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       const status=i>s.unlocked?'Locked':s.shows[i]>=3?'Resident':s.shows[i]?s.shows[i]+' / 3 wins':'Open'
       venues.append(group('ledgerRow',el('b','0'+(i+1)+'  '+room.name),small(status)))
     })
-    venues.append(el('p','Three wins at a venue add 60 CR per gig there. Four hearts with its promoter add 25 CR.','intro'))
+    venues.append(el('p','Three wins at a venue add $60 per gig there. Four hearts with its promoter add $25.','intro'))
     view.append(collection,people,venues)
   }
   function history(){
@@ -280,16 +302,17 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
     for(const g of s.history){
       const summary=group('historyEntry',small('Night '+g.night+' / '+g.kind+(g.minutes?' · '+g.minutes+' min':'')),
         group('ledgerRow',el('strong',rooms[g.id].name),el('b',g.score+' pts')),
-        el('p',(g.passed?'Rebooked':'Try again')+' · +'+g.cash+' CR · +'+g.fans+' fans'),
+        el('p',(g.passed?'Rebooked':'Try again')+' · +'+dollars(g.cash)+' · +'+g.fans+' fans'),
         small('Floor movement '+g.moving+'%'))
       if(g.best)summary.append(el('p',stamp(g.best.t)+' · '+g.best.lead+' led the '+cues[g.best.kind].toLowerCase()+'.'))
       for(const perk of g.perks||[])summary.append(small(perk))
+      if(g.friends?.length)summary.append(small('Front row · '+g.friends.map(p=>contacts[p.key].name).join(' + '),'guestNames'))
       view.append(summary)
     }
   }
   function saves(){
     shell('saves')
-    const describe=v=>v.name+'   /   Night '+v.night+'   /   '+rooms[v.unlocked].name+'   /   '+v.rep+' REP   /   '+v.credits+' CR'
+    const describe=v=>v.name+'   /   Night '+v.night+'   /   '+rooms[v.unlocked].name+'   /   '+v.rep+' REP   /   '+dollars(v.credits)
     const note=el('p','','success')
     note.setAttribute('role','status')
     const exportButton=button('Download save',()=>{

@@ -3,12 +3,15 @@ import {getProperty} from './market.js'
 import {rooms,stamp} from './engine.js'
 import {addFrame,frameLimit,removeFrame,rollLimit} from './album.js'
 import {angles,homeShots,Director} from './director.js'
+import {blocks} from './city-map.js'
+import {regulars} from './regulars.js'
+import {nightLabel} from './night-out.js'
 const pref='nightshift.lighting'
-const title=f=>f.room===8?'At home':rooms[f.room].name
+const title=f=>f.friend?nightLabel(f)+' · '+regulars[f.friend].name:f.room===8?'At home':rooms[f.room].name
 function download(src,name){
   const a=el('a');a.href=src;a.download=name;document.body.append(a);a.click();a.remove()
 }
-function miniature(frame){
+export function miniature(frame){
   const small=el('canvas');small.width=512;small.height=288
   const g=small.getContext('2d')
   const scale=Math.max(512/frame.width,288/frame.height)
@@ -78,7 +81,7 @@ export function viewfinder({output,lighting,career:s,get,render,warn,save,refres
         removeFrame(s,f.id);needsHome=true;save();show()
       }))
     confirm.hidden=true
-    const label=(f.room===8?homeShots:angles)[f.camera]
+    const label=f.friend?blocks[f.area].name:(f.room===8?homeShots:angles)[f.camera]
     dialog.replaceChildren(viewTitle('Night '+f.at+'  /  '+f.artist,title(f),()=>dialog.close()),img,
       el('p',label+(f.seconds?' · '+stamp(f.seconds):'')+'   /   '+(featured?'On display · ':'Home · ')+room),
       group('camActions',button('‹ Roll',show),pin,button('Save JPEG',()=>download(f.image,'Nightshift-'+f.id+'.jpg')),del),confirm)

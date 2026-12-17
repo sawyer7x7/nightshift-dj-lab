@@ -1,0 +1,129 @@
+/* One quiet invitation in the places the player already visits. */
+#cityLink.hasPlans{position:relative}
+#cityLink.hasPlans:after{content:'';position:absolute;right:7px;top:7px;background:#ff97c2;border-radius:50%;width:7px;height:7px;box-shadow:0 0 9px #f776ff88}
+#phone .nightCard{width:100%;display:flex;text-align:left;align-items:center;gap:14px;margin:5px 0 13px;padding:12px 15px;background:linear-gradient(122deg,#392651,#242238);border:1px solid #88669a;border-radius:10px}
+#phone .nightCard:focus-visible,#phone .nightCard:hover{border-color:var(--nightColor);color:#fff}
+#phone .nightCard .avatar{width:60px;height:65px;border-radius:8px;object-fit:cover}
+#phone .nightCard small{font-size:14px;line-height:1.35;color:var(--nightColor)}
+#phone .nightCard b{display:block;margin:3px 0;font-size:19px;line-height:1.15}
+#phone .nightCard span{font-size:15px;color:#ede2ff;font-weight:500}
+#phone .nightCard i{font:26px/1 'Segoe UI',sans-serif;color:var(--nightColor)}
+#phone .moreMessages{margin-bottom:10px}
+#phone .moreMessages summary{padding:14px 0;color:#e4dff5;cursor:pointer;font-size:15px;font-weight:660}
+#phone .moreMessages summary:hover,#phone .guestNames{color:var(--mint)}
+#phone .moreMessages summary b{float:right;color:var(--volt)}
+#phone .nightMemory{display:flex;gap:16px;margin:10px 5px 16px;align-items:baseline}
+#phone .nightMemory small{font-weight:700;font-size:14px;color:var(--ctNote)}
+#phone .nightMemory span{display:block;font-size:15px;color:#dccfe9;line-height:1.45;margin-top:3px}
+@media(max-width:385px){
+  #phone .moreMessages summary{font-size:14px}
+  #phone .moreMessages summary b{display:block;float:none;margin-left:16px}
+}
+/* Tonight fits in the same space as the tape shortcut. Both stay on the map. */
+#ctTonight{color:var(--call);border-color:var(--call);white-space:nowrap}
+#ctTonight svg,.ctMapPlan :is(svg,span){color:inherit}
+#ctTonight span{font-weight:500;color:#fff}
+#city .ctMapPlan{display:flex;align-items:center;gap:10px;width:100%;background:#2e213f;color:#ffadd9;border-color:#975887;text-align:left;margin:0 0 14px}
+#city .ctMapPlan:hover{border-color:#ffadd9}
+.ctMapPlan b{flex:1;color:#fff}
+.ctMapPlan i{font:24px/.8 'Segoe UI',sans-serif}
+#city .ctInner[data-view=photo]{width:max-content;max-width:100%}
+#city [data-view=photo] .ctNav label,#city [data-view=souvenir] .ctNav label{display:none}
+#city [data-view=photo] .snapTitle{position:absolute;right:3vw;top:4vh;max-width:62%;padding:11px 16px;background:var(--ctPanel);color:#fff;border-radius:6px;font-size:17px;overflow-wrap:anywhere}
+#city :is(.snapControls,.poseToggle,.nightActions,.partyAction,#ctClap,#ctShutter){display:flex;align-items:center;justify-content:center;gap:12px}
+#city .snapControls{padding:14px}
+#city .poseToggle{gap:4px}
+#city .poseToggle button{background:none;border-color:transparent;text-align:center}
+#city .poseToggle [aria-pressed=true]{color:#ffeffc;border-color:#ff99c1;background:#603b61}
+#city :is(.snapControls,.partyRig) kbd{font:700 13px var(--mono);background:#170f293d;border:1px solid currentColor;padding:1px 5px;border-radius:4px}
+#city .poseToggle kbd{margin-right:9px}
+#city .snapFlat{display:flex;justify-content:center;position:absolute;inset:15% 0 auto;gap:8px;pointer-events:none}
+#city .snapFlat .avatar{width:min(37vw,275px,32vh);height:auto;border-radius:15px;background:#362641}
+#city .ctInner[data-view=party]{width:min(728px,100%);background:#161127f7}
+.partyRig{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:16px;padding:15px 20px}
+#city .partyAction{justify-content:start}
+.partyAction .avatar{width:58px;height:65px;border-radius:9px;object-fit:cover}
+.partyAction span{font-size:14px;font-weight:650;color:var(--ctNote)}
+.partyAction b{display:block;font-size:19px;color:#fff;line-height:1.15;margin-top:3px}
+.echoMeter{text-align:center}
+.echoLights{display:flex;justify-content:center;gap:8px}
+.echoLights span{flex:1;border-radius:9px;background:#241d38;border:2px solid #4b4468;font:700 19px/39px var(--mono);color:#ccc4dd;max-width:56px}
+.echoLights .marked{background:#392c49;border-color:var(--ctNote);color:var(--ctNote)}
+.echoLights .now{box-shadow:0 0 0 2px #17132d,0 0 0 4px #fff}
+.echoLights .marked.now{color:#100d24;background:var(--ctNote)}
+.echoLights .echoed,.echoLights .marked.now.echoed{background:var(--volt);color:#141326;border-color:var(--volt)}
+.echoStatus{display:block;font-weight:680;margin-top:9px;color:#f5efff;font-size:15px;line-height:1.25}
+#city #ctClap{padding:16px 12px;color:#c8c3dd;font-size:19px;background:#241e39;border-color:#6b6582;user-select:none}
+#city .partyRig[data-phase=echo] #ctClap{background:var(--volt);border-color:var(--volt);color:#121125}
+#city .partyRig[data-phase=echo] #ctClap:active{background:#fff}
+#city .partyRig[data-phase=echo] .partyAction span{color:var(--volt)}
+#city .ctInner[data-view=souvenir]{width:min(90dvh,735px,96vw);text-align:center}
+#city [data-view=souvenir] .ctNav{display:none}
+#city [data-view=souvenir] .ctPaper{padding:16px 16px 20px}
+.nightPrint{display:block;width:100%;height:auto;max-height:56dvh;object-fit:contain;margin:0 auto 16px}
+.nightHost{font-size:17px;color:#ffb4dc}
+#city .nightQuote{margin:6px auto 16px;max-width:44ch;color:#fff;font-size:17px;line-height:1.28}
+#city .nightActions{flex-wrap:wrap;gap:8px}
+.nightSaved:not(:empty){display:block;margin-top:12px;color:var(--mint);font-size:14px}
+@media(max-width:830px){
+  #ctTonight span{display:none}
+  .partyRig{padding:12px;gap:10px}
+  .partyAction b{font-size:17px}
+  .partyAction .avatar{width:48px;height:55px}
+}
+@media(max-width:655px){
+  #city :is(.snapControls,.partyRig) kbd{display:none}
+  #city .snapControls{gap:7px;padding:8px;flex-wrap:wrap}
+  #city .poseToggle button,#city #ctShutter{font-size:14px;padding:10px}
+  #city .ctMapPlan{gap:6px}
+  #city .ctMapPlan svg{display:none}
+  #city .ctMapPlan b{font-size:14px}
+  #city [data-view=photo] .snapTitle{font-size:14px}
+  .partyRig{grid-template-columns:1.12fr 1fr}
+  .echoMeter{grid-area:1 / 1 / auto / -1}
+  .partyAction .avatar{width:38px;height:45px}
+  #city .partyAction{gap:7px}
+  .partyAction span{font-size:13px}
+  #city #ctClap{padding:12px}
+  #city [data-view=souvenir] .ctPaper{padding:10px}
+  #city .nightActions button{padding:11px 8px;font-size:14px}
+  #city .nightQuote{font-size:16px}
+}
+@media(max-width:460px){
+  #city .ctMapPlan span{font-size:12px}
+  #city .snapControls{flex-direction:column}
+  #city #ctShutter{width:100%}
+  #city .nightActions{display:grid;grid-template-columns:1fr 1fr}
+  #city #nightBack{grid-column:span 2}
+}
+@media(max-height:510px) and (min-width:500px){
+  .partyRig{grid-template-columns:1fr 1.16fr .8fr;gap:12px;padding:9px 15px}
+  .partyAction .avatar{display:none}
+  .echoMeter{grid-area:auto}
+  .echoStatus{font-size:14px;margin-top:6px}
+  .echoLights span{line-height:25px;font-size:16px}
+  #city #ctClap{padding:9px}
+  #city .ctInner[data-view=souvenir]{width:min(96vw,780px)}
+  #city [data-view=souvenir] .ctPaper{display:grid;grid-template-columns:1.25fr 1fr;padding:14px;gap:6px 14px;align-items:center}
+  .nightPrint{grid-row:1 / 5;margin:0;max-height:78dvh}
+  #city .nightQuote{font-size:15px;margin:0}
+  #city .nightActions button{padding:8px;font-size:14px}
+  .nightSaved:not(:empty){margin:0}
+}
+#city .ctInner[data-view=walk]{width:min(700px,100%)}
+#city [data-view=walk] .ctNav label{display:none}
+.walkTalk{padding:16px 19px;display:flex;align-items:center;gap:14px}
+.walkTalk .avatar{width:53px;height:62px;object-fit:cover;border-radius:8px}
+.walkTalk b{display:block;color:var(--ctNote);font-size:16px;margin-bottom:3px}
+.walkTalk span{font-size:17px;line-height:1.36}
+.walkTalk button{flex:none}
+@media(max-width:565px){
+  .walkTalk{display:grid;grid-template-columns:auto 1fr;padding:12px;gap:8px 12px}
+  .walkTalk span{font-size:15px}
+  .walkTalk button{grid-column:1/-1}
+}
+@media(max-height:490px){
+  .walkTalk{display:flex;padding:8px 10px}
+  .walkTalk .avatar{display:none}
+  .walkTalk b,.walkTalk span{font-size:14px}
+}

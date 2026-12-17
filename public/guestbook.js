@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {rooms,stamp} from './engine.js'
 import {chapters} from './storylines.js'
 import {regulars} from './regulars.js'
@@ -195,7 +196,7 @@ export function returnNight(s,i,{kind,freestyle,score,metrics,storyCue},passed){
     s.hearts[person]=Math.min(5,(s.hearts[person]||0)+1)
   }
   out.review=feedback+'. '+entry.reply
-  out.perks.push(who+' · '+feedback+(fresh?' · +'+out.cash+' CR / +'+out.fans+' fans':' · Replay'))
+  out.perks.push(who+' · '+feedback+(fresh?' · +'+dollars(out.cash)+' / +'+out.fans+' fans':' · Replay'))
   page.steps.push(take);page.last=null;page.pick=-1
   if(!stage){
     out.next=true

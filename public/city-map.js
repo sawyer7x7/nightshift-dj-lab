@@ -78,33 +78,87 @@ export function advance(p,dt,axis,goal=null){
   p.x=next.x;p.z=next.z
   return arrival
 }
-export function streetscape(i){
-  const points=addresses(i)
+// Two passing lanes behind the stalls and two pairs exploring the shops.
+// A venue and career night always spawn the same cast, including after a load.
+export const streetSeed=(district,night)=>551+district*37+Math.imul(night-1,3347)
+export function streetscape(i,night=1,party=false){
+  const points=addresses(i),seed=streetSeed(i,night)
   const cast=points.filter(p=>p.kind==='person').map((p,j)=>({
     ...walker(p.x,p.z,Math.PI-p.side*.45),row:0,key:p.key,host:true,side:p.side,gesture:j?'wave':'salute'
   }))
   for(let j=0;j<8;j++){
-    const dir=j%2?1:-1
-    cast.push({...walker(0,j<4?-1.38+.13*(j%2):-.426+(j%2)*.27,-dir*Math.PI/2),row:j<4?2:1,dir,
-      paceOffset:(j*17.16+i*13.1)%47,speed:1.06+(j*73%8)*.091,gait:1,stride:.56+j%4*.032})
+    const lane=j%2,side=lane?1:-1,crew=j>=4,buddy=j>=6
+    const phase=((Math.imul(seed,41+lane*66)>>>0)%113)/113
+    const stride=.54+((seed+j*17)>>>0)%7*.021
+    const speed=.99+.41*phase
+    const chatting=party||lane===((night+i)%2)
+    const stop=chatting?5.12:7.23
+    const z=crew?(buddy?1.33:.52):lane?-1.19:-.31
+    const gap=lane?1.54+phase*3.76:4.6+phase*1.85
+    const startAt=crew?(chatting?(24-stop)/speed+phase*3:1+phase*9):
+      25+((night+i+lane)%3?-1:1)*gap+(j>>1)*22
+    cast.push({...walker(0,z,side*Math.PI/2),row:crew?0:lane+1,dir:-side,side,
+      speed,stride,crew,buddy,stop,party,baseZ:z,startAt,elapsed:0,join:0,
+      gesture:['point','salute','heart','wave','snap','clap','float','punch'][((seed+j)>>>0)%8]})
   }
+  animateStreet(cast,walker(),0)
   return cast
 }
-export function animateStreet(cast,hero,t){
+
+function route(p){
+  if(!p.crew){
+    p.x=p.side*(25-(p.elapsed*p.speed+p.startAt)%50)
+    return [p.side*Math.PI/2,1]
+  }
+  // Arrive, turn in to chat, then walk back together to the night train.
+  const span=24-p.stop,travel=span/p.speed,wait=p.party?17:8
+  const now=(p.startAt+p.elapsed)%(2*travel+wait)
+  const parked=now>=travel&&now<travel+wait
+  const away=now>=travel+wait
+  const d=parked?0:away?(now-travel-wait)*p.speed:span-now*p.speed
+  p.x=p.side*(p.stop+(p.buddy?.52:-.42)+d)
+  const angle=p.party?p.side*1.87:p.buddy?p.side*.93:Math.PI+p.side*.94
+  return [parked?angle:p.side*(away?-1:1)*Math.PI/2,parked?0:1]
+}
+
+export function animateStreet(cast,hero,t,beat=t*2){
   for(const p of cast){
+    const dt=p.clock===undefined?0:bound(t-p.clock,0,.18)
+    p.clock=t
+    const near=distance(hero,p)
+    const joins=hero.dancing&&near<(p.host?5.45:p.crew?6.15:4.13)
+    p.join=((p.join||0)+((joins?1:0)-(p.join||0))*(1-Math.exp(-dt*4.8)))
+    const sway=Math.sin(beat*Math.PI/2+p.side)
+    const toward=Math.atan2(p.x-hero.x,p.z-hero.z)
+    p.move=p.join>.42&&hero.move?hero.move:null
     if(p.host){
-      const close=Math.max(0,1-distance(hero,p)/4)
-      p.turn=0
-      const greeting=close*.89*(.5+.5*Math.sin(.87*t+p.side))
-      p.reaction=greeting*greeting
-      const target=Math.atan2(hero.x-p.x,hero.z-p.z)
-      const yaw=-p.side*.38
-      p.angle=Math.PI+yaw+close*Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))
-      p.a=.24+.17*Math.sin(t*.65+p.side)
-    }else{
-      const walk=t*p.speed
-      p.x=p.dir*((p.paceOffset+walk)%47-23.5)
-      p.step=(walk+p.paceOffset)/p.stride
+      const close=Math.max(0,1-near/4)
+      const yaw=Math.PI-p.side*.38
+      const target=yaw+Math.max(close,p.join)*Math.atan2(Math.sin(toward-yaw),Math.cos(toward-yaw))
+      turnTo(p,target,dt)
+      p.reaction=Math.max((close*.87*(.5+.5*Math.sin(.87*t+p.side)))**2,p.join*(.32+.29*sway))
+      p.a=.21+.12*Math.sin(t*.65+p.side)+p.join*.61
+      continue
     }
+    const old=p.x
+    p.elapsed+=dt*(1-p.join)
+    const [heading,moving]=route(p)
+    // Let walkers step around a player who stops in their lane.
+    const lane=Math.max(0,1-Math.abs(p.x-hero.x)/1.65)
+    const avoid=bound(.83-Math.abs(p.baseZ-hero.z),0,.83)*lane
+    const z=p.baseZ+(p.baseZ<hero.z?-1:1)*avoid
+    const step=(z-p.z)*(1-Math.exp(-dt*6))
+    p.z+=step
+    const jog=Math.abs(p.x-old)
+    if(dt>0)p.step+=Math.hypot(jog>1?p.speed*dt:jog,step)/p.stride
+    const pace=moving*(1-p.join)
+    if(!dt){p.gait=pace;p.angle=heading}
+    else p.gait+=(pace-p.gait)*(1-Math.exp(-dt*14))
+    const greets=!moving&&near<2.7
+    const wave=greets?.38+.32*Math.sin(t*1.6+p.side):0
+    const facing=p.join>.24||greets?toward:heading
+    turnTo(p,facing,dt)
+    p.a=.12+(1-p.gait)*((p.party?.46:.13)+.07*sway)+p.join*(p.party?.24:.56)
+    p.reaction=Math.max(wave,(1-p.gait)*(p.join*.7+(p.party?.22:.1))*(.55+.45*sway))
   }
 }

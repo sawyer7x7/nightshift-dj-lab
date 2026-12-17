@@ -73,7 +73,7 @@ export function academy({s,save,read,setGain,mentors,practice,studio,journal,pla
     const levels=group('labChoices',...degrees.map((n,i)=>{
       const b=button(n,()=>{e.level=i;save();menu()});b.setAttribute('aria-pressed',e.level===i);return b
     }))
-    const info=group('labBar',levels,el('span','+10 CR on your first fix in each skill'))
+    const info=group('labBar',levels,el('span','+$10 on your first fix in each skill'))
     const list=group('labCards')
     for(const [idx,u] of syllabus.entries()){
       const p=e.units[u.id]
@@ -233,7 +233,7 @@ export function academy({s,save,read,setGain,mentors,practice,studio,journal,pla
         if(!done)return
         save();slider.disabled=true
         confirm.hidden=true
-        notices.textContent='★  '+degrees[q.difficulty]+' fixed'+(done.first?'   /   +10 CR':'')+'   /   '+done.stars+' of 8 skills practiced'
+        notices.textContent='★  '+degrees[q.difficulty]+' fixed'+(done.first?'   /   +$10':'')+'   /   '+done.stars+' of 8 skills practiced'
         notices.classList.add('labPass')
         const next=syllabus[(syllabus.indexOf(u)+1)%syllabus.length]
         foot.prepend(button('Workshop ↗',()=>mentors(id),'classLink'))

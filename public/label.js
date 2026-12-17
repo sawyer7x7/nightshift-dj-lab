@@ -1,3 +1,4 @@
+import {dollars} from './money.js'
 import {planVideo} from './video-plan.js'
 import {savedCheckpoints} from './crate-grade.js'
 import {mysteryBook} from './listening-call.js'
@@ -146,7 +147,7 @@ export function artistShow(s,token,venue,passed){
     }
   }
   const kind=r.spins.length===1?'Release':r.spins.length===3?'Gold sleeve':'Second spin'
-  effect.perks.push(kind+' · '+title+' · +'+effect.cash+' CR, +'+effect.fans+' fans')
+  effect.perks.push(kind+' · '+title+' · +'+dollars(effect.cash)+', +'+effect.fans+' fans')
   return effect
 }
 
