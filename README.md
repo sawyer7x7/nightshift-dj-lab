@@ -40,6 +40,8 @@ Click the cover of a paused deck to swap records. In the library, click a cover 
 
 **City**, **Phone**, **Shop** and **Records** live on the home dock. Use **More** for Customize, Calendar, B2B and Cue Lab. At a booking, **Change venue** opens the gallery. **Mix options** shows settings for that source. **Plan gig** has separate tabs for payment terms, support and challenges.
 
+**Phone → Goals** shows your next booking, tour stop or venue unlock. The green button opens setup without starting the set. On your first night it opens the career map. Tap **Collections**, **People & crowd** or **Venues** for the full lists.
+
 ## Explore Night Line
 
 From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.

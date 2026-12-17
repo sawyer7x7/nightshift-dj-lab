@@ -10,9 +10,10 @@ import {exportSave,parseSave,installSave,previousSave,maxSaveBytes} from './save
 import {canVisit,friendList} from './visits.js'
 import {friendPhone,friendsPage} from './friend-phone.js'
 import {meet} from './street-friends.js'
+import {goalCard,goalSection} from './phone-goals.js'
 import {regulars} from './regulars.js'
 import {el,button,group,icon,$} from './ui.js'
-import {helpers,gear,respond,readContact,contacts,conversations,challenges,publish,draftText,rank,objective} from './career.js'
+import {helpers,gear,respond,readContact,contacts,conversations,challenges,publish,draftText} from './career.js'
 import {rooms,stamp} from './engine.js'
 import {cues} from './audience.js'
 import {portrait} from './portrait.js'
@@ -45,7 +46,7 @@ function stats(s,host){
   const hearts=s.hearts[host]||0
   return small('♥'.repeat(hearts)+'♡'.repeat(5-hearts),'hearts')
 }
-export function lifeUI({s,guestbook,record,route,save,tour,journal,album,mentors,learn,goHome,refresh,warn,visit,street,onRestore}){
+export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,mentors,learn,goHome,refresh,warn,visit,street,onRestore}){
   let threadKey='',page='texts',writing='',postKind='clip',caption='',photo=''
   const view=$('phoneView'),tabs=$('apps')
   function phoneHeader(){
@@ -55,7 +56,12 @@ export function lifeUI({s,guestbook,record,route,save,tour,journal,album,mentors
   function shell(key){
     page=key;threadKey='';phoneHeader();tabs.replaceChildren();view.replaceChildren();view.scrollTop=0
     for(const [id,i,title] of [['texts','message','Texts'],['feed','feed','Pulse'],['goals','goal','Goals'],['history','history','Gigs']]){
-      const b=button(title,()=>showPage(id),page===id?'on':'');b.prepend(icon(i));tabs.append(b)
+      const b=button(title,e=>{
+        showPage(id)
+        if(e.detail===0)(view.querySelector('button:not(:disabled),summary')||tabs.querySelector('.on'))?.focus({preventScroll:true})
+      },page===id?'on':'')
+      if(page===id)b.setAttribute('aria-current','page')
+      b.prepend(icon(i));tabs.append(b)
     }
   }
   function openBook(i){
@@ -150,6 +156,8 @@ export function lifeUI({s,guestbook,record,route,save,tour,journal,album,mentors
     if(!$('phone').open)$('phone').showModal()
     const leave=fn=>(...args)=>{$('phone').close();fn(...args)}
     const i=chapters.findIndex(ch=>ch.person===key),extras=[]
+    const visits=s.together[key]||0
+    extras.push(el('p',helpers[key].label+'  ·  '+visits+(visits===1?' visit':' visits')+'  ·  '+helpers[key].note,'intro'))
     if(storyPage(s,i))extras.push(openBook(i))
     if(byMentor[key])extras.push(button('Workshop · '+byMentor[key].name+' ↗',()=>leave(mentors)(byMentor[key].id),'classLink'))
     const message=()=>thread(key)
@@ -229,36 +237,41 @@ export function lifeUI({s,guestbook,record,route,save,tour,journal,album,mentors
   }
   function goals(){
     shell('goals')
-    view.append(el('h2',rank(s)),small(s.rep+' REP / '+s.shows.reduce((a,b)=>a+b,0)+' rebookings'),el('p',objective(s)),commitments(s,$('source').value==='arcade'))
-    view.append(openBook())
-    if(tour)view.append(button('Tour book · '+s.shows.filter(n=>n>0).length+' / 8 posters ↗',tour,'tourLink'))
-    view.append(button('Workshops · '+s.study.signed.length+' / 8 slipmats ↗',()=>{$('phone').close();mentors()},'classLink'))
-    view.append(button('My tours · '+s.series.tapes.filter(Boolean).length+' / 4 cassettes ↗',route,'routeInvite'))
-    view.append(el('h3','People you know'))
-    const friends=Object.keys(helpers).filter(k=>canVisit(s,k))
-    for(const key of friends){
-      const invite=button('Hang out',()=>openFriend(key),'visitLink')
-      const n=s.together[key]||0
-      view.append(group('ledgerRow',group('details',el('b',contacts[key].name),small(helpers[key].label+(n?' · '+n+' visits':''))),stats(s,key),invite))
+    view.append(goalCard(s,{tour,route,book:id=>{$('phone').close();book(id)}}))
+    const count=Object.keys(s.promises).length
+    if(count){
+      const tasks=commitments(s,$('source').value==='arcade')
+      if(count===1){
+        tasks.firstChild.textContent='Optional challenge'
+        view.append(tasks)
+      }else view.append(goalSection('goal','Challenges',count+' optional',...tasks.querySelectorAll('.taskRow')))
     }
-    view.append(el('p','Hang out for hearts once a night. With two hearts, invite a friend to help under Plan gig.','intro'))
-    if(s.hearts.ren)view.append(small('Ren battles · '+s.duels.wins+' won / '+s.duels.losses+' lost'))
-    const book=Object.entries(s.crowdBook).sort(([,a],[,b])=>b.recalls-a.recalls||b.visits-a.visits)
-    if(book.length){
-      view.append(el('h3','Faces in the crowd'))
-      for(const [key,m] of book){
+    const posters=s.shows.filter(n=>n>0).length
+    const collection=goalSection('vinyl','Collections',posters+' / 8 posters',openBook())
+    if(tour)collection.append(button('Tour book · '+posters+' / 8 posters ↗',tour,'tourLink'))
+    collection.append(button('Workshops · '+s.study.signed.length+' / 8 slipmats ↗',()=>{$('phone').close();mentors()},'classLink'),
+      button('My tours · '+s.series.tapes.filter(Boolean).length+' / 4 cassettes ↗',route,'routeInvite'))
+    const known=friendList(s).length
+    const people=goalSection('heart','People & crowd',known+(known===1?' friend':' friends'),
+      button('Visit friends ↗',friends,'goalFriends'),el('p','At two hearts, a friend can help under Plan gig.','intro'))
+    if(s.hearts.ren)people.append(small('Ren battles · '+s.duels.wins+' won / '+s.duels.losses+' lost'))
+    const crowd=Object.entries(s.crowdBook).sort(([,a],[,b])=>b.recalls-a.recalls||b.visits-a.visits)
+    if(crowd.length){
+      people.append(el('h3','Faces in the crowd'))
+      for(const [key,m] of crowd){
         const fav=favoriteOf(m),move=fav?signalNames[fav]:'Still listening'
-        view.append(group('ledgerRow',avatar(key,s),group('details',el('b',contacts[key].name+' · '+move),
+        people.append(group('ledgerRow',avatar(key,s),group('details',el('b',contacts[key].name+' · '+move),
           small(m.visits+' visits · '+m.vinyl.length+' familiar tracks · '+m.recalls+' times recognized'))))
       }
-      view.append(el('p','Recognitions come from actual in-game reactions. Only comparison IDs for music are kept in the save.','intro'))
+      people.append(el('p','The game remembers track IDs to spot familiar music.','intro'))
     }
-    view.append(el('h3','The circuit'))
+    const venues=goalSection('stage','Venues',(s.unlocked+1)+' / '+rooms.length+' open')
     rooms.forEach((room,i)=>{
       const status=i>s.unlocked?'Locked':s.shows[i]>=3?'Resident':s.shows[i]?s.shows[i]+' / 3 wins':'Open'
-      view.append(group('ledgerRow',el('b','0'+(i+1)+'  '+room.name),small(status)))
+      venues.append(group('ledgerRow',el('b','0'+(i+1)+'  '+room.name),small(status)))
     })
-    view.append(el('p','Three rebookings in a room add 60 CR to its base fee. Four hearts with the promoter add another 25 CR.','intro'))
+    venues.append(el('p','Three wins at a venue add 60 CR per gig there. Four hearts with its promoter add 25 CR.','intro'))
+    view.append(collection,people,venues)
   }
   function history(){
     shell('history');view.append(el('h2','Gig history'))

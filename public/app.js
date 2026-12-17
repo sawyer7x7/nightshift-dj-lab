@@ -532,7 +532,7 @@ pressRoom=recordDesk({s:career,save,setGain,video:movie.open,mix:id=>studio.sele
   if(src==='club')openDesktop(null,'',career.label.selected)
 }})
 $('recordsLink').onclick=()=>pressRoom.open()
-life=lifeUI({s:career,guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,street:(...args)=>city.open(...args),onRestore:()=>{
+life=lifeUI({s:career,book:id=>openStop(id,false),guestbook:friends.open,record:pressRoom.open,route:()=>route.open(),save,learn:lab.open,mentors:school.open,album:lens.pictures,tour:()=>circuit.open(),journal:()=>journal.open(),goHome,visit:hang.open,street:(...args)=>city.open(...args),onRestore:()=>{
   $('pattern').value=career.pattern||'guide'
   room=2;ranked=false;roomSeed=7821;goHome()
 },refresh:()=>{badge();lobby()},warn})
