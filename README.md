@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.21.0 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.21.1 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -36,6 +36,8 @@ Click the cover of a paused deck to swap records. In the library, click a cover 
 **Quick tour** · Open **Free play → 32s soundcheck** to watch the crowd. To try the guided set builder, open **Free play → Set builder → Try a short set → Play here**.
 
 **Live hardware** · VirtualDJ and DDJ-FLX10 inputs are optional. The integration has been tested with simulated signals. Verify routing, headphone isolation and latency in a private rehearsal before using it at a show. The experimental [Windows Master FX source and build notes](Master%20link/Read%20first.md) are included separately. No compiled plug-in ships in this repository.
+
+For the **DDJ-FLX10**, connect VirtualDJ first. Select **Inputs → FLX10 → Enable MIDI** and allow the request. Move a fader and check for **Live**. The game listens for controller input only when enabled. [Troubleshoot the connection](Soundcheck.md#optional-flx10-input).
 
 ## Find your way
 

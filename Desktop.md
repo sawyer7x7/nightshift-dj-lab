@@ -131,6 +131,8 @@ Older saves keep hearts, choices, flyers and recorded mixes. **Our conversations
 
 In **Inputs**, **Music** chooses a feed and holds **Check routing**. Leaving the tab stops a level check. **VirtualDJ** sets up deck readings. **FLX10** checks MIDI. **Game** adjusts crowd volume, resolution and the frame rate limit.
 
+Connect VirtualDJ first, then choose **Inputs → FLX10 → Enable MIDI → Allow MIDI**. Move a channel fader. **Allowed** confirms permission, **FLX10** confirms the input opened, and **Live** means a control message arrived. If you see **Waiting**, the game will look for a USB connection until you click **Stop listening**. See the [FLX10 checks](Soundcheck.md#optional-flx10-input) for blocked or busy ports.
+
 For hardware practice, use a clean recording input or the separately built experimental Master FX bridge. Check that headphone cue and voice stay out of the master. The Windows app leaves system-wide loopback off. For isolated VirtualDJ window capture, use the browser edition in a browser that supports application audio. Running both versions at once can occupy the optional OSC and beat ports. Hardware compatibility needs a real rehearsal.
 
 The app listens on this PC at 127.0.0.1 port 48283 and uses its own local save profile. To transfer a career between editions, use **Phone → Saves** to export and import it. Keep a backup before changing versions. Hot cues and device settings are specific to the local profile. Recordings are only kept if you save them.

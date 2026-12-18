@@ -61,7 +61,16 @@ This unsigned Windows x64 effect is experimental. It has been tested with a simu
 
 ## Optional FLX10 input
 
-**Inputs → FLX10 → Listen to MIDI → Control check & shortcuts** opens a read-only monitor. Keep VirtualDJ connected first. If MIDI access is busy or any control stops working normally, disconnect the game MIDI and use audio alone or the deck link. [Windows MIDI sharing notes](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds/) · [FLX10 user experience](https://itch.io/t/7600275/ddj-flx10-recordbox-midi-issue)
+Keep VirtualDJ connected first. Choose **Inputs → FLX10 → Enable MIDI**, then **Allow MIDI** in Windows or **Allow** in your browser. Move a channel fader. Look for **Allowed · FLX10 · Live** and the fader percentage. Open **Control check & shortcuts** for the four channels.
+
+| Status | What to do |
+| --- | --- |
+| Denied | Select **Try again**. In a browser, allow MIDI in the site permissions for this specific address and reload if prompted. |
+| Waiting | Permission succeeded. Check power and the USB data connection. Leave the panel open while plugging in, or click **Rescan**. |
+| Busy | The input is visible but could not open. If a second FLX10 input appears, try it. If VirtualDJ needs the port, select **Stop listening** and use the audio and deck link. |
+| Test now | Move a fader or EQ knob. Try another FLX10 input if there’s more than one. |
+
+Nightshift only requests [ordinary MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/requestMIDIAccess) with SysEx off. The Windows runtime can label that request as [MIDI with SysEx](https://www.electronjs.org/docs/latest/api/session). The game never sends messages to the controller. Choose **Disconnect MIDI** if VirtualDJ behaves differently. [Windows MIDI sharing notes](https://devblogs.microsoft.com/windows-music-dev/windows-midi-services-rollout-known-issues-and-workarounds/)
 
 The decoder follows the [DDJ-FLX10 MIDI table](https://www.pioneerdj.com/-/media/pioneerdj/software-info/controller/ddj-flx10/ddj-flx10_midi_message_list_e1.pdf). It combines paired 7-bit bytes when received for supported high-resolution controls. Try one fader, EQ and tempo slider at a time. A dot indicates that VirtualDJ reports a deck on air. Dashes mean no current value. Button activity alone cannot tell us what a custom VirtualDJ mapping does.
 

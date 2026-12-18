@@ -9,7 +9,6 @@ import {connectReplay} from './replay.js'
 import {printGuest,GuestBooth} from './booth.js'
 import {measure} from './meter.js'
 import {groove} from './groove.js'
-import {FLXInput} from './flx-input.js'
 let ac,stream,element,source,meter,timer,seqStart,loadId=0
 let roomFx,amount=0
 export function crowdVolume(v){amount=v;roomFx?.adjust(v)}
@@ -130,29 +129,7 @@ export function connectDJ(cb,parts=false){
   events.onerror=()=>cb({lost:true})
   return ()=>events.close()
 }
-export async function connectMidi(cb,note,lost){
-  if(!navigator.requestMIDIAccess)throw Error('Web MIDI is unavailable here. Try Chrome or use audio and deck data alone.')
-  const bus=await navigator.requestMIDIAccess({sysex:false})
-  const port=[...bus.inputs.values()].find(p=>/DDJ[- ]?FLX10/i.test(p.name)&&p.state==='connected')
-  if(!port)throw Error('FLX10 not detected. Keep VirtualDJ open and check USB. Audio can run on its own.')
-  await port.open()
-  const reader=new FLXInput()
-  let done=false
-  const end=()=>{
-    if(done)return
-    done=true;port.onmidimessage=port.onstatechange=null
-    Promise.resolve(port.close()).catch(()=>{})
-  }
-  port.onstatechange=()=>{
-    if(!done&&port.state==='disconnected'){end();lost?.()}
-  }
-  port.onmidimessage=e=>{
-    const m=reader.read(e.data)
-    if(m?.note)note?.(m.note)
-    if(m?.motion)cb(m.motion)
-  }
-  return end
-}
+
 // Used only by the explicit, time-limited recording button in Check my mix.
 // The worklet has no output, and a single recording fits in a fixed RAM buffer.
 export async function exerciseTap(seconds,update,done){

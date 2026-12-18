@@ -16,7 +16,7 @@ if(version!==pkg.devDependencies.electron)throw Error('Install the versions in p
 
 // Copy only the runtime and shipped sources. Leave all recordings, generated
 // practice files, user data, diagnostics and developer dependencies outside.
-const program=['check-windows.mjs','nightshift-desktop.mjs','server.mjs','master.mjs','protocol.mjs']
+const program=['check-windows.mjs','nightshift-desktop.mjs','desktop-permissions.mjs','server.mjs','master.mjs','protocol.mjs']
 const staticFiles=(await readdir(join(root,'public'),{recursive:true,withFileTypes:true}))
   .filter(e=>e.isFile()&&(/^[a-zA-Z0-9_.-]+\.(js|html|css|txt)$/.test(e.name)||e.name==='shop-previews.webp'||e.name==='LICENSE'))
   .map(e=>'public/'+(basename(e.parentPath)==='vendor'?'vendor/':'')+e.name)

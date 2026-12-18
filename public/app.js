@@ -37,6 +37,7 @@ import {fieldGuide} from './field-guide.js'
 import {OpenArc} from './set-arc.js'
 import {loadOffset} from './tap-trainer.js'
 import {flxPanel} from './flx-panel.js'
+import {setupFLX} from './flx-setup.js'
 import {miniBooth} from './mini-booth.js'
 import {needsSample} from './analysis-clock.js'
 import {mentorClub} from './mentor-ui.js'
@@ -77,7 +78,7 @@ import {Timeline,closeReview,openReview} from './review.js'
 import {patternsMenu} from './mixmodes.js'
 import {stage} from './stage.js'
 import {SetLog,rooms,venueGate,clamp,stamp,demo,rehearsalCues} from './engine.js'
-import {inputs,connectDJ,connectMidi,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay} from './audio.js'
+import {inputs,connectDJ,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay} from './audio.js'
 import {Performance,records,lengthOf} from './arcade.js'
 import {cues} from './audience.js'
 import {tonight,visitNote} from './night-out.js'
@@ -115,7 +116,7 @@ try{
 const pace=new FramePace()
 let render,room=2,ranked=false,cam=0,beat=0,body=0,last=now(),nextText=0,session=null,pending=false,reportText='',reportName=''
 const decks=new DeckState(),consoleFeed=new ConsoleFeed()
-let offDJ,offMidi,lastDeckView=0,bridgeLost=false,lastMidi='',lastMidiAt=-10,selected,alertTimer,quality=.8
+let offDJ,lastDeckView=0,bridgeLost=false,lastMidi='',lastMidiAt=-10,selected,alertTimer,quality=.8
 let taps=[],tapTempo=0,roster=0,energy=.56,rate=120,crowdInfo={},page='home',editor,life,screen=8,roomSeed=7821
 let fullDancer=false,reportReturn='home',reportRoom=0,nextFan=0
 const controllerUI=controller(),guide=guidance(()=>session)
@@ -135,6 +136,10 @@ function guestFor(src){
 }
 const warn=msg=>{clearTimeout(alertTimer);$('alert').textContent=msg;alertTimer=setTimeout(()=>$('alert').textContent='',6500)}
 const monitor=flxPanel({getSession:()=>session})
+const midi=setupFLX({monitor,motion:controllerMotion,reset(lost){
+  consoleFeed.reset();lastMidiAt=-10;lastMidi=''
+  if(lost)warn('FLX10 input stopped. Audio analysis can continue.')
+}})
 const mini=miniBooth({current:()=>session,warn})
 try{render=stage($('scene'))}catch(e){$('alert').textContent='3D rendering unavailable. Enable WebGL 2 in a hardware-accelerated browser.';throw e}
 function save(){
@@ -368,7 +373,7 @@ function lobby(){
     $('storyLobby').textContent=regulars[chapters[room].person].name+' · '+status+' ↗'
   }
   const requirements=[wanted?.goal?.key,ranked&&career.trial].filter(k=>k&&trials[k]?.requires)
-  const needs=src==='window'||src==='live'?(!offDJ&&requirements.length?'Connect deck data':requirements.includes('layered')&&!offMidi&&!$('readParts').checked?'Enable stem readings or MIDI':''):''
+  const needs=src==='window'||src==='live'?(!offDJ&&requirements.length?'Connect deck data':requirements.includes('layered')&&!midi.connected()&&!$('readParts').checked?'Enable stem readings or MIDI':''):''
   $('storySetup').hidden=!needs
   if(needs)$('storySetup').textContent=needs+' in Inputs for this challenge ↗'
   $('calendarStatus').hidden=!held
@@ -827,31 +832,15 @@ $('vdj').onclick=()=>{
   },$('readParts').checked)
 }
 const deckTest=rigCheck({ready:()=>!pending&&!session&&!studio.active()&&!reads.active(),clock:now,decks,linked:()=>!!offDJ,stopCheck:endCheck})
-function endMidi(lost=false){
-  offMidi?.();consoleFeed.reset();monitor.clear();offMidi=null;lastMidiAt=-10
-  $('midi').textContent='Listen to MIDI'
-  $('midiState').textContent=lost?'FLX10 disconnected. Reconnect to use controller shortcuts.':'Disconnected.'
-  if(lost)warn('Controller data stopped. Audio analysis can continue.')
-}
-$('midi').onclick=async()=>{
-  $('issue').textContent=''
-  if(offMidi){endMidi();return}
-  try{
-    $('midi').disabled=true
-    offMidi=await connectMidi(m=>{
-      monitor.motion(m);deckTest.input(m)
-      lastMidiAt=now();if(!m.monitorOnly)consoleFeed.touch(m,lastMidiAt)
-      lastMidi=(m.deck?'Deck '+m.deck+' / ':'')+m.label
-      $('midiState').textContent=lastMidi
-      if(session?.live&&!session.warmup&&!session.waiting){
-        const ds=audible(),heard=ds.some(d=>d.id===m.deck)
-        session.log.control(session.time,m,heard)
-        session.booth?.motion(session.time,m,m.deck===0?!!ds.length:heard)
-      }
-    },monitor.note,()=>endMidi(true))
-    monitor.connect()
-    $('midiState').textContent='FLX10 connected. Move a fader to test.';$('midi').textContent='Disconnect MIDI'
-  }catch(e){inputIssue('midiState',e.message)}finally{$('midi').disabled=false}
+function controllerMotion(m){
+  deckTest.input(m)
+  lastMidiAt=now();if(!m.monitorOnly)consoleFeed.touch(m,lastMidiAt)
+  lastMidi=(m.deck?'Deck '+m.deck+' / ':'')+m.label
+  if(session?.live&&!session.warmup&&!session.waiting){
+    const ds=audible(),heard=ds.some(d=>d.id===m.deck)
+    session.log.control(session.time,m,heard)
+    session.booth?.motion(session.time,m,m.deck===0?!!ds.length:heard)
+  }
 }
 $('file').onchange=()=>{selected=$('file').files[0];if(selected)begin()}
 $('go').onclick=()=>{
@@ -1260,7 +1249,7 @@ function frame(paint=true,reschedule=paint){
   }
   const dt=clamp(n-last,0,.25);last=n
   showConnections(n)
-  if(offMidi)monitor.update(n,audible())
+  if(midi.connected())monitor.update(n,audible())
   let lift=0,goal=.55,tempo=120,s=null,events=[],ended=false,guestFrameNow=false,audibleForPanel=[]
   const practice=reel.active()?reel.step(dt):reads.active()?reads.frame(n,dt,crowdInfo):studio.frame(n,dt,crowdInfo)
   if(practice){

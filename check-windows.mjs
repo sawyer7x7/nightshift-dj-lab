@@ -47,6 +47,9 @@ async function smoke(){
     for(const part of ['music','vdj','flx','game']){
       $('#'+part+'Tab').click()
       if(!$('#'+part+'Page').clientWidth||count('#config [role=tabpanel]:not([hidden])')!==1)throw Error('Input pages overlap')
+      if(part==='flx'&&(!navigator.requestMIDIAccess||!$('#midi').clientWidth||$('#flxAccess').textContent!=='Off'||!$('#flxPanel').hidden)){
+        throw Error('Web MIDI must be available and opt-in')
+      }
     }
     if(!$('#useWindow').hidden)throw Error('Browser audio offered in Windows')
     $('#config').close()

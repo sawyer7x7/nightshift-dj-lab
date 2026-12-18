@@ -342,7 +342,18 @@
   </section>
   <section id="flxPage" role="tabpanel" aria-labelledby="flxTab" hidden>
     <h3>DDJ-FLX10</h3>
-    <div class="setupActions"><button id="midi">Listen to MIDI</button><p id="midiState">Optional. Only use if your controller supports sharing. Disconnect if it interferes with VirtualDJ.</p></div>
+    <div class="flxSteps">
+      <div>Web MIDI<b id="flxAccess">Off</b></div>
+      <div>Controller<b id="flxDevice">—</b></div>
+      <div>Input<b id="flxSignal">—</b></div>
+    </div>
+    <label id="flxPorts" hidden>MIDI input<select id="flxPort"></select></label>
+    <div class="setupActions flxConnect">
+      <button id="midi" aria-describedby="midiState">Enable MIDI</button>
+      <button id="midiScan" hidden>Rescan</button>
+      <span id="flxTouch" hidden></span>
+    </div>
+    <p id="midiState" role="status">Allow MIDI, then move a fader. VirtualDJ keeps control.</p>
   <details id="flxPanel" hidden>
     <summary>Control check &amp; shortcuts</summary>
     <p>Last positions received. A dot means VirtualDJ reports the deck on air. Dashes mean no reading yet. A press shows activity, even if that channel is quiet.</p>

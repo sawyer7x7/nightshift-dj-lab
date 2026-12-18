@@ -2,6 +2,7 @@ import {app,BrowserWindow,dialog,Menu,session} from 'electron'
 import {join} from 'node:path'
 import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
+import {devicePermissions} from './desktop-permissions.mjs'
 
 // The renderer runs the same game as the browser. No Node preload, remote
 // bridge, global keyboard hooks, process monitor or capture on startup.
@@ -21,23 +22,13 @@ const trusted=address=>{
 const prefs={contextIsolation:true,sandbox:true,nodeIntegration:false,nodeIntegrationInWorker:false,
   webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,backgroundThrottling:false}
 function permissions(ses){
-  const accepted=new Set()
   const allowed=(contents,origin)=>main&&!main.isDestroyed()&&contents===main.webContents&&trusted(origin)
-  ses.setPermissionCheckHandler((contents,kind,origin)=>{
-    if(!allowed(contents,origin))return false
-    return kind==='fullscreen'||kind==='clipboard-sanitized-write'||accepted.has(kind)
-  })
-  ses.setPermissionRequestHandler(async(contents,kind,reply,details)=>{
-    if(!allowed(contents,details.requestingUrl||contents?.getURL())||details.isMainFrame===false)return reply(false)
-    if(kind==='fullscreen'||kind==='clipboard-sanitized-write')return reply(true)
-    const input=kind==='media'&&details.mediaTypes?.length===1&&details.mediaTypes.includes('audio')
-    if(!input&&kind!=='midi')return reply(false)
-    if(accepted.has(kind))return reply(true)
-    const message=input?'Allow a local audio input for this session?':'Allow MIDI input for this session?'
-    const detail=input?'Nightshift may briefly open your default microphone to list devices. Choose a clean master feed before playing.':'Nightshift can read controls from a connected FLX10. The virtual decks work without MIDI.'
-    const result=await dialog.showMessageBox(main,{type:'question',buttons:['Cancel','Allow'],message,detail,defaultId:0,cancelId:0}).catch(()=>null)
-    if(result?.response!==1||!allowed(contents,contents?.isDestroyed()?'':contents?.getURL()))return reply(false)
-    accepted.add(kind);reply(true)
+  devicePermissions(ses,allowed,async device=>{
+    const input=device==='audio'
+    const message=input?'Allow a local audio input for this session?':'Allow Nightshift to use MIDI?'
+    const detail=input?'Nightshift may briefly open your default microphone to list devices. Choose a clean master feed before playing.':'The desktop MIDI permission includes SysEx. Nightshift requests standard FLX10 controls only. It sends nothing to the controller.'
+    const result=await dialog.showMessageBox(main,{type:'question',buttons:['Cancel',input?'Allow':'Allow MIDI'],message,detail,defaultId:0,cancelId:0})
+    return result.response===1
   })
   // Electron's Windows loopback source mixes unrelated applications. Never
   // substitute that for an isolated VirtualDJ window.
