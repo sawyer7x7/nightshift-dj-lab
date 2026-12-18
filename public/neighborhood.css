@@ -39,24 +39,38 @@
 #city .poseToggle kbd{margin-right:9px}
 #city .snapFlat{display:flex;justify-content:center;position:absolute;inset:15% 0 auto;gap:8px;pointer-events:none}
 #city .snapFlat .avatar{width:min(37vw,275px,32vh);height:auto;border-radius:15px;background:#362641}
-#city .ctInner[data-view=party]{width:min(728px,100%);background:#161127f7}
-.partyRig{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:16px;padding:15px 20px}
+#city .ctInner[data-view=party]{width:min(900px,100%);background:#161127f7}
+.partyRig{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2.55fr) minmax(135px,.85fr);align-items:center;gap:18px;padding:15px 20px}
 #city .partyAction{justify-content:start}
-.partyAction .avatar{width:58px;height:65px;border-radius:9px;object-fit:cover}
+.partyAction .avatar{width:50px;height:57px;border-radius:9px;object-fit:cover}
 .partyAction span{font-size:14px;font-weight:650;color:var(--ctNote)}
-.partyAction b{display:block;font-size:19px;color:#fff;line-height:1.15;margin-top:3px}
-.echoMeter{text-align:center}
-.echoLights{display:flex;justify-content:center;gap:8px}
-.echoLights span{flex:1;border-radius:9px;background:#241d38;border:2px solid #4b4468;font:700 19px/39px var(--mono);color:#ccc4dd;max-width:56px}
-.echoLights .marked{background:#392c49;border-color:var(--ctNote);color:var(--ctNote)}
-.echoLights .now{box-shadow:0 0 0 2px #17132d,0 0 0 4px #fff}
-.echoLights .marked.now{color:#100d24;background:var(--ctNote)}
-.echoLights .echoed,.echoLights .marked.now.echoed{background:var(--volt);color:#141326;border-color:var(--volt)}
-.echoStatus{display:block;font-weight:680;margin-top:9px;color:#f5efff;font-size:15px;line-height:1.25}
-#city #ctClap{padding:16px 12px;color:#c8c3dd;font-size:19px;background:#241e39;border-color:#6b6582;user-select:none}
+.partyAction b{display:block;font-size:18px;color:#fff;line-height:1.15;margin-top:3px}
+.echoMeter{text-align:center;min-width:0}
+.echoSides,.echoLights{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center}
+.echoSides b{grid-column:span 4;font:700 13px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--ctNote)}
+.echoSides b+b{color:var(--volt)}
+.echoPath{position:relative;margin:9px 0 8px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ctNote) 49.6%,transparent 49.6% 50.4%,var(--volt) 50.4%)}
+.echoCursor{position:absolute;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;background:white;border:2px solid #120f22;box-shadow:0 0 0 1px #fff}
+.echoLights{position:relative}
+.echoLights:before{content:"";position:absolute;height:100%;left:50%;width:1px;background:#d8c7f352}
+.echoLights span{position:relative;--lit:var(--ctNote);margin:0 clamp(3px,.6vw,6px);border-radius:7px;background:#241d38;border:2px solid #4b4468;font:700 18px/34px var(--mono);color:#ada5c8}
+.echoLights span:nth-child(n+5){--lit:var(--volt)}
+.echoLights .marked{color:#100d24;background:var(--lit);border-color:var(--lit)}
+.echoLights .past{opacity:.46}
+.echoLights .now{box-shadow:0 0 0 2px #17132d,0 0 0 4px #fff;z-index:1}
+.echoLights .next:after{content:"";position:absolute;width:10px;height:5px;bottom:-10px;left:50%;transform:translateX(-50%);background:var(--volt);border-radius:3px}
+.echoLights .soon:after{background:white;width:85%;box-shadow:0 0 10px var(--volt)}
+.echoLights .echoed{opacity:1;background:#173b36;color:#95ffda;border-color:#65ebc4}
+.echoStatus,.echoFeedback{display:block;font-weight:680;margin-top:11px;color:#f5efff;font-size:14px;line-height:1.2}
+.clapBox{position:relative}
+.echoFeedback{position:absolute;left:0;width:100%;text-align:center;color:#ffd397;margin-top:5px}
+.echoFeedback.good{color:#95ffda}
+#city #ctClap{width:100%;padding:16px 9px;color:#d6cfe8;font-size:19px;background:#241e39;border-color:#6b6582;user-select:none;touch-action:none}
 #city .partyRig[data-phase=echo] #ctClap{background:var(--volt);border-color:var(--volt);color:#121125}
 #city .partyRig[data-phase=echo] #ctClap:active{background:#fff}
 #city .partyRig[data-phase=echo] .partyAction span{color:var(--volt)}
+.partyRig:is([data-phase=count],[data-phase=finish]) .echoCursor{visibility:hidden}
+.partyRig[data-phase=finish] .echoPath{opacity:.35}
 #city .ctInner[data-view=souvenir]{width:min(90dvh,735px,96vw);text-align:center}
 #city [data-view=souvenir] .ctNav{display:none}
 #city [data-view=souvenir] .ctPaper{padding:16px 16px 20px}
@@ -67,9 +81,10 @@
 .nightSaved:not(:empty){display:block;margin-top:12px;color:var(--mint);font-size:14px}
 @media(max-width:830px){
   #ctTonight span{display:none}
-  .partyRig{padding:12px;gap:10px}
+  .partyRig{padding:12px;gap:10px;grid-template-columns:1fr 2.6fr 120px}
+  #city .partyRig .partyAction{gap:7px}
   .partyAction b{font-size:17px}
-  .partyAction .avatar{width:48px;height:55px}
+  .partyAction .avatar{width:34px;height:41px}
 }
 @media(max-width:655px){
   #city :is(.snapControls,.partyRig) kbd{display:none}
@@ -79,12 +94,15 @@
   #city .ctMapPlan svg{display:none}
   #city .ctMapPlan b{font-size:14px}
   #city [data-view=photo] .snapTitle{font-size:14px}
-  .partyRig{grid-template-columns:1.12fr 1fr}
+  .partyRig{grid-template-columns:1.26fr 1fr;gap:8px;padding:11px 9px 15px}
   .echoMeter{grid-area:1 / 1 / auto / -1}
   .partyAction .avatar{width:38px;height:45px}
   #city .partyAction{gap:7px}
   .partyAction span{font-size:13px}
   #city #ctClap{padding:12px}
+  .echoLights span{font-size:16px;line-height:30px}
+  .echoFeedback{position:static;margin-top:2px;font-size:12px;height:14px}
+  #city .clapBox{align-self:start}
   #city [data-view=souvenir] .ctPaper{padding:10px}
   #city .nightActions button{padding:11px 8px;font-size:14px}
   #city .nightQuote{font-size:16px}
@@ -97,10 +115,13 @@
   #city #nightBack{grid-column:span 2}
 }
 @media(max-height:510px) and (min-width:500px){
-  .partyRig{grid-template-columns:1fr 1.16fr .8fr;gap:12px;padding:9px 15px}
+  .partyRig{grid-template-columns:1fr 2.7fr .88fr;gap:10px;padding:9px 12px}
   .partyAction .avatar{display:none}
   .echoMeter{grid-area:auto}
-  .echoStatus{font-size:14px;margin-top:6px}
+  .echoStatus{font-size:13px;margin-top:10px}
+  .echoFeedback{position:absolute;margin-top:2px;font-size:12px;height:auto}
+  #city .clapBox{align-self:center}
+  #city .partyRig kbd{display:none}
   .echoLights span{line-height:25px;font-size:16px}
   #city #ctClap{padding:9px}
   #city .ctInner[data-view=souvenir]{width:min(96vw,780px)}

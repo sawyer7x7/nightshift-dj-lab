@@ -24,10 +24,27 @@ export function partyClock(pattern,beat){
   return {phase,round,mask,index:n%4,bar,beat:n,hit:pulseIn(mask,n%4)}
 }
 
+// One strip per round. The demonstration and the player's copy stay in
+// fixed positions. A dot reaches the center of each pad on the exact beat.
+export function echoGuide(pattern,beat,heard,window){
+  const now=partyClock(pattern,beat)
+  const start=4+now.round*8,local=beat-start,mask=pattern[now.round]
+  const position=Math.min(1,Math.max(0,(local+.5)/8))
+  let next=-1
+  if(now.phase!=='finish'){
+    for(let i=4;i<8;i++){
+      if(pulseIn(mask,i-4)&&local<=i+window&&!heard.has(start+i)){next=i;break}
+    }
+  }
+  return {...now,start,position,mask,next,remaining:next<0?0:next-local,
+    current:local<0||local>=8?-1:Math.floor(local)}
+}
+
 // Use audio time for input as well as rendering. Slow frames never consume
 // or duplicate a tap. This practice game has no connection to the DJ grade.
 export function echoGame(area,tier,bpm){
   const beat=60/bpm,pattern=replyPattern(area,tier)
+  const window=Math.min(.207-.024*tier,.42*beat)
   const target=[]
   for(const [i,mask] of pattern.entries()){
     for(let n=0;n<4;n++)if(pulseIn(mask,n))target.push(8+i*8+n)
@@ -41,7 +58,7 @@ export function echoGame(area,tier,bpm){
     if(n<8||n>=36||partyClock(pattern,n).phase!=='echo')return null
     if(attempted.has(n))return null
     attempted.add(n)
-    const close=Math.abs(offset)<=Math.min(.207-.024*tier,.42*beat)
+    const close=Math.abs(offset)<=window
     const good=target.includes(n)&&close
     if(good)heard.add(n)
     else if(!target.includes(n))extra++
@@ -51,5 +68,6 @@ export function echoGame(area,tier,bpm){
     return {good,n,feedback,offset}
   }
   return {pattern,tap,heard,clock:at=>partyClock(pattern,at/beat),
+    guide:at=>echoGuide(pattern,at/beat,heard,window/beat),
     result:()=>({hits:heard.size,total:target.length,taps:attempted.size,early,late,extra})}
 }

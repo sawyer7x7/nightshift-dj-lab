@@ -32,7 +32,7 @@ function title(ctx,side,id){
     const left=song?(song.beats-d.beat)*60/(d.tempo||song.bpm):0
     setText(remain,progress?'•••':song?'−'+fmtTime(left):'—')
     remain.classList.toggle('dbWarning',!!song&&left<16&&!d.loop&&!progress)
-    setText(channel,progress?'LOAD':!song?'OFF':d.waiting?'SYNC…':audible(d)?'ON AIR':d.phone?'PFL':d.playing?'PLAY':'CUE')
+    setText(channel,progress?'LOAD':!song?'OFF':d.waiting||d.queued?'NEXT':audible(d)?'ON AIR':d.phone?'PFL':d.playing?'PLAY':'CUE')
     channel.classList.toggle('dbAir',audible(d))
     load.disabled=!!progress||d.playing||d.jog
     load.title=d.playing?'Pause this deck before loading':'Browse and load on deck '+(id+1)
@@ -97,7 +97,7 @@ export function parts(ctx,id){
 }
 export function speed(ctx,id,across=false){
   const read=()=>ctx.bus.state.decks[id]
-  const sync=named(pad('Sync','Beat sync · Shift-click to realign',e=>ctx.bus.send(e.shiftKey?'align':'sync',id),'dbSync'),'sync',id)
+  const sync=named(pad('Sync','Match tempo and quantize to the beat · Shift-click to realign',e=>ctx.bus.send(e.shiftKey?'align':'sync',id),'dbSync'),'sync',id)
   const lock=named(pad('Key','Key lock · preserve pitch when changing tempo',()=>ctx.bus.send('keys',id)),'keys',id)
   const minus=named(pad('−','Nudge back 1/16 beat',()=>ctx.bus.send('nudge',id,-1/16)),'back',id)
   const plus=named(pad('+','Nudge ahead 1/16 beat',()=>ctx.bus.send('nudge',id,1/16)),'ahead',id)

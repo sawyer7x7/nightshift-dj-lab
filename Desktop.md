@@ -65,7 +65,13 @@ The top sound control adjusts local playback. **MAIN / CUE** blends headphone mo
 
 Only the master drives scoring and the saved mix. This is a software cue bus. It does not route a separate physical headphone jack.
 
-The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset. Open **··· → Grid** to snap cue positions and seeks to beats. **Sync** aligns beats to a playing partner. Listen for phrases yourself.
+The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset.
+
+### Getting two tracks in time
+
+In Mix, Controller or Club players, press **Sync** on the incoming deck (**S** left, **F** right). This turns **Grid** on and matches the playing deck’s tempo. Play and hot cues land on the beat. A playing track continues until its new cue takes over. **Next beat** or **NEXT** means the launch is queued.
+
+If both tracks are already playing, **Sync** corrects the beat immediately. Tap again to fix a slip, or to release Sync when the beats already match. **Shift-click** forces realignment. To practice by ear, release Sync and turn off **··· → Grid**. The 1–16 counts can show different numbers while the kicks line up. Choose the bar and phrase yourself.
 
 In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays $140, $320 or $620 on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
 

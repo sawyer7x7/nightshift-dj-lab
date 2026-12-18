@@ -9,7 +9,7 @@ import {neighbors} from './street-stories.js'
 import {bondMeter} from './friend-meter.js'
 import {action} from './city-sheet.js'
 
-export function conversation(ctx,point,opening='',returnLine=''){
+export function conversation(ctx,point,opening='',returnLine='',hangOut=false){
   const {s,host,save,back,again,depart,pairUp,playShow,flat,panel}=ctx
   const key=point.key,name=regulars[key].name,actor=neighbors[key],loop=contributor[key]
   host.style.setProperty('--ctNote',actor.color)
@@ -100,7 +100,8 @@ export function conversation(ctx,point,opening='',returnLine=''){
     else foot.append(listen())
     done()
   }
-  chat(opening)
+  if(hangOut)activities()
+  else chat(opening)
 }
 
 // The duet is eight bars of the city's own stems. The second phrase brings

@@ -20,7 +20,7 @@ function guide(){
     ['1 to 16','Each counter follows its deck. The lamps mark four groups of four beats.'],
     ['A / D','Play or pause the left / right deck.'],
     ['Q / E','Return to cue. Shift-click CUE on a deck to set its start.'],
-    ['S / F','Sync left / right to a partner. Shift-click Sync to realign.'],
+    ['S / F','Sync left / right. Play and hot cues land on the beat. Tap again to fix drift or turn off a matched deck. Shift-click always realigns.'],
     ['U / I','Monitor a channel before its fader. MAIN / CUE changes what you hear locally.'],
     ['L / O','Split cue into your left ear and master into your right / hide tempo and waveforms to mix by ear.'],
     [',  /  .','Move the crossfader. Hold Shift for fine steps. Slash centers it.'],
@@ -75,7 +75,7 @@ function toolbar(ctx){
   const club=named(pad('Players','Club players with separate mixer · R',()=>change('rig','club')),'club')
   const mix=named(pad('Mix','Large mix view · M',()=>change('view','mix'),'dbView'),'view')
   press(four,opt.view==='rig'&&opt.rig==='four');press(club,opt.view==='rig'&&opt.rig==='club');press(mix,opt.view==='mix')
-  const grid=named(pad('Grid','Snap seeks and cue stamps to beats',()=>bus.send('quantize')),'grid')
+  const grid=named(pad('Grid','Quantize cues and seeks. Sync turns this on automatically.',()=>bus.send('quantize')),'grid')
   const zoom=pad(ctx.span+' beats','Cycle waveform zoom',()=>{ctx.span=({8:16,16:32,32:8})[ctx.span];zoom.textContent=ctx.span+' beats'})
   const ear=named(pad('By ear','Hide tempo and waveforms · O',ctx.toggleEar),'ear')
   ctx.paint.push(()=>press(ear,bus.byEar))

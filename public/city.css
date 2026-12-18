@@ -7,8 +7,8 @@
 #city::backdrop{background:#0d0818;backdrop-filter:none}
 #city button{touch-action:manipulation}
 #city button svg{width:18px;height:18px;flex:none}
-.ctWorld,#ctStreet,.ctShade,.ctBadges,.ctSheet{position:absolute;inset:0;width:100%;height:100%}
-#ctStreet{display:block;outline:0;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+.ctWorld,.ctWorld>canvas,.ctShade,.ctBadges,.ctSheet{position:absolute;inset:0;width:100%;height:100%}
+.ctWorld>canvas{display:block;outline:0;touch-action:none;cursor:crosshair;image-rendering:pixelated}
 .ctWorld{--frame:clamp(16px,2.55vw,60px);user-select:none;isolation:isolate}
 .ctShade,.ctBadges{pointer-events:none}
 .ctShade{background:linear-gradient(#040514c9,transparent 18%,transparent 78%,#070519dc),radial-gradient(ellipse at center,transparent 41%,#08041936)}
@@ -32,7 +32,18 @@
 .ctControl{align-items:flex-end;position:relative}
 .ctSound{position:absolute;right:0;bottom:100%;margin-bottom:7px;border:1px solid var(--line);padding:12px 15px 9px;border-radius:7px}
 .ctSound input,.ctNav input{cursor:pointer;accent-color:var(--volt);width:130px;min-width:64px}
-.ctRadioName:not(:empty){font-size:11px;padding:7px 9px;border-radius:5px;color:var(--volt)}
+.ctOnAir,.radioMini{display:flex;align-items:center;gap:4px;pointer-events:auto}
+.ctRadioName:not(:empty){font-size:13px;padding:8px 10px;border-radius:5px;color:var(--volt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctRadioSkip,#mix .radioMini button{font-size:13px;padding:7px 10px;background:var(--ctPanel,#1c152b);border-color:#a194b7;color:#f9f5ff;white-space:nowrap}
+#ctRadioSkip:hover,#mix .radioMini button:hover{color:var(--volt);border-color:var(--volt)}
+.radioMini{margin-right:-5px}
+#mix .radioMini button{padding:5px 7px}
+@media(max-width:755px){
+  .ctOnAir{max-width:47vw}
+  #ctRadioSkip{padding:8px}
+  .ctRadioName:not(:empty){padding:8px 6px;font-size:12px}
+  #mix .radioMini button{padding:5px;font-size:12px}
+}
 .ctQuick{gap:4px}
 .ctQuick button{padding:9px 12px}
 #ctVolume{min-width:56px;justify-content:center;font:700 13px/18px var(--mono);color:var(--ctPale)}
@@ -50,6 +61,26 @@
 .ctTag b{font-size:13px}
 .ctTag span{color:var(--ctHue);font:700 11px var(--mono);text-transform:uppercase}
 .ctTag:after{content:"";background:#150f26;position:absolute;left:calc(50% - 5px);bottom:-6px;width:9px;height:9px;transform:rotate(45deg);border:solid #ebe0ff66;border-width:0 1px 1px 0}
+.ctHello{position:absolute;top:0;left:0;z-index:3;width:min(346px,100% - 24px);background:linear-gradient(125deg,#231835,#100e20 72%);border:1px solid var(--who);border-radius:13px;padding:8px 12px 12px;box-shadow:0 10px 32px #06031588}
+.ctHello:after{content:"";position:absolute;left:var(--tip);bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:#100e20;border:solid var(--who);border-width:0 1px 1px 0}
+.helloHead,.helloChoices{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.helloHead b{font-size:15px;font-weight:800;color:var(--who)}
+#ctWave{width:32px;height:31px;padding:0;border:0;font-size:22px;line-height:1;background:none;display:grid;place-items:center}
+.ctHello p{margin:1px 0 11px;font-size:16px;line-height:1.28;color:#fff4fc;font-weight:600}
+.helloChoices{align-items:stretch}
+.helloChoices button{flex:auto;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:9px 7px;line-height:1.18;background:#2a233f;border-color:#a18eb177}
+.helloChoices button:hover,.helloChoices button:focus-visible{border-color:var(--who);color:var(--who)}
+.helloChoices kbd{font:700 12px var(--mono);color:var(--who)}
+@media(max-width:495px),(max-height:480px){
+  .ctHello{padding:5px 10px 9px;max-width:300px}
+  .ctHello p{margin:0 0 7px;font-size:15px}
+  .helloChoices button{font-size:13px;padding:8px 5px}
+  .helloChoices kbd{display:none}
+}
+@media(max-height:440px){
+  .ctHello{width:clamp(260px,51vw,336px)}
+  .ctHello p{font-size:14px}
+}
 .ctPad,.ctNotice:empty{display:none}
 .ctNotice{z-index:3;position:absolute;left:50%;top:17%;max-width:76vw;text-align:center;transform:translateX(-50%);background:var(--ctPanel);padding:10px 14px;border-radius:5px;font-weight:600;border:1px solid var(--ctEdge)}
 .ctSheet{z-index:4;display:grid;place-items:center;background:#0806199c;backdrop-filter:blur(6px);padding:14px}
@@ -75,6 +106,15 @@
 .ctInner[data-view=map]{width:min(785px,96vw)}
 .ctInner:is([data-view=map],[data-view=gig]) .ctNav label{display:none}
 .ctInner:is([data-view=map],[data-view=gig]) .ctNav{justify-content:flex-end}
+.ctInner[data-view=gig]{position:relative}
+.ctInner[data-view=gig] .ctNav{position:absolute;right:0;padding:12px;background:none;border:0}
+.ctInner[data-view=gig] .ctTitle{padding-right:77px}
+@media(max-height:500px){
+  .ctInner[data-view=gig] .ctPaper{padding:12px 17px}
+  .ctInner[data-view=gig] .ctStory,.ctInner[data-view=gig] .ctPassport{margin:7px 0}
+  .ctInner[data-view=gig] .ctButtons{display:inline-flex;margin:6px 7px 0 0}
+  .ctInner[data-view=gig] .ctPassport span{padding:5px 7px}
+}
 .ctMapTitle,.ctMapTitle button,.ctStation,.ctStation button,.ctStops,.ctStops button,.ctPlace,.ctLocal{display:flex;align-items:center;gap:10px}
 .ctMapTitle,.ctStation{justify-content:space-between}
 .ctMapTitle h2{font-size:clamp(32px,3.2vw,43px)}
@@ -254,6 +294,9 @@
   .ctInner{max-height:96dvh}
 }
 @media(max-width:410px){
+  .ctPad{grid-template-columns:repeat(4,31px);gap:3px}
+  .ctOnAir{max-width:calc(100vw - 165px)}
+  body.home .radioMini{position:fixed;top:10px;right:19px;margin:0}
   #night{flex:1 0 100%}
   .ctName strong{font-size:18px}
   .ctName small{font-size:9px}

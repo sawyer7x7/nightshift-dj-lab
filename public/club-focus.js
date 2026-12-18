@@ -48,7 +48,7 @@ function lane(ctx,id){
     setText(bpm,ctx.bus.byEar?'—':d.cut<0||progress?'':d.tempo.toFixed(1))
     setText(time,song&&!progress?'−'+fmtTime(seconds):'')
     time.classList.toggle('dbWarning',seconds<16&&!d.loop)
-    setText(where,!song?'':d.waiting?'Waiting':d.loop?d.loop+' beat loop':isLive?'On air':d.phone?'Cue':d.playing?'Playing':'')
+    setText(where,!song?'':d.waiting||d.queued?'Next beat':d.loop?d.loop+' beat loop':isLive?'On air':d.phone?'Cue':d.playing?'Playing':'')
     badge.classList.toggle('mxLive',isLive)
     where.classList.toggle('mxLive',isLive)
     cover.disabled=d.playing||d.jog||!!progress
@@ -61,7 +61,7 @@ function transport(ctx,id){
   const button=(caption,title,key,fn)=>named(pad(caption,title,fn||(()=>ctx.bus.send(key,id)),'mx'+key),key,id)
   const play=button('▶','Play or pause deck '+(id+1)+(id%2?' · D':' · A'),'play')
   const cue=button('Cue','Return to cue · Shift-click to set', 'cue',e=>ctx.bus.send(e.shiftKey?'setCue':'cue',id))
-  const sync=button('Sync','Beat sync · Shift-click to realign','sync',e=>ctx.bus.send(e.shiftKey?'align':'sync',id))
+  const sync=button('Sync','Match tempo and quantize to the beat · Shift-click to realign','sync',e=>ctx.bus.send(e.shiftKey?'align':'sync',id))
   const phone=button('','Monitor deck '+(id+1)+(id%2?' · I':' · U'),'phone')
   phone.append(icon('learn'))
   const low=button('Bass','Toggle bass on deck '+(id+1)+(id%2?' · X':' · Z'),'low',()=>ctx.bus.send('low',id,d().low>.25?0:.5))

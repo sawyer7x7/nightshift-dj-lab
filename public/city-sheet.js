@@ -88,13 +88,15 @@ export function ctGig({host,s,back,depart},point){
   host.append(title(place.city+'  /  '+place.type,place.name),
     el('p','“'+place.brief+'”','ctStory'),
     el('small',place.host+'   /   Promoter'),
-    group('ctPassport',el('span','Level 0'+(id+1)+' / 08'),el('span',s.shows[id]+' gigs'),el('span',s.best[id]?'Best '+s.best[id]+' / 100':'First visit'),el('span','Pass '+place.pass)))
-  const row=group('ctButtons',action('Practice','Practice here ↗',()=>depart('practice',id),open?'':'primary'))
+    group('ctPassport',el('span','Level '+(id+1)+' / 8'),el('span','Pass '+place.pass+'+'),
+      ...(s.shows[id]?[el('span',s.shows[id]+(s.shows[id]===1?' gig':' gigs'))]:[]),
+      el('span',s.best[id]?'Best '+s.best[id]+' / 100':'First visit')))
+  const row=group('ctButtons',action('Practice','Practice ↗',()=>depart('practice',id),open?'':'primary'))
   if(open){
     row.prepend(action('Booking','Career booking ↗',()=>depart('booking',id),'primary'))
-    host.append(el('p',s.intro==='new'?'Taking a career booking skips the bedroom intro. You can return home for the $50 lesson any time.':'Choose a short set or a 10, 30 or 60 minute booking in the lobby.'))
-  }else host.append(el('p','Free practice is open now. Continue your career from '+rooms[s.unlocked].name+' to reach this booking.'))
-  host.append(row,group('ctButtons',action('Stories','Guestbook ↗',()=>depart('story',id)),action('Street','Back outside',back)))
+    if(s.intro==='new')host.append(el('p','Booking skips the intro. The $50 bedroom lesson stays available.'))
+  }else host.append(el('p','Practice here for free. Play '+rooms[s.unlocked].name+' to advance your career.'))
+  host.append(row,group('ctButtons',action('Stories','Guestbook ↗',()=>depart('story',id)),action('BackOutside','Back outside',back)))
 }
 export function nextNeighbor(book,after,hard=false){
   const stops=blocks.flatMap((_,i)=>addresses(i).filter(p=>p.kind==='person').map(p=>({i,p})))

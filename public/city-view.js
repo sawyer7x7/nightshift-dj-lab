@@ -70,7 +70,7 @@ export function streetView(canvas,settings){
     }
     first=true
   }
-  function draw(hero,goal,dt,time,beat=time*2,meeting=null){
+  function draw(hero,goal,dt,time,beat=time*2,meeting=null,visitor=null){
     still=settings().still
     const {scene,cast,members,row,train,ring,dot,reflections,details,faceLight}=current
     const chat=meeting?.mode==='chat',duet=meeting?.mode==='duet',show=meeting?.mode==='show'
@@ -175,7 +175,22 @@ export function streetView(canvas,settings){
       faceLight.position.set(point.x-.6*point.side,1.97,point.z+1.44)
       faceLight.intensity=chat?2.5:2
     }
-    cast.stroll(player,beat,time,camera,show?current.popUp.guests:together?current.circle.extras:trip?.extras,show)
+    // Replace the existing model for a walk-up rather than drawing a
+    // second copy at the regular's usual spot.
+    if(visitor){
+      visitor.cast??=members.map(m=>m.key===visitor.key?visitor.body:m)
+      // Acknowledge a hello without steering the walkable character.
+      const talking=visitor.phase==='hello'||visitor.phase==='answer'
+      if(talking||visitor.gaze){
+        const target=Math.atan2(hero.x-visitor.body.x,hero.z-visitor.body.z)-hero.angle
+        const look=talking?Math.atan2(Math.sin(target),Math.cos(target))*.73:0
+        const gaze=visitor.gaze??0
+        visitor.gaze=gaze+(look-gaze)*(still?1:1-Math.exp(-6*dt))
+        player={...hero,angle:hero.angle+visitor.gaze,gesture:'wave',
+          reaction:still||!talking?0:Math.max(0,.83-visitor.elapsed*.88)}
+      }
+    }
+    cast.stroll(player,beat,time,camera,show?current.popUp.guests:together?current.circle.extras:trip?.extras||visitor?.cast,show)
     ring.visible=!meeting
     ring.position.set(hero.x,.017,hero.z)
     dot.visible=!meeting&&!!goal

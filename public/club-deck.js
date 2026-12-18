@@ -10,7 +10,7 @@ export const eqRange=v=>v<=.5?4*v*v:2**((v-.5)*2)
 export function trackDefaults(id){
   return {id,cut:-1,tempo:0,beat:0,cue:0,playing:false,synced:false,loop:0,loopIn:0,
     mask:15,keys:false,phone:false,vol:id<2?1:0,trim:.5,high:.5,mid:.5,low:.5,filter:.5,
-    side:id%2,fx:-1,wet:.45,peak:0,air:0,level:0,hot:[],jog:false,waiting:false}
+    side:id%2,fx:-1,wet:.45,peak:0,air:0,level:0,hot:[],jog:false,waiting:false,queued:false,leader:-1}
 }
 export class ClubDeck{
   constructor(id,rate){
@@ -36,7 +36,8 @@ export class ClubDeck{
     this.speed=0;this.bend=0;this.sum=0;this.frames=0;this.tail=0;this.extract=0
     this.view.air=this.view.level=this.view.peak=this.view.active=0
     this.recent.fill(0)
-    this.delay=0;this.delayFx=0
+    this.cancelQueue();this.view.leader=-1;this.delayFx=0
+    this.reference=null;this.ratio=0
     this.tones.set([1,1,1,1,1,1,1,1,0,0,0,.5])
   }
   load(sound,hot){
@@ -83,14 +84,25 @@ export class ClubDeck{
     if(!this.sound)return
     this.view.tempo=bound(tempo,this.song.bpm*.5,this.song.bpm*1.5)
     this.view.synced=synced
+    if(!synced)this.view.leader=-1
+  }
+  cancelQueue(){
+    this.delay=0;this.view.waiting=false
+    this.pending=null;this.view.queued=false
+  }
+  // A hot cue on a running deck keeps the outgoing sound going until
+  // the scheduled sample. Only a cold start waits in silence.
+  queueHot(beat,frames){
+    this.pending={beat,frames}
+    this.view.queued=true
   }
   play(on){
     const v=this.view
     if(!this.sound)return
     if(on&&this.pos>=this.sound.frames-1)this.seek(v.cue)
     v.playing=!!on
-    v.waiting=false
-    if(!on){this.delay=0;this.holdEdge();this.jump=0}
+    this.cancelQueue()
+    if(!on){this.holdEdge();this.jump=0}
   }
   // At tempo lock, align adjacent windows on a nearby waveform match. Keep
   // the same splice for all eight channels so soloing parts stays phase safe.
@@ -141,6 +153,11 @@ export class ClubDeck{
     for(let i=0;i<count;i++){
       if(this.delay>0){this.delay--;continue}
       if(v.waiting)v.waiting=false
+      if(this.pending&&this.pending.frames--<=0){
+        const target=this.pending.beat
+        this.cancelQueue()
+        v.loop=0;this.seek(target)
+      }
       for(let k=0;k<12;k++)z[k]+=this.smooth*(g[k]-z[k])
       if(v.loop&&this.pos>=loopEnd){
         this.pos=loopStart+(this.pos-loopEnd)%(loopEnd-loopStart)

@@ -7,6 +7,39 @@ import {newCareer,bookingCast,finishNightOut,loadCareer} from '../public/career.
 import {walkLine,walkPair} from '../public/street-walk.js'
 import {walker,streetscape,animateStreet,streetSeed,blocks,distance} from '../public/city-map.js'
 
+test('the whole reply is visible while listening and the next cue survives the handoff',()=>{
+  for(const [area,show] of streetParties.entries())for(const tier of [0,1,2]){
+    const game=echoGame(area,tier,show.bpm),beat=60/show.bpm
+    for(const [round,mask] of game.pattern.entries()){
+      const start=4+round*8
+      const targets=[4,5,6,7].filter(i=>pulseIn(mask,i-4))
+      for(const local of [.01,1.99,3.99,4.001]){
+        const preview=game.guide((start+local)*beat)
+        assert.equal(preview.mask,mask)
+        assert.equal(preview.next,targets[0])
+        assert.ok(Math.abs(preview.position-(local+.5)/8)<1e-7)
+      }
+      for(const [i,n] of targets.entries()){
+        const at=(start+n)*beat
+        assert.equal(game.guide(at-.03).next,n)
+        assert.ok(game.tap(at-.02)?.good)
+        assert.equal(game.guide(at).next,targets[i+1]??-1)
+      }
+    }
+    assert.equal(game.guide(38*beat).next,-1)
+    assert.equal(game.result().hits,game.result().total)
+  }
+})
+
+test('the guide advances past a missed beat when the timing window closes',()=>{
+  const game=echoGame(0,0,112),beat=60/112
+  assert.equal(game.guide(0).current,-1)
+  assert.equal(game.guide(beat*8+.206).next,4)
+  assert.equal(game.guide(beat*8+.209).next,6)
+  assert.equal(game.guide(beat*10+.21).next,-1)
+  assert.equal(game.result().taps,0)
+})
+
 test('every call is followed by the same four-beat reply, on all twelve beat grids',()=>{
   const unique=new Set()
   for(const [i,show] of streetParties.entries()){

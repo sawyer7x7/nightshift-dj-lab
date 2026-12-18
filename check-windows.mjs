@@ -63,6 +63,14 @@ async function smoke(){
     if(count('.ctLocal')!==2||count('.ctPlace'))throw Error('Expected only two people on the initial map')
     $('#ctDistrict1').click();$('#ctPlaces').click()
     if(count('.ctPlace')!==5||count('.ctLocal'))throw Error('Expected five places at Factory Row')
+    $('#ctVisitgig2').click()
+    if(count('#ctStreet')!==1||!$('#ctStreet').matches('canvas')||!$('#ctBackOutside'))throw Error('Street canvas and venue exit must be separate')
+    for(const b of document.querySelectorAll('[data-view=gig] .ctPaper button')){
+      const r=b.getBoundingClientRect()
+      if(!b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))throw Error('Covered venue action '+b.id)
+    }
+    $('#ctBackOutside').click()
+    $('#ctMap').click()
     $('#ctPeople').click();$('#ctVisitren').click()
     await wait(()=>$('#ctReply0')?.clientWidth,'talk to Ren')
     if($('#city').dataset.flat==='true'||!$('#ctStreet').getContext('webgl2'))throw Error('No 3D street view')

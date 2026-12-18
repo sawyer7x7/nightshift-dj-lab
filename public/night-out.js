@@ -216,6 +216,7 @@ const highlights={
   drums:'I loved when you switched up the drums.',
   mashup:'Those two tracks sounded so good together.'
 }
+export const gigReaction=kind=>Object.hasOwn(highlights,kind)?highlights[kind]:''
 export function gigChat(s,key){
   const gig=s.history?.[0],room=rooms[gig?.id]
   const guest=gig?.friends?.find(f=>f.key===key)

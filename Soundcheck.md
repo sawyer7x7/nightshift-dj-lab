@@ -67,6 +67,12 @@ The decoder follows the [DDJ-FLX10 MIDI table](https://www.pioneerdj.com/-/media
 
 To add a live practice shortcut, choose **Learn** for Mark the mix, Set the one or Tap tempo, press an unused note button and confirm **Use button**. **VirtualDJ still receives the press and performs its assigned action.** Skip this step if you have no spare button. Assignments clear when the MIDI reader disconnects. No transport commands, controller lights or mappings are written by the game.
 
+### Optional Sync shortcut in VirtualDJ
+
+For a [DDJ-FLX10](https://virtualdj.com/manuals/hardware/pioneer/ddjflx10/layout/decks.html), back up your custom mapper first. Set the regular **SYNC** action in VirtualDJ to `quantize_all on & sync`. Keep the long press and Shift actions separate. [Quantize All](https://virtualdj.com/manuals/virtualdj/appendix/vdjscriptverbs.html) turns quantization on with each tap. A [globalQuantize](https://virtualdj.com/manuals/virtualdj/appendix/optionslist.html) value of **1 beat** uses beat boundaries. This mapping also applies outside Nightshift.
+
+Rehearse with two tracks whose beat grids you’ve checked. Start one, tap **Sync** on the other, check that Quantize lights and listen in your headphones. A second Sync press should leave Quantize on. Use the separate Quantize button to turn it off, or restore the backup with VirtualDJ closed to undo the shortcut.
+
 ## Back-to-back on real decks
 
 1. In **More → B2B**, pick Ren Vale, Zig or Bea, choose **VDJ window** or **Live input**, then **3 tracks** or **Closer only**. **Save WAV** creates one original mix. The separate Guest sets pack already contains all six WAVs and the full cue sheet.

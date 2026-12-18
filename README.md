@@ -2,7 +2,7 @@
 
 Start in a bedroom, make your first bass swap and work your way up to a festival. Mix 30 original tracks with a mouse and keyboard. Read the dance floor as the energy shifts, then play back your transitions with the promoter’s notes.
 
-[Download 0.20.1 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
+[Download 0.21.0 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -20,6 +20,7 @@ For the **Windows app**, run `npm ci` and `npm run windows` on Windows x64. Laun
 
 Choose **Desktop decks → Mix** in the bedroom. Select **First handoff** under **Practice**, check **Record WAV** for a replay and enter the booth. Follow the highlighted controls. Each deck counts 1–16 in four groups of four. Two passes give you eight bars of 4/4.
 
+- Start the left deck with **A**. Press **F** to sync the right deck, then **D** to launch it on the next beat. **Sync** also turns on **Grid**. You choose where the phrases meet.
 - **M** switches between Mix and the last detailed setup. **R** changes between Controller and Club players. **Shift + V** leaves just waves, beat counters and the fader. Click the stage or press **Esc** to return. **H** shows the crowd alone.
 - **K** shows three suggested records based on the lead deck’s tempo, key and energy. A card names the paused deck it will load.
 - Click the **pin** to keep favorite controls on both sides. Right-click a stem or bass swap for a shortcut. **Tab** or **Tools** brings back the toolbars during playback.
@@ -46,19 +47,25 @@ Click the cover of a paused deck to swap records. In the library, click a cover 
 
 ![Night Line pedestrians and the Canal Jam marquee in Factory Row](docs/canal-jam.png)
 
+Choose **City** from home. Walk with **WASD** or the arrow keys, hold **Shift** to run and press **E** to talk or enter. Click a destination or press **M** for the map. At a venue, choose **Practice**, **Career booking** if unlocked, **Guestbook** or **Back outside**.
+
+**R** starts the street radio. Press **X** or tap **Skip** for the next track. Your song follows you on the train, into shops and back home. Sets, lessons and music activities pause it and leave your place in the song. Press **R** again to stop. **G** dances, **C** changes the camera and **T** opens your tape.
+
+![Nate walking up to ask about a set at Sublevel](docs/walk-up.png)
+
+Pause on the sidewalk for a few seconds. Someone may come over, especially if they caught a recent set. Tap a reply or press **1** or **2**. Pick **Keep talking** for a longer chat, or just walk away. **Esc** waves goodbye. A quick hello is optional and leaves your friendship and gig score alone.
+
 Look for **Tonight** in City or at the top of your texts. There’s at most one plan per career night. Choose **Maybe later** to tuck it away on the map. You can ignore it with no penalty. Your first outing earns up to one heart. A replay is just for fun.
 
 - **Photo walk** lets you choose a pose with a friend. Save a PNG or keep a shot in **Phone → Pulse → Photo roll**. A full roll keeps all eight photos safe.
 - **Walk to a gig** takes you and a friend to an unlocked venue. They might remember a moment from your last set. Decide at the door whether to play.
-- **Street parties** rotate every third career night. Listen for four beats, then clap the same pattern with **Space** or the on-screen button. You can also just dance. The four short grooves and timing tips are separate from the promoter’s grade.
+- **Street parties** rotate every third career night. Listen for four beats, then repeat the lit beats under **You** with **Space** or **Clap**. Both halves stay visible. Watch the dot and the underline on your next clap. You can also just dance. The exercise has no effect on the promoter’s grade.
 
 ![A clap and response round with Nate in the street](docs/echo.png)
 
 Look for a friend’s name above the venue. Tap their hello when the music starts to see them on **Fan Cam**. Open **Phone → Friends** and pick a portrait to see **Nights together**. When a dancer reacts to a mix move, the visit can include its timestamp.
 
 ![A photo with Zig saved on East Line](docs/night-photo.png)
-
-From home, select **City**. Walk with **WASD** or the arrow keys, hold **Shift** to run, and press **E** to talk or enter. You can also click a destination or open **Map** with **M**. Press **R** for the radio, **G** to dance, **C** to change the view and **T** for your tape. Press **Esc** to go back.
 
 Tap a name or pick **Map → People**. Reply with **1** or **2**, then ask a follow-up or say **See you**. Either reply counts. **Hang out** lets you learn a dance, invite someone over or ask for help.
 

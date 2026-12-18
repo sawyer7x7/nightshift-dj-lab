@@ -32,6 +32,7 @@ export function readFans(raw){
     const moves={}
     for(const kind of values)if(read(data.moves?.[kind]))moves[kind]=read(data.moves[kind])
     result[key]={visits:read(data.visits),last:read(data.last),recalls:read(data.recalls),vinyl,moves}
+    if(values.includes(data.lastMoment)&&moves[data.lastMoment])result[key].lastMoment=data.lastMoment
   }
   return result
 }
@@ -88,8 +89,10 @@ export function rememberFans(s,regularsHere,listeners,night){
     if(!Object.hasOwn(regulars,p.key))continue
     const item=s.crowdBook[p.key]??={visits:0,last:0,recalls:0,vinyl:[],moves:{}}
     item.visits++;item.last=night
+    delete item.lastMoment
     if(values.includes(p.favorite)){
       item.moves[p.favorite]=(item.moves[p.favorite]||0)+1
+      if(Number.isFinite(p.t)&&p.t>=0)item.lastMoment=p.favorite
       const id=listeners?.heardAt(p.t)
       if(valid(id))item.vinyl=[{id,night},...item.vinyl.filter(o=>o.id!==id)].slice(0,8)
     }

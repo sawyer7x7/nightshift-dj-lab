@@ -89,29 +89,39 @@ export function photoWalk({host,s,flat,finishOuting,snap},scene){
 export function streetParty({host,s,deck,flat,snap,finishOuting},scene){
   const {pick}=scene
   const {name,key,area,tier,show}=pick
-  const game=echoGame(area,tier,show.bpm),color=show.tone
-  host.style.setProperty('--ctNote',color)
+  const game=echoGame(area,tier,show.bpm)
+  host.style.setProperty('--ctNote',show.tone)
   const line=el('b','Setting up…'),round=el('span',show.name)
   const face=portrait(key,s.look.artist,pick.color)
   const intro=group('partyAction',face,group('details',round,line))
-  const prompts=group('echoLights',...[1,2,3,4].map(n=>el('span',n)))
-  prompts.setAttribute('aria-hidden','true')
-  const status=el('span','Echo the lit beats','echoStatus')
+  const sides=group('echoSides',el('b','Listen'),el('b','You'))
+  const pads=Array.from({length:8},(_,i)=>el('span',i%4+1))
+  const prompts=group('echoLights',...pads)
+  const cursor=el('i','','echoCursor')
+  const guide=group('echoGuide',sides,group('echoPath',cursor),prompts)
+  guide.setAttribute('aria-hidden','true')
+  const status=el('span','Copy the lit beats','echoStatus')
   status.setAttribute('role','status')
-  let at=-1,last=-1,card=null,strike=-5,feedback=-5
-  const tap=action('Clap','Clap',()=>{
+  const feedback=el('span','','echoFeedback')
+  let last=-1,card=null,strike=-5,previous=''
+  function clap(){
     const state=deck.state()
     if(state?.mode!=='party')return
     const result=game.tap(state.at)
     if(!result)return
-    strike=state.at;feedback=strike
+    strike=state.at
     deck.clap(result.good)
-    status.textContent=result.feedback
-    if(result.good)prompts.children[result.n%4].classList.add('echoed')
-  })
+    feedback.textContent=result.feedback
+    feedback.classList.toggle('good',result.good)
+    previous=''
+  }
+  // Take mouse and touch taps at contact, not after the finger lifts.
+  // Keyboard and assistive activation still go through the regular click.
+  const tap=action('Clap','Clap',e=>{if(!e.detail)clap()})
+  tap.onpointerdown=e=>{if(e.isPrimary&&e.button===0&&!tap.disabled)clap()}
   tap.append(el('kbd','Space'))
   tap.disabled=true
-  const rig=group('partyRig',intro,group('echoMeter',prompts,status),tap)
+  const rig=group('partyRig',intro,group('echoMeter',guide,status),group('clapBox',tap,feedback))
   rig.tabIndex=-1
   if(flat)host.append(group('snapFlat',portrait(key,s.look.artist,pick.color),portrait('me',s.look.artist)))
   host.append(rig)
@@ -119,32 +129,39 @@ export function streetParty({host,s,deck,flat,snap,finishOuting},scene){
   deck.start('party',{area,tier,done:()=>finishOuting(scene,game.result(),card||snap())})
   return state=>{
     if(state?.mode!=='party')return
-    const t=state.at,b=t*show.bpm/60,now=game.clock(t)
-    const {phase,hit,index,mask,beat,bar}=now
+    const t=state.at,b=t*show.bpm/60,now=game.guide(t)
+    const {phase,hit,mask,beat,bar,current,next,remaining}=now
     scene.finish=phase==='finish';scene.reply=phase==='echo'
-    const hostHit=hit&&phase==='listen'
-    scene.call=hostHit?Math.max(0,1-(b-beat)*1.42):0
+    scene.call=hit&&phase==='listen'?Math.max(0,1-(b-beat)*1.42):0
     scene.pulse=Math.max(0,1-(t-strike)*3.36)
-    if(beat===at)return
-    at=beat
-    if(phase==='finish'&&!card&&beat>=37)card=snap()
-    const beats=[1,2,3,4].filter(n=>pulseIn(mask,n-1))
+    if(scene.finish&&!card&&beat>=37)card=snap()
+    if(feedback.textContent&&t-strike>.68)feedback.textContent=''
+    const pos=scene.still?(current+.5)/8:now.position
+    cursor.style.left='clamp(7px,'+(Math.max(0,pos)*100)+'%,100% - 7px)'
+    const upcoming=next>=0&&remaining<=1.05
+    const onBeat=b-beat<=.42
+    const stamp=beat+'/'+next+'/'+upcoming+'/'+onBeat
+    if(previous===stamp)return
+    previous=stamp
     if(last!==bar){
       last=bar
       round.textContent=bar===0?show.name:scene.finish?'Last bar':'Round '+(now.round+1)+' / 4'
       line.textContent=({count:'Get ready',listen:'Listen to '+name,echo:'Your turn',finish:'Together!'})[phase]
       rig.dataset.phase=phase
-      for(const light of prompts.children)light.classList.remove('echoed')
-      feedback=-5
+      const beats=[1,2,3,4].filter(n=>pulseIn(mask,n-1))
+      status.textContent=scene.finish?'One last dance':(phase==='count'?'Listen first · ':'')+'Clap on '+beats.join('  ·  ')
+      tap.disabled=phase==='count'||scene.finish
     }
-    if(t-feedback>.61){
-      status.textContent=phase==='count'?'Listen, then copy':phase==='finish'?'One last dance':(scene.reply?'Clap on ':'Listen for ')+beats.join('  ·  ')
-    }
-    tap.disabled=phase==='count'||scene.finish
-    for(const [k,light] of [...prompts.children].entries()){
-      light.classList.toggle('marked',pulseIn(mask,k))
-      light.classList.toggle('now',k===index)
-      light.classList.toggle('echoed',scene.reply&&game.heard.has(8+now.round*8+k))
+    if(phase==='count')line.textContent='Ready in '+(4-beat)
+    for(const [k,light] of pads.entries()){
+      const played=game.heard.has(now.start+k)
+      light.classList.toggle('marked',pulseIn(mask,k%4))
+      light.classList.toggle('now',k===current&&onBeat)
+      light.classList.toggle('past',k<current||scene.finish)
+      light.classList.toggle('next',k===next)
+      light.classList.toggle('soon',k===next&&upcoming)
+      light.classList.toggle('echoed',played)
+      light.textContent=played?'✓':String(k%4+1)
     }
   }
 }

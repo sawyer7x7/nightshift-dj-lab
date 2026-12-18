@@ -91,6 +91,137 @@ test('sync schedules a beat on the audio clock and follows leader pitch changes'
   assert.equal(match(tracks[28],tracks[0]).factor,.5)
 })
 
+test('Sync enables the grid, recovers slips on another tap, and follows the same clock across a fade',()=>{
+  const m=booth()
+  m.command('quantize')
+  m.command('play',0);render(m,3907);m.command('play',1);render(m,3721)
+  m.command('sync',1)
+  const a=m.rows[0].view,b=m.rows[1].view
+  assert.ok(m.v.quantize&&b.synced)
+  assert.equal(b.leader,0)
+  const aligned=()=>close(a.beat-b.beat,Math.round(a.beat-b.beat),.0002)
+  aligned()
+  m.command('nudge',1,-.125)
+  m.command('sync',1);assert.ok(b.synced);aligned()
+  m.command('seek',1,3.73);aligned()
+  m.command('scrub',1,.15);m.command('release',1);aligned()
+  m.command('x',0,1);render(m,2447)
+  m.load(2,sample(14));m.command('play',2);m.command('vol',2,1)
+  m.command('tempo',0,123.4);render(m,3203);aligned()
+  assert.equal(b.tempo,123.4);assert.equal(b.leader,0)
+  m.command('sync',1);assert.equal(b.synced,false)
+  m.command('tempo',0,129);assert.equal(b.tempo,123.4)
+})
+
+test('a quantized hot cue plays through to the exact beat, follows tempo, and cancels on Cue',()=>{
+  const m=booth()
+  const a=m.rows[0].view,b=m.rows[1].view
+  m.command('tempo',0,120);m.command('play',0);m.command('sync',1);m.command('play',1)
+  b.hot[0]=6;b.hot[1]=9
+  m.command('x',0,1);render(m,2000)
+  m.command('hot',1,0)
+  assert.ok(b.queued&&!b.waiting)
+  assert.ok(rms(render(m,2000).master)>.045)
+  close(b.beat,.5)
+  m.command('tempo',0,100)
+  render(m,4800);close(a.beat,1);close(b.beat,1)
+  render(m,1);close(b.beat,6+100/60/rate,.000001)
+  assert.equal(b.queued,false)
+  render(m,2301);m.command('hot',1,0);m.command('hot',1,1)
+  assert.equal(m.rows[1].pending.beat,9)
+  m.command('cue',1);render(m,rate)
+  assert.equal(b.beat,0);assert.ok(!b.queued&&!b.waiting&&!b.playing)
+})
+
+test('a synced launch just before a kick waits for it, even during a tempo change',()=>{
+  const m=booth(),b=m.rows[1].view
+  m.command('tempo',0,120);m.command('play',0);render(m,7800)
+  m.command('sync',1);m.command('play',1)
+  assert.equal(m.rows[1].delay,200)
+  m.command('tempo',0,100);assert.equal(m.rows[1].delay,240)
+  render(m,265);close(m.rows[0].view.beat-b.beat,1,.00001)
+  assert.ok(!b.waiting)
+  m.command('cue',1);render(m,4000);m.command('play',1)
+  assert.ok(b.waiting);m.command('cue',1);render(m,5900)
+  assert.equal(b.beat,0);assert.ok(!b.waiting&&!b.playing)
+})
+
+test('sync keeps half and double time grids sample accurate with a cue stored between beats',()=>{
+  for(const [a,b,k] of [[0,28,2],[28,0,.5]]){
+    const m=new ClubMixer(rate,20)
+    m.load(0,sample(a));m.load(1,sample(b))
+    m.command('play',0);render(m,3107)
+    m.rows[1].view.hot[0]=2.29
+    m.command('sync',1);m.command('hot',1,0)
+    const expected=m.rows[0].view.tempo*k
+    const error=()=>{
+      const delta=m.rows[0].view.beat*k-m.rows[1].view.beat
+      close(delta,Math.round(delta),expected/(60*rate))
+    }
+    render(m,rate);error()
+    assert.equal(m.rows[1].view.tempo,expected)
+    assert.equal(m.rows[1].view.hot[0],2.29)
+    m.command('hot',1,0);render(m,rate);error()
+  }
+})
+
+test('pressing Sync on the only playing deck never pulls it toward a stopped deck',()=>{
+  const m=booth(),a=m.rows[0].view,b=m.rows[1].view
+  m.command('play',0);render(m,2912)
+  const beat=a.beat,tempo=a.tempo
+  m.command('quantize');m.command('sync',0)
+  assert.ok(m.v.quantize&&a.synced)
+  assert.equal(a.tempo,tempo);assert.equal(a.beat,beat)
+  m.command('play',1)
+  assert.equal(a.beat,beat);assert.equal(a.tempo,tempo)
+  assert.ok(b.waiting);assert.equal(b.leader,0)
+  render(m,rate)
+  close(a.beat-b.beat,1,.0001)
+  // Cue the old master, then bring it back over the track now on air.
+  m.command('cue',0);m.command('x',0,1);render(m,2480)
+  const before=b.beat
+  m.command('play',0)
+  assert.equal(b.beat,before);assert.ok(a.waiting)
+  assert.equal(a.leader,1);assert.equal(b.leader,-1)
+  render(m,rate);close(b.beat-a.beat,Math.ceil(before),.0001)
+})
+
+test('restarting a manual leader via a hot cue leaves its live partner untouched',()=>{
+  const m=booth(),a=m.rows[0].view,b=m.rows[1].view
+  m.command('play',0);m.command('sync',1);m.command('play',1)
+  render(m,2150);m.command('play',0);render(m,2410)
+  const before=b.beat
+  a.hot[1]=4
+  m.command('hot',0,1)
+  assert.equal(b.beat,before);assert.equal(a.leader,1);assert.ok(a.waiting)
+  render(m,rate);close(a.beat-b.beat,3,.0001)
+  m.command('tempo',1,127.7);assert.equal(a.tempo,127.7)
+})
+
+test('tapping the other side of a linked pair can correct its drift without a circular clock',()=>{
+  const m=booth(),a=m.rows[0].view,b=m.rows[1].view
+  m.command('play',0);m.command('sync',1);m.command('play',1)
+  render(m,3456)
+  const before=b.beat
+  m.command('nudge',0,.125);m.command('sync',0)
+  close(a.beat,before);assert.equal(b.beat,before)
+  assert.equal(a.leader,1);assert.equal(b.leader,-1)
+  m.command('tempo',1,121);render(m,rate)
+  close(a.beat,b.beat);assert.equal(a.tempo,121)
+})
+
+test('a pitch move through a half-time boundary keeps the same ratio and beat',()=>{
+  const m=new ClubMixer(rate,20)
+  m.load(0,sample(12));m.load(1,sample(2))
+  const a=m.rows[0].view,b=m.rows[1].view
+  m.command('play',0);render(m,3001)
+  m.command('sync',1);m.command('play',1)
+  render(m,rate);assert.equal(b.tempo,122)
+  assert.equal(match(tracks[12],tracks[2],126).factor,.5)
+  m.command('tempo',0,126);render(m,rate)
+  assert.equal(b.tempo,126);close(a.beat-b.beat,1,.0001)
+})
+
 test('key lock holds a note near its original pitch as the transport speeds up',()=>{
   const frequency=keys=>{
     const m=booth()

@@ -87,12 +87,13 @@ import {lifeUI} from './social.js'
 import {controller} from './controller.js'
 import {$,el,group,button} from './ui.js'
 const now=()=>performance.now()/1000
-let studio,pressRoom,movie,reads,restoreGain=40
+let studio,pressRoom,movie,reads,city,restoreGain=40
 function setGain(v){
   $('volume').value=v;$('gainRead').textContent=v+'%';$('mute').textContent=v?'Sound':'Muted'
   $('mute').setAttribute('aria-label',v?'Mute playback':'Unmute playback')
   if(v)restoreGain=v
   playbackVolume(v/100);studio?.level(v/100);reads?.level(v/100);pressRoom?.level(v/100);movie?.level(v/100)
+  city?.level()
   try{localStorage.setItem('nightshift.output',v)}catch{}
 }
 try{setGain(clamp(Number(localStorage.getItem('nightshift.output')??40),0,100))}catch{setGain(40)}
@@ -544,7 +545,10 @@ life=lifeUI({s:career,book:id=>openStop(id,false),guestbook:friends.open,record:
   $('pattern').value=career.pattern||'guide'
   room=2;ranked=false;roomSeed=7821;goHome()
 },refresh:()=>{badge();lobby()},warn})
-const city=nightLine({s:career,save,setGain,settings:()=>({still:lens.still,soft:lens.soft}),
+const quietMenus=new Set(['shop','checkout','phone','guestbook','dates','plans','homeExtras','handbook','venuePicker','itinerary','circuit','lens'])
+city=nightLine({s:career,save,setGain,warn,settings:()=>({still:lens.still,soft:lens.soft}),
+  canListen:()=>!pending&&!session&&!checking&&!booth.current()&&!movie.active()&&!studio.active()&&!reads.active()&&!reel.active()&&
+    ['home','booking','editing','visiting'].includes(page)&&[...document.querySelectorAll('dialog[open]')].every(d=>quietMenus.has(d.id)),
   refresh:()=>{if(page==='home'&&!session)showScreen(8,{},cam)},
   canOpen:()=>page==='home'&&!pending&&!session&&!document.querySelector('dialog[open]'),
   launch(kind,id,back){
@@ -873,7 +877,7 @@ async function begin(lesson=false,friend='',reference=false,player=null){
   const kit=gear(career,booked,relay?.key)
   const skill=!player&&!booked&&!lesson&&!relay&&byLesson[coachingId]||null
   const game=src==='arcade'||lesson?new Performance(id,{single:loadedSong(career),inputOffset:loadOffset(),lesson:lesson||!!skill,drill:!!skill,guest:relay,routine:skill?.pads||visits[friend]?.pads,pattern:$('pattern').value,deck:kit.deck,record:recordOwned(career,career.arrangement,!!kit.crate)?career.arrangement:0,visit:booked?career.shows[id]:0}):null
-  pending=true;lobby();$('visit').inert=$('lobby').inert=$('base').inert=true;$('setup').disabled=true
+  pending=true;city.listen();lobby();$('visit').inert=$('lobby').inert=$('base').inert=true;$('setup').disabled=true
   try{
     await startAudio(src,src==='file'?selected:$('device').value,finish,game,relay,{player,allowQuietWindow:true,crowdRoom:skill||lesson?-1:venues[id]})
     const duration=player?.run.duration??game?.duration??(src==='demo'?32:src==='file'&&!booked&&fileDuration()?fileDuration():minutes*60)
@@ -1224,6 +1228,7 @@ function guestFrame(q,s,ds,t,n){
 }
 function frame(paint=true,reschedule=paint){
   const n=now()
+  city.listen()
   if(session?.player){
     const bus=session.player,state=bus.state
     if(paint)playerControls.paint(n)

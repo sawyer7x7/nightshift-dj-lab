@@ -17,7 +17,7 @@ const keys=[
   ['Playable gigs',pads.map(([,key,name])=>[key,name]).concat([[' , . ','Freestyle fader']])],
   ['Mix room',[['B / M','Cue both / master'],['J / K','Nudge B'],['W','Trade the lows'],['Z / X','Hooks A / B'],[', .','Crossfader'],['Esc','Finish practice']]],
   ['Playable B2B',[['Q','Eight-bar blend'],['W','Trade the lows'],['R','Cut across'],[', .','Blend manually']]],
-  ['Night Line',[['WASD / arrows','Walk · hold Shift to run'],['E','Meet or enter'],['1 / 2','Reply or cue the next sound'],['G','Dance'],['R','Street radio'],['N','Tonight’s invitation'],['Space','Clap, take a photo or skip a walk'],['M / T','City map / tape'],['C','Change view']]],
+  ['Night Line',[['WASD / arrows','Walk · hold Shift to run'],['E','Meet or enter'],['1 / 2','Reply or cue the next sound'],['G','Dance'],['R / X','Street radio on or off / skip track'],['N','Tonight’s invitation'],['Space','Clap, take a photo or skip a walk'],['M / T','City map / tape'],['C','Change view']]],
   ['Booth replay',[['← →','Step a bar or two seconds'],['M','Tag to retry'],['Shift + M','Tag to keep'],['Space','Answer in Listen first']]],
   ['Set builder · Play here',[['Q','Ride fader'],['W','Trade bass'],['E','Carry or release hook'],['R','Cut'],['F / S','Start / Sync'],['[ ]','Nudge 0.05 beat'],['Z / X','Hooks A / B'],['U','Cue both / master'],[', .','Crossfader'],['Space','Pause practice']]],
   ['Live B2B · closer',[['B','Start a blend count'],['M','Mark your bass trade']]],

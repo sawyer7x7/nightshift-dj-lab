@@ -28,34 +28,97 @@ export class ClubMixer{
     return !!this.rows[id]?.load(sound,hot)
   }
   ref(id){
-    const available=this.rows.filter(d=>d.view.id!==id&&d.sound)
-    return available.sort((a,b)=>Number(b.view.playing)-Number(a.view.playing)||b.view.air-a.view.air||a.view.id-b.view.id)[0]
+    const v=this.rows[id].view
+    const live=d=>d?.view.playing&&!d.view.waiting&&!d.view.jog
+    // Keep the same clock through fader moves and quiet breakdowns.
+    const current=this.rows[v.leader]
+    if(v.synced&&live(current))return current
+    const available=this.rows.filter(d=>d.view.id!==id&&d.sound&&!d.view.waiting)
+    const weight=d=>(d.view.synced?0:2)+(d.view.id===(id^1)?1:0)
+    const best=available.sort((a,b)=>Number(live(b))-Number(live(a))||b.view.air-a.view.air||weight(b)-weight(a))[0]
+    if(best?.view.synced&&best.view.leader!==id&&live(this.rows[best.view.leader]))return this.rows[best.view.leader]
+    return best
   }
-  sync(d,realign=true){
-    const v=d.view,lead=this.ref(v.id)
+  unlink(d){
+    d.view.synced=false;d.view.leader=-1;d.cancelQueue()
+  }
+  sync(d,realign=true,lead=this.ref(d.view.id)){
     if(!lead)return false
-    const other=lead.view
-    const change=match(lead.song,d.song,other.tempo)
-    const factor=change.factor
-    d.setTempo(change.bpm,true)
-    if(realign&&v.playing&&other.playing){
-      const shift=wrap(other.beat*factor-v.beat)
-      d.seek(v.beat+shift<0?v.beat+shift+1:v.beat+shift)
+    const v=d.view,other=lead.view
+    if(v.playing&&!other.playing)return false
+    if(other.leader===v.id){
+      // Trade clocks on a restart without touching the playing deck's audio.
+      other.synced=false;other.leader=-1
+    }
+    // A small pitch ride must never turn a running 1:1 mix into half time.
+    // Pick a new ratio on a new pairing or outside the deck's pitch range.
+    const linked=v.synced&&v.leader===other.id&&d.reference===lead.song
+    let factor=linked?d.ratio:0
+    const pitch=other.tempo*factor/d.song.bpm
+    if(pitch<.5||pitch>1.5){
+      factor=match(lead.song,d.song,other.tempo).factor
+      if(linked)realign=true
+    }
+    d.ratio=factor;d.reference=lead.song
+    v.leader=other.id
+    d.setTempo(other.tempo*factor,true)
+    if(v.playing&&other.playing){
+      if(v.waiting)this.schedule(d,v.beat,true)
+      else if(realign&&!v.jog){
+        const phase=other.beat*v.tempo/other.tempo
+        const offset=wrap(phase-v.beat)
+        if(abs(offset)>1e-7){
+          let target=v.beat+offset
+          if(v.loop)target=v.loopIn+((target-v.loopIn)%v.loop+v.loop)%v.loop
+          else if(target<0)target++
+          else if(target>=d.song.beats)target--
+          d.seek(target,true)
+        }
+      }
+      if(d.pending)this.schedule(d,d.pending.beat,false)
     }
     return true
   }
+  // Convert the reference phase to this deck's beat grid (including
+  // double/half time) then wait on the worklet clock, never a UI timer.
+  schedule(d,beat,cold){
+    const v=d.view,lead=this.rows[v.leader]?.view
+    const clock=lead?.playing&&!lead.waiting?lead.beat*v.tempo/lead.tempo:v.beat
+    const phase=clock-Math.floor(clock)
+    const target=min(d.song.beats-1,max(0,round(beat)))
+    const late=phase*60/v.tempo<.012
+    const frames=late?0:round((1-phase)*60*this.rate/v.tempo)
+    d.cancelQueue()
+    if(!cold&&frames){d.queueHot(target,frames);return}
+    if(!cold)v.loop=0
+    d.seek(target+(late?phase:0))
+    d.delay=frames;v.waiting=frames>0
+  }
   launch(d){
-    const v=d.view,ref=v.synced&&this.ref(v.id)
+    const v=d.view
+    // Sync can be pressed on the only playing deck first. Also handle a
+    // paused leader coming back in while its old partner is still on air.
+    const lead=v.synced?this.ref(v.id):this.rows.find(({view:a})=>
+      a.synced&&a.playing&&!a.waiting&&!a.jog&&(a.leader===v.id||a.leader===-1))
     d.play(true)
-    if(!v.synced||!ref?.view.playing)return
-    this.sync(d,false)
-    const scale=v.tempo/ref.view.tempo
-    const offset=ref.view.beat*scale-v.beat
-    if(abs(wrap(offset))<.06)d.seek(v.beat+wrap(offset))
-    else{
-      d.delay=round((Math.ceil(offset)-offset)*60*this.rate/v.tempo)
-      v.waiting=true
+    if(!lead?.view.playing)return
+    this.sync(d,false,lead)
+    this.schedule(d,v.beat,true)
+    for(const row of this.rows)if(row.view.leader===v.id)this.sync(row,false,lead)
+  }
+  followers(lead,realign){
+    for(const d of this.rows)if(d.view.synced&&d.view.leader===lead.view.id){
+      if(lead.view.playing)this.sync(d,realign,lead)
+      else if(d.view.waiting||d.pending)d.cancelQueue()
     }
+  }
+  alignGrid(d,beat){
+    const v=d.view,leader=this.rows[v.leader]?.view
+    if(!this.v.quantize)return beat
+    const snapped=round(beat)
+    if(!v.playing||v.waiting||!v.synced||!leader?.playing)return snapped
+    const clock=leader.beat*v.tempo/leader.tempo
+    return min(snapped,d.song.beats-1)+clock-Math.floor(clock)
   }
   command(key,id,n=0){
     const m=this.v,d=this.rows[id],v=d?.view
@@ -81,29 +144,56 @@ export class ClubMixer{
       case 'play':
         if(v.playing)d.play(false)
         else this.launch(d)
+        this.followers(d,true)
         break
       case 'cue':
-        d.play(false);d.seek(v.cue);break
+        d.play(false);d.seek(v.cue);this.followers(d,false);break
       case 'setCue':v.cue=snap();break
-      case 'seek':d.seek(near(n));break
+      case 'seek':{
+        const wait=v.waiting
+        d.cancelQueue()
+        if(wait)this.schedule(d,n,true)
+        else d.seek(this.alignGrid(d,n))
+        this.followers(d,true)
+        break
+      }
       case 'scrub':
-        if(!v.jog){v.jog=true;v.loop=0;d.jump=0;d.delay=0;v.waiting=false}
+        if(!v.jog){v.jog=true;v.loop=0;d.jump=0;d.cancelQueue()}
         d.jump+=n*d.spb
         break
       case 'release':
-        if(v.jog){d.seek((d.pos+d.jump)/d.spb);v.jog=false;d.jump=0}
+        if(v.jog){
+          d.seek((d.pos+d.jump)/d.spb);v.jog=false;d.jump=0
+          if(v.synced&&m.quantize&&v.playing)this.sync(d)
+          this.followers(d,true)
+        }
         break
       case 'nudge':d.seek(v.beat+n);break
       case 'jump':if(!jumpSizes.includes(n))return false
         d.seek(v.beat+n);break
       case 'sync':
-        if(v.synced)v.synced=false
-        else return this.sync(d)
+      case 'align':{
+        const lead=this.ref(id)
+        const wasOn=m.quantize&&v.synced
+        m.quantize=true
+        if(!lead||v.playing&&!lead.view.playing){
+          if(key==='sync'&&wasOn&&!v.waiting)this.unlink(d)
+          else{v.synced=true;v.leader=-1}
+          break
+        }
+        const drift=v.playing&&lead.view.playing&&abs(wrap(lead.view.beat*v.tempo/lead.view.tempo-v.beat))>.001
+        // A plain tap fixes a slip instead of turning off sync mid-mix.
+        if(key==='sync'&&wasOn&&(v.leader===lead.view.id||v.leader===-1)&&!drift&&!v.waiting){
+          this.unlink(d);break
+        }
+        this.sync(d,true,lead)
+        for(const row of this.rows)if(row.view.leader===id)this.sync(row,true,lead)
         break
-      case 'align':return this.sync(d)
+      }
       case 'tempo':
+        d.cancelQueue()
         d.setTempo(n)
-        for(const follow of this.rows)if(follow!==d&&follow.view.synced&&this.ref(follow.view.id)===d)this.sync(follow,false)
+        this.followers(d,false)
         break
       case 'stem':
         if(![0,1,2,3].includes(n))return false
@@ -113,14 +203,20 @@ export class ClubMixer{
         v.mask=v.mask===(1<<n)?15:1<<n;break
       case 'loop':
         if(!loopSizes.includes(n))return false
-        d.setLoop(n);break
+        d.setLoop(n)
+        if(v.synced&&m.quantize&&v.playing&&!v.loop)this.sync(d)
+        break
       case 'setHot':
       case 'resetHot':
       case 'hot':
         if(!Number.isInteger(n)||n<0||n>7)return false
         if(key==='setHot')v.hot[n]=snap()
         else if(key==='resetHot')v.hot[n]=d.song.cues[n]
-        else{
+        else if(v.playing&&m.quantize&&(v.synced||this.rows.some(row=>row.view.leader===id))){
+          if(v.waiting)v.loop=0
+          this.schedule(d,v.hot[n],v.waiting)
+        }else{
+          d.cancelQueue()
           v.loop=0;d.seek(v.hot[n])
           if(!v.playing)this.launch(d)
         }

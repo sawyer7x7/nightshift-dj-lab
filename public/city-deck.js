@@ -1,10 +1,7 @@
 import {examples} from './city-audio.js'
-import {contributor} from './city-listening.js'
-import {distance} from './city-map.js'
 
 const {min,max}=Math
-const clamp=x=>max(0,min(1,x))
-function job(action,data,running){
+export function job(action,data,running){
   return new Promise((resolve,reject)=>{
     const worker=new Worker('./city-worker.js',{type:'module'})
     function done(value){
@@ -24,12 +21,12 @@ export async function printShow(title,cells){
   const {blob}=await job('save',{title,ticket:{cells}},new Map())
   return blob
 }
-function makeBuffer(ctx,a){
+export function makeBuffer(ctx,a){
   const b=ctx.createBuffer(2,a.frames,a.rate)
   b.copyToChannel(a.left,0);b.copyToChannel(a.right,1)
   return b
 }
-function color(ctx){
+export function color(ctx){
   const shaper=ctx.createWaveShaper()
   const values=new Float32Array(8193)
   for(let i=0;i<values.length;i++)values[i]=.94*Math.tanh(1.42*(i/4096-1)*2)
@@ -88,7 +85,7 @@ export function cityDeck(gain,notify,problem){
       bus.connect(output)
       const list=[],channels=[]
       const index=settings.index||0
-      const total=party?rows[0].frames/rows[0].rate:mode==='radio'?Infinity:mode==='tape'?64-index*8:mode==='pair'?16:8
+      const total=party?rows[0].frames/rows[0].rate:mode==='tape'?64-index*8:mode==='pair'?16:8
       const add=(buffer,out=bus,loop=false,delay=0)=>{
         const source=ac.createBufferSource()
         source.buffer=buffer;source.loop=loop;source.connect(out)
@@ -115,11 +112,10 @@ export function cityDeck(gain,notify,problem){
         }
       }
       const at=ac.currentTime+.044
-      bus.gain.setValueAtTime(0,at);bus.gain.linearRampToValueAtTime(mode==='radio'?.76:1,at+.006)
+      bus.gain.setValueAtTime(0,at);bus.gain.linearRampToValueAtTime(1,at+.006)
       active={mode,bus,sources:list,channels,start:at,total,index,done:settings.done}
       if(party)active.clap=makeBuffer(ac,rows[1])
       if(mode==='tape')update(settings.cells)
-      if(mode==='radio')walk(settings.hero,settings.points)
       if(Number.isFinite(total)){
         bus.gain.setValueAtTime(1,at+total-.012)
         bus.gain.linearRampToValueAtTime(0,at+total)
@@ -138,23 +134,7 @@ export function cityDeck(gain,notify,problem){
       if(seq===tag){stop();problem('Could not start listening. Check your audio output and try again.')}
     }
   }
-  function walk(hero,points){
-    if(active?.mode!=='radio')return
-    const nearby=points.filter(p=>p.kind==='person')
-    let weight=0,key,nearest
-    for(const point of nearby){
-      const v=clamp((3.74-distance(hero,point))/2.6)
-      if(v>weight){weight=v;key=contributor[point.key].lane;nearest=point}
-    }
-    const t=ac.currentTime
-    active.channels.forEach(({lane,pan},i)=>{
-      const base=([.84,.84,.89,.85,.96,.54,.68,.99][i])*(1-weight*.54)
-      lane.gain.setTargetAtTime((base+(key===i?.917*weight:0))*.5,t,.13)
-      const pos=key===i&&i>1?clamp(.5+(nearest.x-hero.x)/5)-.5:0
-      pan.pan.setTargetAtTime(pos,t,.12)
-    })
-    return nearest
-  }
+
   function update(cells){
     if(active?.mode!=='tape')return
     const {start,total,index,channels}=active,time=ac.currentTime
@@ -183,7 +163,7 @@ export function cityDeck(gain,notify,problem){
     source.connect(vol);vol.connect(active.bus)
     source.start()
   }
-  return {start,stop,level,walk,update,state,clap,
+  return {start,stop,level,update,state,clap,
     async save(ticket,pack){return (await job('save',{ticket,pack},running))?.blob},
     close(){
       stop()
