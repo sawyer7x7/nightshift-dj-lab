@@ -159,10 +159,11 @@
     </div>
     <div class="options">
       <div class="pick"><button id="free" class="active">Free play</button><button id="career">Career</button></div>
-      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks</option><option value="arcade">Arcade pads</option><option value="window">VirtualDJ window</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
+      <label>Source<select id="source"><option value="demo">32s soundcheck</option><option value="club">Desktop decks</option><option value="vdj">VirtualDJ</option><option value="arcade">Arcade pads</option><option value="window">Share window audio</option><option value="live">Live input</option><option value="file">Local audio file</option></select></label>
       <label id="patternRow" hidden>Game<select id="pattern"></select></label>
       <label id="recordRow" hidden>Record<select id="record"></select></label>
       <label id="lengthRow" hidden><span id="timeLabel">Booking</span><select id="length"><option value="2">2 minutes</option><option value="10" selected>10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+      <div id="vdjClockNote" hidden><span data-icon="level"></span>Clock starts with your first track</div>
       <button id="coachStop" hidden>Leave practice</button>
       <button id="calendarStatus" hidden></button>
       <button id="planOpen" hidden>Manage gig</button>
@@ -187,7 +188,7 @@
   <button id="fanHello" hidden></button>
   <div id="bands" hidden></div>
   <div class="track"><div id="fill"></div></div>
-  <div class="showrow"><span id="signal"></span><div><button id="forceStart" hidden>Start now</button> <button id="callOpen" hidden aria-expanded="false" aria-controls="crowdPads" title="J · Lead a crowd gesture">Crowd <kbd>J</kbd></button> <button id="tap">Tap BPM</button> <button id="end" class="primary">End set</button></div></div>
+  <div class="showrow"><span id="signal"></span><div><button id="changeAudio" hidden>Change audio</button> <button id="forceStart" hidden>Start now</button> <button id="callOpen" hidden aria-expanded="false" aria-controls="crowdPads" title="J · Lead a crowd gesture">Crowd <kbd>J</kbd></button> <button id="tap">Tap BPM</button> <button id="end" class="primary">End set</button></div></div>
   <aside id="crowdPads" aria-label="Crowd gestures" hidden></aside>
   <div id="moment" aria-live="polite"></div><div id="bonusGoal" hidden></div>
 </section>
@@ -294,6 +295,12 @@
 </dialog>
 <dialog id="deckDrill" aria-label="Deck change rehearsal"></dialog>
 <dialog id="routing" aria-label="Audio isolation check"></dialog>
+<dialog id="vdjStandby" aria-labelledby="standbyTitle" aria-describedby="standbyInfo">
+  <div class="standbyTop"><span><span data-icon="deck"></span> VirtualDJ</span><b>00:00 · Paused</b></div>
+  <h2 id="standbyTitle">Finding audio</h2>
+  <p id="standbyInfo" role="status"></p>
+  <div class="standbyActions"><button id="cancelStandby">Cancel</button><button id="chooseStandby">Choose audio</button><button id="retryStandby" class="primary">Retry</button></div>
+</dialog>
 <dialog id="config" aria-labelledby="cfgTitle">
   <div class="inputHead">
     <h2 id="cfgTitle">Inputs</h2>
@@ -310,8 +317,8 @@
   <section id="musicPage" role="tabpanel" aria-labelledby="musicTab">
     <h3>Music feed</h3>
     <div id="feedActions">
-      <div class="setupActions"><button id="useWindow" aria-pressed="false">VirtualDJ window</button><button id="useMaster" aria-pressed="false">Use Master FX · beta</button><button id="isolate">Check routing ↗</button></div>
-      <p>At set start, share just VirtualDJ with audio. Video is discarded. If ASIO is silent, try a master input or the Windows add-on.</p>
+      <div class="setupActions"><button id="useDJ" aria-pressed="false">VirtualDJ</button><button id="useWindow" aria-pressed="false">VirtualDJ window</button><button id="useMaster" aria-pressed="false">Master FX · beta</button><button id="isolate">Check routing ↗</button></div>
+      <p id="sourceHelp">VirtualDJ finds Master FX or the FLX10. For window audio, share only the DJ window with audio enabled.</p>
       <div class="setupActions"><button id="detect">Allow audio &amp; list devices</button><span>Briefly opens the default input.</span></div>
       <select aria-label="Live music source" id="device" hidden><option value="">Choose a music input</option><option value="nightshift:master-fx">Nightshift Master · VirtualDJ FX</option></select>
       <div id="probe" hidden>
@@ -327,14 +334,18 @@
     </div>
   </section>
   <section id="vdjPage" role="tabpanel" aria-labelledby="vdjTab" hidden>
-    <h3>VirtualDJ Pro</h3>
+    <div id="vdjMusic" class="setupActions">
+      <button id="useDJTab" aria-pressed="false">Use VirtualDJ</button>
+      <p>FLX10 USB or Master FX. Your first track starts the clock.</p>
+    </div>
+    <h3>Deck data · optional</h3>
     <div class="inputLine"><label for="deckMethod">Deck readings</label>
     <select id="deckMethod" autocomplete="off"><option value="osc">OSC &amp; OS2L</option><option value="fx">Master FX · Windows beta 2</option></select></div>
     <div id="oscSetup">
       <p>Set these options in VirtualDJ on a trusted network.</p>
       <dl><dt>oscPort</dt><dd>48275</dd><dt>oscPortBack</dt><dd>48276</dd><dt>os2lDirectIp</dt><dd>127.0.0.1:48274</dd></dl>
     </div>
-    <p id="vdjState">For crowd reactions, choose a feed in Music.</p>
+    <p id="vdjState">Add titles, BPM and deck positions. Audio works separately.</p>
     <label class="keepClips"><input id="readParts" type="checkbox" autocomplete="off"> Include on-air stem controls · beta</label>
     <p>Test a stem button before relying on readings. Disconnect to change.</p>
     <div class="setupActions"><button id="vdj">Connect deck data</button> <button id="rigTest">Guided deck check ↗</button></div>
@@ -376,7 +387,7 @@
   </div>
   <form method="dialog" class="inputFoot">
     <div><output id="feedSummary"></output><div id="issue" role="status"></div></div>
-    <button class="primary">Done</button>
+    <div class="inputButtons"><button id="finishInputs" class="primary">Done</button><button id="inputStart" type="button" class="primary" hidden>Start gig</button></div>
   </form>
 </dialog>
 <input type="file" id="file" accept="audio/*" hidden>

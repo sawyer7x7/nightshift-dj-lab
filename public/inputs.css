@@ -1,4 +1,35 @@
 /* Keep navigation and the selected source on screen while a single task scrolls. */
+#lobby #vdjClockNote{display:flex;align-items:center;gap:8px;grid-column:1/-1;color:var(--mint);font:600 14px/1.3 'Segoe UI',sans-serif}
+#vdjClockNote svg,#vdjClockNote [data-icon]{width:18px;height:18px;flex:none}
+#config #vdjMusic{border-bottom:1px solid var(--hairline);padding-bottom:14px;margin-bottom:16px;align-items:center}
+#config #vdjMusic p{font-size:14px}
+#config .inputButtons{display:flex;gap:8px;align-items:center;flex:none}
+#config .inputButtons #inputStart{width:auto;white-space:nowrap;padding-inline:20px}
+#config #finishInputs:not(.primary){background:none;border-color:transparent;color:#dcdced}
+#config #finishInputs:not(.primary):hover{border-color:var(--hairline)}
+#vdjStandby{
+  max-height:93dvh;width:min(465px,93vw);padding:clamp(16px,3vw,26px);border-radius:15px;
+  border:1px solid #757195;background:linear-gradient(130deg,#282445,#151426 65%);color:#fbfaff
+}
+#vdjStandby::backdrop{background:#0d0a226b;backdrop-filter:blur(3px)}
+#vdjStandby .standbyTop,#vdjStandby .standbyTop>span,#vdjStandby .standbyActions{display:flex;align-items:center;gap:9px}
+#vdjStandby .standbyTop{justify-content:space-between;color:var(--mint);font:bold 15px/1.15 var(--mono)}
+#vdjStandby .standbyTop b{color:var(--volt);font-size:14px}
+#vdjStandby .standbyTop svg{height:23px;width:23px}
+#vdjStandby h2{margin:19px 0 10px;font-size:clamp(25px,4vw,34px);line-height:1.1;text-wrap:balance}
+#vdjStandby p{color:#dedbed;font-size:16px;line-height:1.45;text-wrap:pretty;margin:0 0 22px}
+#vdjStandby .standbyActions{flex-wrap:wrap}
+#vdjStandby .standbyActions button{font-size:15px;padding:11px 14px}
+#cancelStandby{margin-right:auto;border-color:transparent;background:none;color:#d0cce2}
+#cancelStandby:hover{border-color:var(--hairline)}
+@media(max-width:480px){
+  #config .inputFoot:has(#inputStart:not([hidden])){flex-wrap:wrap;gap:6px}
+  #config .inputFoot .inputButtons:has(#inputStart:not([hidden])){flex:1 1 100%;justify-content:end}
+  #config .inputButtons #inputStart{flex:1;padding-inline:8px}
+  #vdjStandby .standbyTop{font-size:14px}
+  #vdjStandby .standbyActions button{padding:10px;flex:auto}
+  #vdjStandby .standbyActions button.primary{flex-basis:100%}
+}
 #config{
   width:min(720px,96vw);max-width:96vw;max-height:95dvh;padding:0;overflow:hidden;
   background:linear-gradient(143deg,#25243d,#131323 52%,#141427);color:#f8f7ff;border-color:#555570

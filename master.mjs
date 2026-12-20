@@ -22,7 +22,7 @@ function createPipe(connect,header,greeting){
       if(closed)return
       closed=true;busy=false
       clearTimeout(timeout);peer?.destroy()
-      if(!res.destroyed)status(code)
+      if(!res.destroyed)status(code===503&&header==='x-nightshift-audio'&&req.headers['x-nightshift-auto']==='1'?204:code)
     }
     res.on('close',()=>finish()).on('error',()=>finish())
     try{peer=connect()}catch{return finish()}

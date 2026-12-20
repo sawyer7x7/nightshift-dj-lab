@@ -92,4 +92,8 @@ test('The local relay requires explicit opt-in, limits a feed to one reader and 
   for(const [code,status] of [['EPERM',403],['EBUSY',409],['ENOENT',503]]){
     a=new Receiver();feed(req,a);peer.emit('error',{code});assert.equal(a.code,status)
   }
+  const auto={headers:{...req.headers,'x-nightshift-auto':'1'}}
+  a=new Receiver();feed(auto,a);peer.emit('error',{code:'ENOENT'});assert.equal(a.code,204)
+  a=new Receiver();feed(auto,a);peer.emit('error',{code:'EPERM'});assert.equal(a.code,403)
+  a=new Receiver();feed(auto,a);peer.emit('error',{code:'EBUSY'});assert.equal(a.code,409)
 })

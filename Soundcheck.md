@@ -6,12 +6,22 @@
 
 Nightshift needs one audible master feed. Extra deck and FLX10 data help identify what happened during a mix. They do not carry the music. You can start with a saved recording and no hardware.
 
+## Start a VirtualDJ gig
+
+1. Connect your DDJ-FLX10 and open VirtualDJ. In a career booking choose **Source → VirtualDJ → Start gig**. In Free play use **Start practice**. You can also start directly from **Inputs → VirtualDJ** after selecting **Use VirtualDJ**.
+2. Allow audio if asked. With the Windows app, the game first checks for a running Nightshift Master effect, then looks for one named DDJ-FLX10 recording input. It skips default devices and never starts Web MIDI on its own. In a browser that hides input names, use **Inputs → Music → Allow audio & list devices** first.
+3. **Play your first track** means the input is open. Bring a track up on the master. The clock and scoring wait for about half a second of sustained sound. Quiet passages count normally once the gig starts. Cancelling before music leaves your booking intact. For a B2B, the guest handoff still determines the start of your scored slot.
+
+**Waiting for your FLX10** means the game is still looking. Check power and USB. If the port stays busy with ASIO, choose another clean input in **Music** or use the [optional Master FX bridge](#windows-master-fx-beta-2). The **Deck data** switch only adds readings. It can stay off.
+
+The [FLX10 recording mix](https://virtualdj.com/manuals/hardware/pioneer/ddjflx10/advanced.html) may include a mic or line source. The timer listens for sound, so test your cue and mic in Free play first. See [Check isolation](#check-isolation).
+
 ## Pick one music source
 
 | Source | How to choose it | What to verify |
 | --- | --- | --- |
 | VirtualDJ window | **Inputs → Music → VirtualDJ window → Check routing → Share window audio**. Choose just the VirtualDJ application window and enable its audio. | The browser must offer window audio. Nightshift stops the video track immediately. A dedicated ASIO path might be silent or include a different mix. |
-| Clean master input | **Inputs → Music → Allow audio & list devices**. Choose a recording, loopback or other input that carries your master. | Permission briefly opens the default capture device to list names. The label alone cannot tell you whether cue or the mic is present. Use **Check level for 20s** and **Check routing → Test live input**. |
+| Clean master input | **Inputs → Music → Allow audio & list devices**. Choose a recording, loopback or other input that carries your master. | The Windows app can list devices without opening a microphone. The browser briefly opens the default capture device to list names. Use **Check level for 20s** and **Check routing → Test live input** to check for cue or mic audio. |
 | Optional Windows Master FX | Follow **Read first.md** inside the separate Master FX beta 2 archive. If the effect is installed and active on the MASTER bus, choose **Inputs → Music → Use Master FX · beta → Check routing → Test live input**. | The effect reads the software bus it sits on. Test both decks, cue and mic. It may not match a hardware-only output. No mic request or screen share is needed for this route. |
 | Local recording | **Free play → Source → Local audio file** or **More → Cue Lab → Scan a set**. | Choose an existing recording of the master. Use Scan for long sets and quick access to transitions. |
 

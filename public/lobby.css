@@ -233,3 +233,22 @@ body.home:not(.playing) #wallet .homeRep{display:inline}
   #lobby .options select{padding-inline:3px}
   #lobby .options:has(#recordRow:not([hidden]))>label{grid-column:1/-1}
 }
+/* Keep the gig launch visible when mix options extend below a small screen. */
+@media(max-width:740px){
+  body:has(#lobby:not([hidden]) #vdjClockNote:not([hidden])) main{margin-top:auto;padding-top:5px}
+  #lobby:has(#vdjClockNote:not([hidden])) .foot{position:sticky;bottom:0;background:linear-gradient(0deg,#0d0b1d 70%,#0d0b1df0);z-index:2;padding-block:7px}
+  #lobby .upper>div:first-child{min-width:0}
+  #lobby #venue{width:fit-content;max-width:98%}
+  #lobby #vdjClockNote{font-size:13px}
+}
+@media(max-width:740px) and (min-width:520px) and (max-height:510px){
+  #lobby:has(#vdjClockNote:not([hidden])) .upper{display:grid;grid-template-columns:minmax(0,1fr) minmax(272px,1fr);gap:12px}
+  #lobby .options:has(#vdjClockNote:not([hidden])){margin-top:0;padding:8px;gap:5px}
+  #lobby:has(#vdjClockNote:not([hidden])) #venue{font-size:clamp(26px,5vw,35px)}
+  #lobby:has(#vdjClockNote:not([hidden])) #brief{font-size:14px}
+  #lobby:has(#vdjClockNote:not([hidden])) .foot{grid-template-columns:auto 1fr minmax(130px,25%);gap:8px}
+  #lobby:has(#vdjClockNote:not([hidden])) #goal{grid-area:1/2;font-size:13px}
+  #lobby:has(#vdjClockNote:not([hidden])) #venueLink b{display:none}
+  #lobby .options:has(#vdjClockNote:not([hidden])) #planOpen{grid-column:1;padding-block:5px}
+  #lobby .options:has(#vdjClockNote:not([hidden])) #mixOptions:not([open]){grid-column:2;align-self:center}
+}

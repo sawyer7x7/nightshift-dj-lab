@@ -129,7 +129,9 @@ Older saves keep hearts, choices, flyers and recorded mixes. **Our conversations
 
 ## Live input and saves
 
-In **Inputs**, **Music** chooses a feed and holds **Check routing**. Leaving the tab stops a level check. **VirtualDJ** sets up deck readings. **FLX10** checks MIDI. **Game** adjusts crowd volume, resolution and the frame rate limit.
+Choose **Source → VirtualDJ → Start gig**. Allow audio if prompted. When you see **Play your first track**, bring it up on the master. The clock and score start automatically with sustained audio. Cancel before track one to keep the booking. [VirtualDJ setup and troubleshooting](Soundcheck.md#start-a-virtualdj-gig).
+
+In **Inputs**, **Music** chooses a feed and holds **Check routing**. Leaving the tab stops a level check. **VirtualDJ** can select the music source and add optional deck readings. **FLX10** checks MIDI. **Game** adjusts crowd volume, resolution and the frame rate limit.
 
 Connect VirtualDJ first, then choose **Inputs → FLX10 → Enable MIDI → Allow MIDI**. Move a channel fader. **Allowed** confirms permission, **FLX10** confirms the input opened, and **Live** means a control message arrived. If you see **Waiting**, the game will look for a USB connection until you click **Stop listening**. See the [FLX10 checks](Soundcheck.md#optional-flx10-input) for blocked or busy ports.
 

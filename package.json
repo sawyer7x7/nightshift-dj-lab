@@ -1,6 +1,6 @@
 {
   "name": "nightshift-dj-lab",
-  "version": "0.21.1",
+  "version": "0.22.0",
   "private": true,
   "productName": "Nightshift DJ Lab",
   "main": "nightshift-desktop.mjs",

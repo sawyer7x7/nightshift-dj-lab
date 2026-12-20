@@ -1,4 +1,5 @@
 import {dollars,dollarRange} from './money.js'
+import {feedKind} from './virtual-dj.js'
 import {el,button,group,icon,$} from './ui.js'
 import {canPlan,plans,bookingPay,payRange,available,invite,helpers,contacts,skipChallenge,rivalScore} from './career.js'
 import {rooms} from './engine.js'
@@ -11,7 +12,7 @@ import {portrait} from './portrait.js'
 // Looking at someone here is a preview. Replacing a helper takes a separate click.
 export function gigPlan({s,room,save,refresh,commitments}){
   const dialog=$('plans'),tabs=$('planTabs'),list=$('planList'),brief=$('planBrief')
-  const src=$('source').value,minutes=+$('length').value,venue=rooms[room]
+  const src=feedKind($('source').value),minutes=+$('length').value,venue=rooms[room]
   const team=Object.keys(helpers).filter(key=>canVisit(s,key)||s.support===key)
   let selected=s.support||team.find(key=>available(s,key))||team[0]
   const more=el('details','','specialTerms')

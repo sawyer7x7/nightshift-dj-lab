@@ -108,11 +108,11 @@ export function fieldGuide({s,state,launch}){
     function inputs(){
       const desktop=navigator.userAgent.includes('Electron/')
       area.append(group('bookSetup',
-        copy('01  /  Music',desktop?'Choose a clean master input or Use Master FX with the Windows add-on. Check that headphones and talkback stay out.':'Share only the VirtualDJ window with audio. For silent ASIO capture, try a clean master input or the Windows add-on. Check that cue and talkback stay out.'),
-        copy('02  /  VirtualDJ & FLX10','Use the VirtualDJ tab for deck readings and Guided deck check. The FLX10 tab is optional. Use MIDI only if the controller can share.'),
-        copy('03  /  Play a short set','Pick a venue and start the set. The live clock waits for music. Press B on beat one and M at a handoff.'),
+        copy('01  /  VirtualDJ','At a booking, choose VirtualDJ → Start gig. Allow audio if asked. Play the first track on the master to start the clock.'),
+        copy('02  /  Music',desktop?'The game looks for Master FX or the FLX10 recording input. Check that cue and talkback stay out.':'Allow audio and list devices in Music if the FLX10 is hidden. You can also share the DJ window with audio.'),
+        copy('03  /  Extra controls','Deck data and MIDI are optional. Press B on beat one and M at a handoff.'),
         copy('04  /  Listen back','Enable short replays under Inputs → Music before playing. Clips clear when you close the report.')))
-      const links=group('bookLinks',link('Inputs','config',null,true))
+      const links=group('bookLinks',link('VirtualDJ','vdj'),link('Inputs','config',null,true))
       if(!desktop)links.append(link('Window','window'))
       links.append(link('Live input','live'),link('Recording','file'),link('B2B','guest'))
       area.append(links,el('p','Tempo, energy and crowd reactions are estimates. Trust your ears.','bookIntro'))

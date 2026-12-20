@@ -1,4 +1,5 @@
 import {dollars} from './money.js'
+import {feedKind} from './virtual-dj.js'
 import {button,el,group,$} from './ui.js'
 import {chapters,keepsakes,storyPage,guestMode,storyTarget,storyTip,storyBonus,supportedStory,
   pendingStory,pinCard,pinnedCard,rewindStory,expectedProof,ending} from './guestbook.js'
@@ -174,7 +175,7 @@ export function storyDesk({s,save,refresh,launch,practice}){
     i=chapters[id]?id:chapters.findIndex((_,n)=>pendingStory(s,n))
     if(i<0)i=chapters.findIndex((_,n)=>storyPage(s,n)?.steps.length<2)
     if(i<0)i=s.unlocked
-    const src=$('source').value
+    const src=feedKind($('source').value)
     view=src==='demo'||src==='arcade'?guestMode('arcade',$('pattern').value):src
     showCard=null
     draw()

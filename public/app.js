@@ -32,6 +32,8 @@ import {currentStop,onRoute,canDesign,victory} from './series.js'
 import {headline,evaluatePlan} from './prep-plan.js'
 import {partsSummary} from './stem-watch.js'
 import {masterInput} from './master-link.js'
+import {feedKind} from './virtual-dj.js'
+import {virtualStandby} from './virtual-standby.js'
 import {regulars} from './regulars.js'
 import {fieldGuide} from './field-guide.js'
 import {OpenArc} from './set-arc.js'
@@ -78,7 +80,7 @@ import {Timeline,closeReview,openReview} from './review.js'
 import {patternsMenu} from './mixmodes.js'
 import {stage} from './stage.js'
 import {SetLog,rooms,venueGate,clamp,stamp,demo,rehearsalCues} from './engine.js'
-import {inputs,connectDJ,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay} from './audio.js'
+import {inputs,connectDJ,startAudio,stopAudio,readAudio,audioTime,playbackVolume,fileDuration,armReplay,recordingEnded} from './audio.js'
 import {Performance,records,lengthOf} from './arcade.js'
 import {cues} from './audience.js'
 import {tonight,visitNote} from './night-out.js'
@@ -126,12 +128,12 @@ const guestPanel=guestUI({
   configure:(pick,source)=>{
     coachingId='';selectedGuest=pick
     if(page==='home')goGigs(career.intro!=='new',career.unlocked,source)
-    else{$('source').value=source;select(room)}
+    else{if(source!==feedKind($('source').value))$('source').value=source;select(room)}
   },
   unselect:()=>{selectedGuest=null;if(page==='booking')select(room)}
 })
 function guestFor(src){
-  if(!['live','window','arcade'].includes(src))return null
+  if(!['live','window','arcade'].includes(feedKind(src)))return null
   return selectedGuest
 }
 const warn=msg=>{clearTimeout(alertTimer);$('alert').textContent=msg;alertTimer=setTimeout(()=>$('alert').textContent='',6500)}
@@ -198,9 +200,10 @@ const setControls=runBoard(),desktopControls=clubBoard(),paintDecks=liveCounters
 const nativeApp=navigator.userAgent.includes('Electron/')
 if(nativeApp){
   const windowChoice=$('source').querySelector('[value="window"]')
-  windowChoice.textContent='Window audio · browser only';windowChoice.disabled=true
+  windowChoice.hidden=windowChoice.disabled=true
   $('useWindow').hidden=true
-  $('feedActions').querySelector('p').textContent='Choose a clean recording input or the optional Master FX bridge. For isolated VirtualDJ window audio, use the browser edition. The app does not listen to system audio.'
+  $('detect').nextElementSibling.textContent='Choose a clean master input.'
+  $('sourceHelp').textContent='VirtualDJ finds your FLX10 or Nightshift Master. For a different recording input, list devices below.'
 }
 let playerControls=setControls
 const lengths=rememberedTimes()
@@ -287,16 +290,29 @@ function goGigs(scored,index,source){
   $('length').options[0].hidden=$('length').options[0].disabled=ranked
   $('length').value=lengths.get(ranked)
   let src=source||$('source').value
-  if(nativeApp&&src==='window'){src='live';warn('Use a live input here. For single-window audio use the browser edition.')}
+  if((nativeApp&&src==='window')||(src==='live'&&$('source').value==='vdj'))src='vdj'
   if(scored||src==='demo'||selectedGuest)coachingId=''
   $('source').value=scored&&src==='demo'?'club':src
   roomSeed=ranked?7821+career.night*109:7821
   select(index??(ranked?career.unlocked:room))
   window.scrollTo(0,0)
 }
+function gigAction(src,locked,pair,duration){
+  if(locked)return 'Gig locked'
+  if(src==='vdj')return pending?'Finding audio…':pair?'Start B2B':ranked?'Start gig':'Start practice'
+  if(src==='club')return pending?'Opening…':'Set up decks ↗'
+  if(pending)return pair?(src==='arcade'?'Rendering guest…':'Opening input…'):'Checking signal…'
+  if(src==='arcade')return pair?'Play B2B · '+duration+'s set ↗':(ranked?'Play gig':'Play decks')+' · '+duration+'s ↗'
+  if(src==='demo')return 'Play soundcheck ↗'
+  if(src==='file')return 'Choose a set ↗'
+  if(src==='window')return 'Share DJ audio ↗'
+  if(!$('device').value)return 'Select input ↗'
+  return pair?'Listen for guest ↗':ranked?'Start gig':'Start practice'
+}
 function lobby(){
   if(page!=='booking')return
-  const r=rooms[room],locked=ranked&&room>career.unlocked,src=$('source').value
+  const r=rooms[room],locked=ranked&&room>career.unlocked,src=feedKind($('source').value)
+  const virtual=$('source').value==='vdj'
   const game=src==='arcade',generated=src==='demo'||game,pair=guestFor(src)
   $('coachStop').hidden=!coachingId
   $('pairOpen').hidden=!!coachingId||src==='club'
@@ -315,7 +331,7 @@ function lobby(){
   $('free').setAttribute('aria-pressed',String(!ranked))
   $('career').setAttribute('aria-pressed',String(ranked))
   $('planOpen').hidden=!ranked||locked
-  $('planOpen').textContent=supportsTrial(career.trial,src)?trials[career.trial].name:career.plan?plans[career.plan].title:'Plan gig ↗'
+  $('planOpen').textContent=supportsTrial(career.trial,src)?trials[career.trial].name:career.plan?plans[career.plan].title:virtual?'Gig options ↗':'Plan gig ↗'
   $('venue').textContent=r.name
   if($('venueThumb').dataset.room!==String(room)){
     $('venueThumb').replaceChildren(venueArt(room));$('venueThumb').dataset.room=room
@@ -341,9 +357,8 @@ function lobby(){
   }
   $('record').value=personal?.id??(enabled(career.arrangement)?career.arrangement:0)
   const duration=Math.round(pair?128*60/acts[pair.key].bpm:personal?128*60/personal.bpm:lengthOf(false,+$('record').value))
-  $('go').textContent=pending?'Checking signal…':locked?'Gig locked':game?(ranked?'Play gig':'Play decks')+' · '+duration+'s ↗':src==='demo'?'Play soundcheck ↗':src==='window'?'Share DJ audio ↗':src==='file'?'Choose a set ↗':!$('device').value?'Select input ↗':'Start set ↗'
-  if(src==='club'&&!locked)$('go').textContent=pending?'Opening…':'Set up decks ↗'
-  if(pair&&!locked)$('go').textContent=pending?(game?'Rendering guest…':'Opening input…'):game?'Play B2B · '+duration+'s set ↗':src==='window'?'Share DJ audio ↗':!$('device').value?'Select input ↗':'Listen for guest ↗'
+  $('go').textContent=gigAction($('source').value,locked,pair,duration)
+  $('vdjClockNote').hidden=!virtual||!!pair||locked
   if(game&&personal&&!locked)$('brief').textContent+='  /  '+personal.title+' · '+(pair?'Radio edit in '+acts[pair.key].key+' at '+acts[pair.key].bpm+' BPM':recordStage(personal)+' · 32-bar edit')
   if(!coachingId||game)prepGoal=null
   if(coachingId){
@@ -394,7 +409,7 @@ function launchOffer(o){
   if(input==='demo')input='club'
   if(['club','file'].includes(input)&&o.partner)input='arcade'
   goGigs(true,o.room,input)
-  if(o.partner)guestPanel.open(selectedGuest,input)
+  if(o.partner)guestPanel.open(selectedGuest,feedKind(input))
 }
 const circuit=tourBook({s:career,save,refresh:()=>{if(page==='home')showScreen(8,{},cam)},
   practice:id=>{coachingId='';selectedGuest=null;goGigs(false,id,'arcade')},
@@ -412,7 +427,7 @@ function openStop(id,choose){
   if(src==='demo')src='club'
   if(choose&&['club','file'].includes(src))src='arcade'
   goGigs(true,id,src)
-  if(choose)guestPanel.open(null,src)
+  if(choose)guestPanel.open(null,feedKind(src))
 }
 let beforeFilm=null
 const reel=afterparty({
@@ -475,7 +490,7 @@ function leavePlanning(){
     if($(id).open)$(id).close()
   }
 }
-const builder=setDesk({s:career,notify:lobby,context:()=>({room,minutes:+$('length').value,source:$('source').value,ranked:ranked&&page==='booking'}),
+const builder=setDesk({s:career,notify:lobby,context:()=>({room,minutes:+$('length').value,source:feedKind($('source').value),ranked:ranked&&page==='booking'}),
   launch:(plan,{source,ranked:booked,reference,player})=>{
     leavePlanning()
     if(reference||page!=='booking'||plan.room!==room||source==='file')selectedGuest=null
@@ -582,7 +597,7 @@ const handbook=fieldGuide({s:career,state:()=>({
 }),launch:(kind,id)=>{
   if(session||pending||studio.active()||reads.active()||!['home','booking'].includes(page))return
   if(kind==='club'){openDesktop();return}
-  if(['demo','window','live','file'].includes(kind)){
+  if(['demo','window','live','vdj','file'].includes(kind)){
     selectedGuest=null;coachingId='';goGigs(false,room,kind);return
   }
   if(kind==='city'){if(page!=='home')goHome();city.open()}
@@ -621,11 +636,11 @@ for(const [trigger,id] of [['moreLink','homeExtras'],['venueLink','venuePicker']
 $('mode').addEventListener('change',lobby)
 $('planOpen').onclick=()=>life.showPlans(room)
 $('guestLink').onclick=()=>guestPanel.open(null,'window',true)
-$('pairOpen').onclick=()=>guestPanel.open(selectedGuest,$('source').value)
+$('pairOpen').onclick=()=>guestPanel.open(selectedGuest,feedKind($('source').value))
 $('artistLink').onclick=()=>edit('artist')
 $('careerMap').onclick=()=>circuit.open(nextRoom(career))
-const careerSource=()=>['window','live','arcade'].includes($('source').value)?$('source').value:'club'
-const selectedLive=fallback=>['live','window'].includes($('source').value)?$('source').value:fallback
+const careerSource=()=>['window','live','vdj','arcade'].includes($('source').value)?$('source').value:'club'
+const selectedLive=fallback=>['live','vdj','window'].includes($('source').value)?$('source').value:fallback
 $('gigsLink').onclick=()=>goGigs(false,2,selectedLive('demo'))
 $('homeLink').onclick=goHome
 $('continue').onclick=()=>career.intro==='new'?begin(true):reserved(career)?launchOffer(reserved(career)):currentStop(career)!=null?openStop(currentStop(career),false):goGigs(true,nextRoom(career),careerSource())
@@ -652,7 +667,14 @@ $('quality').onchange();goHome()
 $('career').onclick=()=>goGigs(true,career.unlocked)
 $('free').onclick=()=>goGigs(false,room)
 $('length').onchange=()=>{lengths.set(ranked,false,+$('length').value);lobby()}
-$('source').onchange=()=>{if(['demo','club'].includes($('source').value))coachingId='';if(!guestFor($('source').value))selectedGuest=null;if($('source').value==='demo'&&ranked)goGigs(false,room);else select(room)}
+$('source').onchange=()=>{
+  const src=$('source').value
+  if(['demo','club'].includes(src))coachingId=''
+  if(!guestFor(src))selectedGuest=null
+  if(src==='vdj'){$('device').value='';$('probe').hidden=true}
+  if(src==='demo'&&ranked)goGigs(false,room)
+  else select(room)
+}
 $('pattern').replaceChildren(...patternsMenu.map(([id,title])=>new Option(title,id)))
 $('pattern').value=career.pattern||'guide'
 $('pattern').onchange=()=>{career.pattern=$('pattern').value;save();lobby()}
@@ -679,6 +701,7 @@ function inputPage(active,focus=false){
   })
   $('config').querySelector('.inputGrid').scrollTop=0
   $('config').scrollTop=0
+  feedStatus()
   if(focus)inputTabs[active].focus({preventScroll:true})
 }
 inputTabs.forEach((tab,i)=>{
@@ -692,19 +715,54 @@ inputTabs.forEach((tab,i)=>{
 })
 function feedStatus(){
   const src=session?.src||$('source').value,fx=src==='live'&&$('device').value===masterInput
+  const virtual=session?!!session.virtual:src==='vdj'
+  const missing=!virtual&&src==='live'&&!$('device').value
+  const offer=!session&&!$('vdjPage').hidden&&missing
   $('useWindow').setAttribute('aria-pressed',src==='window')
-  $('useMaster').setAttribute('aria-pressed',fx)
-  const label=fx?'VirtualDJ Master FX':src==='live'?$('device').selectedOptions[0]?.textContent:src==='lesson'?'Bedroom mix':$('source').selectedOptions[0]?.textContent
-  $('feedSummary').textContent=(session?'Playing':'Selected')+'  /  '+(label||'Choose device')
+  $('useMaster').setAttribute('aria-pressed',fx&&!virtual)
+  $('useDJ').setAttribute('aria-pressed',virtual)
+  $('useDJTab').setAttribute('aria-pressed',virtual||offer)
+  $('useDJTab').textContent=virtual||offer?'✓ VirtualDJ':'Use VirtualDJ'
+  $('vdjMusic').hidden=!!session
+  const label=virtual||offer?session?.virtual||'VirtualDJ · Auto':
+    fx?'VirtualDJ Master FX':src==='window'?'VirtualDJ window':
+    src==='live'?$('device').selectedOptions[0]?.textContent:src==='lesson'?'Bedroom mix':$('source').selectedOptions[0]?.textContent
+  $('feedSummary').textContent=missing&&!offer?'Choose audio for your set':(session?.waiting?'Listening':session?'Playing':'Source')+'  /  '+label
+  const launch=!session&&!pending&&(virtual||offer||src==='window'||src==='live'&&!missing)&&
+    (page==='home'||page==='booking'&&(!ranked||room<=career.unlocked))
+  $('inputStart').hidden=!launch
+  $('inputStart').dataset.auto=String(offer)
+  $('inputStart').textContent=page==='home'?'Choose gig':guestFor('live')?'Start B2B':src==='window'?'Share audio':ranked?'Start gig':'Start practice'
+  $('finishInputs').classList.toggle('primary',!launch)
   $('deviceNote').textContent=session?'Finish this set to change audio sources. You can still connect VirtualDJ data and MIDI.':
-    fx?'Turn on Nightshift Master on the MASTER bus, check routing, then turn the effect off after your set. Requires the separate Windows add-on.':
+    virtual?'Start your set, then play a track in VirtualDJ. The clock waits for music.':
+    fx?'Enable Nightshift Master on the MASTER bus in VirtualDJ. Requires the separate Windows add-on.':
     src==='window'?'Ready for Free play or a gig. The set clock waits for music.':
     src==='live'||!$('device').hidden?'Choose a clean master feed. Check that cue and voice stay out.':''
 }
 $('setup').onclick=()=>{
   $('issue').textContent=''
   $('rigTest').hidden=$('replayOptions').hidden=$('feedActions').hidden=!!session
-  feedStatus();inputPage(0);$('config').showModal()
+  inputPage(0);$('config').showModal()
+}
+function chooseVirtualDJ(){
+  if(session||pending)return
+  endCheck()
+  $('source').value='vdj';$('issue').textContent=''
+  $('device').value='';$('probe').hidden=true
+  feedStatus();lobby()
+}
+$('useDJ').onclick=$('useDJTab').onclick=chooseVirtualDJ
+$('finishInputs').onclick=()=>{if($('inputStart').dataset.auto==='true')chooseVirtualDJ()}
+$('inputStart').onclick=()=>{
+  if(session||pending||$('inputStart').hidden)return
+  if($('inputStart').dataset.auto==='true')chooseVirtualDJ()
+  endCheck();$('config').close()
+  if(page==='home'){
+    const booked=career.intro!=='new'
+    if(booked&&reserved(career))launchOffer(reserved(career))
+    else goGigs(booked,booked?nextRoom(career):room,$('source').value)
+  }else if(page==='booking')$('go').click()
 }
 $('useWindow').onclick=()=>{
   if(checking||session||pending)return
@@ -723,7 +781,7 @@ function endCheck(){
   if(!checking)return
   checkSerial++
   clearInterval(checking);checking=0;stopAudio()
-  $('listen').textContent='Check level for 20s';$('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=false;$('detect').disabled=false
+  $('listen').textContent='Check level for 20s';$('useDJ').disabled=$('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=false;$('detect').disabled=false
   $('reading').textContent='Stopped';$('meter').value=0
   feedStatus()
 }
@@ -736,7 +794,7 @@ $('config').addEventListener('close',()=>{endCheck();if(!session&&!pending)lobby
 $('listen').onclick=async()=>{
   if(checking){endCheck();return}
   if(session||pending||!$('device').value)return
-  $('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=true;$('detect').disabled=true;$('listen').textContent='Stop check';$('reading').textContent='Opening…'
+  $('useDJ').disabled=$('useWindow').disabled=$('isolate').disabled=$('useMaster').disabled=$('device').disabled=true;$('detect').disabled=true;$('listen').textContent='Stop check';$('reading').textContent='Opening…'
   $('issue').textContent='';checking=-1
   const serial=++checkSerial
   try{
@@ -755,7 +813,7 @@ $('listen').onclick=async()=>{
 }
 $('detect').onclick=async()=>{
   try{
-    $('issue').textContent='';$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=true;const list=await inputs()
+    $('issue').textContent='';$('useDJ').disabled=$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=true;const list=await inputs()
     if(session||pending||!$('config').open)return
     const previous=$('device').value
     $('device').replaceChildren(new Option('Choose a music input',''))
@@ -766,7 +824,7 @@ $('detect').onclick=async()=>{
     $('probe').hidden=!$('device').value
     feedStatus();lobby()
   }catch(e){inputIssue('probe','Audio unavailable. '+e.message)}
-  finally{$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=false}
+  finally{$('useDJ').disabled=$('useWindow').disabled=$('useMaster').disabled=$('isolate').disabled=$('detect').disabled=false}
 }
 $('useMaster').onclick=()=>{
   if(checking||session||pending)return
@@ -774,7 +832,7 @@ $('useMaster').onclick=()=>{
 }
 $('device').onchange=()=>{
   const v=$('device').value
-  if(v)$('source').value='live'
+  if(v||$('source').value==='vdj')$('source').value='live'
   $('issue').textContent=''
   $('probe').hidden=!v;$('reading').textContent='Ready'
   feedStatus();lobby()
@@ -786,7 +844,7 @@ let deckIssue=''
 $('deckMethod').onchange=()=>{
   if(offDJ)return
   $('oscSetup').hidden=usingFX()
-  $('vdjState').textContent=usingFX()?'Turn on Nightshift Master beta 2 on the MASTER bus. Disconnect after practice. Choose audio separately in Music.':instructions
+  $('vdjState').textContent=usingFX()?'For deck data, turn on Nightshift Master beta 2 on the MASTER bus.':instructions
 }
 function showConnections(n){
   if(!offDJ||!$('config').open||n<lastDeckView)return
@@ -854,22 +912,26 @@ async function begin(lesson=false,friend='',reference=false,player=null){
   if(session||pending||checking)return
   if(!player&&!lesson&&$('source').value==='club'){openDesktop();return}
   if(!player&&!lesson&&nativeApp&&$('source').value==='window'){
-    $('source').value='live';lobby();$('setup').click();return
+    $('source').value='vdj';lobby()
   }
   paintDecks([],0)
   $('floorCount').removeAttribute('title');$('signal').removeAttribute('title')
   playerControls=player?.desktop?desktopControls:setControls
-  const src=player?.desktop?'club':player?'decks':lesson?'lesson':$('source').value,booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
+  const src=player?.desktop?'club':player?'decks':lesson?'lesson':feedKind($('source').value),booked=ranked&&!lesson&&src!=='demo',id=lesson?0:room
   const minutes=player?.options?.minutes??player?.run?.minutes??+$('length').value,style=$('mode').value
   if(booked&&id>career.unlocked)return
+  const virtual=src==='live'&&$('source').value==='vdj'?virtualStandby():null
   const pick=player?null:guestFor(src),relay=pick?new Relay(pick,src!=='arcade'):null
   const kit=gear(career,booked,relay?.key)
   const skill=!player&&!booked&&!lesson&&!relay&&byLesson[coachingId]||null
   const game=src==='arcade'||lesson?new Performance(id,{single:loadedSong(career),inputOffset:loadOffset(),lesson:lesson||!!skill,drill:!!skill,guest:relay,routine:skill?.pads||visits[friend]?.pads,pattern:$('pattern').value,deck:kit.deck,record:recordOwned(career,career.arrangement,!!kit.crate)?career.arrangement:0,visit:booked?career.shows[id]:0}):null
+  clearTimeout(alertTimer);$('alert').textContent=''
   pending=true;city.listen();lobby();$('visit').inert=$('lobby').inert=$('base').inert=true;$('setup').disabled=true
   try{
-    await startAudio(src,src==='file'?selected:$('device').value,finish,game,relay,{player,allowQuietWindow:true,crowdRoom:skill||lesson?-1:venues[id]})
+    await startAudio(src,src==='file'?selected:$('device').value,finish,game,relay,{player,virtual,allowQuietWindow:true,crowdRoom:skill||lesson?-1:venues[id]})
+    virtual?.controller.signal.throwIfAborted()
     const duration=player?.run.duration??game?.duration??(src==='demo'?32:src==='file'&&!booked&&fileDuration()?fileDuration():minutes*60)
+    virtual?.close()
     const coach=game||src==='demo'?null:new MixCoach(skill?.id,src==='window'||src==='live'||!!player)
     const trial=new Technique(booked?career.trial:'',src)
     const storyCue=booked?guestCue(career,id,src,game):null
@@ -903,14 +965,35 @@ async function begin(lesson=false,friend='',reference=false,player=null){
     $('bands').replaceChildren(...['LOW','MID','HIGH'].map(name=>group('band',el('span',name),el('i'))))
     controllerUI.start(relay?null:game)
     guestPanel.start(relay);guide.reset(session);mini.availability(session)
-    $('forceStart').hidden=!waiting
+    session.virtual=virtual?.name
+    $('forceStart').hidden=!waiting||!!virtual
+    $('forceStart').disabled=false
+    $('changeAudio').hidden=!waiting
     if(waiting){$('end').textContent='Cancel';$('bonusGoal').hidden=true;$('tap').hidden=true}
     if(relay){$('bonusGoal').hidden=true;render.opener(true)}
     if(player)playerControls.start(player)
     if(coach)watchAudio(()=>frame(false))
     if(lesson&&!friend)setView(1)
-  }catch(e){if(player){player.close();playerControls.finish()}stopAudio();session=null;controllerUI.start(null);warn('Could not start audio. '+e.message)}
-  finally{pending=false;$('visit').inert=$('lobby').inert=$('base').inert=false;$('setup').disabled=false;lobby()}
+  }catch(e){
+    const cancelled=virtual?.controller.signal.aborted
+    if(player){player.close();playerControls.finish()}
+    stopAudio();session=null;controllerUI.start(null)
+    if(!cancelled)warn('Could not start audio. '+e.message)
+  }finally{
+    virtual?.close()
+    pending=false;$('visit').inert=$('lobby').inert=$('base').inert=false;$('setup').disabled=false;lobby()
+    if(virtual?.edit)editAudio()
+  }
+}
+function editAudio(){
+  if(session||pending)return
+  $('source').value='live';$('device').value='';$('probe').hidden=true
+  lobby();$('setup').click()
+}
+$('changeAudio').onclick=async()=>{
+  if(!session?.waiting)return
+  await finish()
+  editAudio()
 }
 // Preserve long real takes against accidental navigation or a reload.
 // Ending the set normally always opens the report immediately.
@@ -932,7 +1015,7 @@ async function finish(){
   const floor=render.report(),lesson=src==='lesson'
   if(session.arc&&time>0){Object.assign(log,session.arc.scale(time));log.duration=time}
   gestures.finish()
-  const clips=session.replay?.finish(warmup||!!waiting);$('forceStart').hidden=true
+  const clips=session.replay?.finish(warmup||!!waiting);$('forceStart').hidden=$('changeAudio').hidden=true
   $('dropClips').hidden=true
   session=null;stopAudio();controllerUI.start(null);guestPanel.start(null);guide.reset(null);mini.availability(null);$('mix').hidden=false
   document.body.classList.remove('playing','clean');$('show').hidden=true;navigate(reportReturn)
@@ -1095,7 +1178,7 @@ $('back').onclick=()=>$('report').close()
 $('next').onclick=()=>{$('report').close();roomSeed=7821+career.night*109;goGigs(true,career.unlocked,reportReturn==='home'?careerSource():$('source').value)}
 $('reportHome').onclick=()=>{$('report').close();goHome()}
 $('reportPhone').onclick=()=>{$('report').close();goHome();life.openPhone('feed')}
-$('forceStart').onclick=()=>session?.waiting?.start()
+$('forceStart').onclick=()=>{if(!session?.virtual)session?.waiting?.start()}
 $('end').onclick=finish
 $('tap').onclick=()=>{
   const n=now();if(n-taps.at(-1)>1.6)taps=[]
@@ -1139,7 +1222,7 @@ function hud(q,s,ds,t,n,kind,tempo){
     const details=[f.coming?f.coming+' heading in':'',f.leaving?f.leaving+' taking a break':'',f.edge?f.edge+' at the '+f.spot:''].filter(Boolean)
     if(details.length)$('floorCount').textContent=f.moving+' / '+roster+' dancing   ·   '+details.join('   ·   ')
   }
-  $('song').textContent=(q.src==='demo'?'Soundcheck · ':'')+(s.cue||(q.live?ds.map(d=>[d.get_artist,d.get_title].filter(Boolean).join(' — ')).filter(Boolean).join(' + ')||(q.src==='window'?'Window audio':$('device').selectedOptions[0]?.textContent):selected?.name||''))
+  $('song').textContent=(q.src==='demo'?'Soundcheck · ':'')+(s.cue||(q.live?ds.map(d=>[d.get_artist,d.get_title].filter(Boolean).join(' — ')).filter(Boolean).join(' + ')||q.virtual||(q.src==='window'?'Window audio':$('device').selectedOptions[0]?.textContent):selected?.name||''))
   if(q.game?.single)$('song').textContent=q.game.single.title+'  /  '+blocks[Math.min(7,Math.max(0,Math.floor(q.game.beat(t)/16)))]+'  ·  '+s.cue
   if(q.live)paintDecks(ds,n)
   $('fill').style.width=Math.round(energy*100)+'%'
@@ -1178,15 +1261,42 @@ function fanPanel(f){
   }
 }
 function listenForStart(q,s,ds,t,n,dt){
+  if(q.virtual&&s.lost&&recordingEnded()&&!document.querySelector('dialog[open]')&&!q.reconnecting){
+    // The original USB stream is permanently ended. Re-arm only during
+    // soundcheck, before any scoring, and keep the same venue and length.
+    q.reconnecting=true
+    queueMicrotask(async()=>{
+      if(session!==q||!q.waiting)return
+      const clips=!!q.replay
+      await finish()
+      if(page==='booking'&&!session&&!pending){
+        if(clips)$('keepClips').checked=true
+        await begin()
+      }
+    })
+    return
+  }
   if(q.waiting.read(s,dt)){
     q.waiting=null;q.started=n;q.time=q.lastSample=0
     beginSlot();lights.rack.controller.reset();render.reset();crowdInfo={};nextText=0
-    $('forceStart').hidden=true;$('end').textContent='End set';$('tap').hidden=false
+    $('forceStart').hidden=$('changeAudio').hidden=true;$('end').textContent='End set';$('tap').hidden=false
+    if($('config').open)feedStatus()
     $('bonusGoal').hidden=!q.trial.key&&!q.task
     guide.reset(q);return
   }
   if(n<=nextText)return
   nextText=n+.12;hud(q,s,ds,0,n,'Listening',0)
+  if(q.virtual){
+    $('fill').style.width=Math.round(100*clamp((20*Math.log10(Math.max(.0001,s.level||0))+72)/72))+'%'
+    $('clock').textContent=rooms[q.id].name+'  ·  00:00'+(q.booked?' / '+stamp(q.duration):'')+'  ·  Paused'
+    $('reaction').textContent=s.lost&&t>1.5?'Check audio':'Play your first track'
+    $('floorCount').textContent=q.virtual+'  ·  '+(q.booked?'Score paused':'Free play')
+    $('song').textContent=''
+    $('signal').textContent=s.lost?(t>1.5?'Input lost':'Connecting…'):s.level>.0001?Math.round(20*Math.log10(s.level))+' dBFS':'Listening'
+    $('moment').textContent=s.lost&&t>1.5?'Reconnect your master or change audio.':q.waiting.heard>0?'Music detected…':
+      t>12?'Still quiet? Check the channel fader and master, or change audio.':'Bring up a track in VirtualDJ. The clock starts automatically.'
+    return
+  }
   $('clock').textContent=rooms[q.id].name+'  /  Clock paused'
   $('reaction').textContent=s.lost?'Check input':'Ready when you are'
   $('floorCount').textContent=q.booked?q.minutes+' minute booking  ·  Score paused':'Free play  ·  Listening for audio'
@@ -1259,7 +1369,7 @@ function frame(paint=true,reschedule=paint){
     lift=events.length?.81:0
   }else if(session){
     const q=session,t=q.player?q.player.state.t:q.live?n-q.started:audioTime()
-    q.time=t
+    q.time=q.waiting?0:t
     const gap=Math.max(0,t-q.lastSample);q.lastSample=t
     guestFrameNow=q.warmup||!!q.waiting
     s=readAudio(t,dt,q.src,q.warmup?null:q.game)

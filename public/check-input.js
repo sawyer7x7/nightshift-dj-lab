@@ -28,7 +28,7 @@ export function routeCheck({ready,endCheck,choose}){
     const note=el('p',error,'routeWarn');note.setAttribute('role','alert')
     panel.replaceChildren(heading('Check your routing'),
       el('p','We’ll compare three short level readings. This checks whether the crowd could hear your cue or mic. This check stays on your computer. It makes no recording and sends no sound to the speakers.'),
-      group('routeChoice',group('',el('b','VirtualDJ window'),el('small','Choose just the application window and enable audio. Its video is discarded immediately.')),windowButton),
+      ...($('useWindow').hidden?[]:[group('routeChoice',group('',el('b','VirtualDJ window'),el('small','Choose just the application window and enable audio. Its video is discarded immediately.')),windowButton)]),
       group('routeChoice',group('',el('b','Selected live input'),el('small',$('device').value?$('device').selectedOptions[0].textContent:'Choose a music device in Inputs first.')),feed),
       note,button('Back to inputs',()=>panel.close()))
     panel.scrollTop=0

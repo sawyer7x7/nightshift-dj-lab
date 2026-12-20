@@ -10,6 +10,15 @@ export function devicePermissions(ses,allowed,ask){
       (!details.requestingUrl||allowed(contents,details.requestingUrl))&&
       (!details.embeddingOrigin||allowed(contents,details.embeddingOrigin))
   }
+  async function permit(contents,origin,details,kind,device){
+    if(!eligible(contents,origin,details))return false
+    if(accepted.has(kind))return true
+    try{
+      if(await ask(device)!==true||!eligible(contents,origin,details))return false
+      accepted.add(kind==='media'?'media':'midi')
+      return true
+    }catch{return false}
+  }
   ses.setPermissionCheckHandler((contents,kind,origin,details={})=>{
     if(!eligible(contents,origin,details))return false
     if(kind==='media'&&details.mediaType==='video')return false
@@ -21,13 +30,12 @@ export function devicePermissions(ses,allowed,ask){
     if(basic.has(kind))return reply(true)
     const input=kind==='media'&&details.mediaTypes?.length===1&&details.mediaTypes[0]==='audio'
     if(!input&&kind!=='midi'&&kind!=='midiSysex')return reply(false)
-    if(accepted.has(kind))return reply(true)
-    let granted=false
-    try{
-      const choice=await ask(input?'audio':'midi')
-      granted=choice===true&&eligible(contents,origin,details)
-    }catch{}
-    if(granted)accepted.add(input?'media':'midi')
-    reply(granted)
+    reply(await permit(contents,origin,details,kind,input?'audio':'midi'))
   })
+  // A permission check can reveal input names to enumerateDevices without
+  // opening a microphone. Only the main game frame may request this prompt.
+  return async ({sender,senderFrame})=>{
+    if(!sender||sender.isDestroyed()||!senderFrame||senderFrame!==sender.mainFrame)return false
+    return permit(sender,senderFrame.url,{isMainFrame:true},'media','flx')
+  }
 }

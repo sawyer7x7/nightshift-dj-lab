@@ -9,8 +9,9 @@ function harness(ask){
   let check,request
   const prompts=[]
   const ses={setPermissionCheckHandler:f=>check=f,setPermissionRequestHandler:f=>request=f}
-  devicePermissions(ses,trusted,async kind=>{prompts.push(kind);return ask(kind)})
-  return {prompts,main,
+  const permitInput=devicePermissions(ses,trusted,async kind=>{prompts.push(kind);return ask(kind)})
+  main.mainFrame={url:here}
+  return {prompts,main,permitInput,
     check:(kind,c=main,url=origin,opts={})=>check(c,kind,url,opts),
     request:(kind,details={},c=main)=>new Promise(resolve=>request(c,kind,resolve,{requestingUrl:here,isMainFrame:true,...details}))
   }
@@ -77,4 +78,28 @@ test('local audio keeps its own prompt, and video and mixed requests stay blocke
   assert.equal(await h.request('media',{mediaTypes:['video']}),false)
   assert.equal(await h.request('midiSysex'),false)
   assert.deepEqual(h.prompts,['audio','midi'])
+})
+
+test('FLX10 discovery prompts only the local main frame and never grants camera or MIDI permission',async()=>{
+  let allow=false
+  const h=harness(k=>allow&&k==='flx'),sender=h.main,senderFrame=sender.mainFrame
+  const other={...sender,mainFrame:{url:here}}
+  for(const bad of [{},{sender},{sender,senderFrame:{url:here}},{sender:other,senderFrame:other.mainFrame}]){
+    assert.equal(await h.permitInput(bad),false)
+  }
+  senderFrame.url=elsewhere
+  assert.equal(await h.permitInput({sender,senderFrame}),false)
+  assert.deepEqual(h.prompts,[])
+  senderFrame.url=here
+  assert.equal(await h.permitInput({sender,senderFrame}),false)
+  assert.equal(h.check('media',sender,here,{mediaType:'audio'}),false)
+  allow=true
+  assert.ok(await h.permitInput({sender,senderFrame}))
+  assert.ok(await h.permitInput({sender,senderFrame}))
+  assert.equal(h.check('media',sender,here,{mediaType:'audio'}),true)
+  assert.equal(h.check('media',sender,here,{mediaType:'video'}),false)
+  assert.equal(h.check('midi'),false)
+  assert.deepEqual(h.prompts,['flx','flx'])
+  sender.closed=true
+  assert.equal(await h.permitInput({sender,senderFrame}),false)
 })

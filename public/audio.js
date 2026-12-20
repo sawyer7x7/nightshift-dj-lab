@@ -1,5 +1,6 @@
 import {guestTap} from './guest-tap.js'
 import {masterInput,openMaster} from './master-link.js'
+import {findVirtualDJ,recordingSettings} from './virtual-dj.js'
 let direct,tracker
 export const guestEstimate=()=>tracker?.estimate()??null
 function dropGuest(){tracker?.close();tracker=null}
@@ -39,11 +40,15 @@ export function stopAudio(){
   ac=source=meter=output=null
 }
 export async function inputs(){
+  if(globalThis.requestFLX10Input){
+    if(!await globalThis.requestFLX10Input())throw Error('Allow audio to list recording inputs.')
+    return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId)
+  }
   const test=await navigator.mediaDevices.getUserMedia({audio:true})
   try{return (await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput')}
   finally{test.getTracks().forEach(t=>t.stop())}
 }
-export async function startAudio(kind,input,onEnd,game=null,relay=null,{allowQuietWindow=false,crowdRoom=-1,player=null}={}){
+export async function startAudio(kind,input,onEnd,game=null,relay=null,{allowQuietWindow=false,crowdRoom=-1,player=null,virtual=null}={}){
   stopAudio();const ticket=loadId
   ac=new AudioContext();await ac.resume()
   if(ticket!==loadId)return
@@ -76,6 +81,23 @@ export async function startAudio(kind,input,onEnd,game=null,relay=null,{allowQui
     element=new Audio(URL.createObjectURL(input));element.onended=onEnd
     source=ac.createMediaElementSource(element);source.connect(output)
     await element.play()
+  }else if(kind==='live'&&virtual){
+    job=virtual.controller
+    const {signal}=job
+    const route=await findVirtualDJ({signal,wait:virtual.wait})
+    if(signal.aborted){
+      route.stream?.getTracks().forEach(t=>t.stop())
+      signal.throwIfAborted()
+    }
+    virtual.name=route.name
+    if(route.reader){
+      const link=await openMaster(ac,signal,route.reader)
+      signal.throwIfAborted()
+      direct=link;source=link.node
+    }else{
+      stream=route.stream
+      source=ac.createMediaStreamSource(stream)
+    }
   }else if(kind==='live'&&input===masterInput){
     job=new AbortController()
     const link=await openMaster(ac,job.signal)
@@ -96,7 +118,7 @@ export async function startAudio(kind,input,onEnd,game=null,relay=null,{allowQui
         opened.getTracks().forEach(track=>track.stop())
         throw Error('No application audio. Choose the VirtualDJ window with audio enabled, or select Live input.')
       }
-    }else opened=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:input},echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}}})
+    }else opened=await navigator.mediaDevices.getUserMedia(recordingSettings(input))
     if(ticket!==loadId){opened.getTracks().forEach(tr=>tr.stop());return}
     stream=opened;source=ac.createMediaStreamSource(stream)
   }
@@ -118,6 +140,7 @@ export async function armReplay(){
   try{return await connectReplay(ac,source)}catch{return null}
 }
 export function fileDuration(){return Number.isFinite(element?.duration)&&element.duration>0?element.duration:0}
+export function recordingEnded(){return !!stream&&stream.getAudioTracks().some(t=>t.readyState==='ended')}
 export function audioTime(){return element?.currentTime??(ac?Math.max(0,ac.currentTime-(seqStart||0)):0)}
 export function readAudio(t,dt,kind,game=null){
   if(!meter||direct?.lost()||ac.state!=='running'||(stream&&stream.getAudioTracks().some(x=>x.muted||x.readyState!=='live')))return {lost:true,energy:0,level:0}

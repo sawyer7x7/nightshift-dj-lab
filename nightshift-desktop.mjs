@@ -1,11 +1,11 @@
-import {app,BrowserWindow,dialog,Menu,session} from 'electron'
+import {app,BrowserWindow,dialog,ipcMain,Menu,session} from 'electron'
 import {join} from 'node:path'
 import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {devicePermissions} from './desktop-permissions.mjs'
 
-// The renderer runs the same game as the browser. No Node preload, remote
-// bridge, global keyboard hooks, process monitor or capture on startup.
+// The sandboxed preload exposes one permission request. No Node access,
+// global keyboard hooks, process monitor or capture on startup.
 app.setName('Nightshift DJ Lab')
 app.setAppUserModelId('Nightshift.DJLab')
 app.enableSandbox()
@@ -23,13 +23,20 @@ const prefs={contextIsolation:true,sandbox:true,nodeIntegration:false,nodeIntegr
   webSecurity:true,allowRunningInsecureContent:false,webviewTag:false,backgroundThrottling:false}
 function permissions(ses){
   const allowed=(contents,origin)=>main&&!main.isDestroyed()&&contents===main.webContents&&trusted(origin)
-  devicePermissions(ses,allowed,async device=>{
+  const allowInput=devicePermissions(ses,allowed,async device=>{
+    if(device==='flx'){
+      const result=await dialog.showMessageBox(main,{type:'question',buttons:['Cancel','Allow audio'],defaultId:0,cancelId:0,
+        message:'Allow audio input for this session?',
+        detail:'Nightshift will look for the DDJ-FLX10 recording input. The controller mix may include its mic and line inputs. Other devices are used only if you select them in Inputs.'})
+      return result.response===1
+    }
     const input=device==='audio'
     const message=input?'Allow a local audio input for this session?':'Allow Nightshift to use MIDI?'
     const detail=input?'Nightshift may briefly open your default microphone to list devices. Choose a clean master feed before playing.':'The desktop MIDI permission includes SysEx. Nightshift requests standard FLX10 controls only. It sends nothing to the controller.'
     const result=await dialog.showMessageBox(main,{type:'question',buttons:['Cancel',input?'Allow':'Allow MIDI'],message,detail,defaultId:0,cancelId:0})
     return result.response===1
   })
+  ipcMain.handle('nightshift:flx-audio',allowInput)
   // Electron's Windows loopback source mixes unrelated applications. Never
   // substitute that for an isolated VirtualDJ window.
   ses.setDisplayMediaRequestHandler((_request,respond)=>respond({}))
@@ -52,7 +59,7 @@ async function open(){
   permissions(session.defaultSession)
   app.on('web-contents-created',(_,wc)=>blockOtherContents(wc))
   const win=main=new BrowserWindow({title:'Nightshift · DJ Lab',width:1512,height:940,minWidth:865,minHeight:645,
-    backgroundColor:'#0c0c16',show:false,autoHideMenuBar:true,webPreferences:prefs})
+    backgroundColor:'#0c0c16',show:false,autoHideMenuBar:true,webPreferences:{...prefs,preload:join(app.getAppPath(),'audio-permission.cjs')}})
   const wc=win.webContents
   wc.setWindowOpenHandler(({url})=>{
     // The silent projector opens a blank surface and paints its own canvas.
