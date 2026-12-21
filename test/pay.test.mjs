@@ -10,12 +10,12 @@ test('A first short set funds a small accessory. The lesson is optional and pays
   const s=newCareer()
   assert.equal(s.credits,40)
   const pocket=s.credits
-  assert.equal(set(s).cash,65)
+  assert.equal(set(s).cash,125)
   assert.ok(product('artist','hat',2).cost<=s.credits-pocket)
-  assert.ok(s.credits<120)
+  assert.ok(s.credits>=120&&s.credits<295)
   assert.equal(finishBedroom(s,true),50)
   assert.equal(finishBedroom(s,true),0)
-  assert.equal(s.credits,155)
+  assert.equal(s.credits,215)
   assert.equal(s.ledger.reduce((sum,x)=>sum+x.amount,pocket),s.credits)
   for(const n of [0,1,180,230,7420]){
     const old={...newCareer(),credits:n,owned:['mini','pro'],active:['pro']}
@@ -27,24 +27,25 @@ test('Each venue and booking length has a consistent full fee. Risk is proportio
   for(let room=0;room<8;room++)for(const repeat of [0,3]){
     for(const minutes of [0,10,30,60]){
       const s=newCareer();s.unlocked=room;s.shows[room]=repeat
-      const total=65+20*room+(repeat?60:0)
+      const total=95+30*room+(repeat?60:0)
       assert.equal(fee(s,room),total)
-      const reward=({0:0,10:75,30:255+20*room,60:555+60*room})[minutes]
+      const reward=({0:0,10:115+8*room,30:350+30*room,60:740+65*room})[minutes]
       for(const src of ['live','window','file','decks','club'])assert.equal(lengthPay(minutes,src,room),reward)
       const risk=loadCareer(s);risk.plan=2
+      risk.unlocked=room
       const plain=set(s,minutes,92),bold=set(risk,minutes,92)
-      assert.equal(plain.cash,total+reward)
+      assert.equal(plain.cash,total+reward+(minutes?3*minutes+5*room:0))
       assert.equal(bold.cash-plain.cash,Math.min(90,Math.round(total/2)))
       assert.equal(s.rep,risk.rep)
     }
   }
   for(const plan of [0,1,2]){
     const s=newCareer();s.plan=plan
-    assert.equal(set(s,0,42).cash,[42,7,21][plan])
+    assert.equal(set(s,0,42).cash,[81,46,41][plan])
   }
 })
 test('Steady 80 point nights at the newest room reach a first upgrade before the first property',()=>{
-  for(const [minutes,upgrade,loft,orbit,all] of [[0,3,6,28,45],[10,2,4,22,36],[30,1,2,13,20],[60,1,1,8,12]]){
+  for(const [minutes,upgrade,loft,orbit,all] of [[0,2,4,21,33],[10,1,2,13,21],[30,1,1,8,13],[60,1,1,5,8]]){
     let s=newCareer(),controllerAt=0,nights=[]
     finishBedroom(s,true)
     for(let n=1;n<=45;n++){

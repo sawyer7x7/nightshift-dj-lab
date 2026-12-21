@@ -61,9 +61,13 @@ async function open(){
   const win=main=new BrowserWindow({title:'Nightshift · DJ Lab',width:1512,height:940,minWidth:865,minHeight:645,
     backgroundColor:'#0c0c16',show:false,autoHideMenuBar:true,webPreferences:{...prefs,preload:join(app.getAppPath(),'audio-permission.cjs')}})
   const wc=win.webContents
-  wc.setWindowOpenHandler(({url})=>{
-    // The silent projector opens a blank surface and paints its own canvas.
+  wc.setWindowOpenHandler(({url,frameName})=>{
+    // Both the projector and Mini build a blank surface locally. Neither
+    // gets the main window's device permissions or any Node APIs.
     if(url!=='about:blank'||!trusted(wc.getURL()))return {action:'deny'}
+    if(frameName==='nightshift-mini')return {action:'allow',overrideBrowserWindowOptions:{
+      title:'Nightshift · Mini booth',backgroundColor:'#0e0c1b',show:!check,alwaysOnTop:true,
+      minWidth:335,minHeight:255,useContentSize:true,webPreferences:prefs}}
     return {action:'allow',overrideBrowserWindowOptions:{title:'Nightshift · Stage output',backgroundColor:'#080812',webPreferences:prefs}}
   })
   wc.on('will-prevent-unload',event=>{

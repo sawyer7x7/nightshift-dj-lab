@@ -21,8 +21,9 @@ const staticFiles=(await readdir(join(root,'public'),{recursive:true,withFileTyp
   .filter(e=>e.isFile()&&(/^[a-zA-Z0-9_.-]+\.(js|html|css|txt)$/.test(e.name)||e.name==='shop-previews.webp'||e.name==='LICENSE'))
   .map(e=>'public/'+(basename(e.parentPath)==='vendor'?'vendor/':'')+e.name)
 const source=[...program,...staticFiles.sort()]
+const guides=['Desktop.md','Soundcheck.md','Practice.md']
 const sha=createHash('sha256')
-for(const file of [...source,'package.json','build-windows.mjs','Desktop.md'])sha.update(file).update(await readFile(join(root,file)))
+for(const file of [...source,'package.json','build-windows.mjs',...guides])sha.update(file).update(await readFile(join(root,file)))
 const stamp=sha.digest('hex').slice(0,10)
 const release=join(root,'release'),dir=join(release,'Nightshift-'+pkg.version+'-win-x64-'+stamp)
 const app=join(dir,'resources','app')
@@ -62,7 +63,16 @@ await writeFile(exe,new Uint8Array(pe.generate()),{flag:'wx'})
 await flipFuses(exe,{version:FuseVersion.V1,[FuseV1Options.RunAsNode]:false,
   [FuseV1Options.EnableCookieEncryption]:true,[FuseV1Options.EnableNodeOptionsEnvironmentVariable]:false,
   [FuseV1Options.EnableNodeCliInspectArguments]:false,[FuseV1Options.GrantFileProtocolExtraPrivileges]:false})
-await cp(join(root,'Desktop.md'),join(dir,'Read me.md'))
+// Keep setup, audio isolation and practice instructions usable offline.
+// The complete source guide and sample record stay in the public repository.
+const repo='https://github.com/sawyer7x7/nightshift-dj-lab/blob/desktop/decks/'
+for(const name of guides){
+  const text=(await readFile(join(root,name),'utf8'))
+    .replaceAll('[Play locally](http://127.0.0.1:48273/)','[Windows controls](Read%20me.md)')
+    .replaceAll('](README.md',']('+repo+'README.md')
+    .replaceAll('](Examples/',']('+repo+'Examples/')
+  await writeFile(join(dir,name==='Desktop.md'?'Read me.md':name),text,{flag:'wx'})
+}
 await writeFile(complete,[productName+' '+pkg.version,'Windows x64  /  Electron '+version,'Game source '+stamp,
   'Development build · unsigned','Runtime libraries and licenses are included in this folder.'].join('\r\n')+'\r\n')
 console.log('Packaged',dir)

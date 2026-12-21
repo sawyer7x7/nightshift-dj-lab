@@ -43,7 +43,7 @@ export function moments(floor,notes){
     if(choices.length===base+6)break
   }
   for(const n of notes){
-    if(n.t==null||!['Check','Handoff','Swap','Grid','Tempo feel','Tempo change','Stems','Possible mashup','Peak','Longest blend','Return','Blend','Pacing','Back to the floor','Headroom','Level change'].includes(n.tag))continue
+    if(n.t==null||!['Check','Handoff','Swap','Grid','Tempo feel','Tempo change','Stems','Possible mashup','Peak','Longest blend','Return','Blend','Layers','Pacing','Back to the floor','Headroom','Level change'].includes(n.tag))continue
     if(!choices.some(m=>Math.abs(m.t-n.t)<1.75))choices.push({title:n.tag,t:n.t,copy:n.copy})
     if(choices.length>=base+9)break
   }

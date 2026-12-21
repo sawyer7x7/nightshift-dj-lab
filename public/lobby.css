@@ -88,8 +88,13 @@ body.home:not(.playing) #wallet .homeRep{display:inline}
 #venueLink{display:flex;align-items:center;justify-content:center;gap:14px;border-radius:9px;overflow:hidden;background:#161529ed;padding:9px 15px 9px 10px;font-size:16px}
 #venueLink b{font:28px/1 sans-serif;color:var(--mint)}
 #venueThumb canvas{display:block;width:103px;height:42px;image-rendering:pixelated;object-fit:cover;border-radius:4px}
-#venuePicker{width:min(970px,96vw)}
-#venues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#venuePicker{width:min(1100px,96vw)}
+#venues{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(min-width:831px) and (max-width:940px){
+  #venues{gap:8px}
+  #venuePicker #venues button small{font-size:13px}
+  #venuePicker #venues button b{font-size:15px}
+}
 #venues button{position:relative;min-width:0;background:#211e33;overflow:hidden;border-radius:9px;padding:0;border:1px solid #ffffff40;display:block;text-align:left}
 #venues button canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 #venues button span{position:absolute;top:6px;left:6px;font:700 13px/1.2 var(--mono);color:#eeeef8;background:#0b0b18f1;padding:3px 6px;border-radius:4px;z-index:1}

@@ -88,6 +88,7 @@ async function printShop(){
   }
   // Position, then target. Match the same meshes that appear in the studio.
   const cameras={
+    agency:[-1.88,1.46,2.68,-1.99,1.032,1.27],
     monitor:[1.4,1.3,.52,1.08,1.06,-.32],crate:[2.6,1.12,.56,3.42,.4,-.73],
     stream:[-1.21,2.15,.82,-1.46,2.05,-.08],mirror:[1.73,2.94,.07,1.5,3.01,-.77],
     marbles:[-1.67,3.24,.24,-1.66,2.93,-.67],pads:[1.57,1.95,-.21,1.52,.98,-.37],
@@ -159,6 +160,8 @@ async function printShop(){
     view.options({still:true,compose(camera,{W,H}){
       const frame=id==='plant'&&i===4?'hanging':id
       const focus=part!=='stage'?cameras[frame]:id==='merch'?[-W*.902+.18,1.26,-2.95,-W*.902,1.18,-5.59]:
+        id==='screenprint'?[W*.9-.16,1.66,-3.12,W*.9,1.33,-5.57]:
+        id==='flightcase'?[W*.574-.4,1.43,-4.61,W*.574,.78,-6.63]:
         id==='mural'?[0,3.7,-4.15,0,H*.54,-9.9]:
         id==='booth'||id==='mark'||id==='font'?[0,1.72,-4.45,0,1.48,-6.95]:
         [0,3.3,2.85,0,2.8,-8]

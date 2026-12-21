@@ -24,7 +24,7 @@ export function setupFLX({monitor,motion,reset}){
     if(!heard){
       heard=true
       label(signal,'Live','ok')
-      hint.textContent='Signal received. Map shortcuts below.'
+      hint.textContent='MIDI is live. Add deck data in VirtualDJ for on-air flair.'
       touch.hidden=false
     }
     if(touch.textContent!==text)touch.textContent=text
@@ -63,7 +63,7 @@ export function setupFLX({monitor,motion,reset}){
     },
     motion(m){
       monitor.motion(m);motion(m)
-      received((m.deck?'D'+m.deck+' · ':'')+m.label+(m.type==='turn'?' '+Math.round(m.value*100)+'%':''))
+      received((m.deck?'D'+m.deck+' · ':'')+m.label+(m.pad?' '+m.pad:'')+(m.type==='turn'?' '+Math.round(m.value*100)+'%':''))
     }
   })
   main.onclick=()=>{

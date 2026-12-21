@@ -51,5 +51,6 @@ test('Exercise recommendations distinguish speed, phase, double time, stem layer
   assert.equal(transitionGuide({...m,tempo:.1}).lesson,'phase')
   assert.equal(transitionGuide({...m,half:true}).lesson,'half')
   assert.equal(transitionGuide({...m,split:false,parts:1}).lesson,'stems')
-  assert.equal(transitionGuide({...m,split:false}).lesson,'bass')
+  assert.equal(transitionGuide({...m,split:false}).lesson,'phrase')
+  assert.equal(transitionGuide({...m,split:false,swaps:1}).lesson,'bass')
 })

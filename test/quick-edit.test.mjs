@@ -4,12 +4,29 @@ import {tracks,originals} from '../public/club-crate.js'
 import {leadSteps,score} from '../public/club-score.js'
 import {boothEdit} from '../public/record-source.js'
 import {makeTrack,cutId,genres,demoError,sourceTrack,wheel} from '../public/composition.js'
-import {quickVersions,quickSounds,chooseGroove,nextTitle,freshSong,fillMissing,editHistory,previewSection,comparisonBase} from '../public/draft-tools.js'
+import {quickVersions,quickSounds,surpriseEdit,chooseGroove,nextTitle,freshSong,fillMissing,editHistory,previewSection,comparisonBase} from '../public/draft-tools.js'
 import {notesAt} from '../public/arrange-track.js'
 import {saveSong,readProject} from '../public/record-files.js'
 import {cutDemo,replaceSleeve,recordLimit,OnAirRecords} from '../public/label.js'
 import {newCareer,loadCareer} from '../public/career.js'
 import {printTrack} from '../public/single-print.js'
+
+test('One-tap edits retain track identity, hook, personal sleeve and undo for every starter and booth track',()=>{
+  for(const initial of [...genres.map((_,genre)=>makeTrack({genre})),...tracks.slice(0,originals).map(t=>boothEdit(t))]){
+    const song={...initial,title:'Hudson Rerun',shape:3,palette:4}
+    const copy=structuredClone(song)
+    for(const n of [0,.33,.6,.9999]){
+      const history=editHistory(song)
+      const edited=surpriseEdit(song,()=>n)
+      history.remember(edited.song)
+      assert.equal(demoError(edited.song),'')
+      assert.notEqual(cutId(song),cutId(edited.song))
+      assert.deepEqual(song,copy)
+      for(const key of ['origin','genre','key','bpm','title','riff','shape','palette'])assert.deepEqual(edited.song[key],copy[key])
+      assert.deepEqual(history.step(false).draft,copy)
+    }
+  }
+})
 import {mountShelf,rememberPair,recallPair,fromShelf} from '../public/club-shelf.js'
 import {planVideo} from '../public/video-plan.js'
 import {studioCut} from '../public/club-single.js'

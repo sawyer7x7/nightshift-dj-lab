@@ -4,7 +4,7 @@
 
 ## Try these in the current build
 
-1. **The slow opener.** Visit Zig. Play the bedroom routine, then book Velvet Room on Freestyle. Try one long fade and a measured bass swap. Switch to camera 7 and watch a quieter guest with V. Did the room move before you spent the biggest hook?
+1. **The slow opener.** Visit Zig and try the bedroom routine. Book Velvet Room or Skyline FM with your normal master input. Hold a 32-beat blend without a bass trade. Confirm the lock after five minutes at 70 and finish or settle early. Check that the receipt matches your decision.
 2. **The guest handoff.** Try Ren’s three songs on Play here. Trade the lows on Night Ferry. Later, load Ren's FULL mix and Lunar Pool in VirtualDJ, mark the same spot and compare what sounded easiest. Use the guide to check your master and cue first.
 3. **One mix, two audiences.** Try the same short recording in the bar and the festival in Free play. Compare the energy brief, the eight audience groups and the strongest returns. Decide which parts of the mix you would keep.
 4. **One night only.** Pick one of the competing offers on the calendar. Ask someone to help and decide whether to risk the fee. Try a guest date, post a picture on Pulse and put a signed sleeve in the bedroom.
@@ -28,7 +28,7 @@
 
 | Priority | What would improve play | How to tell it helped |
 | --- | --- | --- |
-| 1 | Check a physical FLX10, the installed VirtualDJ build and the software master. | A master-only recording and the game agree on a known blend and swap. Cue and talkback stay out. No control or sound changes when the game listens. |
+| 1 | Compare a good real handoff to a deliberately loose one using the same master path. | A blind listen agrees with the report on the useful difference. Cue and talkback stay out. VirtualDJ retains the controller and its normal sound. |
 | 2 | Measure coaching against real sets with owner-supplied handoff times. | A short labeled set includes a 32-bar blend, a clean cut, a vocal swap, a half-time turn and a planned break. Compare the notes with and without deck data and count missed or mistaken moments. |
 | 3 | Improve crowd movement with observed dance references. | Test new steps on different heights and builds. Keep weighted feet planted, shoulders clear and reactions readable even in the festival's back rows. Use original footage or licensed motion capture. |
 | 4 | Test the eight return stories over a long career. | Compare a quiet set and a technical route. Can you read the next goal before the gig, and is the retry advice useful if a reading drops? |

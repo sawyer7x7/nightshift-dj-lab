@@ -1,10 +1,11 @@
 import {midiMessage} from './engine.js'
+import {PerformanceKeys} from './flx-performance.js'
 
 // List of MIDI messages for DDJ-FLX10, mixer M1–M6, effect F1, D4,
 // D9–D11 and D19. The coarse byte can arrive alone. Low bytes may
 // refine only the matching channel and control from this connection.
 export class FLXInput {
-  constructor(){this.high=new Map();this.down=new Set()}
+  constructor(){this.high=new Map();this.down=new Set();this.performance=new PerformanceKeys()}
   read(data){
     if(!data||data.length!==3)return
     const [status,k,v]=data
@@ -15,8 +16,8 @@ export class FLXInput {
       if(type===8||!v){this.down.delete(id);return}
       const first=!this.down.has(id)
       this.down.add(id)
-      const motion=midiMessage(data)
-      const label=motion?.label||(ch===7&&k>=36&&k<=47?['Drums','Vocal','Instrument'][Math.floor((k-36)/4)]+' alternate · D'+(1+k%4):
+      const motion=first?(midiMessage(data)||this.performance.read(ch,k)):undefined
+      const label=motion?.pad?motion.label+' '+motion.pad:motion?.label||(ch===7&&k>=36&&k<=47?['Drums','Vocal','Instrument'][Math.floor((k-36)/4)]+' alternate · D'+(1+k%4):
         ch<=4&&k===67?'Link alternate':'Button')
       return {note:{id,ch,k,label,first},motion}
     }

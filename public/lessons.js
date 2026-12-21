@@ -138,9 +138,10 @@ export function recommend(notes,metrics,game){
   const tags=notes.map(x=>x.tag)
   if(tags.includes('Grid'))return 'drift'
   if(tags.includes('Gap')||tags.includes('Silence')||tags.includes('Check'))return 'level'
-  if(tags.includes('Swap')||tags.includes('Bass swap'))return 'bass'
   if(tags.some(x=>/stem|Vocal|mashup/i.test(x)))return 'stems'
+  if(tags.includes('Blend')||tags.includes('Layers'))return 'phrase'
+  if(tags.includes('Swap')||tags.includes('Bass swap'))return 'bass'
   if(game)return metrics[0]<78?'phase':metrics[1]<82?'phrase':'half'
-  if(tags.includes('Longest blend')||tags.includes('Blend'))return 'bass'
+  if(tags.includes('Longest blend'))return 'phrase'
   return metrics[0]<76?'release':metrics[1]<80?'level':'phrase'
 }

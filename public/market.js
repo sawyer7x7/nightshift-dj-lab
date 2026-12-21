@@ -163,16 +163,18 @@ export function readInventory(s,raw){
   s.ledger=list('ledger').filter(t=>t&&typeof t.name==='string'&&['balance','amount','night'].every(k=>Number.isSafeInteger(t[k]))).slice(0,64)
     .map(t=>({balance:Math.max(0,t.balance),amount:t.amount,name:t.name.slice(0,64),night:Math.max(1,t.night)}))
 }
-// No access to the performance score or music analysis. This ledger settles
-// only after a completed booking and is capped even with every item active.
+// Each stream has its own limit. A late purchase must still add income.
 export function revenue(kit,fans,venue){
   const rows=[]
   const add=(name,cash)=>{if(cash>0)rows.push({name,cash})}
   add('Deck endorsement',[0,6,12,18][kit.deck])
-  if(kit.merch)add('Merch table',Math.min(32,12+Math.floor(fans/80)))
-  if(kit.passes)add('Travel pass',9+2*venue)
-  if(kit.press)add('Limited vinyl',22)
-  if(kit.broadcast)add('Radio syndication',16)
-  const cash=Math.min(95,rows.reduce((n,x)=>n+x.cash,0))
+  if(kit.merch)add('Merch table',Math.min(72,24+venue*3+Math.floor(fans/35)))
+  if(kit.passes)add('Transit pass',18+3*venue)
+  if(kit.press)add('Limited vinyl',36)
+  if(kit.broadcast)add('Radio syndication',29)
+  if(kit.screenprint)add('Print stand',Math.min(95,35+venue*4+Math.floor(fans/20)))
+  if(kit.agency)add('Booking desk',Math.min(120,42+venue*7+Math.floor(fans/25)))
+  if(kit.flightcase)add('Touring rig',65+venue*9)
+  const cash=rows.reduce((n,x)=>n+x.cash,0)
   return {rows,cash}
 }

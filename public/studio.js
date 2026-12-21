@@ -159,13 +159,13 @@ export function studio(scene,camera,rig,options,settings={}){
       if(wide){for(const k of [-1,1])box(dark,x+k*.344,3.098,-3.209,.019,1.122,.019)}
       box(dark,x,y,-3.184,.874,1.235,.114)
       const venue=style.posters===0?won[used++]:undefined
-      const face=venue==null?poster(i,style.posters,r):(g,W,H)=>flyer(g,W,H,venue,options.name,options.shows[venue])
+      const face=venue==null?poster(i,style.posters,r):(g,W,H)=>flyer(g,W,H,venue,options.name,options.shows[venue],venue===options.posterId?options.posterKey:undefined)
       surface(x,y,-3.115,.777,1.133,256,352,face)
     }
   }
   if(style.posters===0&&!used&&won.length){
     box(dark,.78*A,2.481,-2.949,.594,.849,.064)
-    surface(.78*A,2.481,-2.91,.56,.799,256,352,(g,W,H)=>flyer(g,W,H,won[0],options.name,options.shows[won[0]]))
+    surface(.78*A,2.481,-2.91,.56,.799,256,352,(g,W,H)=>flyer(g,W,H,won[0],options.name,options.shows[won[0]],options.posterKey))
   }
   if(style.lights!==3)for(let i=0;i<=46;i++){
     const x=-4.08+i*.1775,y=3.52-.272*Math.abs(sin(i/14.66*Math.PI))

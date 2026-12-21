@@ -1,6 +1,6 @@
 import {$,el,button,group,icon} from './ui.js'
 import {cutId,blocks,keyText,genres,showTime,labelText,demoError,sourceTrack} from './composition.js'
-import {editHistory,previewSection,chooseGroove,nextTitle,fillMissing} from './draft-tools.js'
+import {editHistory,previewSection,nextTitle,fillMissing} from './draft-tools.js'
 import {recordById,recordStage,cutDemo,recordLimit,updateArtwork} from './label.js'
 import {songFiles} from './record-transfer.js'
 import {drawCover,recordCover} from './record-art.js'
@@ -9,7 +9,7 @@ import {caption,choose,hookEditor,arrangementEditor,createEditor} from './record
 import {deliver,shelf,exportPage} from './record-shelf.js'
 import {chooseTrack} from './record-library.js'
 
-const names=['Edit music','','Quick edit','Shelf','Export']
+const names=['Fine tune','','Remix','Shelf','Files','Sleeve']
 const playing={hook:'Loop hook',section:'Loop 8 bars',all:'Full track'}
 export function recordDesk({s,save,setGain,refresh,play,mix,video}){
   const dialog=$('recordsDesk')
@@ -18,7 +18,7 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
     stamp.textContent=message||''
     stamp.classList.toggle('important',!!message)
   }
-  let tab=0,id='',section=2,art,display,mode,info,stamp,sectionSelect,issue,playButtons
+  let tab=0,artwork=false,id='',section=2,art,display,mode,info,stamp,sectionSelect,issue,playButtons
   let worker=null,packing=false,repaint=false,saveTimer=0,last=null
   let edits,paintChoices,half=0
   const resetHistory=()=>{
@@ -136,19 +136,11 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
     for(const cell of dialog.querySelectorAll('.rdBlock'))cell.setAttribute('aria-pressed',String(+cell.dataset.partCol===index))
     sound.play('section',section)
   }
-  function previewGroove(genre){
+  function previewGroove(){
     flush()
     if(reference){setReference();mark('');return}
-    if(genre!==s.label.draft.genre){
-      sound.stop()
-      s.label.draft=chooseGroove(s.label.draft,genre)
-      section=previewSection(read())
-      saveDraft();redraw()
-      $('rdStyle'+genre)?.focus({preventScroll:true})
-    }else{
-      section=previewSection(read())
-      if(sound.current?.mode==='section'&&sound.current.section===section){sound.stop();return}
-    }
+    section=previewSection(read())
+    if(sound.current?.mode==='section'&&sound.current.section===section){sound.stop();return}
     pick(section)
     mark(+$('volume').value?'':'Sound is muted. Raise the slider to hear your groove.')
   }
@@ -181,6 +173,8 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
   function select(i,code=''){
     flush()
     reference=null
+    artwork=i===5
+    if(artwork)i=2
     const before=read()
     tab=i;id=i===3?(recordById(s,code)?.id||recordById(s,s.label.selected)?.id||s.label.items[0]?.id||''):i===4?code:''
     if(before!==read()){sound.stop();section=previewSection(read())}
@@ -284,6 +278,11 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
     const top=group('rdHeader',icon('vinyl'),el('h2','Records'),caption('Bedroom studio'),volume,movie,close)
     art=el('canvas');art.width=art.height=660;art.setAttribute('role','img');art.setAttribute('aria-label','Record cover')
     const center=group('rdArt',art)
+    if(tab<3&&!artwork){
+      const cover=button('',()=>select(5),'rdCoverLink')
+      cover.title='Design sleeve';cover.setAttribute('aria-label',cover.title)
+      cover.append(art);center.replaceChildren(cover)
+    }
     info=el('div','','rdMeta')
     const title=el('label','','rdName')
     title.append(caption(id?'On the shelf · '+r.artist:'Track name'))
@@ -299,8 +298,8 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
       title.append(nameInput)
     }else title.append(el('strong',r.title))
     const subtitle=el('small',(sourceTrack(r)?.genre||genres[r.genre].name)+' · '+(id?recordStage(r):'Draft autosaves'),'rdSub')
-    const files=songFiles({dialog,s,read:full,apply:importDraft,mark})
-    const side=group('rdSide',center,group('rdTitleArea',title,info,subtitle,files))
+    const side=group('rdSide',center,group('rdTitleArea',title,info,subtitle))
+    if(tab===4)side.lastChild.append(songFiles({dialog,s,read:full,apply:importDraft,mark}))
     if(tab<3){
       const suggest=button('Suggest name',()=>{
         flush()
@@ -316,14 +315,15 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
       side.lastChild.insertBefore(group('rdEdits',suggest,undo,redo),info)
     }
     const nav=group('rdTabs')
-    for(const i of [2,0,3,4]){
-      const b=button(names[i]+(i===3?' '+s.label.items.length:''),()=>select(i,i>=3?id:''));b.dataset.recordTab=i
-      b.setAttribute('aria-pressed',String(tab===i||i===0&&tab===1));nav.append(b)
+    for(const i of [2,5,0,3,4]){
+      const b=button(names[i]+(i===3?' '+s.label.items.length:''),()=>select(i,i===3||i===4?id:''))
+      b.dataset.recordTab=i
+      b.setAttribute('aria-pressed',String(artwork?i===5:tab===i||i===0&&tab===1));nav.append(b)
     }
     issue=null
     const opts={s,save:saveDraft,mark,refresh:changed,preview:n=>sound.listen(n),section,pick,change,previewGroove,browse,applyEdit,compare,
       half,setHalf:i=>{half=i;redraw()}}
-    const creator=tab===2?createEditor(opts):null
+    const creator=tab===2?createEditor({...opts,artwork}):null
     paintChoices=creator?.render
     const page=tab===0?hookEditor(opts):tab===1?arrangementEditor(opts):tab===2?creator.page:tab===3?shelf({
       s,save:()=>{repaint=true;saveDraft()},mix:id=>{dialog.close();mix(id)},record:recordById(s,id),go,openRecord,chooseDraft,redraw,mark
@@ -352,14 +352,14 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
     const part=choose('Listen from',blocks.map((n,i)=>[i,n]),section,n=>pick(+n),'rdSection')
     sectionSelect=part.querySelector('select')
     display=el('span','','rdClock')
-    const action=tab===3?button('Export ↗',()=>select(4,id),'rdExport'):id?button('Shelf ↗',()=>openRecord(id)):(issue=button('Save to shelf ↗',()=>print(),'primary'))
+    const action=tab===3?button('Export ↗',()=>select(4,id),'rdExport'):id?button('Shelf ↗',()=>openRecord(id)):(issue=button('Save to shelf ↗',()=>print(),tab===2?'':'primary'))
     if(issue)issue.id='rdPress'
     const controls=group('rdControls',soundBtns,part,display,action)
     if(tab===2){
-      const instant=button('Save & mix ↗',()=>print(true))
+      const instant=button('Save & mix ↗',()=>print(true),'primary')
       instant.id='rdInstant'
       instant.title='Open Free play with this record on deck A and a suggested partner on B'
-      controls.insertBefore(instant,action)
+      controls.append(instant)
     }
     if(issue){
       const repair=button('Fill gaps',()=>{
@@ -369,7 +369,7 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
       repair.id='rdRepair';controls.insertBefore(repair,action)
     }
     stamp=el('div','','rdStatus');stamp.id='rdStatus';stamp.setAttribute('role','status')
-    stamp.textContent=worker?'Printing your WAV…':tab===3?s.label.items.length+' / '+recordLimit+' saved':tab===4?'Exports stay on your computer.':demoError(r)||(tab===2?'Tap a mix or sound to hear 8 bars.':'Your draft saves automatically.')
+    stamp.textContent=worker?'Printing your WAV…':tab===3?s.label.items.length+' / '+recordLimit+' saved':tab===4?'Exports stay on your computer.':demoError(r)||(tab===2?artwork?'Shuffle the sleeve or choose a design and ink.':'Tap a mix or sound to hear 8 bars.':'Your draft saves automatically.')
     dialog.replaceChildren(top,body,group('rdFooter',controls,stamp))
     enableHistory();updateCover();move(old)
   }
@@ -379,7 +379,7 @@ export function recordDesk({s,save,setGain,refresh,play,mix,video}){
     const track=recordById(s,code)||meeting
     resetHistory()
     section=previewSection(track||s.label.draft);mode=null;last=null
-    tab=track?3:2;id=track?.id||''
+    artwork=false;tab=track?3:2;id=track?.id||''
     redraw();dialog.showModal();dialog.scrollTop=0
   }
   dialog.addEventListener('keydown',e=>{

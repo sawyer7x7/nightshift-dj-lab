@@ -63,29 +63,30 @@ test('A canceled booking and a sound check do not pay out. Purchases cannot unlo
     assert.equal(settle(s,{eligible,id:0,kind,minutes:60,score:97}),null)
   }
   assert.equal(JSON.stringify(s),before)
-  assert.equal(s.rep,0);assert.equal(s.unlocked,0)
+  assert.equal(s.rep,0);assert.equal(s.unlocked,1)
   const goal=bookingPay(s,0,30,'club')
   const win=settle(s,{eligible:true,kind:'club',id:0,minutes:30,score:60})
   assert.equal(win.passed,false)
-  assert.equal(s.rep,60);assert.equal(s.unlocked,0)
+  assert.equal(s.rep,60);assert.equal(s.unlocked,1)
   assert.ok(win.cash<goal.total)
 })
 
 test('The map and progression use the same gate, then point to the closest unclaimed residency',()=>{
   const s=newCareer()
   s.intro='skipped'
-  assert.match(gateText(s),/0 \/ 60 REP/)
-  Object.assign(s,award(s,0,61))
-  assert.equal(s.unlocked,0)
+  assert.match(gateText(s),/0 \/ 70 REP/)
+  Object.assign(s,award(s,0,69))
+  Object.assign(s,award(s,1,69))
+  assert.equal(s.unlocked,1)
   assert.equal(venueGate(s).left,0)
   assert.equal(venueGate(s).rebooked,false)
-  Object.assign(s,award(s,0,62))
-  assert.equal(s.unlocked,1)
-  s.rep=72;s.shows[1]=1
-  assert.match(gateText(s),/Rebooked/)
-  assert.match(objective(s),/78 more REP/)
-  Object.assign(s,award(s,0,78))
+  Object.assign(s,award(s,0,70))
   assert.equal(s.unlocked,2)
+  s.rep=72;s.shows[2]=1
+  assert.match(gateText(s),/Rebooked/)
+  assert.match(objective(s),/68 more REP/)
+  Object.assign(s,award(s,0,68))
+  assert.equal(s.unlocked,3)
   s.rep=810;s.unlocked=7;s.shows=[3,1,2,1,3,3,3,0]
   assert.equal(venueGate(s),null);assert.equal(nextRoom(s),7)
   s.shows[7]=1
@@ -132,30 +133,31 @@ test('Every store goal resolves against current stock. Shared swatches and purch
 test('Pinned purchase estimates refresh after discounts, income and changes of venue',()=>{
   let s=newCareer()
   s.savingFor='gear.pro'
-  assert.equal(forecast(s,shoppingGoal(s),30).gigs,3)
+  assert.equal(forecast(s,shoppingGoal(s),30).gigs,2)
   s=parseSave(exportSave(s))
   assert.equal(s.savingFor,'gear.pro')
   s.credits=410
   assert.ok(equipment(s,'link',true))
   const target=shoppingGoal(s)
   assert.equal(target.cost,592)
-  assert.deepEqual(forecast(s,target,30),{short:477,rate:326,room:0,gigs:2})
-  assert.equal(forecast(s,target,0).gigs,7)
+  assert.deepEqual(forecast(s,target,30),{short:477,rate:541,room:0,gigs:1})
+  assert.deepEqual(forecast(s,target,0),{short:477,rate:35,room:0,gigs:14})
   assert.equal(forecast(s,target,60).gigs,1)
   s.unlocked=7
-  assert.equal(forecast(s,target,30).rate,606)
+  assert.equal(forecast(s,target,30).rate,996)
   s.credits=592
   assert.equal(forecast(s,target,10).gigs,0)
   assert.ok(equipment(s,'pro',true))
   assert.equal(shoppingGoal(s),null)
   assert.equal(forecast(s,null,30),null)
   s.credits=9000;s.fans=20000
-  for(const id of ['merch','press','passes','broadcast']){
+  for(const id of ['merch','press','passes','broadcast','agency','flightcase','screenprint']){
     const item=products.find(x=>x.id===id)
     const delta=incomeChange(s,item),prior=bookingPay(s,7,30,'club')
     assert.ok(equipment(s,id,true))
+    assert.ok(delta>0)
     assert.equal(bookingPay(s,7,30,'club').total-prior.total,delta)
   }
-  assert.equal(bookingPay(s,7,30,'club').earnings.cash,95)
-  assert.equal(incomeChange(s,products.find(x=>x.id==='gold')),0)
+  assert.equal(bookingPay(s,7,30,'club').earnings.cash,531)
+  assert.equal(incomeChange(s,products.find(x=>x.id==='gold')),6)
 })

@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {rooms} from './engine.js'
 import {blocks,walker,advance,pavement,distance} from './city-map.js'
 import {neighbors} from './street-stories.js'
@@ -106,7 +107,7 @@ export function sawSet(s,key){
     const guest=Array.isArray(gig.friends)&&gig.friends.find(f=>f?.key===key)
     if(!guest&&gig.night!==night)continue
     if(seen&&gig.night<seen.night)continue
-    seen={night:gig.night,room:rooms[gig.id].name,kind:guest?.kind??(gig.night===night?fan?.lastMoment:null)}
+    seen={night:gig.night,room:playedRoom(rooms,gig).name,kind:guest?.kind??(gig.night===night?fan?.lastMoment:null)}
   }
   return seen
 }

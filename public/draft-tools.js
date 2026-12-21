@@ -63,6 +63,16 @@ export function quickVersions(song){
     return {name,hint,section:targets[i],active:copy.every((m,k)=>song.parts[k]===m),song:makeTrack({...song,parts:copy})}
   })
 }
+// A reversible shortcut. Keep the selected recording, tempo, personal
+// title, hook, sleeve and guests. Both preset rows stay editable afterward.
+export function surpriseEdit(song,random=Math.random){
+  const pick=options=>{
+    const choices=options.filter((o,i)=>i!==0&&!o.active)
+    return choices[Math.floor(random()*choices.length)]
+  }
+  const mix=pick(quickVersions(song)),tone=pick(quickSounds(mix.song))
+  return {...tone,section:mix.section,hint:mix.name+' · '+tone.name+' · Undo to restore'}
+}
 export function quickSounds(song){
   const styles=[
     ['Base',originalEdit(song).voice],['Warm','ep',0,'round'],['Deep','bell',2,'sub'],

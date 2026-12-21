@@ -57,6 +57,8 @@ test('a tight camera culls offscreen bodies while preserving face and clothing d
   const cast=scene.children.filter(m=>m.span)
   const heads=cast.find(m=>m.geometry.attributes.profile)
   const vest=cast.find(m=>m.geometry.attributes.printSetting)
+  const garment=vest.geometry.attributes.garment,originalCuts=garment.array.slice()
+  assert.ok(new Set(originalCuts.slice(0,vest.count)).size>=7)
   const attributes=[vest.geometry.attributes.printSetting,...heads.geometry.paint]
   const fixed=[...attributes].map(a=>a.array.slice())
   const total=heads.count
@@ -71,6 +73,8 @@ test('a tight camera culls offscreen bodies while preserving face and clothing d
     move(cam)
     assert(heads.count<total/5)
     assert.equal(vest.count,heads.count)
+    assert.equal(garment.updateRanges[0].count,vest.count)
+    assert.deepEqual(garment.array.slice(vest.count-2,vest.count),originalCuts.slice(total-2,total))
     for(const a of attributes){
       assert(a.array.every(Number.isFinite))
       assert.equal(a.updateRanges[0].count,4*heads.count)
@@ -91,6 +95,7 @@ test('a tight camera culls offscreen bodies while preserving face and clothing d
   move()
   assert.equal(heads.count,total)
   assert.deepEqual(attributes[0].array,fixed[0])
+  assert.deepEqual(garment.array,originalCuts)
   assert.deepEqual(attributes[5].array,fixed[5])
   assert.deepEqual(heads.geometry.attributes.profile.array,faces)
   for(const [j,m] of cast.entries()){

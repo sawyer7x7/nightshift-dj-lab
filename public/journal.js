@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {compareMixes} from './compare-ui.js'
 import {$,button,group,el,icon} from './ui.js'
 import {isAudio,displaySource,metricNames,phaseNames,related,keepLine} from './logbook.js'
@@ -78,7 +79,7 @@ export function journalUI({s,save,learn,again,booth}){
         draw(r);panel.querySelector('.journalList').scrollTop=scroll
       })
       const symbol=r.flag==='keep'?'★ ':r.flag==='retry'?'↺ ':''
-      row.append(group('labRow',el('b',symbol+rooms[r.room].name),el('strong',r.score)),el('small','#'+r.num+'  ·  '+displaySource(r.type)+'  ·  '+stamp(r.seconds)))
+      row.append(group('labRow',el('b',symbol+playedRoom(rooms,r).name),el('strong',r.score)),el('small','#'+r.num+'  ·  '+displaySource(r.type)+'  ·  '+stamp(r.seconds)))
       row.setAttribute('aria-pressed',String(r===record))
       left.append(row)
     }
@@ -100,7 +101,7 @@ export function journalUI({s,save,learn,again,booth}){
       b.setAttribute('aria-pressed',String(r.flag===key));flags.append(b)
     }
     const main=group('journalRight',group('labRow',caption('Take '+r.num+'  /  '+(r.paid?'Night '+r.night:'Practice')),flags),
-      group('journalHeadline',group('',el('h4',rooms[r.room].name),el('small',displaySource(r.type)+' · '+stamp(r.seconds)+'  /  '+r.floor+'% dancing')),
+      group('journalHeadline',group('',el('h4',playedRoom(rooms,r).name),el('small',displaySource(r.type)+' · '+stamp(r.seconds)+'  /  '+r.floor+'% dancing')),
         el('b',r.score+'/100')))
     const stats=group('journalStats')
     metricNames(r.type).forEach((name,i)=>{

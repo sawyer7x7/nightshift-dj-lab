@@ -95,8 +95,8 @@ test('All equipment and real estate leave identical performance grades, notes, R
   const x=settle(a,complete),y=settle(b,complete)
   for(const k of ['passed','score','next'])assert.equal(x[k],y[k])
   assert.deepEqual(x.metrics,y.metrics);assert.equal(a.rep,b.rep)
-  assert.ok(y.cash>x.cash);assert.ok(y.cash-x.cash<=95)
-  assert.equal(revenue(gear(b),999999,7).cash,95)
+  assert.equal(y.cash-x.cash,453)
+  assert.equal(revenue(gear(b),999999,7).cash,537)
   const balance=b.credits
   assert.equal(settle(b,{...complete,eligible:false}),null);assert.equal(b.credits,balance)
 })
@@ -107,7 +107,7 @@ test('Book one opportunity at a time. Completed B2B grants one signed souvenir, 
   const nothing=settle(s,{...complete,eligible:false,partner:date.partner})
   assert.equal(nothing,null);assert.equal(reserved(s).id,date.id)
   assert.equal(s.souvenirs.length,0)
-  const r=settle(s,{...complete,partner:date.partner})
+  const r=settle(s,{...complete,id:date.room,partner:date.partner})
   assert.equal(s.diary.completed,1);assert.ok(r.perks.some(x=>x.includes('Calendar')))
   assert.deepEqual(s.souvenirs,[date.partner]);assert.equal(reserved(s),undefined)
   settle(s,{...complete,partner:date.partner});assert.equal(s.souvenirs.length,1)
@@ -125,7 +125,7 @@ test('Wrong gig releases held date, rain check lasts one night, streak pays only
   book(s,offers(s)[2].id);settle(s,{...complete,id:s.unlocked,score:50})
   assert.equal(s.diary.run,0);assert.equal(s.diary.completed,4)
 })
-test('Kept pad gigs reach a first move in 4–6 nights, orbit by 25 and the Glasshouse by 40',()=>{
+test('Kept bookings at base rate reach a first move in 4–6 nights, orbit by 25 and the Glasshouse by 32',()=>{
   for(const score of [79,90,100]){
     let s=newCareer(),milestones=[]
     for(let i=1;i<=40;i++){
@@ -137,7 +137,7 @@ test('Kept pad gigs reach a first move in 4–6 nights, orbit by 25 and the Glas
       if(milestones.length===5)break
     }
     assert.equal(milestones.length,5);assert.ok(milestones[0]>=4&&milestones[0]<=6);assert.ok(milestones[3]>=16&&milestones[3]<=25)
-    assert.ok(milestones[4]>=34&&milestones[4]<=40)
+    assert.ok(milestones[4]>=28&&milestones[4]<=32)
   }
 })
 test('Print and makeup purchases survive backup and the free collection is available on a legacy save',()=>{

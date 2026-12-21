@@ -1,4 +1,5 @@
 import {rooms} from './engine.js'
+import {sideStage,location as gigLocation} from './side-stages.js'
 // Original screen prints for the circuit, apartment walls and saved posters.
 // The same artwork is redrawn at the right resolution for each surface.
 export const inks=[
@@ -11,9 +12,14 @@ export const inks=[
   ['#1e1744','#7448a0','#fa7862','#ffbb76','#ebebff'],
   ['#14134b','#5c2db2','#fe73a9','#e3ff69','#71eef6']
 ]
-export function venueScene(g,w,h,id){
+const spotInks={
+  cellar:['#21121e','#82312e','#f06042','#ffc677','#fff2c7'],
+  pier:['#141932','#374169','#dd7651','#8adec9','#ffbf59']
+}
+export function venueScene(g,w,h,id,edition){
+  const location=sideStage(id,edition)
   g.save();g.scale(w/640,h/340);g.beginPath();g.rect(0,0,640,340);g.clip()
-  const [deep,mid,light,tone,sun]=inks[id],dark='#100f24',tau=Math.PI*2
+  const [deep,mid,light,tone,sun]=location?spotInks[edition]:inks[id],dark='#100f24',tau=Math.PI*2
   let seed=20311*id+167
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
@@ -71,7 +77,61 @@ export function venueScene(g,w,h,id){
       ring(mid,x+w/2,y2+(h/8),w*.26,5);spot(light,x+w/2,y2+(h/8),w*.087)
     }
   }
-  if(id===0){
+  if(location?.key==='cellar'){
+    rect('#2f1721',0,0,640,340)
+    for(let j=0;j<16;j++)for(let k=-1;k<17;k++)
+      rect(rand()<.63?'#58212a':'#64272a',k*43+j%2*21,j*19,41,17)
+    for(const k of [-1,1]){
+      const x=320+241*k
+      line(deep,26,[x,-6],[x,47],[x+34*k,81],[x+34*k,322])
+      line(light,4,[x+k*3,-6],[x+k*3,47],[x+37*k,81],[x+37*k,322])
+      tower(288+k*199,102,64,178)
+      for(let i=0;i<5;i++){
+        const edge=295+261*k,y=90+i*31
+        rect(i%2?'#fb9153':'#d1a887',edge,y,40,34)
+        rect(deep,edge+5,y+5,29,2);spot(deep,edge+20,y+19,9)
+      }
+    }
+    rect(deep,151,44,338,221)
+    shine(320,148,163,'#fe3719')
+    for(let i=0;i<7;i++)ring(i%2?light:tone,320,148,37+14*i,2)
+    for(let i=0;i<3;i++){
+      rect(dark,32,8+i*12,576,7)
+      rect(i===1?tone:light,42,9+i*12,556,3)
+    }
+    g.font='900 127px "Arial Black",sans-serif';g.textAlign='center'
+    g.fillStyle=dark;g.fillText('04',325,197);g.fillStyle=sun;g.fillText('04',320,190)
+    flare(251,119,11,'#ffd790');crowd(237)
+  }else if(location?.key==='pier'){
+    sunset(411,135,85)
+    for(let x=-4;x<640;){
+      const y=115+rand()*74,w=15+rand()*26
+      rect('#282844',x,y,w,115)
+      for(let i=x+4;i<x+w-3;i+=7)for(let j=y+4;j<208;j+=11)
+        if(rand()<.36)rect(sun,i,j,3,4)
+      x+=w+2
+    }
+    for(const x of [120,520]){
+      rect(deep,x-9,65,18,150)
+      for(const k of [-1,1])for(let i=1;i<=6;i++)line(tone,1.7,[x,66],[x+k*i*29,174])
+    }
+    rect(deep,0,172,640,11);rect('#ff975b',0,183,640,3)
+    rect('#202039',0,206,640,118)
+    for(let i=0;i<94;i++)rect(i%3?light:tone,rand()*640,206+rand()*62,rand()*36,2)
+    for(let i=0;i<=8;i++){
+      const x=80*i
+      line(dark,8,[x,2],[x+44,49],[x+80,2])
+      rect(dark,x-3,0,6,210)
+      if(i%2===0){rect(dark,x-11,0,22,254);rect(light,x-7,70,3,121)}
+    }
+    rect(deep,0,42,640,15)
+    for(const x of [80,240,400,560]){
+      rect(dark,x-2,55,4,42);shine(x,101,44,'#ffb84f')
+      shape(dark,[x,81],[x-18,103],[x+18,103]);rect(sun,x-17,103,34,4)
+    }
+    for(const x of [32,540])tower(x,136,68,150)
+    crowd(255)
+  }else if(id===0){
     for(let i=0;i<8;i++){
       const x=i*84-11
       spot(deep,x+40,145,39);rect(deep,x+1,144,78,157)
@@ -215,8 +275,8 @@ export function venueScene(g,w,h,id){
   for(let y=0;y<340;y+=4)rect('#0b0c1912',0,y,640,1)
   g.restore()
 }
-export function flyer(g,W,H,id,artist,wins=1){
-  const room=rooms[id],[base,mid,,tone,sun]=inks[id]
+export function flyer(g,W,H,id,artist,wins=1,edition){
+  const room=gigLocation(rooms,id,edition),[base,mid,,tone,sun]=room.key?spotInks[room.key]:inks[id]
   g.save();g.scale(W/800,H/1100)
   g.fillStyle='#0e0e20';g.fillRect(0,0,800,1100)
   g.fillStyle=base;g.fillRect(22,22,756,1056)
@@ -225,11 +285,11 @@ export function flyer(g,W,H,id,artist,wins=1){
     g.fillText(txt,x,y,max)
   }
   label('NIGHTSHIFT   /   LIVE',54,93,36,tone)
-  label('0'+(id+1),742,95,42,sun,'right')
+  label('0'+(id+1)+(room.key?'B':''),742,95,42,sun,'right')
   g.save();g.translate(394,242);g.transform(1,0,-.16,1,0,0)
   label(artist.toUpperCase(),0,0,146,'#fff7eb','center',674,'Arial Black,Arial,sans-serif')
   g.restore()
-  g.save();g.translate(25,293);venueScene(g,750,430,id);g.restore()
+  g.save();g.translate(25,293);venueScene(g,750,430,id,edition);g.restore()
   g.fillStyle=mid;g.fillRect(25,723,750,118)
   label(room.name.toUpperCase(),400,810,85,'#ffffff','center',705,'Arial Black,Arial,sans-serif')
   label(room.type.toUpperCase()+'   /   '+room.city.toUpperCase(),400,912,32,tone,'center')

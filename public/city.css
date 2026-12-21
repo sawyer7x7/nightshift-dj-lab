@@ -132,7 +132,8 @@
 .ctStation button{flex:none}
 .ctStops{gap:20px;border-bottom:1px solid #b9aece45}
 .ctPaper .ctStops button{padding:7px 10px 11px;font-size:17px;color:#c8c3dd;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0}
-.ctPaper .ctStops [aria-pressed=true]{border-color:var(--ctNote);color:var(--ctNote)}
+.ctPaper .ctStops button[aria-pressed=true]{border-color:var(--ctNote);color:var(--ctNote)}
+.ctPaper .ctStops button[aria-pressed=false]:hover{color:white;border-color:#ffffff36}
 .ctDestinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0 3px}
 .ctPaper .ctLocal,.ctPaper .ctPlace{text-align:left;padding:14px;gap:14px;border-color:#695a81;background:#ffffff06;border-radius:9px}
 .ctPaper .ctLocal{display:grid;grid-template-columns:auto 1fr}
@@ -145,6 +146,14 @@
 .ctApproach:after{content:' ›'}
 .ctPlace svg,.ctPlace i{color:var(--ctNote)}
 .ctPlace i{font:normal 27px/1 sans-serif;margin-left:auto}
+.streetMark canvas{display:none}
+.ctPlace .ctStopLabel{flex:1;gap:6px}
+@media (min-width:390px) and (forced-colors:none){
+  .streetMark{position:relative;width:100%;max-width:207px}
+  .streetMark>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  .streetMark canvas{display:block;width:100%;height:auto;border-radius:3px;image-rendering:auto}
+  #shop #storeName.streetMark{max-width:clamp(184px,27vw,285px);min-width:0}
+}
 .ctStudy{margin-top:16px}
 .ctStudy summary{cursor:pointer;font-weight:600;color:#d7cee5}
 .ctStudy summary:hover{color:var(--volt)}
@@ -309,6 +318,17 @@
   .ctPaper{padding:12px 10px}
   .ctQuick{max-width:145px}
   .ctQuick button{padding:8px 6px}
+}
+@media(min-width:646px) and (max-height:820px){
+  .ctInner[data-view=map] .ctPaper{padding:10px 20px 13px}
+  .ctInner[data-view=map] .ctNav{padding:6px 20px}
+  .ctMapTitle small,.ctStation h3{display:none}
+  .ctMapTitle h2{font-size:32px}
+  .ctRail{margin:9px 0}
+  .ctStation{margin:9px 0;padding:8px 14px}
+  .ctDestinations{gap:8px;margin:10px 0 0}
+  .ctPaper .ctPlace{padding:9px 12px;gap:10px}
+  #city .ctMapPlan{margin-bottom:8px;padding:8px 12px}
 }
 @media(max-height:560px) and (min-width:620px){
   .ctBase{bottom:8px}

@@ -1,17 +1,21 @@
 import {StemWatch} from './stem-watch.js'
-import {arcFit,MusicalShape} from './musical-shape.js'
+import {MixResponse} from './mix-response.js'
+import {targetScore} from './awards.js'
+import {MusicalShape} from './musical-shape.js'
+import {mixGrade,explainMix} from './mix-grade.js'
 import {gridDifference} from './timing.js'
-export const repNeeded=[60,150,235,325,420,520,625]
+export const repNeeded=[70,70,140,210,280,350,420]
 export const rooms=[
-  {name:'Velvet Room',type:'Small bar',city:'Old Town',host:'Jo',brief:'Ease them out of their seats. Keep a pocket without pushing too hard.',target:[.31,.47,.56],pass:62},
-  {name:'Skyline FM',type:'Rooftop',city:'Uptown',host:'Lux',brief:'Catch the sunset with a disco groove. Leave a little space before the last hook.',target:[.39,.56,.61],pass:65},
-  {name:'Sublevel',type:'Club',city:'Warehouse district',host:'Mika',brief:'Build a long blend, clear the low end and land the next kick.',target:[.45,.61,.72],pass:67},
-  {name:'Sunbreak',type:'Beach',city:'West coast',host:'Sol',brief:'Let the hook breathe. Bring the groove back as the sun sets.',target:[.46,.39,.66],pass:69},
-  {name:'Greenline',type:'Park',city:'East lawns',host:'Dev',brief:'Bring a mixed crowd together. Change pace without losing momentum.',target:[.36,.58,.63],pass:70},
-  {name:'Freight 9',type:'Warehouse',city:'Rail yards',host:'Kit',brief:'Lock in the low end. Use short cuts and rolling drums to carry the room.',target:[.57,.68,.75],pass:72},
-  {name:'Lunar Bowl',type:'Amphitheater',city:'Red rock canyon',host:'Nico',brief:'Go wide with the melody. Give the crowd one long breath before the finale.',target:[.54,.43,.76],pass:74},
-  {name:'High Voltage',type:'Festival',city:'Main stage',host:'Rae',brief:'Build anticipation, then deliver a big finish. Save the peak.',target:[.55,.68,.82],pass:77}
+  {name:'Velvet Room',type:'Small bar',city:'Orchard St',host:'Jo',brief:'Warm up the bar. Leave space between hooks.',target:[.31,.47,.56]},
+  {name:'Skyline FM',type:'Rooftop party',city:'East Line roofs',host:'Lux',brief:'Catch the sunset with a steady disco groove.',target:[.39,.56,.61]},
+  {name:'Sublevel',type:'Club',city:'Under the Bowery',host:'Mika',brief:'Hold a long blend. Let the new rhythm take the lead.',target:[.45,.61,.72]},
+  {name:'Sunbreak',type:'Beach',city:'Rockaway Boardwalk',host:'Sol',brief:'Let the hook breathe. Bring the groove back at sunset.',target:[.46,.39,.66]},
+  {name:'Greenline',type:'Park',city:'Prospect Lawns',host:'Dev',brief:'Change pace without losing the crowd.',target:[.36,.58,.63]},
+  {name:'Freight 9',type:'Warehouse',city:'Red Hook yards',host:'Kit',brief:'Try short cuts and rolling drums.',target:[.57,.68,.75]},
+  {name:'Lunar Bowl',type:'Amphitheater',city:'The Palisades',host:'Nico',brief:'Give the crowd one long breath before the finale.',target:[.54,.43,.76]},
+  {name:'High Voltage',type:'Festival',city:'East River Island',host:'Rae',brief:'Build anticipation. Save your biggest track for last.',target:[.55,.68,.82]}
 ]
+for(const r of rooms)r.pass=targetScore
 export const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v))
 export function stamp(n){return [Math.floor(n/60),Math.floor(n%60)].map(v=>String(v).padStart(2,'0')).join(':')}
 export const rehearsal=[
@@ -131,7 +135,7 @@ export class Analysis {
     const melody=clamp(mid/Math.max(.003,this.mid*1.6))
     const bass=this.fast/Math.max(.005,this.bottom)
     const attack=clamp((this.beats.filter(v=>t-v<3).length)/6)
-    const target=active?(.20*clamp(rms/this.loud,0,1.6)+.21*clamp(bass,0,1.55)+.16*clamp(hi/this.high,0,1.6))*(.52+.48*attack)+.21*attack:0
+    const target=active?(.19*clamp(rms/this.loud,0,1.45)+.105*clamp(bass,0,1.3)+.13*clamp(mid/this.mid,0,1.45)+.16*clamp(hi/this.high,0,1.5))*(.55+.45*attack)+.17*attack:0
     this.energy=follow(this.energy,target,.68)
     return {energy:clamp(this.energy),bass,level:rms,melody,textureChanged,pulse:active,rhythm:attack,bpm:this.bpm,kind:this.bpm?'Estimated':'Listening',onset:t===this.last}
   }
@@ -139,6 +143,8 @@ export class Analysis {
 export class SetLog {
   constructor(room,duration,mode){
     this.shape=new MusicalShape()
+    this.response=new MixResponse();this.pendingParts=[];this.pendingTone=null
+    this.passages=0;this.lastTone=-15;this.grooveTime=0;this.conflict=0
     this.partWatch=new StemWatch()
     this.observed=new Map()
     this.events=[];this.hist={};this.tones=new Map();this.swap=null;this.stems=[];this.lastSample=0
@@ -182,6 +188,13 @@ export class SetLog {
   }
   control(t,m,live){
     if(!live||!m?.deck)return
+    if(['Mid EQ','High EQ','Color FX'].includes(m.label)&&Number.isFinite(m.value)){
+      const hand=this.pendingTone
+      if(!hand||hand.deck!==m.deck||hand.label!==m.label||t-hand.t>2.5){
+        this.pendingTone={deck:m.deck,label:m.label,value:m.value,t,travel:0}
+      }else hand.travel=Math.max(hand.travel,Math.abs(m.value-hand.value))
+      return
+    }
     const stem={'Vocal stem':'vocal','Instrument stem':'melody','Drum stem':'drums'}[m.label]
     if(m.type==='button'&&stem){
       this.stems.push({t,deck:m.deck,kind:stem,label:m.label,via:'midi'})
@@ -202,8 +215,40 @@ export class SetLog {
       }
     }
   }
+  passage(t,frame){
+    if(frame.loose)this.note(Math.max(0,t-2.2),'Pulse','Two rhythms may be pulling apart. Check a snare or hat across the next eight beats. A deliberate tempo change can sound like this too.')
+    if(frame.layer){
+      this.cue(t,'texture',.69+.3*frame.change,10)
+      this.passages++
+      this.respond(t,'The layers changed and the pulse held.',.44)
+      this.note(t,'Layers','The balance above the bass shifted over a steady pulse. Compare the lead and percussion before and after this point.')
+    }
+    const turn=frame.turn
+    if(!turn)return
+    const {kind,strength,at,beats,seconds,held}=turn
+    if(kind==='blend'){
+      this.blends++
+      this.cue(t,kind,strength,6)
+      this.respond(t,'New layers over a steady groove.',strength*.68)
+      this.note(t,'Blend','About '+Math.round(beats)+' beats into the overlap, the mids and highs shifted while the pulse held. Listen for where the new part comes forward.')
+      return
+    }
+    this.handoffs++
+    if(kind==='transition'){
+      this.cue(t,kind,strength,3)
+      this.respond(t,held?'The blend landed.':'The new track kept the pulse.',strength*.62)
+      this.note(at,'Handoff',seconds>=3?'The pulse carried through a '+Math.round(seconds)+'s overlap and settled on the new deck. Try moving the exit one phrase later.':'A quick handoff kept the groove. Listen to the first two beats on the new deck.')
+    }else if(kind==='dip'){
+      this.cue(t,'dip')
+      this.note(at,'Handoff','The master got quieter after the switch. Check the levels in cue or keep that space if it fits the break.')
+    }else this.note(at,'Handoff','The on-air deck changed. Listen across the switch to check the pulse and the space between parts.')
+  }
   update(t,dt,s,decks=[]){
     this.lift=Math.max(0,this.lift-dt*.39)
+    if(decks.some(d=>d.is_audible===false))decks=decks.filter(d=>d.is_audible!==false)
+    const frame=this.frame=this.response.step(t,dt,s,decks)
+    const heard=frame?s.listening:null
+    if(!heard){this.pendingParts.length=0;this.pendingTone=null}
     if(!s?.pulse||s.lost){this.partWatch.clear();this.observed.clear()}
     else this.stems.push(...this.partWatch.sample(t,decks))
     if(!s||s.lost){
@@ -215,13 +260,16 @@ export class SetLog {
     }
     if(!s.pulse){
       this.swap=null;this.tones.clear();this.stems=[];this.lastChange=null;this.firstDeck.clear()
+      this.waiting=0;this.startedBass=false;this.prev=[]
       if(this.time===0)return
     }
     if(s.script)for(const c of rehearsalCues(this.lastSample,t))this.cue(c.t,c.kind)
     this.lastSample=t
     for(const c of s.events||[])if(s.pulse)this.cue(t,c.kind,c.strength)
-    if(s.pulse&&s.textureChanged&&!s.script&&!s.game)this.cue(t,'texture',.7,10)
-    if(s.pulse&&!s.script&&!s.game&&this.time>6&&this.cool<=0&&s.energy>this.average+.18&&s.energy>.71)this.cue(t,'peak',.8,14)
+    if(frame)this.passage(t,frame)
+    else if(s.pulse&&s.textureChanged&&!s.script&&!s.game)this.cue(t,'texture',.7,10)
+    if(s.pulse&&!s.script&&!s.game&&this.time>6&&this.cool<=0&&s.energy>this.average+.18&&s.energy>.71&&
+      (!heard||heard.upper>.22&&heard.shift>.16&&heard.flow>.36))this.cue(t,'peak',.8,14)
     if(s.pulse)this.shape.sample(t,dt,s)
     else if(this.gap>1.5)this.shape.gap()
     this.time+=dt;this.cool-=dt
@@ -243,10 +291,32 @@ export class SetLog {
       if(this.gap>2.6)this.penalty+=dt
     }else{
       this.gap=0
-      if(s.energy>.24&&(s.rhythm===undefined||s.rhythm>.12||s.bpm>0))this.steady+=dt
-      if(s.bass>.82)this.startedBass=true
+      const playing=s.energy>.22&&(s.rhythm===undefined||s.rhythm>.12||s.bpm>0)
+      if(playing)this.steady+=dt
+      // A sparse intro or a loose live groove can still qualify a paid set.
+      // Apply the finer pulse estimate only to the practice metric.
+      if(heard){
+        const uncertainty=heard.tension||0
+        this.grooveTime+=dt*clamp(.84*heard.flow+.35*Math.max(heard.upper,s.rhythm||0)*(1-uncertainty))
+        // A brief cut or fill gets a grace period. Only a sustained competing
+        // rhythm in the actual music affects measured continuity.
+        if(this.response.doubt>1.6){
+          this.penalty+=dt*.62*uncertainty
+          if(uncertainty>.42)this.conflict+=dt
+        }
+      }
+      else if(playing)this.grooveTime+=dt
+      if(heard?heard.bassPresent:s.bass>.82)this.startedBass=true
     }
     const active=decks.map(d=>d.id).sort()
+    const hand=this.pendingTone
+    if(hand){
+      if(!active.includes(hand.deck)||t-hand.t>2.5)this.pendingTone=null
+      else if(hand.travel>.16&&t-hand.t>.5&&heard.shift>.28&&t-this.lastTone>12){
+        this.note(t,'Layers',hand.label+' moved on deck '+hand.deck+' as the tone changed on the master. Listen to what came through more clearly.')
+        this.pendingTone=null;this.lastTone=t
+      }
+    }
     for(const key of this.tones.keys())if(!active.includes(key))this.tones.delete(key)
     if(this.stems.length&&s.pulse){
       for(const change of this.stems){
@@ -263,13 +333,26 @@ export class SetLog {
           this.note(t,'Stems',change.label+' control on deck '+change.deck+amount+'. Check how much space the next hook had here.')
         }
         if(pair)this.note(t,'Possible mashup',last.label+' control on deck '+last.deck+' followed by '+change.label.toLowerCase()+' on deck '+change.deck+'. Both decks were on air. Listen back for competing parts.')
-        this.cue(t,pair?'mashup':change.kind,pair?1:.95,pair?4.2:2.2)
+        if(heard){
+          this.pendingParts.push({t,deck:change.deck,other:pair?last.deck:0,kind:pair?'mashup':change.kind})
+          if(this.pendingParts.length>8)this.pendingParts.shift()
+        }else this.cue(t,pair?'mashup':change.kind,pair?1:.95,pair?4.2:2.2)
         this.lastChange=change
       }
       this.stems=[]
     }
+    if(this.pendingParts.length){
+      // Keep control notes for review. Only send a gesture to the floor
+      // when the master changes near it, while the same decks are audible.
+      this.pendingParts=this.pendingParts.filter(change=>{
+        if(!active.includes(change.deck)||change.other&&!active.includes(change.other)||t-change.t>2.25)return false
+        if(t-change.t<.38||heard.shift<.21)return true
+        this.cue(t,change.kind,.44+.35*heard.shift+.21*heard.flow,change.other?4.2:2.2,change.t)
+        return false
+      })
+    }
     if(this.lastChange&&!active.includes(this.lastChange.deck))this.lastChange=null
-    if(active.length&&s.pulse){
+    if(!frame&&active.length&&s.pulse){
       if(this.prev.length&&t-this.audibleAt<1.2&&active.length===1&&
         (this.prev.length>1||active[0]!==this.prev[0])&&t-this.lastOverlap>5){
         const handoff=this.prev.length===1||active[0]!==this.original
@@ -286,16 +369,24 @@ export class SetLog {
       this.prev=active;this.audibleAt=t
     }
     const previousDip=this.dip
-    this.dip=s.bass<.34&&s.pulse?this.dip+dt:(s.bass<.79&&s.pulse?this.dip:0)
-    if(this.dip>1.25&&this.time>5&&this.startedBass){
-      if(!this.waiting&&!s.script)this.cue(t,'break')
+    const bass=heard?.low??s.bass
+    this.dip=bass<.34&&s.pulse?this.dip+dt:(bass<.79&&s.pulse?this.dip:0)
+    // Leave space for syncopated drums and brief low-EQ exchanges. On the
+    // measured master wait about a bar before staging a breakdown, and let
+    // the last release clear before inviting another crowd response.
+    const minimumBreak=heard?clamp(240/(s.bpm||110),1.65,3):1.25
+    if(this.dip>=minimumBreak&&this.time>5&&this.startedBass&&(!heard||this.cool<=0)){
+      if(!this.waiting&&!s.script)this.cue(t,'break',heard?.flow>.42?.38:1)
       this.waiting=t;this.heldDip=this.dip
     }
     if(this.waiting&&t-this.waiting>2.6)this.waiting=0
-    if(s.bass>.8&&this.waiting&&this.cool<=0&&s.energy>.31){
-      this.moves++;this.cool=7;this.waiting=0;this.lift=.82
-      if(!s.script)this.cue(t,'return')
-      this.respond(t,'The bass is back after a break.',.82)
+    if(bass>.8&&this.waiting&&this.cool<=0&&s.energy>.31){
+      const variety=this.lastReturn!==null&&t-this.lastReturn<24?.58:1
+      const strength=heard?variety*(.28+.33*heard.shift+.23*heard.surge+.12*heard.upper):1
+      this.moves++;this.cool=7;this.waiting=0
+      if(!s.script)this.cue(t,'return',strength)
+      if(!heard||strength>.5)this.respond(t,'The bass is back after a break.',heard?strength*.53:.82)
+      else this.lift=Math.max(this.lift,.18*strength)
       this.recordRelease(t,Math.max(previousDip,this.heldDip||0))
       this.note(t,'Return','The bass came back after a break. Try the same release with one extra phrase of tension and compare.')
     }
@@ -308,10 +399,12 @@ export class SetLog {
       }
     }
     for(const k of this.firstDeck.keys())if(!active.includes(k))this.firstDeck.delete(k)
-    if(decks.length>=2&&s.pulse){
+    if(decks.length===2&&s.pulse){
+      const pair=active.join('/')
+      if(this.pair!==pair){this.overlap=this.matched=this.drift=0;this.pair=pair}
       this.overlap+=dt
       if(s.energy>.31)this.matched+=dt
-      if(this.overlap>7.5&&this.overlap-dt<=7.5&&this.matched>6){
+      if(!frame&&this.overlap>7.5&&this.overlap-dt<=7.5&&this.matched>6){
         this.blends++;this.cue(t,'blend')
         this.respond(t,'The groove is holding across both decks.',.23)
         this.note(t-7.5,'Blend','Two decks were on air for nearly eight seconds with sustained energy. Listen back for space between the lead parts.')
@@ -328,7 +421,8 @@ export class SetLog {
         else{
           a.present=s.bass>.52?a.present+dt:Math.max(0,a.present-dt)
           if(a.present>=.35&&t-a.at>=.42){
-            this.cue(t,'swap',1,3,a.at)
+            const strength=heard ? .10+.13*heard.flow+.4*heard.shift+.14*heard.surge : 1
+            if(strength>=.26)this.cue(t,'swap',strength,3,a.at)
             this.note(a.at,'Swap','The low EQs traded places and the bass was present afterward. Compare this handoff to your longest blend.')
             this.swap=null
           }
@@ -336,12 +430,9 @@ export class SetLog {
       }
     }else{this.swap=null;this.overlap=0;this.matched=0;this.drift=0}
   }
+  grade(){return mixGrade(rooms[this.room].target,this)}
   report(){
-    const den=Math.max(1,this.time),arc=arcFit(rooms[this.room].target,this.phases,clamp(1-2.48*this.targetError/den))
-    const flow=clamp(1-3.2*this.penalty/den-.06*this.gaps)
-    const groove=clamp(this.steady/den)
-    const dynamics=this.shape.grade()
-    const score=Math.round(40*arc+20*flow+20*groove+20*dynamics)
+    const {score,metrics,dynamics}=this.grade()
     const notes=this.notes.map(n=>({...n}))
     const release=notes.find(n=>n.tag==='Return')
     if(release&&this.releases>1){
@@ -358,18 +449,19 @@ export class SetLog {
     if(this.missing>1)notes.push({t:null,tag:'Signal',copy:'The input was unavailable for '+Math.round(this.missing)+' seconds. I left that time out of the score.'})
     if(this.peak>.2)notes.push({t:this.bestAt,tag:'Peak',copy:'This was the strongest sustained energy reading. Listen to the approach and decide whether the payoff came where you wanted it.'})
     if(!this.time)notes.push({t:0,tag:'Input',copy:'No usable audio reached the room. Check the selected music input before the next set.'})
-    if(this.time>0&&!this.moves&&!this.blends&&!this.handoffs)notes.push({t:null,tag:'Try next',copy:'Try easing the bass back for four beats, then bring it in on the next phrase. I couldn’t confirm a clear handoff in this take.'})
-    return {shape:this.shape.describe(),score:this.time?score:0,notes:notes.sort((a,b)=>(a.t??Infinity)-(b.t??Infinity)),metrics:[arc,flow,groove,dynamics].map(v=>this.time?Math.round(v*100):0),tracks:[...this.tracks]}
+    if(this.time>0&&!this.blends&&!this.handoffs&&!this.passages)notes.push({t:null,tag:'Try next',copy:'Keep one rhythm running while you bring in a new part over eight bars. Listen for the moment it takes the lead.'})
+    const breakdown=explainMix(rooms[this.room].target,this)
+    return {shape:this.shape.describe(),score,notes:notes.sort((a,b)=>(a.t??Infinity)-(b.t??Infinity)),metrics,breakdown,tracks:[...this.tracks]}
   }
 }
 export function venueGate(s,i=s.unlocked){
   if(!rooms[i+1]||!rooms[i])return null
-  const need=repNeeded[i],left=Math.max(0,need-s.rep),rebooked=s.shows[i]>0
+  const need=repNeeded[i],left=Math.max(0,need-s.rep),rebooked=s.shows[i]>0||i===1&&s.shows[0]>0
   return {room:i,next:i+1,pass:rooms[i].pass,need,left,rebooked,ready:rebooked&&!left}
 }
-export function award(old,id,score){
-  const total=old.rep+score,shows=old.shows.slice(),best=old.best.slice()
-  const booked=score>=rooms[id].pass
+export function award(old,id,score,locked=false){
+  const total=old.rep+(locked?Math.max(targetScore,score):score),shows=old.shows.slice(),best=old.best.slice()
+  const booked=locked||score>=rooms[id].pass
   if(booked)shows[id]++
   best[id]=Math.max(best[id],score)
   let unlocked=old.unlocked

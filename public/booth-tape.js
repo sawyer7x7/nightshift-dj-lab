@@ -1,8 +1,10 @@
 // A time index of measurements, never the audio. One 72-byte row per eighth
 // of a second for up to four hours. Zero means "unknown" on every meter.
 // Row 0..15 = master and floor. Then four 14-byte decks addressed by ID.
+import {stageTag} from './side-stages.js'
 import {partKeys} from './stem-watch.js'
 import {gridDifference} from './timing.js'
+import {padLabels} from './flx-performance.js'
 const {floor,round,min,max,abs,log10}=Math
 const valid=Number.isFinite
 export const fps=8,capacity=4*3600*fps,bytes=72,maxDocument=15*1024*1024
@@ -15,7 +17,7 @@ export const moves={
   peak:'Energy peak',break:'Bass break',return:'Bass return',gap:'Quiet spot',texture:'Tone change',
   mark:'Your mark',keep:'Keep',retry:'Try again',entry:'New deck',cut:'Cut',drop:'Signal lost',back:'Signal back',opener:'Partner handoff',change:'Track change'
 }
-export const hardware=['Trim','High EQ','Mid EQ','Low EQ','Fader','Crossfader','Color FX','Drum stem','Vocal stem','Instrument stem','Mix Point Link']
+export const hardware=['Trim','High EQ','Mid EQ','Low EQ','Fader','Crossfader','Color FX','Drum stem','Vocal stem','Instrument stem','Mix Point Link',...padLabels]
 const cleanText=v=>typeof v==='string'?v.slice(0,140).replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
 const number=(x,a,b)=>valid(x)&&x>=a&&x<=b
 const whole=(x,a,b)=>Number.isInteger(x)&&number(x,a,b)
@@ -35,8 +37,8 @@ const kindKeys=new Set(Object.keys(moves))
 const active=(d)=>d&&d.is_audible!==false&&whole(d.id,1,4)
 const generic=()=>({artist:'',title:''})
 export class BoothTape{
-  constructor(room,source){
-    this.room=room;this.source=source;this.count=0
+  constructor(room,source,sideKey){
+    this.room=room;this.sideKey=sideKey;this.source=source;this.count=0
     this.data=new Uint8Array(480*bytes);this.songs=[];this.keys=new Map()
     this.events=[];this.midi=[];this.lastMotion=new Map()
     this.last=0;this.lastDecks=new Map();this.clipped=false
@@ -61,8 +63,8 @@ export class BoothTape{
   motion(t,m,heard){
     if(!number(t,0,14400)||!heard||m?.monitorOnly||!whole(m?.deck,0,4)||!number(m.value,0,1))return
     const key=hardware.indexOf(m.label)
-    if(key<0||(key===5)!==(m.deck===0))return
-    const id=key+16*m.deck,prev=this.lastMotion.get(id)
+    if(key<0||m.label!=='Beat FX'&&(key===5)!==(m.deck===0))return
+    const id=key+64*m.deck,prev=this.lastMotion.get(id)
     const value=round(m.value*127)
     if(prev&&t>=prev[0]&&t-prev[0]<.12&&key<7){
       prev[3]=value;return
@@ -139,7 +141,7 @@ export class BoothTape{
     for(const m of marks)this.mark(m.t,'mark')
     const time=min(14400,max(this.last,duration)),count=this.count
     const events=this.events.filter(m=>m.t<=time+.01).sort((a,b)=>a.t-b.t)
-    return {room:this.room,source:this.source,count,time:near(time),data:this.data.subarray(0,count*bytes),songs:this.songs.slice(),events,midi:this.midi.filter(m=>m[0]<=time+.01),clipped:this.clipped||duration>14400}
+    return {room:this.room,...stageTag(this.room,this.sideKey),source:this.source,count,time:near(time),data:this.data.subarray(0,count*bytes),songs:this.songs.slice(),events,midi:this.midi.filter(m=>m[0]<=time+.01),clipped:this.clipped||duration>14400}
   }
 }
 export function getFrame(q,t){
@@ -188,7 +190,7 @@ function pack(a){
 }
 export function saveTape(q,names=false){
   const {room,source,time,count,events,midi,clipped}=q
-  return JSON.stringify({format:'nightshift.booth',version:1,fps,room,source,time,count,clipped,offset:number(q.offset,-14400,14400)?near(q.offset):0,
+  return JSON.stringify({format:'nightshift.booth',version:1,fps,room,...stageTag(room,q.sideKey),source,time,count,clipped,offset:number(q.offset,-14400,14400)?near(q.offset):0,
     songs:names?q.songs.map(s=>({artist:cleanText(s.artist),title:cleanText(s.title)})):null,events,midi,frames:pack(q.data)})
 }
 export function openTape(text){
@@ -208,7 +210,7 @@ export function openTape(text){
     try{part=atob(frames.slice(i,i+16384))}catch{fail()}
     for(let j=0;j<part.length;j++)data[i*3/4+j]=part.charCodeAt(j)
   }
-  return {room,source,time,count,data,clipped:q.clipped===true,offset:number(q.offset,-14400,14400)?near(q.offset):0,
+  return {room,...stageTag(room,q.sideKey),source,time,count,data,clipped:q.clipped===true,offset:number(q.offset,-14400,14400)?near(q.offset):0,
     songs:(songs||[]).map(v=>({artist:cleanText(v?.artist),title:cleanText(v?.title)})),
     events:events.map(m=>{
       if(!m||!number(m.t,0,time+.01)||!kindKeys.has(m.kind)||!whole(m.deck,0,4))fail()

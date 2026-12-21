@@ -138,6 +138,7 @@ export class RunSound{
     return ds
   }
   drain(){return this.events.splice(0)}
+  get performed(){return this.state.rows.some(cleanHandoff)}
   end(){
     const {t,rows}=this.state
     const file=waveFile(this.pcm,this.sampleRate,safeName(this.run.name)+' - My mix.wav')

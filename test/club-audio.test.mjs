@@ -323,7 +323,7 @@ test('short layers, duplicate titles, silence and real handoffs stay distinct',(
   hear(4);hear(3,a)
   assert.equal(c.done,1);assert.equal(c.log.length,2);assert.equal(c.log[1].ok,false)
   assert.deepEqual([10,30,60].map(takesFor),[2,6,12])
-  assert.ok(isAudio('club'));assert.equal(lengthPay(30,'club'),255)
+  assert.ok(isAudio('club'));assert.equal(lengthPay(30,'club'),350)
   assert.ok(supportsTrial('layered','club'))
   assert.equal(new BoothTape(0,'club').source,'club')
 })

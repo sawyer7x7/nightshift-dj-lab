@@ -3,6 +3,11 @@ button#brand{border:0;background:none;padding:0;flex-shrink:0}
 #brand:hover em{color:var(--volt);border-color:currentColor}
 @media(max-width:1100px){#brand em{display:none}}
 #handbook{width:min(794px,95vw);padding:23px 25px;--guideLine:#ffffff23;background:linear-gradient(132deg,#26233f,#141321 38%,#12101d)}
+#handbook.withSystems{width:min(1160px,96vw);background:#131321}
+#handbook.withSystems h2{font-size:clamp(22px,3vw,32px)}
+#handbook.withSystems .bookPages{margin:12px 0 16px}
+#handbook .bookPages button{min-width:0}
+@media(max-width:470px){#handbook .bookPages{display:grid;grid-template-columns:repeat(3,1fr)}}
 .bookTop,.bookPages,.bookNext,.bookLinks,.bookSkill,.bookMap>div{display:flex;align-items:center;gap:10px}
 .bookTop,.bookNext,.bookSkill{justify-content:space-between}
 #handbook h2{font-size:clamp(22px,3.3vw,38px);margin:5px 0 0}

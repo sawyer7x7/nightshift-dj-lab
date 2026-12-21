@@ -11,7 +11,7 @@ export function restage(canvas,q,profile,settings){
   floorView.options({still:!!settings.still,soft:!!settings.soft})
   const room=venues[q.room]
   const hands=new ConsoleFeed()
-  try{floorView.load(room,{look:profile.look,name:profile.name,seed:3741})}
+  try{floorView.load(room,{sideStage:q.sideKey,look:profile.look,name:profile.name,seed:3741})}
   catch(e){floorView.dispose();throw e}
   const beats=new Float32Array(q.count+1)
   let pos=0,last=-1,angle=-1,rendered=false,where=0

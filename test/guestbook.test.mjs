@@ -213,6 +213,6 @@ test('the on-screen target matches what a player can do in a particular mode',()
   assert.equal(storyTarget(0,0,a,'free'),'Timing 68+ / 100')
   assert.equal(storyTarget(0,0,a,'audio'),'Groove 68+ / 100')
   const b=chapters[1].choices[1][0].goal
-  assert.equal(storyTarget(1,1,b,'guided','club'),'Match 12 in a row · Rebook at 65+')
-  assert.equal(storyTarget(1,1,b,'free'),'Play across 6 of 8 phrases · Rebook at 65+')
+  assert.equal(storyTarget(1,1,b,'guided','club'),'Match 12 in a row · Rebook at 70+')
+  assert.equal(storyTarget(1,1,b,'free'),'Play across 6 of 8 phrases · Rebook at 70+')
 })

@@ -8,9 +8,10 @@ import {stamp} from './engine.js'
 export function miniBooth({current,warn}){
   const opener=$('miniOpen')
   const feature=window.documentPictureInPicture
+  const desktop=navigator.userAgent.includes('Electron/')
   let active=null,panel=null,next=0,opening=false
   function availability(q){
-    opener.hidden=!q?.coach||!feature?.requestWindow
+    opener.hidden=!q?.coach||!(desktop||feature?.requestWindow)
     if(!q?.coach)close()
   }
   function close(){
@@ -25,7 +26,9 @@ export function miniBooth({current,warn}){
     if(!session?.coach||opening)return
     opening=true
     try{
-      const child=await feature.requestWindow({width:398,height:254})
+      const child=desktop?window.open('','nightshift-mini','popup,width=410,height=266'):
+        await feature.requestWindow({width:410,height:266})
+      if(!child)throw Error('Mini booth could not open')
       if(session!==current()){child.close();return}
       active=child
       active.addEventListener('pagehide',()=>{if(active===child)close()},{once:true})
@@ -58,6 +61,10 @@ export function miniBooth({current,warn}){
     add(add(doc.body,'div','meter'),'div','level')
     add(doc.body,'div','song')
     add(doc.body,'div','grid')
+    const gig=add(doc.body,'div','gig')
+    add(gig,'progress','rebook').setAttribute('aria-label','Rebooking progress')
+    add(gig,'span','target')
+    gig.hidden=true
     add(doc.body,'p','tip')
     const controls=add(doc.body,'footer','controls')
     const actions={setNext:'Next ›',phraseAnchor:'B · Set one',markAnchor:'M · Mark',tap:'Tap BPM',forceStart:'Start now',startGuest:'Start clock',lastGuest:'Last track',guestBlend:'B · Count',guestBass:'M · Lows',takeGuest:'My mix is in'}
@@ -89,7 +96,15 @@ export function miniBooth({current,warn}){
     text('state',s.lost?'Input lost':q.warmup?$('guestNow').textContent:q.waiting?'Waiting for music':$('reaction').textContent)
     text('value',!s.pulse||s.lost?'—':heat+'% · '+(moving||0)+'/'+guests+' dancing')
     p.level.style.width=(s.lost?0:heat)+'%'
-    text('song',q.warmup?$('guestPos').textContent:q.waiting?'Bring up your master':$('song').textContent)
+    const cheer=!pre&&s.pulse&&!s.lost&&!$('floorToast').hidden?$('floorToast'):null
+    p.song.classList.toggle('cheer',!!cheer)
+    text('song',cheer?cheer.firstChild.textContent+' · '+cheer.lastChild.textContent:
+      q.warmup?$('guestPos').textContent:q.waiting?'Bring up your master':$('song').textContent)
+    p.gig.hidden=!!pre||!q.awards?.paid
+    if(!p.gig.hidden){
+      p.rebook.value=q.awards.progress()
+      text('target',$('bookingStatus').textContent+(q.awards.tips?' · $'+q.awards.tips:''))
+    }
     const mix=q.warmup&&q.relay?.last&&q.live
     text('grid',mix?(q.relay.plan?.clock||'B · Count '+$('guestBars').value+' bars from your first beat'):pre?$('signal').textContent:words.sub)
     if(mix){
@@ -136,6 +151,9 @@ const css=`
   #state{text-transform:uppercase;font:900 italic 20px/1.18 "Arial Black",sans-serif;letter-spacing:-.6px;min-width:0}
   #state,#song,#grid{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #song{color:#e2e1f3;font-size:12px}
+  #song.cheer,#gig{color:#dcfe66}
+  #gig:not([hidden]){display:flex;gap:9px;align-items:center;font:600 11px/1.3 Consolas,monospace}
+  #rebook{height:6px;flex:1;min-width:25px;max-width:108px;accent-color:#dcfe66}
   #value{white-space:nowrap}
   #meter{background:#353145;height:4px;border-radius:3px;overflow:hidden}
   #level{background:linear-gradient(90deg,#82ffe6,#dcfe66);height:100%;transition:width .14s}

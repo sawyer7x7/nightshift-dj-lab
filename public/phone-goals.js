@@ -11,7 +11,7 @@ import {el,group,button,icon} from './ui.js'
 export function nextGoal(s){
   const held=reserved(s),stop=currentStop(s),room=nextRoom(s),name=rooms[room].name
   if(s.intro==='new')return {kind:'map',art:room,title:name,label:'First gig',
-    line:'Score '+rooms[room].pass+'+ to get booked again.',action:'Explore career map'}
+    line:'Play 5 min at the bar or rooftop. Score '+rooms[room].pass+'+ to rebook.',action:'Explore career map'}
   if(held)return {kind:'booking',room:held.room,art:held.room,title:held.name,label:'Tonight · '+held.time,
     line:held.condition,bonus:'+'+dollars(held.fee)+'  ·  +'+held.fans+' fans',action:'Set up '+rooms[held.room].name}
   if(stop!=null){
@@ -22,7 +22,7 @@ export function nextGoal(s){
   const gate=venueGate(s)
   if(gate)return {kind:'unlock',room,art:gate.next,label:'Next venue · '+(gate.next+1)+' / '+rooms.length,
     title:rooms[gate.next].name,gate,action:'Set up '+name,
-    line:gate.ready?'Finish a gig to open this venue.':gate.rebooked?'Rebooked at '+name+' ✓':'Score '+gate.pass+'+ at '+name}
+    line:gate.ready?'Finish a gig to open this venue.':gate.rebooked?'Rebooked at '+name+' ✓':'5 min · '+gate.pass+'+ at '+(s.unlocked===1?'the bar or rooftop':name)}
   if(s.shows.every(n=>n>=3))return {kind:'tours',art:room,title:'City resident',label:'All venues complete',
     line:s.series.tapes.filter(Boolean).length+' / '+s.series.tapes.length+' tours on tape',action:'My tours'}
   const wins=s.shows[room]

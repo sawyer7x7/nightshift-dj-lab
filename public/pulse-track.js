@@ -1,3 +1,4 @@
+import {PulseFocus} from './pulse-focus.js'
 // Repeated patterns across independent frequency ranges help when an
 // offbeat bass line, fill, or breakbeat masks the four-on-the-floor kick.
 // Project the uneven analyser callbacks onto a short uniform time grid.
@@ -15,10 +16,12 @@ export class PulseTrack {
     this.sample=new Float32Array(length*3)
     this.norm=new Float32Array(longest+1)
     this.scores=new Float32Array(last+1)
+    this.focus=new PulseFocus(hz,length)
     this.clear()
   }
   clear(){
     this.head=0;this.count=0;this.prev=null;this.bpm=0;this.value=0
+    this.upper=this.split=0;this.focus.clear()
     this.base=[0,0,0];this.next=0;this.seek=0;this.lastGood=-9;this.candidate=0;this.repeats=0
   }
   add(t,low,mid,high){
@@ -37,12 +40,16 @@ export class PulseTrack {
         this.base[k]+=.078*x
         a[this.head*3+k]=Math.max(-1.2,Math.min(1.2,x))
       }
+      this.focus.push(a,this.head*3)
       this.head=(this.head+1)%length
       this.count=Math.min(length,this.count+1)
       this.next+=step
     }
     this.prev={t,d}
-    if(t>=this.seek){this.seek=t+.22;this.estimate()}
+    if(t>=this.seek){
+      this.seek=t+.22;this.estimate()
+      if(this.count===length)this.split=this.focus.sample(t,this.bpm,a,this.head)
+    }
     return this.bpm
   }
   similarity(k,delay){
@@ -70,6 +77,7 @@ export class PulseTrack {
     return total
   }
   estimate(){
+    this.upper=0
     if(this.attacks()<(this.bpm?2:3)){
       this.value=this.candidate=this.repeats=0
       if(this.prev.t-this.lastGood>1.45)this.bpm=0
@@ -121,6 +129,13 @@ export class PulseTrack {
     const curve=2*peak-left-right
     const fraction=best!==first&&best!==last&&curve>.00001?.5*(right-left)/curve:0
     const match=(best+fraction)*(fast?2:1)
+    // Repeating mids or percussion can carry a phrase while the kick is out.
+    // Inspect those two bands at the same pulse and its backbeat. Run this
+    // only at estimate time, never on every draw of a dancer.
+    const period=60*hz/match
+    for(const band of [1,2]){
+      this.upper=Math.max(this.upper,this.similarity(band,period),.92*this.similarity(band,period*2))
+    }
     if(Math.abs(this.candidate-match)>2.5)this.repeats=0
     this.candidate=match;this.repeats++
     if(this.bpm&&Math.abs(match-this.bpm)<3){

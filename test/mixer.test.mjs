@@ -70,7 +70,7 @@ test('technique bonuses depend on the source and the order of the moves. No scor
     s.trial=key
     assert.equal(loadCareer(s).trial,key)
     const g=settle(s,{id:0,kind:'arcade',score:90,played:true,eligible:true,trial:q})
-    assert.equal(g.cash,65+v.fee)
+    assert.equal(g.cash,95+v.fee)
     assert.equal(s.rep,90)
     assert.equal(s.trial,'')
   }

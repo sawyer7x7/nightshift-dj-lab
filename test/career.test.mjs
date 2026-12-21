@@ -12,7 +12,7 @@ test('can play or skip the home lesson, earn the allowance once, no REP, or star
   assert.equal(s.intro,'played');assert.equal(s.rep,0)
   const t=newCareer()
   settle(t,{...result,kind:'file'})
-  assert.equal(t.intro,'skipped');assert.equal(t.unlocked,1)
+  assert.equal(t.intro,'skipped');assert.equal(t.unlocked,2)
 })
 test('old saves keep 5- and 8-venue progress, and invalid fields default',()=>{
   const a=loadCareer({rep:201,best:[65,79,76,0,0],shows:[1,2,1,0,0],unlocked:3})
@@ -67,7 +67,7 @@ test('messages, choices, plans, social posts and challenges are local, single-us
   assert.equal(price(b,products.find(x=>x.id==='crate')),125)
 })
 test('no reward for a locked gig, idle play, demo or interrupted booking. No expenses or broken promises either',()=>{
-  for(const invalid of [{played:false},{id:1},{kind:'demo'},{eligible:false},{kind:'lesson'}]){
+  for(const invalid of [{played:false},{id:2},{kind:'demo'},{eligible:false},{kind:'lesson'}]){
     const a=newCareer();a.plan=1;respond(a,a.messages[0].id,1)
     const before=structuredClone(a)
     assert.equal(settle(a,{...result,...invalid}),null);assert.deepEqual(a,before)

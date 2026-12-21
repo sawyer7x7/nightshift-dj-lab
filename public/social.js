@@ -1,3 +1,4 @@
+import {playedRoom,printCount} from './side-stages.js'
 import {dollars} from './money.js'
 import {recordById,recordStage} from './label.js'
 import {recordCover} from './record-art.js'
@@ -191,7 +192,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
     view.append(el('h2','Pulse'),el('p','Your local scene · fictional posts visible only in this game.','intro'),button('Photo roll · '+s.roll.length+' ↗',()=>album(feed),'openRoll'))
     for(const d of s.drafts){
       const b=button('Post a recap ↗',()=>{writing=d.id;postKind='clip';caption='';photo=atGig(s,d)[0]?.id||'';compose()},'postDraft')
-      b.prepend(small('Night '+d.at+'  /  '+rooms[d.room].name))
+      b.prepend(small('Night '+d.at+'  /  '+playedRoom(rooms,d).name))
       view.append(b)
     }
     for(const entry of s.feed){
@@ -205,8 +206,8 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
         const skill=({vocal:'stems',melody:'stems',mashup:'stems',swap:'bass',blend:'drift',transition:'phase',drums:'phase',return:'release',break:'release'})[kind]||'phrase'
         const lesson=syllabus.find(l=>l.id===skill)
         const image=el('canvas');image.setAttribute('aria-hidden','true')
-        image.width=332;image.height=226;venueScene(image.getContext('2d'),332,226,entry.room)
-        const ticket=group('floorTicket',image,group('momentCaption',small('FROM THE FLOOR  /  '+stamp(t)),el('strong',cues[kind]),small(rooms[entry.room].name)))
+        image.width=332;image.height=226;venueScene(image.getContext('2d'),332,226,entry.room,entry.sideKey)
+        const ticket=group('floorTicket',image,group('momentCaption',small('FROM THE FLOOR  /  '+stamp(t)),el('strong',cues[kind]),small(playedRoom(rooms,entry).name)))
         article.append(ticket,button('Practice · '+lesson.name+' ↗',()=>{$('phone').close();learn(skill)},'classLink'))
       }
       if(key==='me'){
@@ -214,10 +215,10 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
         if(Number.isInteger(entry.room)&&rooms[entry.room]){
           const picture=s.roll.find(f=>f.id===entry.photo)
           const scene=el(picture?'img':'canvas')
-          if(picture){scene.src=picture.image;scene.alt='Stage photo from '+rooms[entry.room].name}
-          else{scene.width=520;scene.height=276;venueScene(scene.getContext('2d'),520,276,entry.room)}
+          if(picture){scene.src=picture.image;scene.alt='Stage photo from '+playedRoom(rooms,entry).name}
+          else{scene.width=520;scene.height=276;venueScene(scene.getContext('2d'),520,276,entry.room,entry.sideKey)}
           card.classList.add('recapScene');card.prepend(scene)
-          card.lastChild.textContent=rooms[entry.room].name+'  /  NIGHT '+entry.at
+          card.lastChild.textContent=playedRoom(rooms,entry).name+'  /  NIGHT '+entry.at
         }
         const [a,b]=palettes[s.look.stage.palette][1]
         card.style.setProperty('--a',hex(a));card.style.setProperty('--b',hex(b));article.append(card)
@@ -255,7 +256,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
       const info=publish(s,d.id,postKind,caption,photo)
       if(info){save();feed();view.prepend(el('p','Posted · +'+info.fans+' fans'+(info.cash?' · +$15':''),'success'))}
     },'primary')
-    view.append(button('‹ Pulse',feed,'textOnly'),el('h2',rooms[d.room].name),small('Night '+d.at+' / '+d.score+' points'),picks,images,edit,el('p',pitch),send,el('p','This post stays inside Nightshift. Keep photos in your roll to show them here.','intro'))
+    view.append(button('‹ Pulse',feed,'textOnly'),el('h2',playedRoom(rooms,d).name),small('Night '+d.at+' / '+d.score+' points'),picks,images,edit,el('p',pitch),send,el('p','This post stays inside Nightshift. Keep photos in your roll to show them here.','intro'))
   }
   function goals(){
     shell('goals')
@@ -268,9 +269,8 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
         view.append(tasks)
       }else view.append(goalSection('goal','Challenges',count+' optional',...tasks.querySelectorAll('.taskRow')))
     }
-    const posters=s.shows.filter(n=>n>0).length
-    const collection=goalSection('vinyl','Collections',posters+' / 8 posters',openBook())
-    if(tour)collection.append(button('Tour book · '+posters+' / 8 posters ↗',tour,'tourLink'))
+    const collection=goalSection('vinyl','Collections',printCount(s),openBook())
+    if(tour)collection.append(button('Tour book · '+printCount(s)+' ↗',tour,'tourLink'))
     collection.append(button('Workshops · '+s.study.signed.length+' / 8 slipmats ↗',()=>{$('phone').close();mentors()},'classLink'),
       button('My tours · '+s.series.tapes.filter(Boolean).length+' / 4 cassettes ↗',route,'routeInvite'))
     const known=friendList(s).length
@@ -301,7 +301,7 @@ export function lifeUI({s,guestbook,record,route,save,tour,book,journal,album,me
     if(!s.history.length)view.append(el('p','Completed career bookings will appear here.'))
     for(const g of s.history){
       const summary=group('historyEntry',small('Night '+g.night+' / '+g.kind+(g.minutes?' · '+g.minutes+' min':'')),
-        group('ledgerRow',el('strong',rooms[g.id].name),el('b',g.score+' pts')),
+        group('ledgerRow',el('strong',playedRoom(rooms,g).name),el('b',g.score+' pts')),
         el('p',(g.passed?'Rebooked':'Try again')+' · +'+dollars(g.cash)+' · +'+g.fans+' fans'),
         small('Floor movement '+g.moving+'%'))
       if(g.best)summary.append(el('p',stamp(g.best.t)+' · '+g.best.lead+' led the '+cues[g.best.kind].toLowerCase()+'.'))

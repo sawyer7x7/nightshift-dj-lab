@@ -4,6 +4,45 @@ export function touring(scene,rig,options,pal,W,H,random){
   const {box,neon,shape,sign}=rig,{gear,look}=options
   const slow=look.stage.motion===2,bar=H<5,small=bar?.62:1
   const black=0x191526
+  if(gear.screenprint){
+    const x=W*.9,z=-5.55
+    for(const k of [-1,1]){
+      box(0x60575c,x+k*.66*small,1.15,z,.046,2.3,.045)
+      box(black,x+k*.66*small,.042,z,.14,.085,.65)
+    }
+    for(const y of [.54,1.31,2.08])box(black,x,y,z,1.4*small,.047,.05)
+    for(let j=0;j<4;j++){
+      const cx=x+(j%2-.5)*.61*small,cy=.92+.77*(j>>1)
+      rig.surface(cx,cy,z+.031,.55*small,.71,160,220,(g,w,h)=>{
+        g.fillStyle=['#dba581','#9eaf94','#decf9c','#8ba6bd'][j];g.fillRect(0,0,w,h)
+        g.fillStyle='#221e22';g.fillRect(8,9,w-16,33);g.fillStyle='#f2ebd6'
+        g.font='900 23px Arial';g.fillText(options.name,13,34,w-26)
+        for(let i=0;i<7;i++){
+          g.strokeStyle=i%2?'#342536':'#ae4636';g.lineWidth=6
+          g.beginPath();g.ellipse(80,116,17+7*i,7+4*i,.83*i+.6*j,0,Math.PI*2);g.stroke()
+        }
+        g.fillStyle='#221e22';g.font='900 21px Arial';g.fillText('NIGHT 0'+(j+1),12,199)
+        for(let k=0;k<270;k++)g.fillRect(17*k%157,41*k%211,1,1)
+      })
+    }
+    box(black,x,2.26,z,1.47*small,.239,.088)
+    sign(x,2.26,z+.063,1.35*small,.21,options,pal[0])
+  }
+  if(gear.flightcase)for(const side of [-1,1]){
+    const x=side*W*.574,z=-6.62,w=small*1.18
+    for(const k of [-1,1])shape('disc',black,x+k*w*.39,.105,z+.184,.105,.07,.105,0,PI*.5)
+    box(0x282731,x,.603,z,w,.83,.68)
+    for(const y of [.196,.83,1.014])box(0xa6a1a0,x,y,z,w+.031,.033,.691)
+    for(const k of [-1,1]){
+      box(0xa6a1a0,x+k*(w*.5-.019),.61,z+.349,.041,.858,.031)
+      box(0xbbb5b3,x+k*w*.3,.826,z+.362,.087,.117,.037)
+      for(let j=0;j<3;j++)neon(pal[2],x+k*w*.335,1.168+j*.156,z,.145,.118,.127)
+    }
+    box(black,x,.64,z+.343,w*.6,.176,.03)
+    sign(x,.639,z+.364,w*.56,.132,options,0xeee5d7)
+    box(black,x,1.348,z-.15,w*.94,.597,.21)
+    box(0xaca592,x,.344,z+.36,.18,.041,.01)
+  }
   if(gear.merch){
     const x=-W*.902,y=.908,z=-5.6
     box(black,x,y*.5,z,1.46*small,y,.392)

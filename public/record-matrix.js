@@ -2,7 +2,7 @@ import {el,button,group} from './ui.js'
 import {genres,blocks,tracks,changeGenre,keyText,songKeys,voices,pitchText,partTemplates,bandmates,palettes,designs,musicAdvice,sourceTrack,drumSounds,bassSounds} from './composition.js'
 import {canInvite} from './label.js'
 import {drawCover} from './record-art.js'
-import {chooseGroove,quickSounds,quickVersions,originalEdit,comparisonBase} from './draft-tools.js'
+import {surpriseEdit,quickSounds,quickVersions,originalEdit,comparisonBase} from './draft-tools.js'
 import {jacket} from './club-art.js'
 import {originals} from './club-crate.js'
 
@@ -187,37 +187,41 @@ export function sleeveTools(song,artist,apply){
   const area=group('rdArtChoices',group('rdTools',caption('Sleeve'),another),row,colors)
   return {area,render}
 }
-export function createEditor({s,save,refresh,previewGroove,browse,applyEdit,compare}){
+export function createEditor({s,save,refresh,previewGroove,browse,applyEdit,compare,artwork}){
   const song=s.label.draft,source=sourceTrack(song)
-  const choices=group('rdGrooves'+(source?' rdPlayingSource':''))
-  const library=button(originals+' booth tracks ↗',()=>browse(false))
-  library.id='rdLibrary'
+  if(artwork){
+    const covers=sleeveTools(song,s.name,()=>{save();refresh()})
+    covers.area.querySelector('.rdShuffle').textContent='Shuffle sleeve'
+    return {page:group('rdPage rdCreate rdCoverPage',covers.area),render:covers.render}
+  }
+  const library=button('Change track ↗',()=>browse(false))
+  library.id='rdLibrary';library.title='Choose from '+originals+' booth tracks or '+genres.length+' starters'
   const base=comparisonBase(song)
-  const left=base?button('Hear base',()=>compare(base)):caption(source?'Track':'Starters')
+  const header=group('rdTools',caption(source?'Booth track':'Studio starter'))
   if(base){
-    left.id='rdCompare'
-    left.title='Compare the base and edit at '+song.bpm+' BPM'
-    left.setAttribute('aria-pressed','false')
+    const ab=button('Hear base',()=>compare(base))
+    ab.id='rdCompare'
+    ab.title='Compare at '+song.bpm+' BPM'
+    ab.setAttribute('aria-pressed','false')
+    header.append(ab)
   }
-  const header=group('rdTools',left,library)
-  if(source)header.insertBefore(button('6 starters',()=>browse(true)),library)
-  for(const [i,g] of genres.entries()){
-    if(source&&song.genre!==i)continue
-    const sample=source?song:chooseGroove(song,i),label=source?.title||g.name
-    const b=tagged(button('',()=>previewGroove(i)),label+' · '+sample.bpm+' BPM · preview groove',song.genre===i)
-    b.id='rdStyle'+i
-    b.style.setProperty('--beatColor',source?.color||palettes[i][3])
-    const bars=group('rdRiff')
-    for(const [j,n] of sample.riff.entries()){
-      const bar=el('i')
-      bar.style.setProperty('--note',n<0?'9%':(30+n*10)+'%')
-      if(i===song.genre)bar.dataset.noteCol=j
-      bars.append(bar)
-    }
-    if(source)b.append(jacket(source))
-    b.append(group('rdPreset',el('span','▶'),el('b',label),el('small',source?source.artist+' · '+source.genre:sample.bpm+' BPM')),bars)
-    choices.append(b)
+  header.append(library)
+  const label=source?.title||genres[song.genre].name
+  const hero=button('',()=>previewGroove(song.genre))
+  hero.id='rdStyle'+song.genre
+  hero.setAttribute('aria-label','Listen to '+label+' · '+song.bpm+' BPM')
+  hero.style.setProperty('--beatColor',source?.color||palettes[song.palette][3])
+  const bars=group('rdRiff')
+  bars.style.gridTemplateColumns='repeat('+song.riff.length+',1fr)'
+  for(const [j,n] of song.riff.entries()){
+    const bar=el('i')
+    bar.style.setProperty('--note',n<0?'9%':(30+n*10)+'%')
+    bar.dataset.noteCol=j
+    bars.append(bar)
   }
+  if(source)hero.append(jacket(source))
+  hero.append(group('rdPreset',el('span','▶'),el('b',label),el('small',source?source.artist+' · '+source.genre:song.bpm+' BPM')),bars)
+  const choices=group('rdGrooves rdPlayingSource'+(!source?' rdStarterTrack':''),hero)
   function presets(label,field,choicesFor){
     const row=group('rdQuickRow',caption(label))
     for(const [i,item] of choicesFor(song).entries()){
@@ -225,12 +229,24 @@ export function createEditor({s,save,refresh,previewGroove,browse,applyEdit,comp
       b.title=item.hint
       b.id='rd'+field+i;b.dataset[field]=i
       b.setAttribute('aria-pressed',String(item.active))
+      if(field==='version'){
+        const bars=group('rdBlocks')
+        bars.setAttribute('aria-hidden','true')
+        for(const mask of item.song.parts){
+          const bar=el('i')
+          bar.style.height=(2+mask.toString(2).split('1').length*2)+'px'
+          if(mask&16)bar.className='hook'
+          bars.append(bar)
+        }
+        b.append(bars)
+      }
       row.append(b)
     }
     return row
   }
+  const shuffle=button('Shuffle edit',()=>applyEdit(surpriseEdit(song),shuffle.id))
+  shuffle.id='rdShuffleMusic';shuffle.title='Try another mix and sound. Undo brings the last one back.'
   const version=presets('Mix','version',quickVersions)
   const sound=presets('Sound','tone',quickSounds)
-  const covers=sleeveTools(song,s.name,()=>{save();refresh()})
-  return {page:group('rdPage rdCreate',header,choices,version,sound,covers.area),render:covers.render}
+  return {page:group('rdPage rdCreate rdRemixPage',header,choices,group('rdTools',caption('Your edit'),shuffle),version,sound)}
 }

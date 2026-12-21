@@ -99,8 +99,8 @@ vec4 drawFeatures(vec3 skin){
     float y=d.y-tilt;
     float h=eye.z;
     float curve=1.-x*x;
-    float upper=.0154*h*curve-.001+.0018*x*h;
-    float lower=-.0113*h*curve-.001;
+    float upper=.0135*h*curve-.001+.0019*x*h;
+    float lower=-.0095*h*curve-.001;
     float extent=eye.y-abs(d.x);
     float opening=min(extent,min(y-lower,upper-y));
     float lid=nsInk(opening,aa)*smoothstep(.04,.19,h);
@@ -110,14 +110,14 @@ vec4 drawFeatures(vec3 skin){
     float r=length(pupil*vec2(1.,.923));
     float lit=.57+.71*smoothstep(-.008,.006,-pupil.y);
     vec3 pigment=vfeaturesPigment.rgb*lit;
-    vec3 white=vec3(.938,.873,.787)*(.75+.25*smoothstep(-.001,.01,upper-y));
+    vec3 white=vec3(.718,.643,.596)*(.57+.43*smoothstep(-.001,.01,upper-y));
     vec3 base=mix(white,dark,nsInk(.0131-r,aa));
     base=mix(base,pigment,nsInk(.0116-r,aa));
     base=mix(base,dark*.54,nsInk(.0066-r,aa));
     float shine=nsInk(.00305-length(pupil-vec2(side*.0037,.0048)),aa);
     shine+=.41*nsInk(.00165-length(pupil+vec2(side*.0041,.0044)),aa);
-    base=mix(base,vec3(1.),shine*.97);
-    spark=shine*lid*.62;
+    base=mix(base,vec3(.92,.857,.764),shine*.72);
+    spark=shine*lid*.39;
     c=mix(c,base,lid);
     float edge=abs(y-upper-.00038);
     float lash=nsInk(min(extent+.0024,.00205+max(0.,x)*.00089-edge),aa);
@@ -159,9 +159,9 @@ vec4 drawFeatures(vec3 skin){
       float lipHair=nsInk(min(.049-p.x,width-abs(p.y-line)),aa);
       c=mix(c,hair,.96*lipHair);
     }
-    float w=(.029+.014*smile)*(1.-.28*vowel);
+    float w=(.028+.01*smile)*(1.-.28*vowel);
     float t=p.x/w,q=max(0.,1.-t*t);
-    float mouth=p.y+.075-(.001+.011*smile)*min(t*t,1.2);
+    float mouth=p.y+.075-(.00035+.008*smile+.0012*side*gaze.w)*min(t*t,1.2);
     float high=(.0011+.005*talk)*q;
     float low=-(.0018+.020*talk+.0035*vowel)*q;
     float edge=w-p.x;
@@ -170,8 +170,8 @@ vec4 drawFeatures(vec3 skin){
     if(lipCode>.5)lip=mix(lip,nsLips(lipCode),lipCode<1.5?.58:.87);
     c=mix(c,lip,.88*nsInk(min(edge,.0049*q-abs(mouth-high)),aa));
     c=mix(c,lip,.72*nsInk(min(edge,.007*q-abs(mouth-low)),aa));
-    float tooth=nsInk(min(mouth-high+.008*talk+.0016*smile,edge-.0022),aa)*smoothstep(.06,.22,smile+.81*talk);
-    vec3 inside=mix(vec3(.036,.006,.018),vec3(.96,.854,.737),tooth);
+    float tooth=nsInk(min(mouth-high+.008*talk+.0016*smile,edge-.0022),aa)*smoothstep(.46,.79,smile+.81*talk);
+    vec3 inside=mix(vec3(.036,.006,.018),vec3(.664,.567,.46),tooth);
     inside+=vec3(.12,.018,.031)*nsSpot(vec2(p.x,mouth-low-.002),vec2(.021,.004))*talk;
     c=mix(c,inside,line);
     c+=(lipCode>.5?vec3(.138,.067,.061):vec3(.054,.026,.018))*nsSpot(vec2(p.x,mouth-low+.004),vec2(.018,.0026));

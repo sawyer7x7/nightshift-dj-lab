@@ -1,3 +1,4 @@
+import {stageTag} from './side-stages.js'
 import {rooms} from './engine.js'
 import {byLesson} from './lessons.js'
 
@@ -9,7 +10,7 @@ export const isAudio=kind=>['file','window','live','decks','club'].includes(kind
 // residency premium and any one-night plans still apply to the base once.
 export function lengthPay(minutes,source,room=0){
   if(!isAudio(source)||!Number.isInteger(room)||!rooms[room])return 0
-  return minutes===10?75:minutes===30?255+20*room:minutes===60?555+60*room:0
+  return minutes===10?115+8*room:minutes===30?350+30*room:minutes===60?740+65*room:0
 }
 export const displaySource=type=>typeNames[type]||'Practice'
 const text=(s,n)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/gu,' ').trim().slice(0,n):''
@@ -20,7 +21,7 @@ export function readLog(raw){
   if(!Array.isArray(raw))return []
   return raw.filter(r=>r&&Number.isInteger(r.room)&&rooms[r.room]&&typeof r.type==='string'&&Object.hasOwn(typeNames,r.type)&&Array.isArray(r.ratings)&&r.ratings.length===4&&typeof r.focus==='string'&&Object.hasOwn(byLesson,r.focus)).slice(0,40)
     .map(r=>({
-      num:int(r.num,1e8),night:int(r.night,1e7),room:r.room,type:r.type,seconds:int(r.seconds,24*60*60),paid:r.paid===true,
+      num:int(r.num,1e8),night:int(r.night,1e7),room:r.room,...stageTag(r.room,r.sideKey),type:r.type,seconds:int(r.seconds,24*60*60),paid:r.paid===true,
       pattern:r.pattern===true,score:int(r.score),ratings:r.ratings.map(v=>int(v)),focus:r.focus,arc:three(r.arc),floor:int(r.floor),
       markers:Array.isArray(r.markers)?r.markers.slice(0,12).filter(Number.isFinite).map(v=>int(v*1000,int(r.seconds,24*60*60)*1000)/1000):[],
       memo:text(r.memo,220),flag:['keep','retry'].includes(r.flag)?r.flag:'',

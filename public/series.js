@@ -1,3 +1,4 @@
+import {stageTag} from './side-stages.js'
 import {dollars} from './money.js'
 import {rooms} from './engine.js'
 import {pay} from './market.js'
@@ -25,7 +26,7 @@ export const budgets=[
 const small=(x,limit=1e7)=>Number.isSafeInteger(x)&&x>=0?Math.min(x,limit):0
 const title=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f]/g,' ').trim().slice(0,24):''
 const usable=(a,k)=>Number.isInteger(k)&&!!a[k]
-const wins=r=>r.shows.filter(v=>v.score>=rooms[v.room].pass).length
+const wins=r=>r.shows.filter(v=>v.passed??v.score>=rooms[v.room].pass).length
 export const eligibleStops=s=>s.shows.map((v,i)=>v&&i<=s.unlocked?i:-1).filter(i=>i>=0)
 export const canDesign=s=>eligibleStops(s).length>=3
 export function seriesLock(s,code){
@@ -58,7 +59,10 @@ export function restoreSeries(s,raw){
     const shows=[]
     for(const [index,entry] of v.shows.entries()){
       if(!entry||entry.room!==v.stops[index]||!Number.isInteger(entry.score))return null
-      shows.push({score:small(entry.score,100),night:small(entry.night,s.night),room:entry.room,
+      // A completed pre-milestone tour keeps the verdict of its old venue.
+      const prior=[62,65,67,69,70,72,74,77][entry.room]
+      shows.push({score:small(entry.score,100),night:small(entry.night,s.night),room:entry.room,...stageTag(entry.room,entry.sideKey),
+        passed:typeof entry.passed==='boolean'?entry.passed:entry.score>=prior,
         partner:typeof entry.partner==='string'&&Object.hasOwn(acts,entry.partner)?entry.partner:''})
     }
     return {name:title(v.name),artist:title(v.artist)||s.name,code:v.code,budget:v.budget,stops:v.stops.slice(),number:small(v.number),shows}
@@ -82,12 +86,11 @@ export function beginSeries(s,choice,quoted){
 }
 // Called only for a completed, paid career booking. It sees the result after
 // the promoter and cannot change points, rebooking rules or reputation.
-export function recordShow(s,id,score,partner){
+export function recordShow(s,id,score,partner,passed=score>=rooms[id].pass,sideKey){
   const run=onRoute(s,id)
   if(!run)return null
-  run.shows.push({room:id,score,partner:partner||'',night:s.night})
+  run.shows.push({room:id,...stageTag(id,sideKey),score,passed,partner:partner||'',night:s.night})
   const contract=campaigns[run.code],tier=budgets[run.budget]
-  const passed=score>=rooms[id].pass
   const gross=passed?tier.sale:0
   const complete=run.shows.length===3,won=victory(run),fresh=won&&!s.series.tapes[run.code]
   const bonus=won?contract.prize:0

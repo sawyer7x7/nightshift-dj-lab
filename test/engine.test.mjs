@@ -74,13 +74,12 @@ test('career requires a rebooking and adequate reputation. Repeat gigs count',()
  state=award(state,1,85);assert.equal(state.shows[1],2);assert.equal(state.best[1],90)
 })
 test('repeat bookings at an earlier room can finish a reputation goal',()=>{
- let state={rep:0,shows:rooms.map(()=>0),unlocked:0,best:rooms.map(()=>0)}
- state=award(state,0,62)
- state=award(state,1,65)
- assert.equal(state.unlocked,1)
- state=award(state,0,80)
+ let state={rep:0,shows:rooms.map(()=>0),unlocked:2,best:rooms.map(()=>0)}
+ state=award(state,2,70)
  assert.equal(state.unlocked,2)
- assert.equal(state.shows[0],2)
+ state=award(state,0,80)
+ assert.equal(state.unlocked,3)
+ assert.equal(state.shows[0],1)
 })
 test('low EQ swaps need evidence of two audible decks and returning bass',()=>{
  const log=new SetLog(2,30,'blend')

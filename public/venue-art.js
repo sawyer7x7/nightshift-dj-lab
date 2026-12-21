@@ -6,7 +6,8 @@ const skies=[
   ['#28152e','#d2524c','#fbd15d'],['#36206d','#ee6a7f','#ffdb64'],
   ['#201245','#9132b4','#58fff1'],['#a43676','#ff986a','#ffff9d'],
   ['#234864','#f39f7c','#caff87'],['#2d2858','#b04460','#fa756a'],
-  ['#23164e','#954493','#f8cb98'],['#161543','#922f88','#75fbf1']
+  ['#23164e','#954493','#f8cb98'],['#161543','#922f88','#75fbf1'],
+  ['#301e27','#a43832','#ff9257'],['#182a54','#8c93b7','#fbaa4d']
 ]
 export function venueArt(id){
   const card=el('canvas')
@@ -28,7 +29,28 @@ export function venueArt(id){
       if(i%3===1)line(x,y+3,x+4,y-4,ink,2)
     }
   }
-  if(id===0){
+  if(id===8){
+    rect(0,0,120,8);rect(0,10,120,2)
+    for(let i=0;i<5;i++)rect(6+i*26,0,4,35)
+    for(const x of [13,80]){
+      rect(x,13,27,2,lit);rect(x-1,15,28,1,'#f14f32')
+    }
+    for(let i=0;i<9;i++)rect(39+i*5,18,2,6+6*Math.sin(i*.7),i%3?lit:'#ffdf9d')
+    rect(50,24,20,14);rect(53,26,14,1,lit);hands(34)
+  }else if(id===9){
+    rect(0,0,120,6)
+    for(let i=0;i<14;i++){
+      rect(i*9,19+(i%4)*2,7,22,'#4e4e75')
+      rect(i*9+1,25,2,2,lit)
+      rect(i*9,6,2,34);rect(i*9+1,11,5,1,'#939bc8')
+    }
+    rect(0,18,120,1)
+    for(let x=0;x<120;x+=40){
+      line(x,5,x+20,15,ink,3);line(x+20,15,x+40,5,ink,3)
+      rect(x+16,15,8,2,lit)
+    }
+    rect(40,19,40,20);rect(44,23,32,7,lit);hands(35)
+  }else if(id===0){
     for(let k=0;k<3;k++){
       const x=12+k*37
       rect(x,15,32,17,'#341a33');rect(x,24,32,1,lit)

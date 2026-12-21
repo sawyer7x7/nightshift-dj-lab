@@ -73,19 +73,25 @@ In Mix, Controller or Club players, press **Sync** on the incoming deck (**S** l
 
 If both tracks are already playing, **Sync** corrects the beat immediately. Tap again to fix a slip, or to release Sync when the beats already match. **Shift-click** forces realignment. To practice by ear, release Sync and turn off **··· → Grid**. The 1–16 counts can show different numbers while the kicks line up. Choose the bar and phrase yourself.
 
-In **Career gig**, play an unlocked room for 10, 30 or 60 minutes. Keep the music steady and finish 2, 6 or 12 handoffs respectively. The first room pays $140, $320 or $620 on a successful standard booking before other bonuses. Shorter takes are practice. The crowd and promoter are coaching estimates. Use your ears when deciding what sounded best.
+## Playing for a rebooking
+
+Begin with **Velvet Room** or the **Skyline FM** rooftop. A 10, 30 or 60 minute booking at the bar pays $240, $535 or $1,015 on a successful standard finish. Play **five minutes of music** and reach **70/100** to secure the next date. On the in-game decks, complete a handoff too. Watch the progress bar for **Rebooked**. Pauses and missing music do not count.
+
+Once you see the lock, **End** settles the booking for time played. You keep the date, any tips and at least 70 REP even if your final score dips. Play through the end for the full fee and finish bonus. On desktop decks, finish 2, 6 or 12 handoffs respectively for the full payment. A two-minute practice never consumes a career date.
+
+Select a score in the promoter report for one listening suggestion. Flair rewards are separate from the 100 points. Try **Mini** for the small floating display beside VirtualDJ. Turn off cheers to hide shout-outs while keeping the rewards.
 
 ## Put your own spin on a track
 
-Open **Records → Quick edit → 30 booth tracks**. Tap ▶ to listen, then pick a title to edit a copy. Try **Long blend** or **Double drop**, pick a sound, and change the sleeve. **Save & mix** puts the edit on deck A with a suggested partner on B. Look for it under **My records** in the booth.
+Open **Records → Remix**. Try **Long blend** or **Double drop**, then a sound. **Change track** opens the library. **Shuffle edit** gives you a quick combination and **Undo** restores your previous take. Click the cover to change the **Sleeve**. **Save & mix** puts the edit on deck A with a suggested partner on B. Find it under **My records** in the booth.
 
-Try **Hear base** and **Hear edit** to compare the same passage at your chosen tempo. For more control, use **Edit music**. You can move a bass entry, edit the hook or swap an instrument. **Song file ↓** backs up the editable draft. **Shelf → Export** gives you the full WAV and stems. Music editing is optional.
+Try **Hear base** and **Hear edit** to compare the same passage at your chosen tempo. For more control, use **Fine tune**. You can move a bass entry, edit the hook or swap an instrument. **Files → Song file ↓** backs up the editable draft. **Shelf → Export** gives you the full WAV and stems. Music editing is optional.
 
 Open the **Career map** at home for the next venue and its pay. Pin a purchase in **Shop** to see how many successful bookings it could take. **Picks → Can afford** shows what you can buy now.
 
 ## Finding your way
 
-Home keeps **City**, **Phone**, **Shop** and **Records** on the dock. Open **More** for Customize, Calendar, B2B and Cue Lab. Use **Change venue** to see all eight rooms. **Mix options** holds extra controls for your selected source.
+Home keeps **City**, **Phone**, **Shop** and **Records** on the dock. Open **More** for Customize, Calendar, B2B and Cue Lab. Use **Change venue** to see the eight main rooms, Cellar 04 and Pier 19. **? → Systems** shows how your music, gear and progress fit together. **Mix options** holds extra controls for your selected source.
 
 **More → Customize** opens a live preview. Choose a preset or open a group like **Hair & makeup**. Shuffle changes only owned options in the open group. Use the back button to keep working on the same look. **Review** shows the price before a purchase.
 
@@ -135,7 +141,11 @@ In **Inputs**, **Music** chooses a feed and holds **Check routing**. Leaving the
 
 Connect VirtualDJ first, then choose **Inputs → FLX10 → Enable MIDI → Allow MIDI**. Move a channel fader. **Allowed** confirms permission, **FLX10** confirms the input opened, and **Live** means a control message arrived. If you see **Waiting**, the game will look for a USB connection until you click **Stop listening**. See the [FLX10 checks](Soundcheck.md#optional-flx10-input) for blocked or busy ports.
 
+If the master and controller already work, keep the current routing. For a short listening test, try [three versions of a blend](Practice.md#a-blend-worth-repeating).
+
 For hardware practice, use a clean recording input or the separately built experimental Master FX bridge. Check that headphone cue and voice stay out of the master. The Windows app leaves system-wide loopback off. For isolated VirtualDJ window capture, use the browser edition in a browser that supports application audio. Running both versions at once can occupy the optional OSC and beat ports. Hardware compatibility needs a real rehearsal.
+
+To see which parts of your setup are contributing, bring one deck on air, try a pad and check the report. An on-air button plus an audible change or confirmed jump with a steady pulse can earn extra flair. VirtualDJ can remap pages. A pad number alone cannot identify a technique. Check the result on your headphones.
 
 The app listens on this PC at 127.0.0.1 port 48283 and uses its own local save profile. To transfer a career between editions, use **Phone → Saves** to export and import it. Keep a backup before changing versions. Hot cues and device settings are specific to the local profile. Recordings are only kept if you save them.
 

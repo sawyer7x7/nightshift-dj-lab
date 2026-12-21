@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nightshift · Systems map</title>
+  <link rel="icon" href="data:,">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#131321;color:#f6f4f0;font:16px/1.4 "Segoe UI",Arial,sans-serif}
+    main{max-width:1170px;padding:clamp(14px,3.5vw,42px);margin:auto}
+    header{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:18px}
+    header small{font:bold 13px Consolas,monospace;text-transform:uppercase;letter-spacing:.095em;color:#bdbbce}
+    header b{font:italic 1000 20px "Arial Black","Segoe UI",sans-serif;letter-spacing:-.04em}
+    header b:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,#d9fb59 0 5px,transparent 5px 8px);width:28px;height:16px;margin-right:8px;transform:skewX(-13deg)}
+    h1{font-size:clamp(29px,4vw,46px);line-height:1.1;letter-spacing:-.045em;margin:0 0 18px}
+    @media(max-width:480px){header small{font-size:11px}header b{font-size:16px}}
+  </style>
+  <script defer src="systems.js"></script>
+</head>
+<body>
+<main>
+  <header><b>NIGHTSHIFT</b><small>Systems map · 0.23</small></header>
+  <h1>Where the music goes</h1>
+  <nightshift-map></nightshift-map>
+  <noscript>Enable JavaScript to explore the five routes. Master audio sets the musical grade. Deck readings and MIDI give optional context. Flair, earnings and upgrades are separate from the DJ score.</noscript>
+</main>
+</body>
+</html>

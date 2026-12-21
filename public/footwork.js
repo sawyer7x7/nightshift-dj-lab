@@ -105,9 +105,10 @@ export function arms(s,kind,mix,b,phase,k,side){
     y=-.136+.187*cos(p+.22)*r
     z=-.216-.112*a-.073*sin(2*p-.53)
   }else if(kind==='upRock'){
-    const stretch=(.5-.5*cos(2*p+.19))**2
+    // Soften the turnaround of each accent before the kick.
+    const stretch=(.5-.5*cos(2*p+.19))**1.45
     x=.281*k+.101*sin(p+.278)
-    y=-.099+.281*stretch-.089*k*w
+    y=-.099+.251*stretch-.089*k*w
     z=-.279-.147*stretch+.119*k*cos(p)
   }else if(kind==='glide'){
     x=.33*k+.223*slow

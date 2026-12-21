@@ -34,6 +34,8 @@ const gestures={break:['float','trace','heart'],return:['jump','wave','punch'],b
   drums:['clap','punch','wind','wheel'],melody:['float','trace','heart'],vocal:['sing','wave','heart'],mashup:['point','sing','wave','wheel'],
   transition:['point','clap','salute'],peak:['wave','jump'],texture:['trace','snap']}
 const affinity=(taste,cue)=>{
+  if(cue==='texture')return taste.favorites.includes('melody')?.87:taste.favorites.includes('drums')?.58:.19
+  if(cue==='blend'&&taste.favorites.includes('mashup'))return .66
   const f=taste.favorites.indexOf(cue)
   return f<0?.12:[1,.84,.7][f]
 }
@@ -109,7 +111,10 @@ export class Audience{
       const last=p.remember[kind]??-60,novelty=.14+.86*unit((now-last)/9)
       const strength=unit((pref*.98+.16*p.attraction)*hit*(.83+.32*p.enthusiasm)*novelty)
       p.remember[kind]=now
-      if(strength<.32||r()>Math.pow(strength,1.55)*1.075)continue
+      // Most people keep dancing through a blend. Reserve overt gestures
+      // for a smaller group, especially when only the texture changed.
+      const odds=kind==='texture'?.42:kind==='blend'?.59:kind==='transition'?.84:1.075
+      if(strength<.32||r()>Math.pow(strength,1.55)*odds)continue
       let move=(r()<.63||kind==='break')?choose(r,gestures[kind]):p.taste.gesture
       if(move==='jump'&&(this.room===0||this.energy<.32||p.stamina<.22))move='wave'
       if(move==='heart'&&p.a<.18)move='snap'
@@ -127,7 +132,7 @@ export class Audience{
     this.energy=follow(this.energy,energyNow,1.65,dt)
     this.low=follow(this.low,playing?unit((audio.bass??.6)*.77):0,3,dt)
     this.hi=follow(this.hi,playing?unit(audio.shimmer??.4):0,2.7,dt)
-    for(const e of events)if(playing||e.kind==='gap')this.queue(e.kind,e.strength,e.t)
+    for(const e of events)if((playing||e.kind==='gap')&&!(e.strength<.26))this.queue(e.kind,e.strength,e.t)
     if(!playing&&this.silence>.42){
       for(const p of people){p.pending=null;p.until=Math.min(now+.26,p.until)}
       this.recent=null
@@ -159,7 +164,18 @@ export class Audience{
       const company=friend?p.social*(friend.excitement-.36):0
       const mismatched=Math.abs(this.energy-p.ideal)>.29&&p.reaction<.06&&now-p.started>5
       p.disconnect=follow(p.disconnect||0,mismatched&&playing?1:0,mismatched?.082:.7,dt)
-      const like=.43*fit+.14*tempo+.29*color+.14*this.energy
+      const sense=playing&&audio?.response
+      // Some dancers settle deeper into a continuous rhythm. Others wait
+      // for a changing lead, percussion or cut. Let the movement linger
+      // between gestures without continually sending 'hands up' events.
+      const feel=!sense?0:
+        p.id===1?.13*sense.carry+.16*sense.blend:
+        p.id===0?.09*sense.carry+.13*sense.blend:
+        p.id===4?.12*audio.listening.upper+.06*sense.carry:
+        p.id===6||p.id===7?.12*sense.change+.12*sense.blend:
+        p.id===3?.08*sense.change:.035*sense.carry
+      const ambiguity=sense?(audio.listening.tension||0)*(p.id===1||p.id===4?.24:p.id===3?.06:.14):0
+      const like=.43*fit+.14*tempo+.29*color+.14*this.energy+feel-ambiguity
       const desire=unit((like*p.enthusiasm-p.threshold*.54+.13*company+.16*p.charge-.155*p.disconnect*(1-p.openness*.56))*1.34)
       const awake=playing?unit(energyNow*6+.035):0
       p.excitement=follow(p.excitement,awake*desire,p.rate*(desire>p.excitement?1.65:.82),dt)
@@ -222,7 +238,8 @@ export class Audience{
       p.a=follow(p.a,unit(aim),p.rate*(aim>p.a?3.8:1.73),dt)
       p.tracking=follow(p.tracking,awake*(.2+.8*unit(p.a*1.9)),3,dt)
       this.feel.listen(p,dt)
-      p.smile=follow(p.smile,unit(.65*p.excitement+.79*p.reaction+.32*Math.abs(p.turn)),3,dt)
+      const ease=(.28+.46*p.poseSeed)*unit(1.4*p.excitement-.36)
+      p.smile=follow(p.smile,unit(ease+.58*p.reaction+.36*Math.abs(p.turn)),3,dt)
       if(beat>=p.changeAt){
         p.changeAt=(Math.floor(beat/4)*4)+p.beatPeriod
         if(r()<.53&&friend)p.attention=.39+p.social*.56

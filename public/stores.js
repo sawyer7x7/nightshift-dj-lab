@@ -14,6 +14,7 @@ import {icon,$,el,button,group} from './ui.js'
 import {estateCard} from './estates.js'
 
 import {stores as district} from './store-list.js'
+import {placeName} from './city-paint.js'
 const stores={picks:['Picks','Shop','shop','#dbff59'],...district}
 const departments=[
   ['Picks','shop',['picks']],['Booth','deck',['equipment','records','stage']],
@@ -22,7 +23,8 @@ const departments=[
 const perks={
   mini:'Starter decks',link:'Echo · +$6 / gig',pro:'Cue preview · +$12 / gig',gold:'Voice chops · +$18 / gig',
   monitor:'Three-band meter',crate:'Three records',pads:'Sampler & keys',rack:'Studio meters',
-  stream:'+50% recap fans',merch:'+$12–$32 / gig',passes:'+$9–$23 / gig',press:'+$22 / gig',broadcast:'+$16 / gig',
+  stream:'+50% recap fans',merch:'+$24–$72 / gig',passes:'+$18–$39 / gig',press:'+$36 / gig',broadcast:'+$29 / gig',
+  screenprint:'+$35–$95 / gig',agency:'+$42–$120 / gig',flightcase:'+$65–$128 / gig',
   mirror:'Disco reflections',marbles:'Moving planets',prism:'Animated lights',halo:'Bass-reactive rings',confetti:'Confetti bursts'
 }
 const equipmentFilters={equipment:['Deck','Studio'],stage:['Stage'],home:['Home'],business:['Business','Social'],records:['Records']}
@@ -262,7 +264,8 @@ export function shopping({s,save,goHome,edit,gigLength=()=>defaultTime(true)}){
   function view(){
     stop()
     const [,name,,accent]=stores[store],kit=gear(s)
-    dialog.style.setProperty('--inkShop',accent);$('storeName').textContent=name
+    dialog.style.setProperty('--inkShop',accent)
+    placeName($('storeName'),{id:store,name})
     $('balance').textContent=dollars(s.credits)
     drawGoal()
     const tabs=$('shopTabs'),aisles=$('shopAisles')
@@ -293,7 +296,7 @@ export function shopping({s,save,goHome,edit,gigLength=()=>defaultTime(true)}){
     }
     const blurb=({picks:limit==='afford'?'Lowest prices first':'',equipment:'Gear never changes your score',artist:'Try on before buying',home:getProperty(s).name,
       estate:'Move between owned homes for free',records:'16-beat previews',
-      business:rooms[nextRoom(s)].name+' · +'+dollars(revenue(kit,s.fans,nextRoom(s)).cash)+' / $95 per gig',
+      business:rooms[nextRoom(s)].name+' · +'+dollars(revenue(kit,s.fans,nextRoom(s)).cash)+' per full gig',
       stage:'Preview on stage',book:'Recent transactions'})[store]
     tools.replaceChildren()
     if(blurb)tools.append(el('p',blurb))

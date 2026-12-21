@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {el,button,group,icon} from './ui.js'
 import {portrait} from './portrait.js'
 import {blocks} from './city-map.js'
@@ -121,7 +122,7 @@ export function friendPhone(ctx,flyer=false){
   }))
   for(const gig of s.history){
     const visit=gig.friends?.find(p=>p.key===key)
-    if(visit)nights.push({night:gig.night,name:rooms[gig.id].name,note:visitNote(visit)})
+    if(visit)nights.push({night:gig.night,name:playedRoom(rooms,gig).name,note:visitNote(visit)})
   }
   if(nights.length){
     const list=group('nightMemories')

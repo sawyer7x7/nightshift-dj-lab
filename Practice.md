@@ -113,9 +113,9 @@ The original **Practice crate** contains both records of each pair with intros, 
 
 ## Play your own hook
 
-**Five minutes on headphones.** Open **Records → Quick edit → 30 booth tracks**. Preview **Glass Horizon**, select its title and try **Long blend**. Tap **Hear base** and **Hear edit** to compare the same passage. Listen for the first bass note and the first hook. Try **Early hook**. Which leaves more room for an outgoing vocal? Use **Undo** to go back.
+**Five minutes on headphones.** Open **Records → Remix → Change track**. Preview **Glass Horizon**, select its title and try **Long blend**. Tap **Hear base** and **Hear edit** to compare the same passage. Listen for the first bass note and the first hook. Try **Early hook**. Which leaves more room for an outgoing vocal? Use **Undo** to go back.
 
-Try **Save & mix** to start a Free play set. To experiment with the timing first, open **Edit music → Sections & sounds**. Move the bass entry one section earlier. In **Hook grid**, move one note one column later and listen again. Each column is a sixteenth note. Leave the first beat clear, then try putting a note on it. Save your favorite on the shelf.
+Try **Save & mix** to start a Free play set. To experiment with the timing first, open **Fine tune → Sections & sounds**. Move the bass entry one section earlier. In **Hook grid**, move one note one column later and listen again. Each column is a sixteenth note. Leave the first beat clear, then try putting a note on it. Save your favorite on the shelf.
 
 | Purpose | Source | What you hear |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ Try **Save & mix** to start a Free play set. To experiment with the timing first
 
 In **Mix room**, listen to **Watch mix** first. Bring B in with only the drums and music. Switch the Lows part from A to B with both hooks closed. Trade the hook separately, before fading A out. Try a second run with both hooks open, then play the cleaner of the two from memory. **Check my mix** keeps your last six measurements and mystery streak for this specific record.
 
-**Ready-made example.** In **Records → Open song**, preview [Midnight Skyline](Examples/Midnight%20Skyline.nightshift.json). Back up the draft before replacing it. Choose **Save to shelf**. **Export → Studio ZIP** includes the written guide for the 124 BPM drill.
+**Ready-made example.** In **Records → Files → Open song**, preview [Midnight Skyline](Examples/Midnight%20Skyline.nightshift.json). Back up the draft before replacing it. Choose **Save to shelf**. **Export → Studio ZIP** includes the written guide for the 124 BPM drill.
 
 For a measured take with real decks, take both WAVs from the **Exercise** folder or download them from that Mix room and follow the drill below. The full release, stems and radio edit have different arrangements. Use them for open practice and gigs. The checker needs the two exercise files. If you change the melody or tempo and save a new edit, download its new pair.
 
@@ -255,11 +255,32 @@ Zoom into a passage, use the quarter-second buttons, loop it and compare pins A 
 
 | Metric | Weight | What to listen for |
 | --- | ---: | --- |
-| Arc | 40% | How the energy matches this venue's opening, middle and close, including the direction of the build. |
-| Flow | 20% | Very quiet gaps over 2.6 seconds. An intentional dramatic pause can lower this measure. |
-| Groove | 20% | Time with an active rhythmic pulse. Quiet ambient passages can score lower. |
-| Changes | 20% | Sustained changes in tone, energy or estimated tempo. Four-second passages are compared across longer sections, allowing a slow blend to register. |
+| Arc | 30% | How well the energy fits the opening, middle and close, including the direction of the build. |
+| Flow | 25% | Listen for long quiet gaps and competing rhythms. A dramatic pause over 2.6 seconds, a deliberate tempo change or a syncopated track can affect this estimate. |
+| Groove | 25% | A repeating pulse can carry through a bass cut on claps, hats or other accents. The listener also checks for a second pulse pulling away. |
+| Changes | 20% | How the balance between parts, energy and estimated tempo evolves over longer phrases. A gradual change of melody can register without a large bass move. |
 
-A paid audio set needs a full slot, at least 88% analysis coverage and 35% rhythmic activity. Known lost signal is excluded from the musical grade and reduces coverage. A completely flat loop can keep a beat without following a promoter's build. Turning a knob, buying a deck or getting a bigger crowd adds no grade points. Optional on-air readings help identify possible overlaps, low trades, stem moves and timing issues. They cannot verify musical key, groove, vocal context or the quality of a transition by themselves. Playable game modes have their own [timing rules](README.md#playable-decks).
+Click any bar on the report for the weight and a listening suggestion. Missing signal reduces coverage. A completely flat loop can hold a beat and still miss the requested build. Deck, MIDI, wardrobe, equipment and crowd history are outside the musical score. Playable game modes have their own [timing rules](README.md#playable-decks).
+
+### A blend worth repeating
+
+Use two house tracks at a comfortable tempo. Hold a shared groove for 32 beats while swapping the hats, vocal or melody gradually. Keep the bass low for part of the blend. Let one track take over and listen for a snare arriving twice. Repeat with an intentionally late second track. In the report, compare the same moments at matched volume.
+
+A sustained, changing overlap can get **Smooth blend**. A clean exit can get **Great transition**. Without two on-air readings, you may see **Fresh layers** instead. The game hears the change but has less evidence about who made it. Both passes still get a musical grade. If the music is deliberately loose, listen back before taking a timing estimate literally.
+
+Try a third pass in which both tracks speed up together. The listener checks for two pulses drifting apart over roughly 8 and 16 seconds. It also listens through short low-EQ exchanges for about a bar before cueing a breakdown. A fast cut, a wrong beat grid or a track with several rhythms can fool it. Compare the same passage by ear before changing your technique.
+
+### Extra flair and tips
+
+- Keep two reporting grids close for eight seconds over a steady pulse. Both manual matching and Sync can earn 20 flair. The game cannot judge how you lined up a pair from audio alone.
+- Try a confirmed on-air stem move or cue jump with a clean return. A press alone earns nothing. A button name describes the expected layout, and your mapping may differ. [Check your controls](Soundcheck.md#optional-flx10-input).
+- Keep the floor moving for 30 seconds, then a minute, then full minutes. The report lists rewards and the evidence behind them. Select a linked moment to return to the timeline. Hearing a recording requires a replay source.
+- A standout moment can appear at most once every 55 seconds. In a qualifying career set it can also add $5 or $10. **Inputs → Game → Show standout moments during sets** changes what you see and leaves your rewards intact.
+
+### Lock in a date
+
+Start with **Velvet Room** or **Skyline FM**. Reach **70/100 after five minutes of detected music** for a rebooking. The progress bar waits during silence, pauses and lost signal. On the in-game decks, make a real handoff. VirtualDJ works with just the master. When the meter says **Rebooked**, use **End** to settle early. You keep your tips, the next date and at least 70 REP even if the final grade later drops. Closing the application does not settle a set.
+
+At Velvet Room a ten-minute standard gig pays $105 after five qualifying minutes if you end with the lock. Finish for $240, including the $30 finish bonus. Tips and owned business upgrades are extra. Finishing requires the timer to run out with at least 88% music and analysis coverage. A full live set without a rebooking lock also needs detectable rhythmic activity for at least 35% of the booking. The desktop decks require 2, 6 or 12 handoffs for the full 10, 30 or 60 minute fee. Ending early before the lock leaves the date open. Short showcases can earn spending money without a rebooking.
 
 For a useful comparison, repeat the same room, source and length. Change one musical decision. Keep the take you would actually play for people, even if the game liked the other one more.

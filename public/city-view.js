@@ -6,6 +6,7 @@ import {tonight,thisNight} from './night-out.js'
 import {skyline,train} from './city-sky.js'
 import {ground} from './city-pavement.js'
 import {buildRow} from './city-fronts.js'
+import {fronts} from './frontages.js'
 import {afterDark} from './city-night.js'
 import {buildPopUp} from './city-stage.js'
 import {buildParty,circleCast} from './city-party.js'
@@ -40,7 +41,7 @@ export function streetView(canvas,settings){
     skyline(rig,id)
     current.train=train(rig,id)
     current.reflections=ground(rig,id)
-    current.row=buildRow(rig,id)
+    current.row=buildRow(rig,id,s)
     current.details=afterDark(rig,id,s)
     rig.finish()
     if(party)current.installation=buildParty(scene,id)
@@ -64,7 +65,7 @@ export function streetView(canvas,settings){
     current.dot=marker(0xffffdf,.24,.043)
     current.lamps=[]
     for(let i=0;i<5;i++){
-      const lamp=new T.PointLight([0xf466b7,0xffaa70,0x8fffe6,0x54b5ff,0xfa67e4][i],3.82,4.99,1.77)
+      const lamp=new T.PointLight(fronts[blocks[id].places[i].id].light,3.82,4.99,1.77)
       lamp.position.set((i-2)*cityWidth,2.77,-1.149)
       scene.add(lamp);current.lamps.push(lamp)
     }
@@ -135,7 +136,7 @@ export function streetView(canvas,settings){
     }
     camera.lookAt(look);camera.updateMatrixWorld()
     const t=still?0:time
-    train(t);row(t)
+    train(t);row(t,still?0:beat,settings().soft)
     details.draw(t,still?0:beat,duet?point:null)
     animateStreet(members,trip?.dj||hero,still?0:time,still?0:beat)
     let player=hero
@@ -213,7 +214,7 @@ export function streetView(canvas,settings){
     }
     ray.setFromCamera({x:x/w*2-1,y:1-y/h*2},camera)
     if(ray.ray.intersectPlane(glass,spot)&&spot.y>=0&&spot.y<=5.7){
-      const p=points.find(p=>p.kind!=='rail'&&p.kind!=='person'&&Math.abs(p.x-spot.x)<cityWidth*.5)
+        const p=points.find(p=>p.kind!=='rail'&&p.kind!=='person'&&Math.abs((p.center??p.x)-spot.x)<cityWidth*.5)
       if(p)return {point:p}
     }
     if(ray.ray.intersectPlane(floor,spot))return {goal:pavement(spot.x,spot.z)}

@@ -1,6 +1,7 @@
 // Timestamp-aware comparison of two reported VirtualDJ beat grids.
 // These are estimates from reported deck status. Neither phase nor latency is measured at
-// the loudspeakers. No points, fees or reputation depend on this readout.
+// the loudspeakers. A close grid may support separate flair when the master
+// also holds a pulse. This readout never enters the musical grade.
 const real=v=>Number.isFinite(v)
 const valid=d=>real(d?.get_bpm)&&d.get_bpm>=40&&d.get_bpm<=260
 export function gridDifference(decks,now){

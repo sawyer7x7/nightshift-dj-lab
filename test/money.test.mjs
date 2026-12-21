@@ -38,12 +38,12 @@ test('existing careers keep every dollar, purchase, original caption and outgoin
 
 test('booking quotes and real receipts agree, with payouts deposited once',()=>{
   const s=newCareer()
-  assert.equal(payRange(s,0,10,'live'),'$140')
+  assert.equal(payRange(s,0,10,'live'),'$240')
   finishBedroom(s,false)
   s.plan=1
   const before=s.credits
   const {cash,perks}=settle(s,{eligible:true,id:0,score:90,minutes:10,kind:'live',played:true})
-  assert.equal(cash,105)
+  assert.equal(cash,205)
   assert.equal(s.credits,before+cash)
   assert.ok(perks.some(x=>x.includes('−$35')))
   assert.ok(perks.every(x=>!x.includes(' CR')))

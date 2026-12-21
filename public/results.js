@@ -11,19 +11,34 @@ export function headline(notes,take,advice){
   const l=take?.lesson
   if(l?.advice)return {tag:l.name+' · '+l.progress+'/'+l.total,t:l.steps?.at(-1)?.t,copy:l.advice}
   if(take?.clipping>1)return {tag:'Headroom',copy:'The limiter caught the master for '+Math.round(take.clipping)+' seconds. Lower both trims before the next blend.'}
-  for(const tag of ['Headroom','Level change','Grid','Pad timing','Pacing'])if(find(tag))return find(tag)
+  for(const tag of ['Headroom','Pulse','Level change','Grid','Pad timing','Pacing'])if(find(tag))return find(tag)
   const missed=take?.notes?.find(n=>n.ok===false&&n.copy)
   if(missed)return {tag:'Handoff',t:missed.t,copy:missed.copy}
   if(take?.desktop&&!take.attempts)return {tag:'Try a handoff',copy:'Bring in the other track and let it lead for two seconds. Keep the music going as you cross.'}
-  return find('Try next')||(advice?{tag:'Energy',copy:advice}:null)||find('Floor reaction')||notes.find(n=>n.copy)
+  return find('Blend')||find('Layers')||find('Handoff')||find('Try next')||(advice?{tag:'Energy',copy:advice}:null)||find('Floor reaction')||notes.find(n=>n.copy)
 }
 
 export function reportView(report,take,names,advice,jump){
   const stats=$('stats'),tabs=$('reportTabs'),spot=$('focusNote'),graph=$('quickGraph')
+  const reason=$('scoreReason')
+  reason.replaceChildren();reason.hidden=true
   stats.replaceChildren(...report.metrics.map((score,i)=>{
     const meter=el('i')
     meter.style.setProperty('--fill',Math.max(0,Math.min(100,score))+'%')
-    const item=group('scoreMeter',el('span',names[i]),el('b',score),meter)
+    const focus=report.breakdown?.[i]
+    const item=focus?button('',()=>{
+      const open=item.getAttribute('aria-expanded')!=='true'
+      for(const node of stats.children)node.setAttribute('aria-expanded',String(node===item&&open))
+      reason.hidden=!open
+      reason.replaceChildren(el('strong',names[i]+' · '+focus.weight+'% of the score'),el('span',focus.tip))
+    },'scoreMeter'):group('scoreMeter')
+    if(focus){
+      item.setAttribute('aria-controls',reason.id)
+      item.setAttribute('aria-expanded','false')
+      item.setAttribute('aria-label',names[i]+' '+score+' out of 100. Explain this score.')
+      item.title='How '+names[i]+' works'
+    }
+    item.append(el('span',names[i]),el('b',score),meter)
     return item
   }))
   const receipts=$('receipts'),extras=[...receipts.children].slice(1)

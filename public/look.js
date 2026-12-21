@@ -3,7 +3,9 @@
 export const paint=[
   ['Midnight',0x1b1a30],['Ivory',0xf1e3c4],['Poppy',0xe03555],['Mango',0xf98335],['Honey',0xf8c342],
   ['Lime',0xb9ed45],['Lagoon',0x24d8b4],['Sky',0x49bef9],['Indigo',0x4c43b8],['Orchid',0xaa78f6],
-  ['Candy',0xff76be],['Mulberry',0x912761],['Moss',0x41785b],['Denim',0x354569],['Cocoa',0x683e38],['Silver',0x9ca1ae]
+  ['Candy',0xff76be],['Mulberry',0x912761],['Moss',0x41785b],['Denim',0x354569],['Cocoa',0x683e38],['Silver',0x9ca1ae],
+  ['Tar',0x29282c],['Faded black',0x454349],['Washed blue',0x687e8e],['Army olive',0x646342],
+  ['Oxblood',0x72373e],['Canvas',0xc4b398],['Rail rust',0x99553b],['Patina',0x3a6461]
 ]
 export const skins=[['Espresso',0x563025],['Sienna',0x7f462f],['Bronze',0xa8603d],['Caramel',0xbc8051],['Honey',0xd9976b],['Olive',0xe3ae77],['Peach',0xf3b998],['Sand',0xffd8b5]]
 export const dyes=[['Jet',0x191521],['Chestnut',0x4e2d29],['Mahogany',0x853627],['Copper',0xd45f39],['Sunset',0xf1bb67],['Ice',0xe4d9c7],['Bubblegum',0xf95da8],['Seaglass',0x36caa9],['Grape',0x7445ab],['Slate',0x746879]]
@@ -38,7 +40,7 @@ export const fields={
     ears:['Jewelry',['None','Hoops','Studs','Necklace','Hoops + chain','Disco drops','Studio chain','Pearl set']],
     phones:['Headphones',['On ears','One ear','Off']],
     outfit:['Outfit',['Crew tee','Track jacket','Tank','Varsity','Overshirt','Hoodie','Crop tee','Racing jersey','Flight suit','Sunset knit','Ringer tee','Utility vest','Bolero','Orbit puffer','One-shoulder wrap','Court jersey','Sailor jacket']],
-    fabric:['Fabric print',['Solid','Pinstripe','Checker','Solar waves','Afterglow','Star map','Disco tile','Tie-dye','Prism ribbons']],
+    fabric:['Fabric print',['Solid','Pinstripe','Checker','Solar waves','Afterglow','Star map','Disco tile','Tie-dye','Prism ribbons','Flannel','Stonewash','Work jacket']],
     shirt:['Main color',list(paint),paint],trim:['Accent',list(paint),paint],
     pants:['Bottoms',['Jeans','Wide leg','Shorts','Skirt','Joggers','Cargo','Disco flares','Cuffed chinos','Pleated skirt','Parachutes','Moto pants','Court shorts']],
     trouser:['Fabric',list(paint),paint],shoe:['Sneakers',list(paint),paint],

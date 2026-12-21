@@ -24,7 +24,7 @@ const keys=[
   ['Desktop decks',[['A / D','Play left / right'],['Q / E','Return to cue'],['S / F','Sync left / right'],['Z / X','Cut bass'],['W','Swap bass'],['U / I','Headphone cue'],['L','Split cue'],['O','Hide tempo, count and waveforms'],['N','Mark a moment'],[', .','Move fader'],['M / R','Change view / gear'],['K','Next three tracks'],['Pin','Favorite controls on both decks'],['Tab','Reveal hidden tools'],['Shift + V','Performance · Esc to return'],['Space','Pause set']]],
   ['Read the floor',[['Z X C','Private cue 1, 2 or 3'],['Space','Pause or resume'],['Enter','Play selected take'],['Esc','All requests']]]
 ]
-const pages=['Start here','Practice path','VirtualDJ','Controls']
+const pages=['Start here','Practice path','VirtualDJ','Controls','Systems']
 function action(label,fn,cls=''){const b=button(label,fn,cls);b.type='button';return b}
 const copy=(title,line)=>group('guideBlurb',el('strong',title),el('p',line))
 export function fieldGuide({s,state,launch}){
@@ -134,11 +134,18 @@ export function fieldGuide({s,state,launch}){
       area.append(group('bookFilter',title,topic),page,
         el('p','Press ? for this guide. Esc returns to the game. Crowd volume is in Inputs → Game.','bookIntro'))
     }
+    function map(){
+      const diagram=el('nightshift-map')
+      area.append(diagram)
+      import('./systems.js').catch(()=>diagram.replaceWith(el('p','Reopen the game to load the systems map.')))
+    }
     function show(i){
       if(!run)selected=i
+      panel.classList.toggle('withSystems',i===4)
+      header.querySelector('h2').textContent=i===4?'Where the music goes':'Find your groove'
       for(const [n,b] of [...nav.children].entries())b.setAttribute('aria-pressed',i===n)
       area.replaceChildren()
-      ;[start,path,inputs,controls][i]()
+      ;[start,path,inputs,controls,map][i]()
       panel.scrollTop=0
     }
     for(const [i,label] of pages.entries())nav.append(action(label,()=>show(i)))

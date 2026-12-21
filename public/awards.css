@@ -1,0 +1,34 @@
+#floorToast,#bookingMeter{font-variant-numeric:tabular-nums;pointer-events:none}
+#floorToast{position:fixed;z-index:5;top:clamp(76px,13vh,160px);left:50%;transform:translateX(-50%);padding:10px 20px;border:1px solid #81eedb66;border-radius:9px;background:linear-gradient(115deg,#132a2aef,#14131eee);box-shadow:0 9px 30px #0005;text-align:center;min-width:192px;max-width:90vw;width:max-content}
+#floorToast b{display:block;color:#f8fff9;font:italic 900 22px/1.15 system-ui;letter-spacing:-.04em}
+#floorToast span{display:block;font:700 13px/1.6 var(--mono);color:var(--mint)}
+#bookingMeter{display:flex;align-items:center;gap:10px;max-width:100%;flex-wrap:wrap;font:600 13px/1.25 var(--mono);color:#e9e9f7;margin:8px 0 0}
+#bookingMeter progress{height:6px;width:clamp(66px,10vw,138px);border:none;appearance:none;border-radius:3px;overflow:hidden;background:#ffffff35}
+#bookingMeter progress::-webkit-progress-bar{background:#ffffff20}
+#bookingMeter progress::-webkit-progress-value{background:var(--mint);transition:width .32s}
+#bookingMeter.locked progress::-webkit-progress-value{background:var(--volt)}
+#bookingMeter.locked #bookingStatus,#sidePoints{color:var(--volt)}
+body.playing:not(.inBooth):not(.arcade) #show:has(#bookingMeter:not([hidden])){max-width:min(620px,100%);padding:12px 16px;background:linear-gradient(110deg,#0a0d15ee,#0b0d17a6);border-radius:3px 12px 12px 3px}
+#show:has(#bookingMeter:not([hidden])) #reaction{font-size:clamp(21px,2.55vw,34px);margin:5px 0}
+#show:has(#bookingMeter:not([hidden])) #song{font-size:14px;margin:3px 0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#show:has(#bookingMeter:not([hidden])) .track{margin:10px 0 8px;height:5px}
+#show:has(#bookingMeter:not([hidden])) #clock{font-size:13px}
+#show:has(#bookingMeter:not([hidden])) #moment{margin-top:4px;font-size:13px}
+#show:has(#bookingMeter:not([hidden])) #moment:empty{visibility:hidden}
+body.inBooth #show:has(#bookingMeter:not([hidden])) #reaction{font-size:16px}
+body.inBooth #show:has(#bookingMeter:not([hidden])) #clock{font-size:11px}
+#flairSummary{border:1px solid #b2f4e12e;padding:8px 12px;margin:8px 0 12px;border-radius:7px;font-size:13px}
+#flairSummary summary{color:var(--mint);font-weight:700;cursor:pointer}
+#flairSummary p{color:#cecadd;margin:5px 0 11px;font-size:13px}
+body.inBooth #bookingMeter,body.inRun #bookingMeter{position:fixed;top:65px;right:12px;padding:7px 12px;border-radius:6px;background:#111321df;z-index:2;font-size:12px}
+body.clean #floorToast,body.boothQuiet #floorToast,body.boothQuiet #bookingMeter{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #floorToast:not([hidden]){animation:cheerIn .22s ease-out}
+ @keyframes cheerIn{from{opacity:0;transform:translate(-50%,8px)}}
+}
+@media(max-width:650px),(max-height:560px){
+ #bookingMeter{font-size:11px;gap:5px}#floorToast{padding:6px 10px}
+ #floorToast b{font-size:17px}#floorToast span{font-size:11px}
+ body.inBooth #bookingMeter,body.inRun #bookingMeter{font-size:10px;right:6px;top:44px;padding:4px 8px}
+ body.inBooth #bookingMeter progress,body.inRun #bookingMeter progress{display:none}
+}

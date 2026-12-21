@@ -40,9 +40,11 @@
 <link rel="stylesheet" href="results.css">
 <link rel="stylesheet" href="friends.css">
 <link rel="stylesheet" href="neighborhood.css">
+<link rel="stylesheet" href="awards.css">
 </head>
 <body class="home">
 <canvas id="scene" aria-label="3D view of your room, artist, stage and audience"></canvas>
+<div id="floorToast" role="status" hidden></div>
 <div id="vignette"></div>
 <header>
   <button id="brand" title="? · Open the field guide" aria-label="Nightshift field guide and controls" aria-haspopup="dialog"><i></i><b>NIGHTSHIFT</b><em>?</em></button>
@@ -105,7 +107,7 @@
   </div>
 </dialog>
 <dialog id="venuePicker" class="choiceSheet" aria-labelledby="pickerTitle">
-  <div class="choiceTop"><h2 id="pickerTitle">Choose venue</h2><button class="x" id="closeVenues" aria-label="Close venues">×</button></div>
+  <div class="choiceTop"><h2 id="pickerTitle">New York nights</h2><button class="x" id="closeVenues" aria-label="Close venues">×</button></div>
   <nav id="venues" aria-label="Select venue"></nav>
   <p id="venueNote"></p>
 </dialog>
@@ -185,6 +187,7 @@
   <div class="caption" id="clock"></div><h2 id="reaction"></h2>
   <p id="song"></p><div id="onAir" hidden></div>
   <div class="floorCount" id="floorCount"></div>
+  <div id="bookingMeter" hidden><span id="bookingStatus"></span><progress id="bookingEarned" max="1" value="0" aria-label="Rebooking progress"></progress><span id="sidePoints"></span></div>
   <button id="fanHello" hidden></button>
   <div id="bands" hidden></div>
   <div class="track"><div id="fill"></div></div>
@@ -367,7 +370,7 @@
     <p id="midiState" role="status">Allow MIDI, then move a fader. VirtualDJ keeps control.</p>
   <details id="flxPanel" hidden>
     <summary>Control check &amp; shortcuts</summary>
-    <p>Last positions received. A dot means VirtualDJ reports the deck on air. Dashes mean no reading yet. A press shows activity, even if that channel is quiet.</p>
+    <p>● On air in VirtualDJ. Press a pad to check its bank. Custom pages may play a different effect.</p>
     <output id="flxScreen"></output>
     <div id="flxChannels"></div>
     <div class="flxRow">Crossfader <meter id="flxCross" min="0" max="1" value="0" aria-label="Crossfader"></meter><span id="flxCrossValue">—</span></div>
@@ -378,6 +381,7 @@
   </section>
   <section id="gamePage" role="tabpanel" aria-labelledby="gameTab" hidden>
     <h3>Sound &amp; graphics</h3>
+    <label class="inputLine"><input type="checkbox" checked id="showCheers"> Show standout moments during sets</label>
     <label class="crowdControl">Crowd <input type="range" id="crowdGain" min="0" max="100" value="0" aria-label="Crowd volume"><output id="crowdRead" for="crowdGain">Off</output></label>
     <p>Cheers for Soundcheck and playable gigs only. The top volume slider controls all game audio.</p>
     <div class="inputLine graphics"><label for="quality">Resolution</label>
@@ -394,6 +398,8 @@
 <dialog id="report">
   <div id="by" class="caption"></div><div class="scoreline"><h2 id="verdict"></h2><strong id="points"></strong></div>
   <p id="outcome"></p><div id="receipts"></div><div id="stats"></div>
+  <div id="scoreReason" role="status" hidden></div>
+  <details id="flairSummary" hidden></details>
   <div id="takeActions"></div>
   <div id="reportTabs" role="group" aria-label="Report sections"></div>
   <div id="recapSummary">

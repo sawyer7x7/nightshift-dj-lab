@@ -363,7 +363,7 @@ export function wardrobe({part,line,box,stripe,globe,tube,glowTube,band,ball,hoo
       part(globe,cream,j*.016,y-.066+.063*(j/5)**2,z-.036+.027*(j/5)**2,.012,.012,.01)
     }
     const name=l.logo,a=.08,Y=y*.537,Z=z-(type===11?.086:type===13||type===16?.071:.037)
-    if(!name)return
+    if(!name||type<=7)return // fitted patches for these cuts are part of the cloth shader
     const badge=t===c?cream:t
     if(name===1)for(const k of [-1,1])part(box,badge,a*k*.242,Y,Z,.021,.086,.01,-.354)
     if(name===2)star(badge,0,Y,Z,.065)

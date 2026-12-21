@@ -1,3 +1,4 @@
+import {playedRoom,stageTag,extraStages,sideStage,location as gigLocation} from './side-stages.js'
 import {dollars,dollarRange,oldReceipt,oldNotice} from './money.js'
 import {ticket,writePart} from './city-listening.js'
 import {readBonds,chooseLine,hasStep} from './street-friends.js'
@@ -14,6 +15,7 @@ import {readPlans} from './show-plan.js'
 import {studyRoom} from './workshops.js'
 import {readRoll,atGig} from './album.js'
 import {lengthPay,readLog} from './logbook.js'
+import {minMusic,targetScore} from './awards.js'
 import {savedPairs} from './blend-session.js'
 import {progress} from './lessons.js'
 import {readFans,rememberFans,signalNames} from './fans.js'
@@ -38,10 +40,13 @@ export const products=[
   {id:'stream',name:'Clip kit',type:'Social',price:210,what:'A camera and ring light in your bedroom. Recap posts earn 50% more followers.'},
   {id:'mirror',name:'Mirror ball',type:'Home',price:90,what:'A spinning disco ball and tiny reflections on the bedroom wall.'},
   {id:'prism',name:'Prism rig',type:'Stage',price:410,what:'Two extra towers of animated lights and a shower of stars when the bass returns.'},
-  {id:'merch',name:'Merch table',type:'Business',price:145,what:'Print your artist name on tees. Earn $12–$32 per booking as your following grows.'},
-  {id:'passes',name:'Night bus pass',type:'Business',price:105,what:'Your travel rebate brings $9–$23 per booking, with more for distant gigs.'},
-  {id:'press',name:'Vinyl press',type:'Business',price:260,what:'Sell a limited edition at each gig for $22.'},
-  {id:'broadcast',name:'Pirate radio',type:'Business',price:190,what:'An aerial and little radio at home. Your simulated broadcast pays $16 per booking.'},
+  {id:'merch',name:'Merch table',type:'Business',price:135,what:'Sell tees at your gigs. Earn $24–$72 with bigger crowds and more fans.'},
+  {id:'passes',name:'Night bus pass',type:'Business',price:95,what:'Travel rebates bring $18–$39 per booking.'},
+  {id:'press',name:'Vinyl press',type:'Business',price:240,what:'Sell a limited edition at each gig for $36.'},
+  {id:'broadcast',name:'Pirate radio',type:'Business',price:180,what:'Add a radio and aerial at home. Broadcasts pay $29 per gig.'},
+  {id:'screenprint',name:'Print stand',type:'Business',price:320,what:'Hang a rack of screen-printed posters at the gig. Sales bring $35–$95 as your audience grows.'},
+  {id:'agency',name:'Booking desk',type:'Business',price:530,what:'A second phone and a wall of show dates at home. Earn $42–$120 in appearance fees.'},
+  {id:'flightcase',name:'Touring rig',type:'Business',price:780,what:'Take your own road cases and side lights. Promoters pay $65–$128 for the rig.'},
   {id:'halo',name:'Halo towers',type:'Stage',price:315,what:'Pulsing rings rise over the speaker stacks, tuned to the low end.'},
   {id:'confetti',name:'Star shower',type:'Stage',price:485,what:'A burst of paper stars on the biggest kick returns.'},
   {id:'marbles',name:'Orbit mobile',type:'Home',price:135,what:'Four tiny planets spin around a sun above your desk.'},
@@ -162,7 +167,7 @@ export function line(s,from,body,reply=''){
 }
 const post=(s,from,body,likes)=>{s.feed.unshift({id:unique(s,'p'),from,body,likes,at:date(s),liked:false,reply:''});s.feed.length=Math.min(s.feed.length,48)}
 export function newCareer(){
-  const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:0,best:rooms.map(()=>0),shows:rooms.map(()=>0),
+  const s={version:3,street:ticket(),guestbook:guestbook(),choices:choiceBook(),mystery:mysteryBook(),checkpoints:[],listening:[],lighting:readPlans({closet:[]}),study:studyRoom(),roll:[],projectors:{},frames:{},frameEditions:{},stagePrints:[],ears:progress(),journal:[],pairBadges:[],...initialInventory(),diary:newDiary(),crowdBook:{},name:'DJ SOY',look:normalizeLook(),presets:[null,null,null],rep:0,unlocked:1,best:rooms.map(()=>0),shows:rooms.map(()=>0),
     night:1,credits:40,trial:'',lastVisit:0,together:{},support:'',duels:{wins:0,losses:0},fans:12,serial:0,intro:'new',owned:['mini'],active:['mini'],messages:[],feed:[],drafts:[],hearts:{},promises:{},history:[],plan:0,arrangement:0}
   s.bonds={};s.streetStep=''
   s.neighborhood=readNightOut(null,s.night)
@@ -282,13 +287,13 @@ export function canPlan(s,i){
   return !!p&&p.cost<=s.credits&&(!p.need||((s.hearts[p.need]||0)>=2&&s.support!==p.need))
 }
 export function fee(s,id){
-  return 65+id*20+(s.shows[id]>=3?60:0)
+  return 95+id*30+(s.shows[id]>=3?60:0)
 }
 // A quote is pure. The gig setup, shop and settlement all use the same rate.
 // Optional rewards (contracts, friends, records and challenges) settle later.
-export function bookingPay(s,id,minutes,kind,score=rooms[id].pass,plan=s.plan){
+export function bookingPay(s,id,minutes,kind,score=rooms[id].pass,plan=s.plan,locked=false){
   if(!canPlan(s,plan))plan=0
-  const base=fee(s,id),passed=score>=rooms[id].pass
+  const base=fee(s,id),passed=locked||score>=rooms[id].pass
   const venue=Math.round(base*(passed?1:.65))
   const long=lengthPay(minutes,kind,id)
   const earnings=revenue(gear(s),s.fans,id)
@@ -299,8 +304,9 @@ export function bookingPay(s,id,minutes,kind,score=rooms[id].pass,plan=s.plan){
   if(plan===2)adjusted=score>=85?venue+Math.min(90,Math.round(base*.5)):Math.round(venue*.5)
   if(plan===4)adjusted=Math.round(venue*.75)
   if(plan===5)adjusted=score>opposition?venue+110:Math.round(venue*.75)
-  return {plan,passed,base,venue,long,host,earnings,opposition,delta:adjusted-venue,
-    total:adjusted+long+earnings.cash+host}
+  const finish=long?3*minutes+5*id:0
+  return {plan,passed,base,venue,long,host,earnings,opposition,delta:adjusted-venue,finish,
+    total:adjusted+long+earnings.cash+host+finish}
 }
 export function payRange(s,id,minutes,kind){
   const pass=bookingPay(s,id,minutes,kind)
@@ -309,13 +315,14 @@ export function payRange(s,id,minutes,kind){
 }
 // Finish the festival debut before suggesting the nearest unfinished residency.
 export function nextRoom(s){
+  if(s.unlocked===1&&!s.shows[0]&&!s.shows[1])return 0
   if(s.unlocked<rooms.length-1||!s.shows[s.unlocked])return s.unlocked
   return s.shows.reduce((best,n,i)=>n<3&&(best===null||n>s.shows[best])?i:best,null)??s.unlocked
 }
 export function gateText(s,i=s.unlocked){
   const gate=venueGate(s,i)
   if(!gate||i<s.unlocked)return s.shows[i]>=3?'Resident · +$60 per gig':s.shows[i]+' / 3 rebookings · '+rooms[i].pass+'+ pts'
-  const score=gate.rebooked?'Rebooked ✓':rooms[i].name+' '+gate.pass+'+'
+  const score=gate.rebooked?'Rebooked ✓':(i===1?'Bar or rooftop':rooms[i].name)+' '+gate.pass+'+'
   return score+'  ·  '+(gate.left?s.rep+' / '+gate.need+' REP':gate.need+' REP ✓')
 }
 export function objective(s){
@@ -325,7 +332,7 @@ export function objective(s){
   if(stop!=null)return s.series.active.name+' · Play '+rooms[stop].name+' next. Review your route in Calendar.'
   if(gate){
     const target=rooms[gate.next].name
-    if(!gate.rebooked)return target+' needs '+room.pass+'+ at '+room.name+' and '+gate.need+' REP ('+s.rep+' earned).'
+    if(!gate.rebooked)return target+' · '+room.pass+'+ at '+(i===1?'the bar or rooftop':room.name)+' · 5 min of music.'
     if(gate.left)return 'Rebooked. Earn '+gate.left+' more REP anywhere to open '+target+'.'
     return 'Finish a booking to open '+target+'.'
   }
@@ -345,14 +352,14 @@ export function publish(s,id,type,caption='',photo=''){
   const body=text(caption,180)||draftText(d,type)
   post(s,'me',body,Math.round(fans*1.57+7))
   if(photo&&atGig(s,d).some(f=>f.id===photo))s.feed[0].photo=photo
-  s.feed[0].room=d.room;s.feed[0].at=d.at
+  Object.assign(s.feed[0],{room:d.room,...stageTag(d.room,d.sideKey)});s.feed[0].at=d.at
   s.feed[0].reply=type==='clip'?'That’s the part I was trying to catch on my phone!':type==='thanks'?'You made this one feel like ours.':'Saving this for my next setup.'
   s.feed[0].by=type==='thanks'?host:'zig'
   s.fans+=fans;s.drafts=s.drafts.filter(v=>v.id!==id)
   return {fans,cash:type==='gear'?15:0}
 }
 export function draftText(d,type){
-  const room=rooms[d.room].name
+  const room=playedRoom(rooms,d).name
   return type==='thanks'?'Thank you, '+rooms[d.room].host+' and everyone on the floor at '+room+'. Same time next week?':
     type==='gear'?'Behind the booth at '+room+'. Tonight’s setup was the '+(products.find(p=>p.deck===d.deck)?.name||'Pocket two')+'.':
     room+' on film. '+(d.cue?cues[d.cue]+' got the biggest reaction of the night.':'Still thinking about that closing track.')
@@ -364,7 +371,7 @@ function story(s,id,g){
     regular>1?'You’re on my list again.':'I want you back for another night.'):'Call me after another run. Aim for '+rooms[id].pass+' next time.'
   line(s,from,response+verdict,regular===2&&g.passed?'resident':'')
   const has=(who,reply)=>s.messages.some(m=>m.from===who&&m.reply===reply)
-  if(g.passed||debut)post(s,from,s.name+' played '+rooms[id].name+' tonight. '+(g.passed?'We’ve got a return date.':'Thanks to the early crew for coming out.'),11+Math.round(g.score*.34+id*5))
+  if(g.passed||debut)post(s,from,s.name+' played '+playedRoom(rooms,g).name+' tonight. '+(g.passed?'We’ve got a return date.':'Thanks to the early crew for coming out.'),11+Math.round(g.score*.34+id*5))
   if(s.night===2){
     line(s,'ren','Saw your name on the flyer. I put up 85 last week. Are we sharing the booth or keeping score?','rival')
     post(s,'ren','I’ll take a tight 20-minute opener over a messy four-hour headline set any night.',72)
@@ -380,18 +387,47 @@ function story(s,id,g){
   if(s.unlocked>=4&&s.hearts.ren&&!has('ren','duel2'))line(s,'ren',s.best.some(n=>n>85)?'Okay, you beat my score. The flyer deserves a rematch.':'We’ve come a long way since that first opener. One more round?','duel2')
   if(id===7&&g.passed&&!has('host7','end'))line(s,'host7','You’ve gone from your bedroom to the main stage. Where do we take this next?','end')
 }
-// Only the host score awards REP. Friends, upgrades and plans can affect the
-// fee, social following and look of a gig, never a real audio score.
+// A locked slot pays the played share of the quoted fee. No advance on
+// the finish bonus. The score shown to the player is always the final one.
+export function playedFee(pay,terms,minutes){
+  if(!terms||terms.complete)return pay.total
+  const fraction=clamp(terms.music/Math.max(1,minutes*60))
+  const fixed=pay.plan===1?plans[1].cost:0
+  return Math.max(0,Math.round((pay.total-pay.finish+fixed)*fraction)-fixed)
+}
+export function collectTips(s,amount){
+  if(!(amount>0&&Number.isInteger(amount)))return
+  s.credits+=amount
+  logCredits(s,'Floor tips',amount)
+}
+// A completed short showcase can earn money without advancing the club
+// ladder, consuming a calendar date or settling a side bet.
+export function showcasePay(id,score=targetScore){
+  return Math.round((35+3*id)*clamp(score/targetScore,.25,1))
+}
+export function showcase(s,id,score){
+  if(!rooms[id]||id>s.unlocked||!Number.isFinite(score))return 0
+  const amount=showcasePay(id,score)
+  s.credits+=amount;logCredits(s,'Open decks · '+rooms[id].name,amount)
+  return amount
+}
 export function settle(s,result){
   const {id,eligible,metrics=[],floor={},kind}=result
   if(!eligible||!rooms[id]||id>s.unlocked||!Number.isFinite(result.score)||kind==='demo'||kind==='lesson')return null
   if(kind==='arcade'&&!result.played)return null
-  const score=cap(result.score,100),room=rooms[id],prev=s.unlocked
+  const terms=result.terms
+  if(terms&&(!Number.isFinite(terms.music)||terms.music<minMusic-1e-6||!terms.complete&&!terms.locked))return null
+  const locked=!!terms?.locked,early=!!terms&&!terms.complete
+  const score=cap(result.score,100),room=gigLocation(rooms,id,result.sideKey),prev=s.unlocked
+  const rep=locked?Math.max(score,targetScore):score
   const here=friendsPresent(bookingCast(s,id,result.partner).friends,floor.regulars)
-  const pay=bookingPay(s,id,result.minutes,kind,score)
+  const pay=bookingPay(s,id,result.minutes,kind,score,s.plan,locked)
   const {passed,plan,long,opposition,earnings}=pay
-  let cash=pay.total,fans=4+Math.round(score*.13)+id*3+(passed?6:0)
+  let cash=playedFee(pay,terms,result.minutes),fans=4+Math.round(score*.13)+id*3+(passed?6:0)
   const perks=[]
+  if(early)perks.push('Played '+Math.floor(terms.music/60)+' of '+result.minutes+' min · '+dollars(cash)+' incl. prorated fees')
+  else if(pay.finish)perks.push('Finished the slot · +'+dollars(pay.finish))
+  if(locked&&score<targetScore)perks.push('Rebooking kept · '+targetScore+' REP locked')
   if(plan===1){fans+=24;perks.push('Flyers · −$35, +24 fans')}
   if(plan===2)perks.push(score>=85?'High stakes · +'+dollars(pay.delta):'High stakes · half fee')
   if(plan===3){fans+=15;perks.push('Zig’s clip · +15 fans')}
@@ -403,7 +439,7 @@ export function settle(s,result){
     perks.push('Ren scored '+opposition+(won?' · won $110 and 27 fans':' · 75% fee'))
     line(s,'ren',won?'You got me. '+score+' to '+opposition+'. I’m bringing something faster next time.':'I put up '+opposition+'. Catch me at the next show for a rematch.')
   }
-  if(long)perks.push(result.minutes+' minute booking · +'+dollars(long))
+  if(long&&!early)perks.push(result.minutes+' minute booking · +'+dollars(long))
   const partner=Object.hasOwn(acts,result.partner)?result.partner:null
   const date=fulfil(s,id,partner,passed)
   cash+=date.cash;fans+=date.fans;perks.push(...date.perks)
@@ -414,10 +450,10 @@ export function settle(s,result){
     for(const m of appearance.messages)line(s,...m).record=appearance.id
     if(appearance.post){post(s,...appearance.post);s.feed[0].record=appearance.id}
   }
-  const series=recordShow(s,id,score,partner)
+  const series=recordShow(s,id,score,partner,passed,result.sideKey)
   if(series){cash+=series.cash;fans+=series.fans;perks.push(...series.perks)}
-  if(earnings.cash){
-    perks.push('Business · +'+dollars(earnings.cash)+' · '+earnings.rows.map(x=>x.name).join(', '))
+  if(earnings.cash&&!early){
+    perks.push('Business · +'+dollars(earnings.cash)+' · '+earnings.rows.map(x=>x.name+' '+dollars(x.cash)).join(', '))
   }
   if(partner){
     const dj=acts[partner],first=!s.souvenirs.includes(partner)
@@ -436,7 +472,7 @@ export function settle(s,result){
     if(passed)s.hearts[key]=Math.min(5,(s.hearts[key]||0)+1)
   }
   const host='host'+id
-  if(pay.host)perks.push('Promoter bonus · +'+dollars(pay.host))
+  if(pay.host&&!early)perks.push('Promoter bonus · +'+dollars(pay.host))
   const visit=returnNight(s,id,{...result,score},passed)
   if(visit){cash+=visit.cash;fans+=visit.fans;perks.push(...visit.perks)}
   s.night++
@@ -458,22 +494,28 @@ export function settle(s,result){
   }
   if(!result.trial?.gap||result.trial.key!==s.trial)s.trial=''
   s.promises={};s.plan=0;s.support=''
-  Object.assign(s,award(s,id,score))
+  Object.assign(s,award(s,id,score,locked))
   if(passed)s.hearts[host]=Math.min(5,(s.hearts[host]||0)+1)
   s.credits+=cash;s.fans+=fans
   logCredits(s,room.name,cash,s.night-1)
   if(!recordOwned(s,s.arrangement))s.arrangement=0
   if(s.intro==='new')s.intro='skipped'
   const next=s.unlocked>prev
-  const g={id,score,minutes:long?result.minutes:0,kind:result.freestyle?'freestyle':kind,passed,next,night:s.night-1,cash,fans,moving:cap(floor.moving,100),perks,
+  const g={id,...stageTag(id,result.sideKey),score,rep,minutes:long?result.minutes:0,kind:result.freestyle?'freestyle':kind,passed,next,night:s.night-1,cash,fans,moving:cap(floor.moving,100),perks,
+    ...(terms?{flair:cap(terms.points),tips:cap(terms.tips),seconds:cap(terms.music),early}:{}),
     best:floor.best?{kind:floor.best.kind,lead:floor.best.lead,n:floor.best.n,t:floor.best.t}:null,metrics:metrics.slice(0,4)}
+  if(passed&&g.sideKey&&!s.stagePrints.includes(g.sideKey)){
+    s.stagePrints.push(g.sideKey)
+    g.newPrint=true
+    perks.push(room.name+' · New wall print')
+  }
   s.history.unshift(g);s.history.length=Math.min(60,s.history.length)
   if(here.length)g.friends=here
-  s.drafts.unshift({id:unique(s,'d'),room:id,score,cue:g.best?.kind,at:g.night,deck:gear(s).deck})
+  s.drafts.unshift({id:unique(s,'d'),room:id,...stageTag(id,g.sideKey),score,cue:g.best?.kind,at:g.night,deck:gear(s).deck})
   s.drafts.length=Math.min(12,s.drafts.length)
   story(s,id,g)
   if(passed&&s.shows[id]===1&&eligibleStops(s).length===3&&canDesign(s))
-    line(s,'zig','Three posters on the wall already. Let’s make a night of our own. Pick three stops in Calendar → My tours. We can do the whole thing DIY.')
+    line(s,'zig','Three promoters want you back. Want to try a little tour? Pick three stops in Calendar → My tours.')
   if(series){
     const {from,run,complete,won}=series
     const tag=campaigns[run.code].name
@@ -513,7 +555,7 @@ export function settle(s,result){
       mashup:'Did you hear those parts fit together?',peak:'Right here. Even my friend at the back was jumping.',melody:'Woke up with this melody in my head.',
       transition:'This is where the next track won me over.',return:'Had my phone up just in time for the bass.',swap:'This low end. I felt it in my shoes.'})[film.kind]
     post(s,key,thought||'My favorite moment at '+room.name+'.',6+Math.min(65,storyGuest.reactions))
-    Object.assign(s.feed[0],{room:id,at:g.night,moment:{kind:film.kind,t:Math.max(0,Math.round(film.t*10)/10)}})
+    Object.assign(s.feed[0],{room:id,...stageTag(id,g.sideKey),at:g.night,moment:{kind:film.kind,t:Math.max(0,Math.round(film.t*10)/10)}})
   }
   scheduleNight(s)
   if(visit){
@@ -538,9 +580,9 @@ export function loadCareer(raw){
   if(!raw||typeof raw!=='object')return s
   const isLegacy=raw.shows?.length===5
   for(const key of ['shows','best'])s[key]=rooms.map((_,i)=>cap(raw[key]?.[isLegacy?venues[i]:i],key==='best'?100:1e6))
-  s.rep=cap(raw.rep);s.unlocked=cap(isLegacy?venues.indexOf(raw.unlocked):raw.unlocked,7)
+  s.rep=cap(raw.rep);s.unlocked=Math.max(1,cap(isLegacy?venues.indexOf(raw.unlocked):raw.unlocked,7))
   if(![2,3].includes(raw.version)){
-    if(s.rep||s.unlocked)s.intro='skipped'
+    if(s.rep||s.unlocked>1||raw.unlocked===1)s.intro='skipped'
     return s
   }
   s.street=ticket(raw.street)
@@ -581,15 +623,16 @@ export function loadCareer(raw){
     .map(m=>({...recordTag(m),id:text(m.id,32),from:m.from,body:text(m.body),at:cap(m.at),likes:cap(m.likes),liked:!!m.liked,
       ...(safeId(regulars,m.from)&&Number.isInteger(m.room)&&rooms[m.room]&&safeId(cues,m.moment?.kind)&&Number.isFinite(m.moment.t)?
         {moment:{kind:m.moment.kind,t:Math.max(0,Math.min(86400,m.moment.t))}}:{}),
-      reply:safeId(contacts,m.by)?text(m.reply):'',...(safeId(contacts,m.by)?{by:m.by}:{}),...(Number.isInteger(m.room)&&rooms[m.room]?{room:m.room}:{}),...(m.from==='me'&&atGig(s,m).some(f=>f.id===m.photo)?{photo:m.photo}:{})}))
+      reply:safeId(contacts,m.by)?text(m.reply):'',...(safeId(contacts,m.by)?{by:m.by}:{}),...(Number.isInteger(m.room)&&rooms[m.room]?{room:m.room,...stageTag(m.room,m.sideKey)}:{}),...(m.from==='me'&&atGig(s,m).some(f=>f.id===m.photo)?{photo:m.photo}:{})}))
   if(Array.isArray(raw.history))s.history=raw.history.filter(m=>m&&Number.isInteger(m.id)&&rooms[m.id]&&Array.isArray(m.metrics)).slice(0,60)
-    .map(m=>({id:m.id,night:cap(m.night),score:cap(m.score,100),cash:cap(m.cash),minutes:[10,30,60].includes(m.minutes)?m.minutes:0,fans:cap(m.fans),moving:cap(m.moving,100),
+    .map(m=>({id:m.id,...stageTag(m.id,m.sideKey),night:cap(m.night),score:cap(m.score,100),cash:cap(m.cash),minutes:[10,30,60].includes(m.minutes)?m.minutes:0,fans:cap(m.fans),moving:cap(m.moving,100),
       kind:['live','file','arcade','window','freestyle','decks','club'].includes(m.kind)?m.kind:'arcade',passed:!!m.passed,next:!!m.next,
+      rep:cap(m.rep??m.score,100),...(Number.isFinite(m.seconds)?{flair:cap(m.flair),tips:cap(m.tips),seconds:cap(m.seconds),early:!!m.early}:{}),
       ...(m.friends?.length?{friends:readAttendance(m.friends)}:{}),
       metrics:m.metrics.slice(0,4).map(n=>cap(n,100)),perks:Array.isArray(m.perks)?m.perks.slice(0,20).map(p=>oldReceipt(text(p,110))):[],
       best:safeId(cues,m.best?.kind)?{kind:m.best.kind,lead:text(m.best.lead,50),n:cap(m.best.n,300),t:Math.max(0,Number.isFinite(m.best.t)?m.best.t:0)}:null}))
   if(Array.isArray(raw.drafts))s.drafts=raw.drafts.filter(m=>m&&Number.isInteger(m.room)&&rooms[m.room]).slice(0,12)
-    .map(m=>({id:text(m.id,32),room:m.room,score:cap(m.score,100),cue:safeId(cues,m.cue)?m.cue:undefined,at:cap(m.at),deck:cap(m.deck,3)}))
+    .map(m=>({id:text(m.id,32),room:m.room,...stageTag(m.room,m.sideKey),score:cap(m.score,100),cue:safeId(cues,m.cue)?m.cue:undefined,at:cap(m.at),deck:cap(m.deck,3)}))
   s.duels={wins:cap(raw.duels?.wins),losses:cap(raw.duels?.losses)}
   s.plan=Number.isInteger(raw.plan)&&canPlan(s,raw.plan)?raw.plan:0
   if(typeof raw.support==='string'&&available(s,raw.support))s.support=raw.support
@@ -599,11 +642,18 @@ export function loadCareer(raw){
   s.guestbook=restoreGuestbook(s,raw.guestbook)
   s.series=restoreSeries(s,raw.series)
   s.lighting=readPlans(s,raw.lighting)
+  s.stagePrints=extraStages.filter(p=>s.shows[p.venue]>0&&(
+    Array.isArray(raw.stagePrints)&&raw.stagePrints.includes(p.key)||
+    s.history.some(g=>g.passed&&g.sideKey===p.key))).map(p=>p.key)
   for(const home of Object.keys(s.homes)){
     const photo=raw.projectors?.[home]
     if(s.roll.some(f=>f.id===photo))s.projectors[home]=photo
     const i=raw.frames?.[home]
-    if(Number.isInteger(i)&&rooms[i]&&s.shows[i])s.frames[home]=i
+    if(Number.isInteger(i)&&rooms[i]&&s.shows[i]){
+      s.frames[home]=i
+      const key=raw.frameEditions?.[home]
+      if(sideStage(i,key)&&s.stagePrints.includes(key))s.frameEditions[home]=key
+    }
   }
   s.arrangement=recordOwned(s,raw.arrangement,gear(s,true).crate)&&raw.arrangement<catalog.length?raw.arrangement:0
   scheduleNight(s)

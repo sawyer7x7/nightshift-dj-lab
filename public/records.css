@@ -44,14 +44,14 @@
 #recordsDesk #rdTitle,.rdName strong{font-size:21px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
 .rdMeta{font-size:14px;margin:10px 0 3px}
 .rdSub{font-size:12px;color:#c9c3df}
-.rdTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #534667}
+.rdTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid #534667}
 #recordsDesk .rdTabs button{border:none;border-radius:0;background:none;padding:10px 1px 13px;color:#c9c4df;font-size:15px}
 #recordsDesk .rdTabs button[aria-pressed=true]{color:var(--volt);box-shadow:inset 0 -3px var(--volt)}
 .rdPage{display:flex;flex-direction:column;gap:var(--gap);padding-top:16px}
 .rdSettings{display:grid;grid-template-columns:1.4fr 1.35fr 1.18fr .65fr;gap:10px}
 .rdTools{gap:7px;flex-wrap:wrap}
 .rdTools .rdCaption{margin-right:auto}
-#recordsDesk #rdCompare{margin-right:auto;min-width:83px;flex:none}
+#recordsDesk #rdCompare{min-width:83px;flex:none}
 #recordsDesk #rdCompare[aria-pressed=true]{color:var(--volt);background:#333328;border-color:var(--volt)}
 #recordsDesk :is(.rdTools,.rdShelfActions) button{font-size:13px;padding:7px 11px}
 .rdNotes,.rdTable{display:grid;gap:3px}
@@ -360,7 +360,31 @@
   .rdSongInfo canvas{width:106px}
 }
 #recordsDesk #rdLibrary{color:var(--cyan);border-color:#4d747a;background:#1c3040}
-#recordsDesk #rdInstant{color:var(--cyan);border-color:#48858a}
+#recordsDesk .rdCoverLink{display:block;width:100%;padding:0;border:none;border-radius:0}
+#recordsDesk .rdCoverLink:is(:hover,:focus-visible){outline:2px solid var(--cyan);outline-offset:3px}
+#recordsDesk .rdRemixPage .rdStarterTrack button{grid-template-columns:minmax(0,1fr)}
+.rdRemixPage .rdGrooves+.rdTools{margin-top:8px;padding-top:14px;border-top:1px solid var(--edge)}
+.rdBlocks{display:flex;height:17px;align-items:end;gap:2px;max-width:84px;margin:8px auto 1px}
+.rdBlocks i{flex:1;background:currentColor;opacity:.35;border-radius:2px 2px 0 0}
+.rdBlocks i.hook{opacity:.95}
+#recordsDesk .rdRemixPage .rdQuickRow button{padding:12px 5px}
+#recordsDesk .rdRemixPage .rdPlayingSource button{padding:17px}
+#recordsDesk .rdRemixPage .rdPlayingSource .rdRiff{height:54px}
+#recordsDesk #rdShuffleMusic{color:#ffdb92;border-color:#917255}
+@media(min-width:851px){
+ .rdCoverPage .rdDesigns{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #recordsDesk .rdCoverPage .rdDesigns button{display:flex;gap:10px;align-items:center;padding:8px;font-size:14px}
+ .rdCoverPage .rdDesigns button canvas{max-width:52%;margin:0}
+ .rdCoverPage .rdArtChoices .rdInks button:before{height:35px}
+ .rdCoverPage .rdInks{margin-top:4px}
+}
+@media(max-width:850px),(max-height:650px){
+ #recordsDesk .rdRemixPage .rdPlayingSource button{padding:10px}
+ #recordsDesk .rdRemixPage .rdPlayingSource .rdRiff{height:25px}
+ #recordsDesk .rdRemixPage .rdQuickRow button{padding:8px 3px}
+ .rdRemixPage .rdGrooves+.rdTools{padding-top:8px;margin-top:0}
+ .rdRemixPage .rdBlocks{margin:4px 3px 1px}
+}
 #recordsDesk .rdPlay button[hidden]{display:none}
 .rdFlip{display:flex;position:relative;gap:6px;overflow:auto;scrollbar-width:thin}
 #recordsDesk .rdFlip button{flex:0 0 58px;padding:3px}
@@ -456,4 +480,17 @@
 @media(max-width:400px){
   #recordsDesk .rdTools:has(#rdCompare) button{flex:1 0 auto;font-size:11px}
   #recordsDesk #rdCompare{min-width:0}
+}
+@media(min-width:710px) and (max-width:850px) and (max-height:725px){
+ #recordsDesk:has(.rdCreate){width:96vw}
+ .rdMain:has(.rdCreate){display:grid;grid-template-columns:24% 1fr;gap:16px}
+ .rdMain:has(.rdCreate) .rdSide{display:block;margin:0}
+ .rdMain:has(.rdCreate) .rdArt{margin:0 0 10px}
+ .rdMain:has(.rdCreate) #rdSuggest{flex-basis:100%}
+ .rdCreate{gap:7px}
+ .rdCreate .rdQuickRow{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .rdCreate .rdQuickRow .rdCaption{grid-column:1/-1}
+ .rdControls:has(#rdInstant) .rdPlay{flex-basis:260px}
+ .rdControls:has(#rdInstant) .rdField{display:none}
+ #recordsDesk .rdControls:has(#rdInstant) button{font-size:12px}
 }

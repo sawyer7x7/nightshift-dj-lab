@@ -89,6 +89,10 @@
 .tourFeature{display:grid;grid-template-columns:1.34fr 1fr;gap:13px}
 .tourBrief,.tourSouvenir{padding:14px;border-radius:7px;background:#28253b;min-width:0}
 .tourBrief h4{font-size:21px;margin:3px 0}
+.tourStages{display:flex;gap:4px;margin:0 0 9px;padding:3px;border-radius:6px;background:#141225}
+.tourStages button{flex:1;padding:7px 3px;font-size:13px;color:#dbd5ec;background:transparent;border:none}
+.tourStages button[aria-pressed=true]{color:#121225;background:var(--mint)}
+.tourStages button:focus-visible{outline:2px solid white;outline-offset:1px}
 .tourBrief p{font-size:14px;margin:4px 0 10px}
 .tourBrief>strong{font:700 13px var(--mono);display:block;margin:13px 0 4px;color:#edebff}
 .tourBrief small{line-height:1.35}

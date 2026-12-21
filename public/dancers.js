@@ -48,6 +48,29 @@ function carve(rings,n=10){
   const flat=g.toNonIndexed();flat.computeVertexNormals()
   return flat
 }
+// Keep clothing choices on a separate seed. A cosmetic edit must never change
+// anyone's taste, timing, or response to the music.
+function localLook(l,r,room){
+  const bright=room===4||room===2||room===3
+  const picks=a=>pick(r,a)
+  const neutral=[0,13,16,16,17,17,18,19,20,21,22,23]
+  if(r()<(bright?.49:.86)){
+    l.shirt=picks(neutral)
+    l.trim=r()<.22?l.trim:picks([16,16,17,18,19,21,21,22,23])
+    l.trouser=picks([13,13,16,16,16,17,17,18,18,19,14,21])
+    l.shoe=picks([16,16,17,21,1,0,14])
+    if(!bright)l.pants=picks([0,0,0,1,1,3,4,5,5,7,8,9,10])
+    l.outfit=picks([0,0,1,2,3,4,4,5,5,6,7,10,10,11,13,14])
+    l.fabric=picks([0,0,0,0,0,1,9,10,10,11])
+  }
+  if(!bright){
+    if(l.accessory)l.accessory=picks([0,0,1,2,2,4,6,9])
+    if(l.hat)l.hat=picks([1,1,2,3,3,5,7,10,11])
+    if(l.dye>=3&&r()<.73)l.dye=picks([0,0,0,1,1,2,9])
+    if(l.art&&r()<.76)l.art=0
+    if(l.ears&&r()<.41)l.ears=picks([0,1,2])
+  }
+}
 function castLook(r,room){
   const n=a=>Math.floor(r()*a)
   const skin=n(8),hair=n(25),dye=r()<.83?n(5):5+n(5)
@@ -69,7 +92,7 @@ function person(info,look,dj=false){
   const headWidth=head*(1+(size-1)*.29)
   return anatomy({...info,dj,look,shoulder,hip,waist,torso,size,headWidth,height,
     skin:skins[look.skin][1],hair:dyes[look.dye][1],shirt:color(look.shirt),accent:color(look.trim),leg:color(look.trouser),shoes:color(look.shoe),
-    stance:hip*.73+.048,s:h,thick:Math.pow(size,.7),near:dj||info.row<4,close:dj||info.row<2})
+    stance:hip*.73+.048,s:h,thick:.916*Math.pow(size,.68),near:dj||info.row<4,close:dj||info.row<2})
 }
 export {layout} from './floor-layout.js'
 import {layout} from './floor-layout.js'
@@ -83,7 +106,7 @@ export function dancers(scene,room,options={}){
   if(!options.guests?.[0])watching=Math.max(0,row.findIndex(i=>locations[i].key==='nate'))
   const audience=new Audience(locations,room,seed+48),r=random(seed*3+room*70)
   const detail=random(seed*53+room*29),featuresRng=random(5407+seed*79+room*71)
-  const fabrics=random(seed*17+room*3+752)
+  const fabrics=random(seed*17+room*3+752),locals=random(seed*239+room*107+483)
   const people=locations.map(v=>{
     const outfit=castLook(r,room)
     const pattern=fabrics()<(room===4?.64:room===0?.31:.42)?1+Math.floor(fabrics()*8):0
@@ -91,9 +114,10 @@ export function dancers(scene,room,options={}){
     Object.assign(outfit,{fabric:pattern,liner,lip:lips})
     Object.assign(outfit,{iris:Math.floor(detail()*6),detail:detail()<.46?Math.floor(1+detail()*4):0,art:detail()<(room===4?.45:.19)?Math.floor(1+detail()*6):0,piercing:detail()<.29?Math.floor(1+detail()*5):0})
     if(v.key)Object.assign(outfit,regulars[v.key],{face:regulars[v.key].taste%5,height:(regulars[v.key].taste+1)%5,iris:regulars[v.key].taste%6,detail:regulars[v.key].taste%5,art:({ara:4,zig:3,ellis:1,mila:5})[v.key]||0,piercing:({nate:4,solis:2,vinyl:1})[v.key]||0,trouser:13,shoe:1})
-    if(v.key)Object.assign(outfit,{fabric:({zig:3,mila:5,ara:8,solis:4,vinyl:6})[v.key]||0,
+    if(v.key)Object.assign(outfit,{logo:regulars[v.key].logo||0,fabric:({zig:3,mila:5,ara:8,solis:4,vinyl:6})[v.key]||0,
       liner:({mila:5,vinyl:6,ara:4})[v.key]||0,lip:({mila:4,solis:3,ara:2,vinyl:1})[v.key]||0})
     Object.assign(outfit,{eyes:v.key?(outfit.taste+2)%6:Math.floor(featuresRng()*6),brows:v.key?outfit.taste%5:Math.floor(featuresRng()*5),nose:v.key?(outfit.taste+1)%5:Math.floor(featuresRng()*5)})
+    if(!v.key)localLook(outfit,locals,room)
     return person(v,outfit)
   })
   function followGuest(delta=0){
@@ -138,6 +162,9 @@ export function dancers(scene,room,options={}){
   // buffer. Keep skin hues and clothing gradients even near a beam.
   for(const m of [mat,sculpt])m.onBeforeCompile=program=>{
     program.fragmentShader=program.fragmentShader.replace('#include <opaque_fragment>',`
+      // Preserve faces under colored washes while grounding the shaded facets.
+      float meanLight = dot(outgoingLight, vec3(.30,.58,.12));
+      outgoingLight = mix(outgoingLight,vec3(meanLight),.097) * .832;
       float peakChannel = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
       float excess = max(peakChannel - 0.44, 0.0);
       outgoingLight *= 1.0 - (excess * excess) / ((0.61 + excess) * max(peakChannel, 0.0001));
@@ -158,17 +185,17 @@ export function dancers(scene,room,options={}){
   const globe=batch(new T.IcosahedronGeometry(1,0),count*35+front*55+detailHands*5)
   const ball=batch(new T.SphereGeometry(1,9,6),count*8+front*16)
   const tube=batch(new T.CylinderGeometry(.79,1,1,7),count*29+front*26+detailHands*14+pleated*17)
-  const band=batch(new T.CylinderGeometry(1,1,1,12),count*7)
+  const band=batch(new T.CylinderGeometry(1,1,1,12),count*8)
   const glowTube=batch(new T.CylinderGeometry(.88,1,1,8),count*2,shine)
   const hoop=batch(new T.TorusGeometry(1,.128,4,12),front*22+count*4,shine)
   const shadow=batch(new T.CircleGeometry(1,12).rotateX(-PI/2),count*3,new T.MeshBasicMaterial({transparent:true,opacity:.43,depthWrite:false}))
   const heads=batch(...faceGeometry(carve([[-.146,.42,.49,-.36,.72],[-.11,.78,.79,-.15,.93],[-.044,.98,.99,-.045],
     [.033,1.02,1],[.096,.95,.93,.025],[.137,.74,.71,.048],[.154,.25,.28,.04]],12),sculpt,people))
-  const vest=batch(...printedCloth(carve([[-.035,.95,.88,0,.7],[.17,.9,.92,0,.87],[.47,.887,.97],[.76,1,1.09,-.056],[.954,1.04,.95],[1.038,.65,.73]],10),sculpt,count))
-  const hips=batch(carve([[-.134,.885,.99,0,.65],[-.039,1.04,1.06],[.063,.94,.97]],10),count,sculpt)
+  const vest=batch(...printedCloth(carve([[-.035,.95,.88,0,.7],[.17,.9,.92,0,.87],[.47,.909,.97],[.76,1,1.09,-.056],[.905,1.025,.987],[.972,.902,.89],[1.033,.51,.72]],10),sculpt,count))
+  const hips=batch(carve([[-.134,.885,.99,0,.65],[-.039,1.04,1.06],[.034,.94,.97]],10),count,sculpt)
   const shoe=batch(carve([[-.056,.88,1,0,.74],[-.036,1,1],[.012,.93,.93,.05],[.054,.86,.56,.36]],8),count*2,sculpt)
   const boot=batch(carve([[-.069,.98,1,0,.7],[-.044,1,1.015]],8),count*4,sculpt)
-  const joint=batch(carve([[-.5,.84,.87,0,.78],[-.28,1,1],[.14,.96,.99],[.5,.766,.81,0,.94]],7),count*8,sculpt)
+  const joint=batch(carve([[-.5,.89,.9,0,.78],[-.31,1,1],[.07,.953,.985],[.39,.758,.785],[.5,.733,.76,0,.91]],8),count*8,sculpt)
   const fingers=fingerPoints()
   const extras=handProps(scene,locations.length)
   const cast=visibleCast(batches,people.length)
@@ -300,11 +327,11 @@ export function dancers(scene,room,options={}){
     if(close)clothes.faceArt(p)
     const z=-.124,eyes=l.accessory,beard=l.beard
     if(beard===4)part(globe,skinTint(skin,.12),0,-.131,-.084,.033,.03,.029)
-    const [width,nHeight,depth,bridge]=p.nose,tipZ=z-depth+.006,tipY=bridge-nHeight*.37
-    part(globe,skin,0,bridge,z-.002,width,nHeight,depth)
+    const [width,nHeight,depth,bridge]=p.nose,tipZ=z-depth*.76,tipY=bridge-nHeight*.37
+    part(globe,skin,0,bridge,z+.002,width*.88,nHeight*.957,depth*.84)
     if(close){
-      part(globe,skinTint(skin,1.08),0,tipY,tipZ,width*.82,.012,.008)
-      for(const k of [-1,1])part(globe,skinTint(skin,.73),width*.66*k,tipY-.005,tipZ+.006,width*.415,.004,.005)
+      part(globe,skinTint(skin,1.02),0,tipY,tipZ,width*.74,.01,.007)
+      for(const k of [-1,1])part(globe,skinTint(skin,.79),width*.6*k,tipY-.005,tipZ+.006,width*.398,.004,.005)
     }
     for(const k of [-1,1]){
       if(near){
@@ -331,36 +358,18 @@ export function dancers(scene,room,options={}){
   }
   function clothing(p){
     const {look:l,shirt:c,accent:t,skin,near,torso:y,size,shoulder:w}=p
-    const type=l.outfit,zip=[1,3,4,5].includes(type),v=y*.73
+    const type=l.outfit
     const radius=w*.91+(type===5?.017:type===13?.044:0),depth=.124*size+(type===5?.016:type===13?.029:0),z=-depth
     const low=type===14?.093:type===6?.105:type===12?.07:.036
     hem=low;cutHeight=y-low
     if(low>.04)part(tube,skin,0,.074,0,p.waist*.99,.155,.115*size)
-    else part(tube,c,0,.07,0,p.waist*1.151,.089,.126*size)
     writePrint(vest,p,rib,low)
     part(vest,c,0,low,0,radius,y-low,depth)
-    part(tube,skin,0,y+.062,0,.069,.147,.067)
-    part(tube,type===2?skin:t,0,y+.004,-.012,.102,.036,.095)
+    part(tube,skinTint(skin,.79),0,y+.057,0,.055,.136,.054)
+    part(tube,type===2?skin:t,0,y+.004,-.012,.087,.031,.089)
     if(type===5)part(ball,t,0,y+.018,.088,.167,.084,.105)
     clothes.torso(p,y,w,z)
-    if(zip){
-      part(box,type===4?t:nearBlack,0,v-.073,z-.002,type===4?w*.9:.016,y*.811,.012,0,-.076)
-      if(near)for(const k of [-1,1]){
-        part(box,t,k*w*.41,y-.039,z-.006,.038,.118,.018,-k*.52,-.036)
-        part(box,t,k*w*.47,.108,z*.962,.078,.021,.017,-k*.23)
-        if(type===3)part(stripe,cream,k*w*.45,y-.116,z-.017,.048,.061,.011)
-      }
-    }else if(type===0||type===6){
-      part(box,t,0,v,z-.011,w*.89,.061,.018,0,-.03)
-      if(near)part(box,cream,0,v-.051,z-.009,w*.52,.01,.009)
-    }else if(type<=7){
-      for(const k of [-1,1])part(box,t,k*w*.409,v-.033,z-.013,w*.92,.044,.018,k*.45)
-    }
     if(near){
-      const back=.119*size+(type===5?.01:0)
-      if(type===7||type===3)for(const k of [-1,1])part(box,t,.043*k,y*.635,back,.047,.139,.018,-.09)
-      else if(type===0||type===5)part(hoop,t,0,y*.627,back,.063,.063,.037)
-      else if(type===1||type===4)part(box,t,0,y*.76,back,w*1.47,.042,.015)
       if(l.ears===3||l.ears===4){
         for(const k of [-1,1])part(box,gold,k*.047,y-.049,z-.022,.011,.145,.011,-k*.737)
         part(globe,gold,0,y-.118,z-.029,.023,.03,.012)
@@ -371,8 +380,8 @@ export function dancers(scene,room,options={}){
   function hand(p,mood,k,elbow,wrist,atDeck,t,beat){
     const {x,y,z}=wrist
     if(!p.close){
-      part(globe,p.skin,x,y,z,.053*p.thick,.067,.056*p.thick,.24*k)
-      if(p.near)part(globe,p.skin,x-.037*k,y+.005,z-.018,.027,.036,.028)
+      part(globe,p.skin,x,y,z,.048*p.thick,.058,.047*p.thick,.24*k)
+      if(p.near)part(globe,p.skin,x-.029*k,y+.005,z-.018,.023,.029,.024)
       return
     }
     const touch=p.duo?.side===k?p.duo.amount:0,high=touch&&p.duo.kind==='five'
@@ -407,7 +416,8 @@ export function dancers(scene,room,options={}){
       palmTurn.setFromEuler(palmRot.set(0,angle,high?0:-k*1.206,'YXZ'))
       temp.quaternion.slerp(palmTurn,touch)
     }
-    temp.scale.set(p.thick,1,p.thick);temp.updateMatrix();palm.multiplyMatrices(parent,temp.matrix)
+    const handWidth=.76+.22*(p.thick-.92)
+    temp.scale.set(handWidth,.857,handWidth);temp.updateMatrix();palm.multiplyMatrices(parent,temp.matrix)
     parent=palm
     const loose=mood.openPalm||0,flick=mood.hand===k?mood.snapHand||0:0
     const curl=max(prop?prop.amount*.96:0,.225*contact+(1-contact)*Math.min(1,max(.06,.54+(open?-.50:.44)*amount-.45*loose+.26*flick)))
@@ -470,7 +480,7 @@ export function dancers(scene,room,options={}){
     attach(hipFrame,x,y,z,0,out.waistTwist,out.hipRoll)
     part(hips,p.leg,0,0,0,p.hip,.99,.119*p.size)
     if(l.pants===3)part(tube,p.leg,0,-.119,.005,p.hip*1.24,.308,.181*p.size)
-    part(tube,l.pants===4?p.accent:nearBlack,0,.024,0,p.hip*1.057,.044,.143*p.size)
+    part(band,l.pants===4?p.accent:nearBlack,0,.021,0,p.hip*1.023,.043,.131*p.size)
     if(p.near)part(box,l.pants===4?p.shirt:gold,0,.018,-.132*p.size,.056,.032,.022)
     parent=origin
     solveChest(rib,out,p,mood,beat)
@@ -479,7 +489,7 @@ export function dancers(scene,room,options={}){
     clothing(p)
     // The whole face, fringe and jewelry follow the neck. Counter-rotation keeps
     // a dancer looking at the artist or their neighbor as the shoulders turn.
-    attach(face,0,p.torso+.231+out.neck,-.024,out.headPitch,out.headYaw,out.headRoll,p.headWidth,p.height,1)
+    attach(face,0,p.torso+.183+out.neck,-.019,out.headPitch,out.headYaw,out.headRoll,.787*p.headWidth,.838*p.height,.839)
     paintFace(heads,p,out,mood)
     part(heads,p.skin,0,0,0,.122,1,.128)
     hair(p,out);features(p,out,mood)
@@ -526,7 +536,8 @@ export function dancers(scene,room,options={}){
         line(tube,p.leg,hip,knee,.119*thick,len,len,.018)
       }
       line(joint,shorts?p.skin:p.leg,knee,ankle,(shorts?.062:baggy?.095:.078)*thick)
-      part(globe,shorts?p.skin:p.leg,knee.x,knee.y,knee.z,.083*thick,.081,.079*thick)
+      const jointRadius=(shorts?.058:baggy?.087:.072)*thick
+      part(globe,shorts?p.skin:p.leg,knee.x,knee.y,knee.z,jointRadius,.074,jointRadius*1.04)
       if(shorts&&p.near)line(tube,p.shoes,knee,ankle,.059*thick,.3,1,.003)
       const grounding=1/(1+2.8*max(0,ankle.y-.074))
       part(shadow,0x090617,ankle.x,.008,ankle.z-.049,.115*grounding,1,.172*grounding,0,0,out.footYaw[i])
@@ -548,7 +559,7 @@ export function dancers(scene,room,options={}){
       if(p.close)for(let j=0;j<3;j++)part(box,cream,0,.044+sole-.009*j,-.064-.027*j,.085,.008,.009,0,-.271)
       if(p.near)part(box,p.accent,0,.019,-.108,.112,.024,.055,0,-.31)
       parent=origin
-      const height=p.torso-.036+rib.rise[i]
+      const height=p.torso-.052+rib.rise[i]
       shoulders.set(k*(p.shoulder*.91+rib.width[i]),height,rib.forward[i]).applyMatrix4(chest)
       wrist.copy(out.wrist[i]);wrist.y+=height;wrist.applyMatrix4(chest)
       if(kick&&wrist.y<y+height+.015&&wrist.z<-.21){
@@ -566,10 +577,10 @@ export function dancers(scene,room,options={}){
       const bare=[2,11,15].includes(l.outfit)||l.outfit===14&&k===-1
       const c=bare?p.skin:[3,12,16].includes(l.outfit)?p.accent:p.shirt
       const ar=(l.outfit===13?.094:long?.081:.068)*thick
-      part(globe,c,shoulders.x,shoulders.y,shoulders.z,ar*1.03,ar*1.04,ar*1.06)
+      part(globe,c,shoulders.x,shoulders.y,shoulders.z,ar*.98,ar*.964,ar*1.02)
       line(joint,c,shoulders,elbow,ar)
       if(!long&&!bare)line(tube,p.skin,shoulders,elbow,.065*thick,.39,1,.012)
-      part(globe,long?c:p.skin,elbow.x,elbow.y,elbow.z,ar*.83,ar*.89,ar*.84)
+      part(globe,long?c:p.skin,elbow.x,elbow.y,elbow.z,ar*.763,ar*.789,ar*.777)
       line(joint,long?c:p.skin,elbow,wrist,(long?.063:.052)*thick)
       line(tube,p.accent,elbow,wrist,(long?.059:.046)*thick,.131,.92,.002)
       if(l.outfit===10)line(tube,p.accent,shoulders,elbow,.074*thick,.092,.584,.014)

@@ -191,5 +191,5 @@ test('walks visit unlocked doors, remember real highlights and reach the same sp
   const s=newCareer();s.night=2;s.hearts.nate=2
   assert.equal(tonight(s).walk,undefined)
   s.hearts.zig=1
-  assert.equal(tonight(s).walk,0)
+  assert.equal(tonight(s).walk,1)
 })

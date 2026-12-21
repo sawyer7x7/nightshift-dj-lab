@@ -1,7 +1,7 @@
 import {dollars,dollarRange} from './money.js'
 import {feedKind} from './virtual-dj.js'
 import {el,button,group,icon,$} from './ui.js'
-import {canPlan,plans,bookingPay,payRange,available,invite,helpers,contacts,skipChallenge,rivalScore} from './career.js'
+import {canPlan,plans,bookingPay,payRange,playedFee,showcasePay,available,invite,helpers,contacts,skipChallenge,rivalScore} from './career.js'
 import {rooms} from './engine.js'
 import {trials,trialTip,supportsTrial} from './trials.js'
 import {canVisit} from './visits.js'
@@ -13,6 +13,7 @@ import {portrait} from './portrait.js'
 export function gigPlan({s,room,save,refresh,commitments}){
   const dialog=$('plans'),tabs=$('planTabs'),list=$('planList'),brief=$('planBrief')
   const src=feedKind($('source').value),minutes=+$('length').value,venue=rooms[room]
+  const short=src==='arcade'||minutes<5
   const team=Object.keys(helpers).filter(key=>canVisit(s,key)||s.support===key)
   let selected=s.support||team.find(key=>available(s,key))||team[0]
   const more=el('details','','specialTerms')
@@ -26,12 +27,13 @@ export function gigPlan({s,room,save,refresh,commitments}){
     dialog.scrollTop=0
   }
   function sync(){
-    const active=canPlan(s,s.plan)?plans[s.plan]:plans[0]
     const pair=s.support?contacts[s.support].name:''
     const trial=supportsTrial(s.trial,src)?trials[s.trial].name:''
-    const price=payRange(s,room,minutes,src)
-    brief.replaceChildren(group('termsPay',el('b',price+' at '+venue.pass+'+ pts'),el('span',dollars(s.credits)+' in wallet')),
-      el('p',[active.title,pair,trial].filter(Boolean).join('  ·  ')))
+    const quote=bookingPay(s,room,minutes,src)
+    const price=short?'Open decks · up to '+dollars(showcasePay(room)):payRange(s,room,minutes,src)+' at '+venue.pass+'+ pts'
+    brief.replaceChildren(group('termsPay',el('b',price),el('span',dollars(s.credits)+' in wallet')),
+      el('p',short?'No rebooking. Plans below apply to a longer gig.':
+        '5 min at '+venue.pass+' pts · '+dollars(playedFee(quote,{music:300},minutes))+'  /  Finish bonus · '+dollars(quote.finish)+' included'))
     const flags=[s.plan!==0,!!pair,!!trial||!!Object.keys(s.promises).length]
     for(const [i,node] of [...tabs.children].entries()){
       node.classList.toggle('hasPick',flags[i])
@@ -40,6 +42,7 @@ export function gigPlan({s,room,save,refresh,commitments}){
   }
   function terms(){
     list.replaceChildren()
+    if(short){list.append(el('p','Choose a 10, 30 or 60 minute booking to set your terms.'));return}
     more.replaceChildren(el('summary','Plans with friends'))
     for(const [i,p] of plans.entries()){
       const allowed=canPlan(s,i)

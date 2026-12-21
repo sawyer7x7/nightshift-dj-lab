@@ -1,6 +1,6 @@
 {
   "name": "nightshift-dj-lab",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "private": true,
   "productName": "Nightshift DJ Lab",
   "main": "nightshift-desktop.mjs",
@@ -14,6 +14,7 @@
     "windows": "node build-windows.mjs",
     "steam:preview": "node steam-preview.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:mixes": "node master-bench.mjs",
     "records": "node print-records.mjs",
     "practice": "node print-practice.mjs",
     "sets": "node print-sets.mjs",

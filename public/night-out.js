@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {blocks} from './city-map.js'
 import {rooms} from './engine.js'
 import {regulars} from './regulars.js'
@@ -195,7 +196,7 @@ export function friendsPresent(expected,actual){
   }
   return out
 }
-const reactions={swap:'bass swap',peak:'peak',break:'breakdown',return:'bass return',blend:'blend',
+const reactions={swap:'bass swap',peak:'peak',break:'breakdown',return:'bass return',blend:'blend',texture:'new layer',
   vocal:'vocal',melody:'melody',transition:'transition',mashup:'mashup',drums:'drum switch'}
 export const momentAt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 export function visitNote(p){
@@ -210,6 +211,7 @@ const highlights={
   break:'I liked that quiet bit in the breakdown.',
   peak:'You had me dancing with both hands up.',
   blend:'That blend was so smooth I missed the switch.',
+  texture:'I liked how the sound changed but the beat kept going.',
   transition:'I liked how you brought the next track in.',
   melody:'I’m still humming that melody.',
   vocal:'I’m still singing that hook.',
@@ -218,7 +220,7 @@ const highlights={
 }
 export const gigReaction=kind=>Object.hasOwn(highlights,kind)?highlights[kind]:''
 export function gigChat(s,key){
-  const gig=s.history?.[0],room=rooms[gig?.id]
+  const gig=s.history?.[0],room=playedRoom(rooms,gig)
   const guest=gig?.friends?.find(f=>f.key===key)
   if(!room||!guest||!Object.hasOwn(highlights,guest.kind)||gig.night!==s.night-1)return null
   return {line:'I caught your set at '+room.name+'.',ask:'What did you think?',aside:highlights[guest.kind]}

@@ -62,7 +62,7 @@ test('the three-stop festival circuit pays after the shows and never adjusts the
 })
 test('all four tour goals can be completed with DIY, with a B2B required on Double bill',()=>{
   const s=touring()
-  for(const [code,scores,guest,pass] of [[0,[90,90,45],false,true],[1,[90,90,93],false,false],[1,[90,90,45],true,true],[2,[81,82,82],false,false],[2,[80,82,84],false,true],[3,[85,90,72],false,false],[3,[80,80,80],false,true]]){
+  for(const [code,scores,guest,pass] of [[0,[90,90,45],false,true],[1,[90,90,93],false,false],[1,[90,90,45],true,true],[2,[81,82,82],false,false],[2,[80,82,84],false,true],[3,[85,90,69],false,false],[3,[80,80,80],false,true]]){
     assert.ok(beginSeries(s,{...choice,budget:0,code},0))
     choice.stops.forEach((id,i)=>booking(s,id,scores[i],guest&&i===1?'zig':''))
     assert.equal(victory(s.series.archive[0]),pass)

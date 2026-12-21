@@ -1,6 +1,8 @@
 import {stageWings} from './rigging.js'
 import {summerSky,palmTree} from './horizon.js'
 import {district} from './districts.js'
+import {stageChoice} from './side-stages.js'
+import {cityStage} from './city-stages.js'
 import {boothDisplay,setPieces} from './decor.js'
 import {touring} from './tourfx.js'
 import {studio} from './studio.js'
@@ -59,24 +61,27 @@ export function stage(canvas,filmFrame=null){
       }
       return 0
     }
-    const r=random(1998+id),[one,two]=style.palette?palette:colors[id],bar=id===0,club=id===1,beach=id===2,park=id===3,fest=id===4
+    const sideKey=stageChoice(id,options.sideStage),basement=sideKey==='cellar',pier=sideKey==='pier'
+    const house=basement?[0xf0392c,0xf4a456]:pier?[0xffb14e,0x6996f2]:colors[id]
+    const r=random(1998+id),[one,two]=style.palette?palette:house,bar=id===0,club=id===1,beach=id===2,park=id===3,fest=id===4
     const roof=id===5,shed=id===6,bowl=id===7
-    const outdoor=id>1&&!shed,wall=bar?5:club?8:13,H=bar?4.3:fest?9:shed?8:6.45,W=bar?4.5:fest?10:shed?8.4:6.7
+    const outdoor=id>1&&!shed,wall=basement?6.91:pier?9.69:bar?5:club?8:13
+    const H=basement?4.37:pier?8.53:bar?4.3:fest?9:shed?8:6.45,W=bar?4.5:fest?10:shed?8.4:6.7
     scene.background=new T.Color(0x0b0920)
-    scene.fog=new T.FogExp2([0x311420,0x190f3a,0xbf6675,0x484374,0x171237,0x662671,0x291426,0x211443][id],outdoor?.021:.036)
+    scene.fog=new T.FogExp2(basement?0x241318:pier?0x202032:[0x311420,0x190f3a,0xbf6675,0x484374,0x171237,0x662671,0x291426,0x211443][id],outdoor?.021:.036)
     const twilight=roof||park||beach
-    const ambient=new T.HemisphereLight(twilight?0xffeee0:0xc9ceff,0x6b4a80,twilight?1.17:bar?.972:.754)
+    const ambient=new T.HemisphereLight(twilight?0xffeee0:0xc9ceff,0x6b4a80,twilight?1.17:bar?.82:.643)
     const key=new T.DirectionalLight(twilight?0xffb68d:bar?0xffdfc9:0xe2d1ff,twilight?1.56:bar?.812:.62)
     const artistKey=new T.PointLight(0xffdcca,4.25,4.1,1.65)
     artistKey.position.set(.111,3.764,-6.981);scene.add(artistKey)
     key.position.set(-6,9,3)
-    const fill=new T.DirectionalLight(0xffdfca,.63);fill.position.set(-2,2,-5);scene.add(fill)
+    const fill=new T.DirectionalLight(0xffdfca,outdoor?.63:.46);fill.position.set(-2,2,-5);scene.add(fill)
     const rim=new T.DirectionalLight(one,1.9);rim.position.set(4,2,-7)
     const light=new T.PointLight(two,80,22,1.45);light.position.set(-2,4,-4)
     const light2=new T.PointLight(one,65,21,1.6);light2.position.set(3,4,1)
     scene.add(key,ambient,rim,light,light2)
     const metal=0x242136,dark=0x101021
-    box(beach?0x986957:park?0x304632:0x191729,0,-.14,0,roof?16:outdoor?70:28,.28,roof?24:55)
+    box(basement?0x312427:pier?0x292c36:beach?0x986957:park?0x304632:0x191729,0,-.14,0,roof?16:outdoor?70:28,.28,roof?24:55)
     const sky=outdoor?summerSky(scene,rig,id,random(6133+id)):null
     if(outdoor){
       for(let i=0;i<42;i++){
@@ -115,6 +120,8 @@ export function stage(canvas,filmFrame=null){
         if(i%2===0)neon(0xffd387,x,y-.12,z,.12,.17,.13)
         if(i%22===0)box(dark,x,2.5,z,.14,5,.14)
       }
+    }else if(sideKey){
+      cityStage(rig,sideKey,W,H,wall,random(9114+id))
     }else{
       const rear=bar?-3.58:0
       box(metal,0,H+.55,0,wall*2+1,.3,32);box(0x271737,0,H/2,11+rear,wall*2,H+1,.4)
@@ -203,7 +210,7 @@ export function stage(canvas,filmFrame=null){
     function panel(x,y,z,w,h,angle=0){
       const m=new T.Mesh(panelShape(w,h,screen.width/screen.height,h>w?Math.sign(x):0),led);m.position.set(x,y,z);m.rotation.y=angle;scene.add(m)
     }
-    const sw=bar?5.5:fest?12:9.4
+    const sw=basement?6.48:bar?5.5:fest?12:9.4
     box(dark,0,H*.54,-10.13,sw+.34,H*.77,.38)
     panel(0,H*.54,-9.91,sw,H*.73)
     if(style.booth===0)panel(0,1.322,-6.828,3.15,.806)
@@ -234,7 +241,7 @@ export function stage(canvas,filmFrame=null){
     const lights=artistLights(projection.style,palette,light,light2,rim,beams,H)
     const prism=gear.prism?prismShow(scene,rig,palette,W,H,r,style.motion):null
     const tour=touring(scene,rig,{...options,gear},palette,W,H,random(94422+id))
-    const backdrop=district(scene,rig,id,one,two,random(457+id),style.motion)
+    const backdrop=sideKey?null:district(scene,rig,id,one,two,random(457+id),style.motion)
     rig.finish()
     const glow=circleLight(scene,style,palette)
     crowd=dancers(scene,id,options)
@@ -244,7 +251,7 @@ export function stage(canvas,filmFrame=null){
       const pulse=settings.soft?.24:Math.exp(-5*(b%1))
       const showTime=settings.soft?softTime:b,accent=settings.soft?0:lift
       const showEnergy=settings.soft?.31+e*.24:e
-      if(!settings.soft&&events.some(v=>['return','swap','mashup','transition','vocal','melody'].includes(v.kind)))change=(change+1)%5
+      if(!settings.soft&&events.some(v=>['return','blend','swap','mashup','transition','vocal','melody'].includes(v.kind)))change=(change+1)%5
       const lo=settings.soft?.22:audio?audio.thump||0:pulse,hi=settings.soft?.15:audio?audio.shimmer||0:Math.sin(b*3.14)**2
       projection.step(b,e,dt,events,settings.soft)
       if(t-lastPanel>.041||t<lastPanel){
@@ -264,16 +271,16 @@ export function stage(canvas,filmFrame=null){
         stats.focus=null
         glow(stats.circle,settings.soft)
         const angleTime=settings.still?4.1:t,drift=settings.still?0:Math.sin(t*.19)
-        if(cam===0){camera.position.set(drift*1.1,bar?2.66:fest?4.45:3.68,bar?2:fest?11.1:bowl||shed?9.28:6.8);camera.lookAt(0,H*(outdoor?.31:.22),-8)}
+        if(cam===0){camera.position.set(drift*1.1,basement?2.23:pier?3.18:bar?2.66:fest?4.45:3.68,basement?5.33:pier?7.18:bar?2:fest?11.1:bowl||shed?9.28:6.8);camera.lookAt(0,basement?1.95:pier?2.41:H*(outdoor?.31:.22),-8)}
         if(cam===1){camera.position.set(.08,2.72,-7.80);camera.lookAt(-.17,.91,-1.4)}
         if(cam===2){camera.position.set((wall-1)*.75,2.2+drift*.25,bar?-.36:3);camera.lookAt(-1.2,1.95,-6)}
-        if(cam===3){camera.position.set(Math.sin(angleTime*.14)*W*.88,bar?3.47:H-.9,-3.2+Math.cos(angleTime*.14)*3.9);camera.lookAt(0,1.4,-4.9)}
+        if(cam===3){camera.position.set(Math.sin(angleTime*.14)*W*.88,pier?5.18:bar?3.47:H-.9,-3.2+Math.cos(angleTime*.14)*3.9);camera.lookAt(0,1.4,-4.9)}
         if(cam===4){
           const focus=stats.circle
           if(focus&&(!settings.still||focus.age>1.2&&focus.age<14.8)){
             const slide=settings.still?0:Math.sin(focus.age*.294-.7)*.57
             const s=focus.x>0?1:-1
-            camera.position.set(focus.x-s*(1.19+slide),bar?3.69:4.05,focus.z-2.24+slide*.49)
+            camera.position.set(focus.x-s*(1.19+slide),basement?3.36:bar?3.69:4.05,focus.z-2.24+slide*.49)
             camera.lookAt(focus.x,.84,focus.z)
           }else{
             camera.position.set(.69+drift*1.13,1.35,-6.33);camera.lookAt(-.39+drift*1.13,1.43,-3.12)

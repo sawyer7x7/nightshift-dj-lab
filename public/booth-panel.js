@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {clipStart,clipFor,clipAudio,evidenceNotes} from './booth-notes.js'
 import {$,el,button,group} from './ui.js'
 import {pick,saveAs,audioTypes} from './set-tools.js'
@@ -52,7 +53,7 @@ export function boothWindow({s,settings,setGain}){
     function render(x,audio,demo=false){
       if(!current())return
       const config={q:x,file:audio,demo,clips,settings:settings(),profile:s,status,say,setGain}
-      room.textContent=rooms[x.room].name+'  /  '+(demo?'Practice recording':displaySource(x.source))+'  /  '+tickText(x.time)
+      room.textContent=playedRoom(rooms,x).name+'  /  '+(demo?'Practice recording':displaySource(x.source))+'  /  '+tickText(x.time)
       modal.classList.remove('boothIntro')
       modal.replaceChildren(head)
       say('')

@@ -6,6 +6,29 @@ export function extras(scene,rig,options,A,desk,width,height){
   const {box,neon,shape,surface}=rig,{look,gear:g={},property}=options
   const h=look.home,pal=palettes[look.stage.palette][1],accent=color(h.accent)
   const anim=[]
+  if(g.agency){
+    const x=-1.99*A,z=1.29
+    for(const side of [-1,1])box(iron,x+side*.41,.4,z,.062,.8,.53)
+    box(wood,x,.806,z,1.02,.061,.596)
+    box(0x29232c,x-.18,.881,z+.105,.436,.085,.294)
+    for(let j=0;j<3;j++)for(let i=0;i<3;i++)box(0xcbbba8,x-.23+i*.081,.929,z+.05+j*.072,.052,.017,.04)
+    box(iron,x-.34,.967,z+.087,.103,.089,.4)
+    for(const side of [-1,1])box(iron,x-.34,.95,z+.087+side*.173,.145,.118,.111)
+    neon(0xff6949,x-.047,.907,z+.263,.034,.019,.014)
+    for(let i=0;i<4;i++)box(i%2?0xc0b4a6:0xeee1b9,x+.256,.86+i*.016,z+.08,.274,.014,.343,.07*i)
+    for(const k of [-1,1])box(iron,x+.36*k,1.21,z-.227,.03,.804,.056)
+    box(0x544238,x,1.37,z-.205,1,.592,.046)
+    surface(x,1.37,z-.17,.95,.54,338,192,(ctx,w,h)=>{
+      ctx.fillStyle='#caaf87';ctx.fillRect(0,0,w,h)
+      ctx.fillStyle='#221e2c';ctx.font='900 28px Arial';ctx.fillText('BOOKINGS',9,31)
+      for(let j=0;j<21;j++){
+        const x=8+j%7*46,y=42+Math.floor(j/7)*49
+        ctx.fillStyle=['#f7f1d6','#c0cec1','#fa9768','#eec37d'][j%4];ctx.fillRect(x,y,42,43)
+        ctx.fillStyle='#242535';ctx.font='bold 16px monospace';ctx.fillText(j+1,x+5,y+18)
+        if(options.shows?.[j%8])ctx.fillRect(x+6,y+30,27,5)
+      }
+    })
+  }
   const face=desk+.419,H=height-.179
   if(h.console===1){
     for(const k of [-1,1]){

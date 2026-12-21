@@ -6,7 +6,7 @@ import {basic} from './market.js'
 // A single contact sheet of stock looks from the game. The fitting room
 // renders the selected item on the player's actual artist or property.
 export const width=210,height=112,columns=9
-export const shots=products.map(p=>({part:p.type==='Stage'||p.id==='merch'?'stage':'home',id:p.id,gear:p,key:p.id}))
+export const shots=products.map(p=>({part:p.type==='Stage'||['merch','flightcase','screenprint'].includes(p.id)?'stage':'home',id:p.id,gear:p,key:p.id}))
 for(const part of ['artist','stage','home']){
   for(const id of Object.keys(basic[part])){
     const [,values,swatches]=fields[part][id]

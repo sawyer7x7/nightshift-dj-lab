@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {rooms,stamp} from './engine.js'
 import {measure} from './meter.js'
 import {boothFeed} from './console.js'
@@ -90,7 +91,7 @@ export function afterparty({enter,venue,angle,leave,still}){
     if(part!==s.chapter){
       s.chapter=part
       venue(s.run,part)
-      const v=rooms[s.run.stops[part]]
+      const v=playedRoom(rooms,s.run.shows[part])
       s.caption.textContent=s.run.artist+'  /  '+s.run.name+'  /  '+tourChapters[part]
       s.place.textContent='0'+(part+1)+'   '+v.name.toUpperCase()
       controls(s)

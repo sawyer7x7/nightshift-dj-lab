@@ -141,6 +141,7 @@ export class ClubSession{
     })
   }
   drain(){return []}
+  get performed(){return this.changes.done>0}
   end(){
     const file=waveFile(this.pcm,this.sampleRate,'Nightshift - Desktop mix.wav')
     this.pcm=[]

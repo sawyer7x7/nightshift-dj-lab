@@ -1,6 +1,7 @@
 import {rooms} from './engine.js'
 import {regulars} from './regulars.js'
 import {stores} from './store-list.js'
+import {fronts} from './frontages.js'
 
 const venue=i=>({id:'gig'+i,kind:'gig',room:i,name:rooms[i].name,tag:rooms[i].type})
 const shop=key=>({id:key,key,kind:'shop',name:stores[key][1],tag:stores[key][0]})
@@ -22,7 +23,10 @@ export const friends=blocks.flatMap(b=>b.people)
 export function addresses(index){
   const b=blocks[index]
   return [
-    ...b.places.map((p,i)=>({...p,x:(i-2)*cityWidth,z:-1.26,r:2.54})),
+    ...b.places.map((p,i)=>{
+      const center=(i-2)*cityWidth
+      return {...p,center,x:center+fronts[p.id].door,z:-1.26,r:2.54}
+    }),
     ...b.people.map((key,i)=>({id:key,key,name:regulars[key].name,tag:'Street session',kind:'person',x:landing[i],z:.82,r:2.33,side:i?1:-1})),
     ...[-1,1].map(d=>{
       const to=(index+d+4)%4

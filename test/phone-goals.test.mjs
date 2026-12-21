@@ -26,15 +26,15 @@ test('the destination and the setup shortcut follow the real unlock rules',()=>{
   const s=makeCareer(),g=nextGoal(s)
   assert.equal(g.title,'Sunbreak')
   assert.equal(g.room,2)
-  assert.equal(g.gate.left,49)
-  assert.equal(g.line,'Score 67+ at Sublevel')
+  assert.equal(g.gate.left,0)
+  assert.equal(g.line,'5 min · 70+ at Sublevel')
   for(let i=0;i<rooms.length-1;i++){
     s.unlocked=i
     s.rep=repNeeded[i]-1
-    s.shows[i]=0
+    s.shows.fill(0)
     const a=nextGoal(s)
     assert.equal(a.art,i+1)
-    assert.equal(a.room,i)
+    assert.equal(a.room,i===1?0:i)
     assert.equal(a.gate.left,1)
     assert.equal(a.gate.pass,rooms[i].pass)
     s.shows[i]=1

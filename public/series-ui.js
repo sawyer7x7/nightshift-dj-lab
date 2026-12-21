@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {dollars,signedDollars} from './money.js'
 import {$,button,el,group} from './ui.js'
 import {rooms} from './engine.js'
@@ -15,10 +16,10 @@ const link=(id,t,f,cls='')=>{const b=button(t,f,cls);b.id=id;return b}
 const tiny=t=>el('small',t)
 const row=(...items)=>group('runRow',...items)
 const number=i=>'0'+(i+1)
-function venue(i){
+function venue(i,edition){
   const v=el('canvas')
   v.width=360;v.height=136
-  venueScene(v.getContext('2d'),v.width,v.height,i)
+  venueScene(v.getContext('2d'),v.width,v.height,i,edition)
   return v
 }
 function nextCopy(s){
@@ -167,10 +168,10 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
     area.style.setProperty('--run',contract.color)
     const cover=group('routeBudget',tapeCard(run),routeCard(run))
     for(const [i,index] of run.stops.entries()){
-      const r=rooms[index],g=run.shows[i],here=id===index
-      const info=g?'Night '+g.night+' / '+g.score+' pts · '+(g.score>=r.pass?'Rebooked':'Missed')+(g.partner?' · '+acts[g.partner].name:''):
+      const g=run.shows[i],r=g?playedRoom(rooms,g):rooms[index],here=id===index
+      const info=g?'Night '+g.night+' / '+g.score+' pts · '+((g.passed??g.score>=r.pass)?'Rebooked':'Missed')+(g.partner?' · '+acts[g.partner].name:''):
         (here?'Next':'Later')+'  ·  '+r.pass+' to rebook'
-      area.append(group('routeShow'+(here?' current':''),venue(index),group('',tiny(info),el('b',number(i)+' / '+r.name),el('p',r.brief))))
+      area.append(group('routeShow'+(here?' current':''),venue(index,g?.sideKey),group('',tiny(info),el('b',number(i)+' / '+r.name),el('p',r.brief))))
     }
     const offer=reserved(s)
     if(offer)area.append(tiny(offer.room!==id?'Finishing this stop releases your calendar date at '+rooms[offer.room].name+'. Return to Calendar to play that first.':'You have a calendar offer here too. '+offer.condition+'.'))
@@ -205,7 +206,7 @@ export function routeUI({s,save,film,openGig,ear,refresh}){
         continue
       }
       const detail=group('',cap(c.name+' / '+(victory(run)?'Complete':'Missed')),el('strong',run.name))
-      for(const g of run.shows)detail.append(tiny(rooms[g.room].name+'  /  '+g.score+' pts'+(g.partner?' · '+acts[g.partner].name:'')))
+      for(const g of run.shows)detail.append(tiny(playedRoom(rooms,g).name+'  /  '+g.score+' pts'+(g.partner?' · '+acts[g.partner].name:'')))
       const item=group('tapeItem',tapeCard(run),detail,routeCard(run))
       if(victory(run)){
         const download=button('Save tape art ↓',()=>printTape(run))

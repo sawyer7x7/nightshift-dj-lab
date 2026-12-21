@@ -47,7 +47,7 @@ export function trySet({plan,s,selected,again,ranked,content,report,begin}){
     tag.textContent='First change · '+goalOf(step.move)
     tip.textContent=step.move.method==='cut'?'Press R before the cut to switch on one. Try it by hand when you’re ready.':
       'Press Q to ride the blend. Press W when the marker reaches the midpoint to swap lows. Finish with the incoming side up.'
-    hint.textContent=career.checked?'Play the whole slot, keep a steady pulse and complete at least half the handoffs yourself.':ranked&&locked?locked:'The promoter reviews your master. Practice keeps your cash and bookings unchanged.'
+    hint.textContent=career.checked?'Rebook with 5 min, 70+ and one handoff. Finish with half the handoffs for full pay.':ranked&&locked?locked:'The promoter reviews your master. Practice keeps your cash and bookings unchanged.'
     button.textContent=career.checked?'Start booking ↗':'Play here ↗'
     const plain=plan.tracks.some(t=>!!t.file)
     report(missing||(plain?'Attached files play as stereo. Only Nightshift originals have isolated hooks. ':'')+'Tempo also shifts pitch. Cue changes your current output. Use headphones. The WAV captures the master alone.',!!missing)

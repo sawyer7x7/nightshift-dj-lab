@@ -93,7 +93,8 @@ export function transitionGuide(item){
   if(m.split)return {lesson:'phase',tip:'The reported grids were apart. Listen for two separate attacks before adjusting the jog.'}
   if(m.parts||m.combo)return {lesson:'stems',tip:'Listen for space between the two hooks. Try making room for the incoming lead a bar earlier.'}
   if(m.blend<2)return {lesson:'phrase',tip:'A short switch can work cleanly. Check whether the incoming one carried the count through.'}
-  return {lesson:'bass',tip:m.swaps?'Check whether the low end stayed clear at the exchange. Try one bar earlier to compare.':'Listen for the point when the incoming bass takes over. Try trading lows on a single downbeat.'}
+  if(m.swaps)return {lesson:'bass',tip:'Check whether the low end stayed clear at the exchange. Try one bar earlier to compare.'}
+  return {lesson:'phrase',tip:'Follow the incoming rhythm across the overlap. Would the hook have more space if the first track left one phrase earlier?'}
 }
 export function transitionTitle(m){
   const name=d=>'D'+d.id+(d.title?' · '+d.title:'')

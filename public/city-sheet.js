@@ -5,7 +5,10 @@ import {meet} from './street-friends.js'
 import {tonight} from './night-out.js'
 import {regulars} from './regulars.js'
 import {rooms} from './engine.js'
+import {gateText} from './career.js'
 import {addresses,blocks} from './city-map.js'
+import {stores} from './store-list.js'
+import {placeName} from './city-paint.js'
 import {sessions,countStamps,contributor} from './city-listening.js'
 
 export function action(id,label,fn,cls='',symbol=''){
@@ -66,8 +69,10 @@ export function ctMap({host,go,s,here,tape,flat,openTonight}){
           el('div',status,'ctApproach'))
       }else{
         const gig=pt.kind==='gig'
-        const glyph=gig?'stage':pt.kind==='shop'?'shop':({den:'home',press:'vinyl',radio:'learn',dates:'date',archive:'history'})[pt.id]
-        label.append(el('span',gig?(pt.room<=s.unlocked?'Career & practice':'Practice'):pt.tag))
+        const glyph=gig?'stage':pt.kind==='shop'?stores[pt.key][2]:({den:'home',press:'vinyl',radio:'learn',dates:'date',archive:'history'})[pt.id]
+        placeName(label.firstChild,pt)
+        const access=s.shows[pt.room]>=3?'Resident · +$60':pt.room<=s.unlocked?'Career & practice':'Practice'
+        label.append(el('span',gig?access:pt.tag))
         goTo.append(icon(glyph),label,el('i','›'))
       }
       list.append(goTo)
@@ -88,14 +93,14 @@ export function ctGig({host,s,back,depart},point){
   host.append(title(place.city+'  /  '+place.type,place.name),
     el('p','“'+place.brief+'”','ctStory'),
     el('small',place.host+'   /   Promoter'),
-    group('ctPassport',el('span','Level '+(id+1)+' / 8'),el('span','Pass '+place.pass+'+'),
-      ...(s.shows[id]?[el('span',s.shows[id]+(s.shows[id]===1?' gig':' gigs'))]:[]),
+    group('ctPassport',el('span','Level '+(id+1)+' / 8'),el('span','Rebook · 5 min · '+place.pass+'+'),
+      ...(s.shows[id]?[el('span',s.shows[id]>=3?'Resident · +$60':s.shows[id]+' / 3 for residency')]:[]),
       el('span',s.best[id]?'Best '+s.best[id]+' / 100':'First visit')))
   const row=group('ctButtons',action('Practice','Practice ↗',()=>depart('practice',id),open?'':'primary'))
   if(open){
     row.prepend(action('Booking','Career booking ↗',()=>depart('booking',id),'primary'))
     if(s.intro==='new')host.append(el('p','Booking skips the intro. The $50 bedroom lesson stays available.'))
-  }else host.append(el('p','Practice here for free. Play '+rooms[s.unlocked].name+' to advance your career.'))
+  }else host.append(el('p','Free to practice. Next booking · '+gateText(s)+' → '+rooms[s.unlocked+1].name))
   host.append(row,group('ctButtons',action('Stories','Guestbook ↗',()=>depart('story',id)),action('BackOutside','Back outside',back)))
 }
 export function nextNeighbor(book,after,hard=false){

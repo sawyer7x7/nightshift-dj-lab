@@ -1,4 +1,4 @@
-import {products,shoppingGoal,gear,bookingPay,nextRoom} from './career.js'
+import {products,shoppingGoal,gear,bookingPay,nextRoom,showcasePay} from './career.js'
 import {basic,properties,revenue} from './market.js'
 import {catalog} from './lineups.js'
 import {fields} from './look.js'
@@ -61,7 +61,7 @@ export function incomeChange(s,item,room=nextRoom(s)){
 }
 export function forecast(s,target,minutes,room=nextRoom(s)){
   if(!target)return null
-  const pay=bookingPay(s,room,minutes,minutes?'club':'arcade',undefined,0)
+  const rate=minutes<5?showcasePay(room):bookingPay(s,room,minutes,'club',undefined,0).total
   const short=Math.max(0,target.cost-s.credits)
-  return {short,rate:pay.total,room,gigs:Math.ceil(short/pay.total)}
+  return {short,rate,room,gigs:Math.ceil(short/rate)}
 }

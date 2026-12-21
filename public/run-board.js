@@ -218,7 +218,7 @@ export function runBoard(){
 }
 export function boothResult(report,open,jump){
   const {done,attempts,required,file,run,notes,error}=report
-  const name='Handed over '+done+' / '+attempts+(run.paid?' · '+required+' needed':'')
+  const name='Handed over '+done+' / '+attempts+(run.paid?' · '+required+' for full pay':'')
   const lines=[name,startModes[run.script.method]]
   const head=group('runReceipt',el('strong',name),el('span',startModes[run.script.method]))
   if(file){

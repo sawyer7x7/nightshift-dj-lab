@@ -271,7 +271,15 @@ export function pose(out,p,body,beat,t,dj=false,booth=false){
   out.blink=max(limit((Math.cos((t+phase)*1.57*p.rate)-.985)*101),focus*limit(.47+.82*sin(time*.25+phase)))
   p.tut=limit(tut*1.55)
   p.frameTilt=tut?1.43*Math.tanh(3.9*sin(time*.5+.06)):0
-  out.mouth=.008+p.smile*.24+active*(gesture==='sing'?.73:gesture==='jump'?.6:.22)*(.65+.35*sin(time*2))
+  out.mouth=.008+p.smile*.114+active*(gesture==='sing'?.73:gesture==='jump'?.6:.19)*(.65+.35*sin(time*2))
+  // Let weight settle over one leg. This slow accent travels from the ribcage
+  // to the free wrist and releases as an intentional gesture takes over.
+  const carry=dj?0:(1-active)*a*(.48+.52*sin(time*.125+phase))
+  const leading=sin(time*.5+phase*.42-.24)*p.hand
+  out.roll+=carry*(.039*leading+.036*p.hand)
+  out.twist+=carry*.083*sin(time*.5+phase*.42-.49)
+  out.headRoll-=carry*.029*leading
+  out.headPitch+=carry*.041*cos(time-.42-id*.64)
   for(let i=0;i<2;i++){
     const k=i*2-1,main=k===p.hand,s=out.wrist[i],reach=body.shoulder
     const swing=sin(time*.5+phase+k*1.46),wave=sin(time*.25+phase+k*1.3)
@@ -359,6 +367,10 @@ export function pose(out,p,body,beat,t,dj=false,booth=false){
         x+=.04*k*tick*slow
         z-=.096*tick
       }
+      const settle=carry*(main?.23:1)*(.4+.6*id)*smooth(limit((y+.49)*3.1))
+      x+=settle*k*(.044-.042*leading)
+      y-=settle*(.118+.036*cos(time*.5+phase*.42-.74))
+      z+=settle*.031
       // Keep a relaxed wrist outside the torso on broader builds.
       if(y<.015&&Math.abs(x)<reach+.061&&z>-.32){
         const near=limit(1-Math.abs(x)/(reach+.061))*limit((.015-y)*16)

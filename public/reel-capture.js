@@ -1,3 +1,4 @@
+import {playedRoom} from './side-stages.js'
 import {finishMovie} from './video-index.js'
 import {rooms} from './engine.js'
 import {campaigns} from './series.js'
@@ -48,7 +49,7 @@ export function filmCapture(ac,source,run,finish){
     ctx.fillStyle='#0a0813';ctx.fillRect(0,0,w,h)
     ctx.imageSmoothingEnabled=false
     ctx.drawImage(scene,(w-width)/2,(h-height)/2,width,height)
-    const show=run.shows[chapter],room=rooms[show.room],part=beat%32
+    const show=run.shows[chapter],room=playedRoom(rooms,show),part=beat%32
     const fade=Math.min(1,Math.max(0,(9-part)/1.2))
     const shade=ctx.createLinearGradient(0,500,0,720)
     shade.addColorStop(0,'#09071900');shade.addColorStop(1,'#090719df')

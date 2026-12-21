@@ -1,13 +1,13 @@
 // Recurring cast. The same clothes and gestures show up at different venues.
 export const regulars={
-  zig:{name:'Zig',role:'Friend',taste:6,hair:7,dye:7,skin:2,shirt:11,trim:10,pants:1,build:2,outfit:1,ears:1,accessory:0,hat:0,beard:0},
-  ren:{name:'Ren Vale',role:'Rival DJ',taste:3,hair:6,dye:0,skin:5,shirt:0,trim:3,pants:4,build:5,outfit:3,ears:3,accessory:1,hat:0,beard:2},
-  ara:{name:'Ara',role:'Visual artist',taste:7,hair:2,dye:6,skin:0,shirt:8,trim:7,pants:1,build:0,outfit:4,ears:4,accessory:4,hat:0,beard:0},
-  vinyl:{name:'Bea',role:'Record buyer',taste:1,hair:3,dye:3,skin:3,shirt:4,trim:2,pants:0,build:3,outfit:7,ears:2,accessory:2,hat:0,beard:0},
-  mila:{name:'Mila',role:'Regular',taste:0,hair:4,dye:0,skin:3,shirt:1,trim:11,pants:1,build:0,outfit:4,ears:1,accessory:4,hat:0,beard:0},
-  nate:{name:'Nate',role:'Regular',taste:2,hair:0,dye:0,skin:1,shirt:2,trim:0,pants:4,build:1,outfit:3,ears:3,accessory:0,hat:1,beard:1},
-  solis:{name:'Solis',role:'Regular',taste:4,hair:5,dye:4,skin:4,shirt:13,trim:3,pants:2,build:7,outfit:2,ears:3,accessory:1,hat:0,beard:4},
-  ellis:{name:'Ellis',role:'Regular',taste:5,hair:1,dye:8,skin:6,shirt:6,trim:10,pants:1,build:4,outfit:6,ears:1,accessory:4,hat:0,beard:0}
+zig:{name:'Zig',role:'Friend',taste:6,hair:7,dye:7,skin:2,shirt:20,trim:10,pants:1,build:2,outfit:1,ears:1,accessory:0,hat:0,beard:0},
+  ren:{name:'Ren Vale',role:'Rival DJ',taste:3,hair:6,dye:0,skin:5,shirt:0,trim:22,pants:4,build:5,outfit:3,ears:3,accessory:1,hat:0,beard:2},
+  ara:{name:'Ara',role:'Visual artist',taste:7,hair:2,dye:6,skin:0,shirt:17,trim:7,pants:1,build:0,outfit:4,ears:4,accessory:4,hat:0,beard:0},
+  vinyl:{name:'Bea',role:'Record buyer',taste:1,hair:3,dye:3,skin:3,shirt:21,trim:20,pants:0,build:3,outfit:7,ears:2,accessory:2,hat:0,beard:0},
+  mila:{name:'Mila',role:'Regular',taste:0,hair:4,dye:0,skin:3,shirt:21,trim:20,pants:1,build:0,outfit:4,ears:1,accessory:4,hat:0,beard:0},
+  nate:{name:'Nate',role:'Regular',taste:2,hair:0,dye:0,skin:1,shirt:20,trim:16,pants:4,build:1,outfit:3,ears:3,accessory:0,hat:1,beard:1},
+  solis:{name:'Solis',role:'Regular',taste:4,hair:5,dye:4,skin:4,shirt:13,trim:22,pants:2,build:7,outfit:2,ears:3,accessory:1,hat:0,beard:4},
+  ellis:{name:'Ellis',role:'Regular',taste:5,hair:1,dye:8,skin:6,shirt:23,trim:10,pants:1,build:4,outfit:6,ears:1,accessory:4,hat:0,beard:0}
 }
 export const dances={boxRock:'Box rock',heelDig:'Heel dig',triple:'Triple step',offbeat:'Offbeat kick',fans:'Fan hands',swivel:'Knee swivel',hitStop:'Hit and hold',lace:'Hook behind',liquid:'Liquid hands',strut:'Disco strut',backStep:'Back step',upRock:'Double bounce',charleston:'Charleston',pony:'Pony step',glide:'Side glide',tut:'Tutting',bassDip:'Bass dip',runner:'Running man',salsa:'Salsa rock',vStep:'V-step',funk:'Funk groove',disco:'Disco point',vogue:'Vogue hands',wave:'Body wave',pivot:'Heel pivot',shoulders:'Shoulder groove',heelToe:'Heel and toe',crossStep:'Cross step',kickStep:'Kick step',twoStep:'Two-step',sway:'Slow sway',rock:'Rock step',shuffle:'Shuffle',skate:'Skate',roll:'Body roll',stomp:'Stomp',bounce:'Bounce',jack:'House jack'}
 export const gestureName={wheel:'Circling both hands',pull:'Pulling the bass',salute:'Saluting the DJ',snap:'Finger snaps',wind:'Rolling forearms',heart:'Heart hands',float:'Hands floating',jump:'Jumping',clap:'Clapping',point:'Pointing to the booth',sing:'Singing along',wave:'Waving overhead',trace:'Following the melody',punch:'Pumping a fist'}
