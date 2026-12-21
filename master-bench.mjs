@@ -4,7 +4,7 @@
 import {fft} from './public/crate-match.js'
 import {SetLog} from './public/engine.js'
 import {cutRecord} from './public/club-press.js'
-import {tracks} from './public/club-crate.js'
+import {tracks,crates} from './public/club-crate.js'
 import {MasterAnalyzer} from './public/master-analyzer.js'
 import {pathToFileURL} from 'node:url'
 
@@ -91,11 +91,11 @@ function compare(label,trials,ride=false){
   // Keep this a diagnostic. A spectral estimate is not a ground-truth label.
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const groups=Array.from({length:6},(_,i)=>i*5)
+  const groups=crates.map((_,i)=>i*5)
   if(process.argv.includes('--rides')){
     compare('Joint tempo rides',groups.flatMap(i=>[.03,.06].flatMap(rate=>[[i+1,i+2,rate],[i+3,i,-rate]])),true)
   }else if(process.argv.includes('--cross')){
-    compare('Between styles',groups.flatMap(i=>[[i+4,(i+6)%30,.02],[(i+5)%30,i+2,-.02]]))
+    compare('Between styles',groups.flatMap(i=>[[i+4,(i+6)%tracks.length,.02],[(i+5)%tracks.length,i+2,-.02]]))
   }else if(process.argv.includes('--subtle')){
     compare('Small tempo differences',groups.flatMap(i=>[[i+1,i+2,.02],[i+3,i,-.02]]))
   }else{

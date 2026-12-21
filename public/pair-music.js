@@ -123,9 +123,11 @@ export function stems(p,side,rate=32000,variation=false){
       const k=(bar%2)*4+j
       const n=p.root+24+motif[variation?(k+3)%8:bar===5?7-k:k]
       const length=slow?1.25:j===2?.52:.345
-      hit(3,down+entry[j],voice,n,['sung','chop','zither'].includes(voice)?.268:voice==='vibes'?.159:.212,length,side?.119:-.12,.225)
+      const take=voice==='sung'?'velvetVox':voice==='chop'?(k%2?'answerVox':'breathVox'):voice
+      const vocal=take!==voice
+      hit(3,down+entry[j],take,n,vocal?.135:voice==='zither'?.268:voice==='vibes'?.159:.212,length,side?.119:-.12,vocal?.082:.225)
       if(voice==='sung'||slow)hit(3,down+entry[j]+.013,slow?'ep':'strings',n+(slow?12:0),.083,length*1.34,-.33,.165)
-      if((variation&&j===0)||kit===2&&side&&j===3)hit(3,down+entry[j]+.25,'voice',n+7,.115,.17,.33,.21)
+      if((variation&&j===0)||kit===2&&side&&j===3)hit(3,down+entry[j]+.25,'breathVox',n+7,.055,.17,.33,.092)
       if(j===1&&(bar===2||bar===5))hit(3,down+entry[j]+.25,'bell',n+12,.124,.725,-.41,.26)
     }
   }

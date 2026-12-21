@@ -101,7 +101,7 @@ export function deckShelf(){
       meter.style.left=(d?.beat||0)*98+'%'
       gain.view.firstChild.textContent=d?.level!=null?'Output':'Ch fader'
       gain.paint(d?.level??d?.volume);low.paint(d?.low)
-      const slots=d?.parts?.map((v,i)=>[parts[i],v])
+      const slots=d?.parts?.map((v,i)=>[i===0&&d.instrumental?'Solo':parts[i],v])
       if(slots){
         if(hints.children.length!==5)hints.replaceChildren(...slots.map(()=>el('span')))
         slots.forEach(([n,v],i)=>{

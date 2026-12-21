@@ -137,7 +137,7 @@ export class ClubSession{
       const parts={stemKick:part(0),stemHats:part(0),stemBass:part(1),stemInstru:part(2),stemVoice:part(3)}
       return {id:d.id+1,is_audible:true,at:now,get_artist:cut.artist,get_title:cut.title,recordId:cut.personal?.id,
         get_bpm:d.tempo,get_beatpos:d.beat,eq_low:d.low,volume:d.vol,crossfader:x,
-        get_level:Math.min(1,Math.sqrt(d.air)*3.8),stemReady:true,parts}
+        get_level:Math.min(1,Math.sqrt(d.air)*3.8),stemReady:true,instrumental:!!cut.instrumental,parts}
     })
   }
   drain(){return []}

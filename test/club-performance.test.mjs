@@ -33,7 +33,9 @@ test('three reproducible choices for every record at normal and shifted tempos, 
 
 test('key neighbors, tempo and energy inform different paths out of the same record',()=>{
   const picks=nextTracks(12,122,[13])
-  assert.deepEqual(ids(picks),[9,11,16])
+  // Corner Pocket has an exact tempo, key and energy match. Keep a
+  // melodic continuation and a lift into tech house in the other two slots.
+  assert.deepEqual(picks.map(p=>p.song.ref),['H02','C02','D02'])
   assert.deepEqual(picks.map(p=>p.energy),[0,-1,1])
   assert.ok(picks.every(p=>p.fit.close&&p.fit.related))
   assert.ok(picks[0].fit.same)

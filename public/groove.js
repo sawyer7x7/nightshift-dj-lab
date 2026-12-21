@@ -64,31 +64,16 @@ export function groove(ac,destination,start,game=null){
     [67,69,76,79,72,69,76,67],[69,76,72,71,67,72,69,64]
   ][record]
   let mode='opening',changedAt=-64,bassLine=0,deck=0,echoBeat=-99
-  const vowels=new Map()
   function vowel(t,key,dur,open){
-    // Voiced, wordless chops. Harmonics follow the note while the vowel
-    // formants stay in place. A short pitch scoop softens each entrance.
-    const f=hz(key),id=key*2+Number(open)
-    if(!vowels.has(id)){
-      const real=new Float32Array(41),imag=new Float32Array(41)
-      const peaks=open?[[730,135,1],[1140,118,.63],[2520,210,.23]]:[[402,122,.88],[882,132,.68],[2240,204,.15]]
-      for(let n=1;n<=40;n++){
-        let scale=.12/n
-        for(const [center,width,amount] of peaks)scale+=amount*Math.exp(-.5*((f*n-center)/width)**2)/Math.pow(n,.54)
-        imag[n]=scale
-      }
-      vowels.set(id,ac.createPeriodicWave(real,imag))
-    }
-    const v=ac.createOscillator(),amp=ac.createGain(),pan=ac.createStereoPanner()
-    v.setPeriodicWave(vowels.get(id));v.frequency.setValueAtTime(f*.963,t)
-    v.frequency.exponentialRampToValueAtTime(f,t+.04)
-    v.frequency.linearRampToValueAtTime(f*1.004,t+dur*.68)
-    v.frequency.exponentialRampToValueAtTime(f*.993,t+dur)
+    // Alternate real short takes at a lower level. The keyboard still
+    // leads the phrase when the player adds the vocal pad.
+    const n=key+(game?.shift||0)
+    const clip=ac.createBufferSource(),vol=ac.createGain(),pan=ac.createStereoPanner()
+    clip.buffer=sample(open?'breathVox':'answerVox',n<52?n+12:n>69?n-12:n,dur)
     pan.pan.value=open?-.095:.085
-    amp.gain.setValueAtTime(.0001,t);amp.gain.linearRampToValueAtTime(.121,t+.015)
-    amp.gain.linearRampToValueAtTime(.084,t+dur*.46);amp.gain.exponentialRampToValueAtTime(.0001,t+dur)
-    v.connect(amp).connect(pan).connect(sum);pan.connect(delay)
-    v.start(t);v.stop(t+dur+.01)
+    vol.gain.value=open?.105:.076
+    clip.connect(vol).connect(pan).connect(sum)
+    clip.start(t)
   }
   function schedule(i){
     const bar=i>>4,step=i%16,beat=Math.floor(i/4)
@@ -153,7 +138,7 @@ export function groove(ac,destination,start,game=null){
     if(parts)bus=parts[0]
     if(!dropKeys){
       gigChords(play,record,bar,step,chords[group],breakdown)
-      if(record===6&&bar%4===3&&step===14)vowel(t,chords[group][1],.23,true)
+      if(record===6&&bar%8===3&&step===14)vowel(t,chords[group][1],.23,true)
       const main=bar%2===1||mode==='melody'||peak||breakdown||deck
       if(band.calls.includes(step)&&(main||bar===0&&band.calls.indexOf(step)<2)){
         const accent=band.calls[0]===step||band.calls[3]===step
@@ -169,7 +154,7 @@ export function groove(ac,destination,start,game=null){
       if(phrase.includes(step)){
         const j=phrase.indexOf(step),key=c[[0,2,3,1,2,1,3][j]]
         const n=key+(j===3||j===6?12:0)
-        play(band.reply,n,.165,j===0||j===4?1.03:.472,.21)
+        play(band.reply,n,.154,j===0||j===4?1.03:.472,.21)
       }
       if(step===0||step===7||step===12)for(const n of [c[1],c[3]]){
         tone(t,hz(n),'sine',.071,1.364,-.17,false,.037)

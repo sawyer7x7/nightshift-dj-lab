@@ -14,9 +14,32 @@ function pcm(take){
   return decoded.get(take)
 }
 const {min,max,round,abs,ceil}=Math
+// Short and sustained phrases use different recordings of the same singer.
+// Pool the four held notes so the harmony never has to stretch a single take
+// up a whole octave. Original studio patches keep their existing samples.
+const held=[...samples.sung,...samples.velvetVox]
+function soften(wave,rate,held){
+  const attack=rate*(held?.043:.012)
+  const release=min(.42*wave.length,rate*(held?.169:.049))
+  const bright=1-Math.exp(-2*Math.PI*(held?3130:4090)/rate)
+  const body=1-Math.exp(-2*Math.PI*118/rate)
+  let lp=0,hp=0
+  for(let i=0;i<wave.length;i++){
+    lp+=bright*(wave[i]-lp);hp+=body*(lp-hp)
+    const f=min(1,i/attack,(wave.length-i-1)/release)
+    wave[i]=(lp-hp)*f*f*(3-2*f)
+  }
+  // Small, early reflections in the vocal itself stay on its stem.
+  // Walk backwards so the taps never feed back into one another.
+  const a=round(rate*.019),b=round(rate*.033),c=round(rate*.057)
+  for(let i=wave.length-1;i>=a;i--){
+    const room=wave[i-a]*.15+(i>=b?wave[i-b]*.11:0)-(i>=c?wave[i-c]*.082:0)
+    wave[i]+=room*(held?1:.57)*min(1,(wave.length-i-1)/(rate*.013))
+  }
+}
 export function playTake(rate,name,n,length){
   const reverse=name==='reverseVox',phone=name==='phoneVox'
-  const options=samples[reverse||phone?'chop':name]
+  const options=name==='velvetVox'?held:samples[reverse||phone||name==='breathVox'?'chop':name]
   if(!options)return null
   const pitched=options[0][0]!==0
   let take=options[0]
@@ -38,7 +61,9 @@ export function playTake(rate,name,n,length){
     lp+=alpha*(x-lp)
     wave[i]=lp*min(1,max(0,(frames-1-i)/tail))
   }
-  if(reverse){
+  if(name==='answerVox'||name==='breathVox'||name==='velvetVox'){
+    soften(wave,rate,name==='velvetVox')
+  }else if(reverse){
     wave.reverse()
     // A swell into the next beat. Leave a short release at the
     // reversed consonant even on sustained or transposed takes.

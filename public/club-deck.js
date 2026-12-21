@@ -32,7 +32,7 @@ export class ClubDeck{
   reset(){
     this.a=this.b=this.c=this.d=this.e=this.f=0
     this.tailL=this.tailR=this.resL=this.resR=this.blend=0
-    this.pos=0;this.plate=1;this.jump=0;this.warp=0;this.skew=0;this.blendPos=0
+    this.pos=0;this.jump=0;this.warp=0;this.skew=0;this.blendPos=0
     this.speed=0;this.bend=0;this.sum=0;this.frames=0;this.extract=0
     this.view.air=this.view.level=this.view.peak=this.view.active=0
     this.recent.fill(0)
@@ -63,10 +63,10 @@ export class ClubDeck{
     v.fx=index
     // A very fast Shift-click can end before the next audio block. Count
     // it on the deck clock, leaving time to capture and repeat a long roll.
-    this.shot=shot?(index===6?max(1,2*v.fxBeat):1):0
+    this.shot=shot?(index===6?max(1,2*v.fxRoll):1):0
     // With an untouched knob, fully isolate a roll. Once the DJ takes
     // the wet control, always respect that setting, including a dry bypass.
-    if(!this.userWet)v.wet=index===6?1:index===3?.85:index===4?.72:index===1?.61:.45
+    if(!this.userWet)v.wet=index===6||index===7?1:index===3?.5:index===4?.94:index===1?.61:.45
   }
   seek(beat,keep=false){
     const v=this.view
@@ -116,7 +116,6 @@ export class ClubDeck{
     if(!on){
       this.holdEdge();this.jump=0;this.fx.restart()
       if(v.fx===7||v.fx===6||this.shot)this.setEffect(-1)
-      this.plate=1
     }
   }
   // At tempo lock, align adjacent windows on a nearby waveform match. Keep
@@ -161,8 +160,7 @@ export class ClubDeck{
     const loopStart=v.loopIn*this.spb,loopEnd=(v.loopIn+v.loop)*this.spb
     const fx=this.fx
     fx.prepare(v,quantize)
-    const braking=v.fx===7&&v.wet>0
-    const lock=v.keys&&!v.jog&&!braking&&abs(step-this.base)>.00001
+    const lock=v.keys&&!v.jog&&abs(step-this.base)>.00001
     let level=0,air=0,peak=0
     const weights=this.weights
     weights.fill(0)
@@ -214,15 +212,7 @@ export class ClubDeck{
           this.pos=bound(this.pos+inc,0,frames-1)
           const atten=min(1,abs(inc)*2)
           l*=atten;r*=atten
-        }else{
-          this.plate=braking?max(0,this.plate-fx.brakeStep):min(1,this.plate+1/(this.rate*.053))
-          // Let the stylus slow down, then fade the last fraction before
-          // parking. Wet changes the bend, time sets the stopping point.
-          const speed=braking?this.plate**(.65+v.wet*.95):this.plate
-          this.pos+=step*speed
-          if(braking&&this.plate<.09){l*=this.plate/.09;r*=this.plate/.09}
-          if(this.plate<1e-10)this.play(false)
-        }
+        }else this.pos+=step
       }
       if(this.blend){
         l+=(this.resL-l)*this.blend;r+=(this.resR-r)*this.blend
@@ -247,7 +237,7 @@ export class ClubDeck{
       l*=z[8];r*=z[8]
       fx.returns(l,r,playing)
       l+=fx.returnL;r+=fx.returnR
-      if(this.shot>0&&playing&&(this.shot-=fx.beatStep)<=1e-10){
+      if(playing&&(v.fx===7&&fx.elapsed>=v.fxBrake-1e-10||this.shot>0&&(this.shot-=fx.beatStep)<=1e-10)){
         this.setEffect(-1)
         fx.prepare(v,quantize)
       }
@@ -273,6 +263,7 @@ export class ClubDeck{
   }
   snapshot(){
     const out={...this.view,hot:[...this.view.hot]}
+    if(out.fx===7)out.brakeProgress=this.fx.mode===7?unit(this.fx.elapsed/out.fxBrake):0
     this.view.peak*=.73
     return out
   }

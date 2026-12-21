@@ -36,7 +36,7 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
   const bpm=tempo||reference?.bpm
   const suggested=nextTracks(from,bpm,[selected,...occupied])
   const head=group('cbTop',el('h2','Load deck '+(deck+1)),
-    group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+(byEar?'  ·  ':'  ·  '+(+bpm.toFixed(1))+' BPM  /  ')+reference.code:'Six crates')))
+    group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+(byEar?'  ·  ':'  ·  '+(+bpm.toFixed(1))+' BPM  /  ')+reference.code:crates.length+' crates')))
   const search=el('input');search.type='search';search.placeholder=byEar?'Track, sound or key':'Track, sound, key or BPM';search.setAttribute('aria-label','Search tracks, artists or instruments');search.id='clubSearch'
   const own=tracks.some(t=>t.personal)?[[crates.length,'My records']]:[]
   const genre=selectBox('clubGenre',[[-1,'All genres'],...own,...crates.map((c,i)=>[i,c.genre])],-1)
@@ -117,10 +117,15 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
   }
   const items=tracks.map(song=>{
     const a=arrangements[song.ref],edit=song.personal
-    const ids=a?[a.bass,a.comp,a.feature.name,a.band.hand,a.band.snare,a.band.hat,a.voice,song.keys,song.lead]
+    const ids=a?[a.bass,a.comp,a.feature?.name,a.band.hand,a.band.snare,a.band.hat,a.voice,a.solo,song.keys,song.lead]
       :[edit?.voice,edit?.bass]
     const sounds=[a?.label,drumSounds[edit?.drum],...ids,...ids.map(id=>voices[id]||bassSounds[id])]
-    if(ids.some(id=>/^(vowel|sung|choir|chop|whisper|phoneVox|reverseVox|voice)/.test(id)))sounds.push('vocal')
+    if(song.instrumental)sounds.push('instrumental solo')
+    if(ids.includes('tines'))sounds.push('rhodes electric piano')
+    if(ids.includes('sax'))sounds.push('saxophone')
+    if(ids.includes('softVibes'))sounds.push('vibraphone')
+    if(song.genre==='Drum & bass')sounds.push('dnb drum and bass')
+    if(ids.some(id=>/^(vowel|sung|choir|chop|whisper|\w+Vox|voice)/.test(id)))sounds.push('vocal')
     return {song,fit:reference?match(reference,song,bpm):null,sounds:sounds.join(' ')}
   })
   function draw(){

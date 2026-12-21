@@ -22,6 +22,23 @@ test('only the five known stem sliders and ready flag form optional OSC queries'
   assert.equal(decode(pack('deck/1/stem/All',str(',f'),num)),undefined)
 })
 
+test('jazz solo changes count as melody on desktop and leave the VirtualDJ vocal channel intact',()=>{
+  for(const instrumental of [true,false]){
+    const watch=new StemWatch()
+    const deck={id:1,stemReady:true,instrumental,parts:{}}
+    const read=(at,value)=>{
+      deck.parts.stemVoice={at,value}
+      return watch.sample(at,[deck])
+    }
+    assert.deepEqual(read(.1,1),[])
+    assert.match(partsSummary(deck),instrumental?/Solo 100%/:/Vocal 100%/)
+    assert.deepEqual(read(.2,0),[])
+    const [event]=read(.3,0)
+    assert.equal(event.kind,instrumental?'melody':'vocal')
+    assert.equal(event.label,instrumental?'Solo stem':'Vocal stem')
+  }
+})
+
 test('a fresh audible deck, ready status and repeat readings gate a control reaction',()=>{
   const bus=new DeckState(),watch=new StemWatch()
   function read(t,voice,on=true,ready=true,title='example'){

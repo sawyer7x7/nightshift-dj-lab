@@ -6,7 +6,7 @@ The Windows build on this branch is an unsigned development preview. It does not
 
 **A first night that teaches one real transition.** Start in the bedroom, choose **Desktop decks → Mix**, and complete **First handoff** in a two-minute slot at Sublevel. Watch two passes of the 16-beat counter, mark the swap, and open the timeline from the summary. The player should be able to leave with a recorded mix, a useful promoter note and a reason to return. Keep the shorter practice available. A ten-minute career commitment should come after the player has learned the controls.
 
-For the first Steam demo, I would include a bedroom, one club, a focused selection from all six crates, two controller layouts and a small selection of drills. For a larger beta, open the full 30-track set and the eight career stops with ten locations. These are proposed scopes. The local Windows preview currently contains the whole project. Use a [separate demo App ID](https://partner.steamgames.com/doc/store/application/demos) and verify which careers or practice records should move to the full game before release.
+For the first Steam demo, I would include a bedroom, one club, a focused selection from all nine crates, two controller layouts and a small selection of drills. For a larger beta, open the full 45-track set and the eight career stops with ten locations. These are proposed scopes. The local Windows preview currently contains the whole project. Use a [separate demo App ID](https://partner.steamgames.com/doc/store/application/demos) and verify which careers or practice records should move to the full game before release.
 
 ## What the publisher needs to do
 
@@ -47,7 +47,7 @@ The VDF has `Preview` set to 1. Use Valve's [SteamPipe instructions](https://par
 
 **Short description**
 
-Start in a bedroom, take your first booking and read the dance floor. Mix 30 original tracks on virtual decks, swap basslines and hear how the room responds. After the set, replay the change and get notes from the promoter.
+Start in a bedroom, take your first booking and read the dance floor. Mix 45 original tracks on virtual decks, swap basslines and hear how the room responds. After the set, replay the change and get notes from the promoter.
 
 **Gameplay shots to capture**
 

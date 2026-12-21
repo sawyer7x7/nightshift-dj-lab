@@ -16,7 +16,7 @@ const modes={
   upright:[.006,.051,[1,.87,2.1],[2,.51,4.25],[3,.33,6],[4,.14,11],[5.01,.11,13],[7.02,.114,31],[11.09,.14,45]],
   picked:[.002,.075,[1,.82,1.62],[2,.42,2.85],[3,.227,5],[4,.16,4.59],[6.002,.23,12.17],[7.008,.157,13],[13.04,.079,22]]
 }
-const patches=new Set(['clav','wah','tape','choir','tenor','pipe','dub','pulse','saw','halo',
+const patches=new Set(['clav','wah','tape','choir','tenor','pipe','dub','pulse','saw','halo','tines','flugel',
   'growl','fmBass','square','bend','whisper'])
 export function sessionSample(rate,name,n,len){
   const model=modes[name]
@@ -67,6 +67,20 @@ export function sessionSample(rate,name,n,len){
       const edge=reed?.42*sin(2*q)+.28*sin(3*q)+.182*sin(4*q)+.11*sin(6*q):.294*sin(3*q)+.081*sin(5*q)
       y=tanh(.82*sin(q)+edge*(1.4-.68*x)+breath)*(.9+.115*cos(9*t))
       attack=reed?.046:.026;release=.118
+    }else if(name==='tines'){
+      // Bell attack, then the warm pickup tone. Slow tremolo is shared by
+      // the whole voicing and a tiny second detuned tine gives it motion.
+      const bite=exp(-10*t),q=p+(.16+.72*bite)*sin(2.003*p)
+      const bell=.136*sin(6.98*p)*exp(-16*t)+.096*sin(3.002*p)*bite
+      y=tanh(.91*sin(q)+.16*sin(2*q)+.21*sin(1.003*p)+bell)
+        *(.88+.12*cos(23.5*t))*exp(-1.05*t)
+      attack=.005;release=.103
+    }else if(name==='flugel'){
+      const q=p+.53*exp(-24*t)+.137*sin(t*31)*min(1,t*3)
+      const lift=min(1,t*24)*exp(-3.6*t)
+      const brass=sin(q)+.33*sin(2*q)+.18*sin(3*q)+lift*(.21*sin(4*q)+.12*sin(5*q))
+      y=tanh(brass*.88+noise()*(.026+.13*exp(-45*t)))*(.79+.21*exp(-4*x))
+      attack=.037;release=.112
     }else if(name==='choir'||name==='whisper'){
       const q=p+.157*sin(32*t)+.68*exp(-11*t)
       const tone=.43*sin(q)+.33*sin(q*.992)+.25*sin(q*1.006)+.24*sin(q*2.005)

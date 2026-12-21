@@ -164,7 +164,7 @@ async function smoke(){
     await new Promise(resolve=>setTimeout(resolve,120))
     $('#recordsLink').click()
     $('#rdLibrary').click()
-    if(document.querySelectorAll('[data-original]').length!==30)throw Error('Missing original songs')
+    if(document.querySelectorAll('[data-original]').length!==45)throw Error('Missing original songs')
     $('[data-original="C04"]').click()
     $('[data-version="3"]').click()
     $('[data-tone="2"]').click()
@@ -202,7 +202,7 @@ async function smoke(){
     cmd('next').click()
     const picks=Array.from(document.querySelectorAll('#clubNext [data-pick]'))
     if(picks.length!==3||new Set(picks.map(b=>b.dataset.pick)).size!==3||
-      picks.some(b=>b.disabled||b.dataset.target!=='1'||['12','13','30'].includes(b.dataset.pick))){
+      picks.some(b=>b.disabled||b.dataset.target!=='1'||['12','13','45'].includes(b.dataset.pick))){
       throw Error('Unexpected next tracks or target')
     }
     cmd('next').click()
@@ -232,12 +232,25 @@ async function smoke(){
     if(!deck('fxTime',0).clientWidth||deck('fxTime',0).value!=='0.25')throw Error('FX quarter beat unavailable')
     deck('pad6',0).click()
     await wait(()=>deck('pad6',0).getAttribute('aria-pressed')==='true','roll')
+    if(deck('fxTime',0).value!=='0.5')throw Error('Roll should start on a half beat')
     set('[data-cmd="fxTime"][data-deck="0"]',.125)
-    await wait(()=>deck('pad6',0).title.includes('1/8 bt'),'halve roll')
+    await wait(()=>deck('pad6',0).title.includes('1/8 bt'),'shorten roll')
     deck('pad1',0).click()
     await wait(()=>deck('pad1',0).getAttribute('aria-pressed')==='true','dub')
-    if(deck('fxTime',0).value!=='0.125'||deck('fxTime',1).value!=='0.25')throw Error('Deck times linked incorrectly')
+    if(deck('fxTime',0).value!=='0.25'||deck('fxTime',1).value!=='0.25')throw Error('Dub took the Roll time')
+    if(!deck('pad6',0).title.includes('1/8 bt')||!deck('pad6',1).title.includes('1/2 bt'))throw Error('Roll tied across decks')
     deck('pad1',0).click()
+    await wait(()=>deck('pad1',0).getAttribute('aria-pressed')==='false','release Dub')
+    // A hidden window can miss a whole sub-second FX animation between
+    // paints. Arm it on the held transport, then let the audio clock run.
+    cmd('hold').click()
+    await wait(()=>cmd('hold').getAttribute('aria-pressed')==='true','hold transport')
+    deck('pad7',0).click()
+    await wait(()=>deck('pad7',0).classList.contains('dbSlip'),'slip brake starts')
+    if(deck('fxTime',0).value!=='2')throw Error('Brake needs a two-beat default')
+    cmd('hold').click()
+    await wait(()=>deck('pad7',0).getAttribute('aria-pressed')==='false','slip brake releases')
+    if([0,1].some(i=>deck('play',i).getAttribute('aria-pressed')!=='true'))throw Error('Slip brake stopped a deck')
     deck('bank0',0).click();deck('bank0',1).click()
     cmd('view').click()
     if(!$('.dbWide'))throw Error('Mix view unavailable')

@@ -99,7 +99,8 @@ export function partyMusic(area,tier,rate=44100){
     const phrase=intro||end?[[0,3,6,10],[2,6,9,14],[0,5,8,13],[0,6,11,14]][area]:b%2?[2,7,14]:[6,14]
     for(const [j,n] of phrase.entries()){
       const pitch=chord[band.hook[(j+slot)%4]]+(area===1||area===0?0:12)
-      hit(drums(n),band.lead,pitch,(intro||end?.138:.106)*(area===2?1.28:1),j===1?2.97:1.77,.06,.195)
+      const take=band.lead==='chop'?(j%2?'answerVox':'breathVox'):band.lead
+      hit(drums(n),take,pitch,(intro||end?.138:.106)*(take===band.lead?1:.64),j===1?2.97:1.77,.06,.195)
     }
     if(b===4||b===8)hit(s+2,'rise',1,.059)
   }

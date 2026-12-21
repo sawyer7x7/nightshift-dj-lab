@@ -6,7 +6,7 @@ import {tracks,originals} from './club-crate.js'
 // Climb from house into D&B, then halve the tempo into the beat tapes.
 // The street recording comes back once per rotation. Player edits in the
 // shared crate belong to the decks and never enter this playlist.
-const music=tracks.slice(0,originals)
+const music=tracks.slice(0,originals).sort((a,b)=>a.bpm-b.bpm||a.id-b.id)
 const first=music.findIndex(v=>v.bpm>=120)
 export const rotation=[{id:-1,title:'Last Train West',artist:'Night Line',bpm:120,seconds:32},
   ...music.slice(first),...music.slice(0,first)]

@@ -103,7 +103,8 @@ export function partButton(ctx,id,key,quick=false){
     const d=ctx.bus.state.decks[id]
     if(d.cut!==lastCut&&(key==='stem2'||key==='stem3')){
       lastCut=d.cut
-      const label=tracks[d.cut]?.personal?(key==='stem3'?'Hook':'Chords'):item.label
+      const song=tracks[d.cut]
+      const label=song?.personal?(key==='stem3'?'Hook':'Chords'):song?.instrumental&&key==='stem3'?'Solo':item.label
       setText(b,label)
       b.title='Deck '+(id+1)+' · Toggle '+label+' · Shift-click to solo'
       b.setAttribute('aria-label',b.title)

@@ -46,12 +46,12 @@ Use the source adapter in [flx-performance.js](../public/flx-performance.js) whe
 
 | Run from a checkout | Matched take praised | Changed take praised | Higher score for matched take |
 | --- | ---: | ---: | ---: |
-| `npm run test:mixes -- --all` with 6% drift | 25/27 | 0/27 | 27/27 |
-| `npm run test:mixes -- --subtle` with 2% drift | 11/12 | 2/12 | 10/12 |
-| `npm run test:mixes -- --cross` between styles with 2% drift | 11/12 | 2/12 | 11/12 |
-| `npm run test:mixes -- --rides` with both decks ramping together | 22/24 | 22/24 | No preference expected |
+| `npm run test:mixes -- --all` with 6% drift | 35/36 | 2/36 | 36/36 |
+| `npm run test:mixes -- --subtle` with 2% drift | 15/18 | 2/18 | 17/18 |
+| `npm run test:mixes -- --cross` between styles with 2% drift | 16/18 | 5/18 | 17/18 |
+| `npm run test:mixes -- --rides` with both decks ramping together | 30/36 | 31/36 | No preference expected |
 
-These 0.24 checks use the refreshed arrangements and the same scoring rules as 0.23. Matched takes scored higher in 48 of 51 drift comparisons. All three misses were at 2% drift. The checks reuse tracks. The listener was tuned on synthetic material. These counts measure behavior on these examples and do not establish accuracy on a live set or on unfamiliar recordings. The numerical grade includes energy and dynamics, so two timing grades alone will never explain the whole result.
+These 0.25 checks include all nine crates. The matched take scored higher in 70 of 72 drift comparisons. Both misses came at 2% drift. The listener still praised five of the 18 drifting blends between styles. The checks reuse tracks, and the listener was tuned on synthetic material. These counts describe these examples only. Live sets and unfamiliar recordings need separate testing. The numerical grade also includes energy and dynamics.
 
 **Best next investment** — use a small blind listening set from the actual rig. Keep captures private. Use only material you can use for this test.
 

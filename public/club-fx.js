@@ -1,13 +1,13 @@
 // Deck timing is expressed in beats of the playing deck, including half or
-// double-time Sync. Only rhythmic pads share a division. Sweeps and the brake
-// keep musical durations of their own.
+// double-time Sync. Echo, Dub and Gate share a division. Roll has a longer
+// default and an independent clock so it won't speed up the delay pads.
 export const fxNames=['Echo','Dub','Space','Gate','Pan','Flange','Roll','Brake']
 export const fxDivisions=[1/16,1/8,1/4,1/3,3/8,1/2,3/4,1,2,4]
 export const fxLabels=['1/16','1/8','1/4','1/3','3/8','1/2','3/4','1','2','4']
-export const fxDefaults={fxBeat:.25,fxSpace:2,fxPan:2,fxFlange:4,fxBrake:1}
-const independent={2:'fxSpace',4:'fxPan',5:'fxFlange',7:'fxBrake'}
+export const fxDefaults={fxBeat:.25,fxRoll:.5,fxSpace:2,fxPan:2,fxFlange:4,fxBrake:2}
+const independent={2:'fxSpace',4:'fxPan',5:'fxFlange',6:'fxRoll',7:'fxBrake'}
 export const fxClock=fx=>independent[fx]||'fxBeat'
-export const fxMeaning=['Echo spacing','Dub spacing','Room decay','Gate cycle','Pan cycle','Flange cycle','Roll length','Brake time']
+export const fxMeaning=['Echo spacing','Dub spacing','Room decay','Gate cycle','Pan cycle','Flange cycle','Roll length','Slip brake time']
 const {min,max,abs,sqrt,ceil,round,floor,exp,sin,cos,PI}=Math
 const tau=2*PI
 // Four mutually coupled reflections with different lengths. One tick writes
@@ -68,6 +68,7 @@ export class DeckFX{
   // the audio callback. An intentional delay tail can continue over a cut.
   restart(){
     this.recorded=this.head=this.frozen=this.left=this.elapsed=0
+    this.brakeLag=0
   }
   prepare(v,quantize){
     const mode=v.fx,prev=this.mode
@@ -77,7 +78,8 @@ export class DeckFX{
     const changed=mode!==prev
     if(changed){
       if(prev===6)this.restart()
-      this.oldL=this.l;this.oldR=this.r;this.transition=prev>=3&&prev<=6&&this.mix>.0001?1:0
+      if(mode===7||prev===7)this.brakeLag=this.elapsed=0
+      this.oldL=this.l;this.oldR=this.r;this.transition=prev>=3&&this.mix>.0001?1:0
       this.mode=mode
       this.mix=0
     }
@@ -93,7 +95,6 @@ export class DeckFX{
     this.beatStep=1/ticks
     this.snap=quantize
     this.wet=v.wet
-    this.brakeStep=1/length
     if(mode>=0&&mode<=2){
       if(this.send!==mode){
         this.count=this.at=0
@@ -133,6 +134,19 @@ export class DeckFX{
         const dx=s[j]+a*(s[k]-s[j]),dy=s[j+1]+a*(s[k+1]-s[j+1])
         x+=mix*(dx*.69-x*.22);y+=mix*(dy*.69-y*.22)
       }
+    }else if(mode===7&&playing){
+      // Slip brake. The normal stereo mix keeps going into the tape. Slow
+      // just the read head so the grid, loops and key lock never lose time.
+      const remain=max(0,1-this.elapsed/unit)
+      const lag=min(this.brakeLag,this.recorded)
+      const p=(size+this.head-lag)%size,i=floor(p),f=p-i
+      const j=i*2,k=i+1===size?0:j+2,s=this.tape
+      const a=lag===0?l:s[j],b=lag===0?r:s[j+1]
+      const dx=a+f*((lag<1?l:s[k])-a),dy=b+f*((lag<1?r:s[k+1])-b)
+      const fade=min(1,remain/.09)
+      x+=mix*(dx*fade-x);y+=mix*(dy*fade-y)
+      this.brakeLag+=1-remain*remain
+      this.elapsed+=this.beatStep
     }else if(mode===6&&playing){
       if(this.frozen){
         // Slip continues on the transport. Read a fractional tape position

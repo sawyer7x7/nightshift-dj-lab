@@ -7,11 +7,11 @@ import {makeTrack,sourceTrack} from './composition.js'
 // backing phrases. Never mutate the master or store raw audio in the save.
 export function boothEdit(track){
   if(!track||sourceTrack({origin:track.ref})!==track)return null
-  const genre=[3,1,0,0,2,4][track.group]
+  const genre=[3,1,0,0,2,4,0,1,1][track.group]
   const riff=Array(32).fill(-1)
   leadSteps(track).forEach((n,i)=>{riff[n]=track.motif[i]})
   return makeTrack({origin:track.ref,title:track.title+' Edit',bpm:track.bpm,key:track.root%12,genre,voice:track.lead,riff,
-    shape:track.group,palette:(track.slot+track.group)%6,parts:[arrangements[track.ref].editIntro,15,47,63,24,63,31,3]})
+    shape:track.group%6,palette:(track.slot+track.group)%6,parts:[arrangements[track.ref].editIntro,15,47,63,24,63,31,3]})
 }
 
 // Cache one small score per recent backing track. No rendered audio or save

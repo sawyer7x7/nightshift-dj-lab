@@ -14,10 +14,84 @@ function surface(w,h,cls){
 function arc(ctx,x,y,r,color){
   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill()
 }
+// Three short runs of screen-printed jackets. Keep the silhouettes large
+// enough to tell them apart when a record is on the deck.
+const inks=[
+  ['102745','337d90','ffd686'],['291947','80619b','ff9b7d'],['071f34','3f98c2','f1deb5'],
+  ['22313e','549287','f9aa76'],['302044','624e95','c4f2c8'],
+  ['3f1831','fa604d','ffca52'],['2b1d2d','f6aa31','fa6a4c'],['12332e','41966d','f9e98b'],
+  ['38193e','ce406e','ffbc68'],['1c2151','e97346','ffda60'],
+  ['172f40','58c3a6','ed9263'],['093a42','ef7e60','ffd674'],['262151','348ba2','f6ce8c'],
+  ['542737','fa8e4e','83ddd5'],['2d2f44','ee5645','fbc745']
+]
+function jazzJacket(ctx,group,v){
+  const [ink,base,lit]=inks[(group-6)*5+v].map(s=>'#'+s)
+  const cream='#ffefcf'
+  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  ctx.save()
+  rect(0,0,180,180,base)
+  if(group===6){
+    // The keys double as apartment towers under a late moon.
+    rect(0,0,180,78+v*7,ink)
+    const x=[116,69,129,59,98][v],r=[44,34,51,47,40][v]
+    arc(ctx,x,65,r,lit)
+    if(v%2)arc(ctx,x+13,53,r-4,ink)
+    for(let i=0;i<24;i++)rect(i*37%178,i*i*79%66,1.8,1.8,cream)
+    ctx.translate(90,100);ctx.rotate(-.18+.085*v)
+    for(let i=-1;i<13;i++){
+      const u=i*16-90,y=-10+Math.round(22*sin((i+v)*1.19)+7*cos(v+i*17))
+      rect(u,y,17,126,ink)
+      rect(u+2,y+5,13,124,cream)
+      if([0,1,3,4,5].includes((i+v+7)%7))rect(u+11,y+3,9,46,ink)
+      rect(u+3,y-9,5,6,lit)
+    }
+  }else if(group===7){
+    // Bent brass pipes and record grooves.
+    ctx.translate(90,90);ctx.rotate([-.36,.43,-.69,.28,-.14][v])
+    for(let i=-7;i<=7;i++)rect(-157,i*24,318,10,i%3?lit:ink)
+    arc(ctx,-25+v*12,-2,70,ink)
+    for(let i=0;i<6;i++){
+      ctx.strokeStyle=i===4?cream:base;ctx.lineWidth=i===4?4:1.3
+      ctx.beginPath();ctx.arc(-25+v*12,-2,62-i*4,.2,5.25);ctx.stroke()
+    }
+    arc(ctx,-25+v*12,-2,32,lit)
+    arc(ctx,-25+v*12,-2,6,ink)
+    for(let i=0;i<3;i++){
+      const x=8+i*12
+      rect(x,-95,7,90,i===1?base:cream)
+      arc(ctx,x+3,0,6,i===1?base:cream)
+    }
+    ctx.fillStyle=cream;ctx.beginPath();ctx.moveTo(49,2);ctx.lineTo(24,55);ctx.lineTo(93,34);ctx.fill()
+  }else{
+    // Paper-cut palm leaves around the sun and the waterfront.
+    const high=52+v*11
+    rect(0,high,180,180,lit)
+    arc(ctx,121-v*15,high,49,cream)
+    for(let y=high;y<180;y+=9)rect(0,y,180,(y-high)*.05+1,base)
+    ctx.translate(v%2?141:34,154-v*11);ctx.rotate(v%2?-.62:.17)
+    for(let i=0;i<15;i++){
+      ctx.rotate(tau/15)
+      const span=54+34*sin(v*2+i*.7)+32
+      ctx.fillStyle=i%3===0?lit:ink
+      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-10,-span*.6,9,-span)
+      ctx.quadraticCurveTo(13,-span*.45,0,0);ctx.fill()
+    }
+    arc(ctx,0,0,12,ink)
+  }
+  ctx.restore()
+}
 export function jacket(cut){
   const c=surface(180,180,'cbCover'),ctx=c.getContext('2d')
   if(cut.personal){drawCover(ctx,180,180,cut.personal);return c}
-  const {slot:v,group}=cut,[a,b,d]=palettes[group]
+  const {slot:v,group}=cut
+  if(cut.instrumental)jazzJacket(ctx,group,v)
+  else drawOriginal(ctx,group,v)
+  ctx.fillStyle='#080a18ed';ctx.fillRect(7,7,53,24)
+  ctx.font='bold 21px monospace';ctx.fillStyle='#fff';ctx.fillText(cut.ref,13,26)
+  return c
+}
+function drawOriginal(ctx,group,v){
+  const [a,b,d]=palettes[group]
   const g=ctx.createLinearGradient(0,0,160,188)
   g.addColorStop(0,a);g.addColorStop(.64,b);g.addColorStop(1,d)
   ctx.fillStyle=g;ctx.fillRect(0,0,180,180)
@@ -71,9 +145,6 @@ export function jacket(cut){
     arc(ctx,0,0,22,d);arc(ctx,0,0,13,a)
   }
   ctx.restore()
-  ctx.fillStyle='#080a18ed';ctx.fillRect(7,7,53,24)
-  ctx.font='bold 21px monospace';ctx.fillStyle='#fff';ctx.fillText(cut.ref,13,26)
-  return c
 }
 
 // A thumbnail of the waveform layout, in deck order.

@@ -69,7 +69,7 @@ test('0.17 music IDs and file imports survive the new optional instrument and or
   assert.equal(boothEdit({ref:'A01'}),null)
 })
 
-test('All 30 originals retain their two-bar hooks, key, tempo and actual backing phrases',()=>{
+test('All originals retain their two-bar hooks, key, tempo and actual backing phrases',()=>{
   const ids=new Set()
   for(const track of library){
     const before=JSON.stringify(track)
@@ -101,7 +101,7 @@ test('All 30 originals retain their two-bar hooks, key, tempo and actual backing
     assert.deepEqual(readProject(saveSong(song)).song,song)
     assert.equal(JSON.stringify(track),before)
   }
-  assert.equal(ids.size,30)
+  assert.equal(ids.size,originals)
 })
 
 test('Every combination of ready mixes and sounds remains playable without touching the sleeve or lead notes',()=>{

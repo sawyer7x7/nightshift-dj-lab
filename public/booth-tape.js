@@ -124,7 +124,9 @@ export class BoothTape{
       a[k+5]=field(d.volume);a[k+6]=field(d.eq_low);a[k+7]=field(d.get_level)
       if(this.source==='decks'&&typeof d.hook==='boolean'){a[k+8]=3;a[k+9]=field(+d.hook)}
       else if(d.stemReady===true){
-        a[k+8]=2
+        // Same five control values. A desktop instrumental has a solo
+        // in the vocal slot, including in a replay with titles removed.
+        a[k+8]=this.source==='club'&&d.instrumental?4:2
         for(let h=0;h<partKeys.length;h++)a[k+9+h]=field(d.parts?.[partKeys[h]]?.value)
       }else if(d.stemReady===false)a[k+8]=1
       if((this.source==='decks'||this.source==='club')&&valid(d.crossfader))a[i+11]=field(d.crossfader)
@@ -154,10 +156,10 @@ export function getFrame(q,t){
   for(let id=1;id<=4;id++){
     const k=deckAt(i,id),index=word(a,k)
     if(!index)continue
-    const state=a[k+8]
+    const state=a[k+8],instrumental=state===4&&q.source==='club',parts=state===2||instrumental
     out.decks.push({id,index,song:q.songs[index-2]||generic(),bpm:bpm(word(a,k+2)),beat:gauge(a[k+4]),
-      volume:gauge(a[k+5]),low:gauge(a[k+6]),level:gauge(a[k+7]),ready:state===2?true:state===1?false:null,
-      parts:state===2?partKeys.map((name,h)=>gauge(a[k+9+h])):null,hook:state===3?gauge(a[k+9]):null})
+      volume:gauge(a[k+5]),low:gauge(a[k+6]),level:gauge(a[k+7]),ready:parts?true:state===1?false:null,
+      instrumental,parts:parts?partKeys.map((name,h)=>gauge(a[k+9+h])):null,hook:state===3?gauge(a[k+9]):null})
   }
   return out
 }

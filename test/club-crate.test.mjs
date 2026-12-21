@@ -5,10 +5,10 @@ import {cutRecord,clubWave} from '../public/club-press.js'
 import {score} from '../public/club-score.js'
 import {createHash} from 'node:crypto'
 
-test('six original genre crates expose five mixable titles apiece with eight labeled cues',()=>{
-  assert.equal(crates.length,6)
-  assert.equal(tracks.length,30)
-  assert.equal(new Set(tracks.map(t=>t.title)).size,30)
+test('nine original genre crates expose five mixable titles apiece with eight labeled cues',()=>{
+  assert.equal(crates.length,9)
+  assert.equal(tracks.length,45)
+  assert.equal(new Set(tracks.map(t=>t.title)).size,tracks.length)
   for(const [i,group] of crates.entries()){
     const cuts=tracks.filter(t=>t.group===i)
     assert.equal(cuts.length,5)
@@ -34,8 +34,8 @@ test('six original genre crates expose five mixable titles apiece with eight lab
     assert.ok(chart.every(e=>e.at>=0&&e.at<song.beats&&Number.isFinite(e.midi)&&e.level>0&&e.len>=0))
     assert.ok(chart.some(e=>e.name==='kick'&&e.at>=song.cues[7]))
   }
-  assert.equal(scores.size,30)
-  assert.equal(motifs.size,30)
+  assert.equal(scores.size,tracks.length)
+  assert.equal(motifs.size,tracks.length)
   const fit=match(tracks[12],tracks[13])
   assert.ok(fit.same&&fit.close)
 })

@@ -21,7 +21,7 @@ const audible=(pcm,label)=>{
   for(const sample of pcm)peak=Math.max(peak,Math.abs(sample))
   assert.ok(Number.isFinite(peak)&&peak>.004,label+' has invalid or silent audio')
 }
-test('all thirty original charts have their own entrance, a downbeat and a clean exit',()=>{
+test('each original chart has its own entrance, a downbeat and a clean exit',()=>{
   const openings=new Set(),vocals=new Set(),colors=new Set(),voiced=new Set()
   const sound=clubVoices(16000)
   assert.deepEqual(Object.keys(arrangements),tracks.map(t=>t.ref))
@@ -44,8 +44,8 @@ test('all thirty original charts have their own entrance, a downbeat and a clean
     const heard=steps(4,i=>notesAt(draft,i))
     assert.equal(heard.some(e=>e.row>=2),colors.has(t.ref),t.ref)
   }
-  assert.equal(openings.size,30)
-  assert.equal(colors.size,25)
+  assert.equal(openings.size,tracks.length)
+  assert.equal(colors.size,36)
   assert.ok(vocals.size>=26)
 })
 
@@ -66,7 +66,7 @@ test('the cover previews play the intro or the hook on the same grid, with clean
 test('every grouped studio instrument and replacement kit is audible, repeatable and round trips',()=>{
   const bank=clubVoices(24000)
   const drum=boothEdit(tracks[12])
-  assert.equal(Object.keys(voices).length,34)
+  assert.equal(Object.keys(voices).length,39)
   for(const name of Object.keys(instruments)){
     const song=makeTrack({...drum,voice:name})
     const n=voiceNote(song,2)

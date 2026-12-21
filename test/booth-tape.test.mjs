@@ -17,6 +17,15 @@ function example(){
   for(let i=0;i<=112;i++)feed(q,i*.125,i<24?[deck()]:i<72?[deck(),d2]:[d2],music,i===40?[{controlTime:4.67,kind:'swap'}]:[])
   return q.finish(14,[{t:7.15}])
 }
+test('desktop jazz solo controls survive an anonymous replay without relabeling the other deck',()=>{
+  const q=new BoothTape(2,'club')
+  for(let i=0;i<=16;i++)feed(q,i/8,[{...d2,id:1,instrumental:true},d2])
+  const tape=openTape(saveTape(q.finish(2)))
+  const [a,b]=getFrame(tape,1).decks
+  assert.equal(a.instrumental,true);assert.equal(b.instrumental,false)
+  assert.equal(a.ready,true);assert.deepEqual(a.parts,b.parts)
+  assert.equal(a.parts[0],0);assert.equal(a.song.title,'')
+})
 test('Recordings keep master, floor, grids and individual stem readings distinct',()=>{
   const q=example(),d=getFrame(q,6.88)
   assert.equal(d.decks.length,2);assert.equal(d.clock,'Deck')

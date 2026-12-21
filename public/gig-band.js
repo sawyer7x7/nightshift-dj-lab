@@ -7,13 +7,13 @@ function band(ref,low,comp,stabs,length,gain,lead,calls,level,reply,half=false){
   return {kit:fullKit(arrangements[ref].band,half),low,comp,stabs,length,gain,lead,calls,level,reply}
 }
 export const gigBands=[
-  band('C03','round','ep',[0,6,11],1.64,.106,'kalimba',[2,5,8,11,14],.187,'sung'),
+  band('C03','round','ep',[0,6,11],1.64,.106,'kalimba',[2,5,8,11,14],.187,'tines'),
   band('B01','picked','wah',[2,5,7,10,13,15],.41,.113,'sax',[0,3,7,10,14],.187,'clav'),
-  band('F04','reese','saw',[0,10],.93,.076,'zither',[3,6,10,12,15],.256,'chop'),
+  band('F04','reese','saw',[0,10],.93,.076,'pulse',[3,6,10,12,15],.143,'dub'),
   band('A01','upright','felt',[0,9,14],1.97,.142,'harmonica',[0,6,9,13],.191,'vibes',true),
-  band('C02','fmBass','halo',[0],3.94,.109,'prism',[0,4,7,10,14],.14,'choir'),
+  band('C02','fmBass','halo',[0],3.94,.109,'prism',[0,4,7,10,14],.14,'tape'),
   band('B03','rubber','clav',[2,5,6,10,13],.43,.117,'balafon',[0,3,7,11,15],.227,'brass'),
-  band('E02','square','organ',[0,3,7,10,14],.58,.113,'chop',[2,5,8,11,14],.228,'pulse'),
+  band('E02','square','organ',[0,3,7,10,14],.58,.113,'tines',[2,5,8,11,14],.143,'pulse'),
   band('D01','bend','dub',[2,6,10,14],.53,.092,'nylon',[0,3,6,11],.213,'marimba')
 ]
 
@@ -50,7 +50,7 @@ export function gigChords(play,record,bar,j,c,breakdown){
     for(let k=1;k<4;k++)play('strings',c[k]+12,.051,5.7,.43*(k-2),.35)
   }else if(record===5&&[3,7,14].includes(j)){
     play('wah',c[(j+bar)%4],.123,.32,-.33,.23)
-  }else if(record===7&&j===0){
-    play('sung',c[1],.151,bar%2?.72:1.74,-.14,.92)
+  }else if(record===7&&j===0&&bar%4===3){
+    play('velvetVox',c[1],.074,1.47,-.14,.34)
   }
 }

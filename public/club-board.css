@@ -91,6 +91,7 @@ body.inBooth.clean #clubBoard{visibility:hidden}
 .dbBank{flex:1;grid-template-rows:repeat(2,minmax(0,1fr))}
 #clubBoard .dbBank .dbPad{min-height:0;padding:1px 2px;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 85%,white),color-mix(in srgb,var(--tint) 77%,#20212d));border:1px solid var(--tint);color:#0e1220;font:800 12px 'Segoe UI',sans-serif;box-shadow:inset 0 -2px 0 #0e142c26,0 2px 1px #0009,0 0 6px color-mix(in srgb,var(--tint) 18%,transparent)}
 #clubBoard .dbBank .dbPad[aria-pressed=true]{background:#f8faff;box-shadow:0 0 8px var(--tint);border-color:#fff}
+#clubBoard .dbBank .dbPad.dbSlip[aria-pressed=true]{background:linear-gradient(to right,var(--tint) var(--slip),#f8faff var(--slip))}
 .dbWheel{justify-self:center;position:relative;height:98%;aspect-ratio:1;max-width:100%;max-height:100%;border-radius:50%;cursor:grab;touch-action:none;background:conic-gradient(#707583,#383945 9%,#9b9da7 20%,#373942 27%,#282c38 37%,#9499ae 46%,#282935 54%,#4c5264 68%,#bdbfcc 74%,#373b45 82%,#999ba5);box-shadow:0 0 0 2px #111217,0 5px 10px #01040e99,inset 0 1px #f9f9ff93,inset 0 -3px #03050f86}
 .dbWheel:active{cursor:grabbing}
 .dbWheel:before{content:"";position:absolute;inset:2.1%;border-radius:50%;background:repeating-conic-gradient(from -3deg,#282a32 0deg 5.5deg,#0e1119 6deg 7deg,#878896 7.5deg 8deg);box-shadow:inset 0 0 5px #17171d}

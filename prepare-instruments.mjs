@@ -75,6 +75,37 @@ const patches={
   sung:[1.28,[
     [56.7,'Samples/vowel_sustain/a/vowel_a_a3.wav'],
     [63.67,'Samples/vowel_sustain/a/vowel_a_e4.wav']
+  ]],
+  answerVox:[0.298,[
+    [51.65,'Samples/vowel_short/a/vowel_a_e3_short_rr2.wav'],
+    [57.48,'Samples/vowel_short/a/vowel_a_a3_short_rr2.wav'],
+    [60.17,'Samples/vowel_short/a/vowel_a_c4_short_rr2.wav'],
+    [64.19,'Samples/vowel_short/a/vowel_a_e4_short_rr2.wav'],
+    [68.55,'Samples/vowel_short/a/vowel_a_a4_short_rr2.wav']
+  ]],
+  velvetVox:[1.52,[
+    [59.96,'Samples/vowel_sustain/a/vowel_a_c4.wav'],
+    [66.67,'Samples/vowel_sustain/a/vowel_a_g4.wav']
+  ]],
+  grand:[1.44,[
+    [47.91,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C2_v2_rr1_Player.wav'],
+    [53.95,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#2_v2_rr1_Player.wav'],
+    [59.97,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C3_v2_rr1_Player.wav'],
+    [63.91,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E3_v2_rr1_Player.wav'],
+    [67.96,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#3_v2_rr1_Player.wav'],
+    [71.98,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C4_v2_rr1_Player.wav'],
+    [76,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_E4_v2_rr1_Player.wav'],
+    [80.04,'Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_G#4_v2_rr1_Player.wav']
+  ]],
+  softVibes:[1.31,[
+    [63.99,'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_E3_v2_rr1_Main.wav'],
+    [71,'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_B3_v2_rr1_Main.wav'],
+    [77,'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_F4_v2_rr1_Main.wav'],
+    [84,'Idiophones/Struck Idiophones/Vibraphone/Soft Mallets/Vibes_soft_C5_v2_rr1_Main.wav']
+  ]],
+  sand:[0.213,[
+    [0,'Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav'],
+    [0,'Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Up_rr1.wav']
   ]]
 }
 

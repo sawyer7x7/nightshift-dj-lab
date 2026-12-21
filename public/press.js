@@ -124,6 +124,13 @@ export function press(key,short=false,rate=44100,{classic=false}={}){
   const L=new Float32Array(frames),R=new Float32Array(frames),echo=new Float32Array(frames)
   const sound=sampleLibrary(rate)
   function add(cue,name,n,gain,len=0,pan=0,send=0){
+    if(!classic){
+      if(name==='sung'){name='velvetVox';gain*=.51;send*=.52}
+      else if(name==='chop'||name==='voice'){
+        name=Math.floor(cue*2)%2?'answerVox':'breathVox'
+        gain*=.45;send*=.44
+      }else if(name==='choir')gain*=.64
+    }
     const idx=indexAt(cue),src=sound(name,n,len)
     if(idx>=frames||idx+src.length<=0)return
     const l=gain*Math.sqrt(1-pan),r=gain*Math.sqrt(1+pan)

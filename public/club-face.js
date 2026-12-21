@@ -74,7 +74,7 @@ export function pads(ctx,id){
     timing.hidden=bank!==3
     timing.value=String(lastTime)
     if(bank===3){
-      const type=fxMeaning[d.fx]||'Echo, Dub, Gate and Roll'
+      const type=fxMeaning[d.fx]||'Echo, Dub and Gate'
       timing.title=type+' · beats on deck '+(id+1)
       timing.setAttribute('aria-label',timing.title)
     }
@@ -82,7 +82,7 @@ export function pads(ctx,id){
     keys.forEach((key,i)=>{
       const value=[i+1,loopSizes[i],jumpSizes[i]>0?'+'+jumpSizes[i]:jumpSizes[i],fxNames[i]][bank]
       const length=fxLabels[fxDivisions.indexOf(d[fxClock(i)])]
-      const hint=[labels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' · '+length+' bt · '+(i===7?'tap again to cancel':'tap to toggle, hold or Shift-click for a short hit')][bank]
+      const hint=[labels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' · '+length+' bt · '+(i===7?'slip back on beat, tap again to cancel':'tap to toggle, hold or Shift-click for a short hit')][bank]
       key.textContent=value;key.title=hint;key.setAttribute('aria-label','Deck '+(id+1)+' · '+hint)
       key.style.setProperty('--tint',bank===0||bank===3?tint[i]:bank===1?'#ffb967':i<4?'#8fbcff':'#6fefdf')
     })
@@ -91,6 +91,9 @@ export function pads(ctx,id){
   ctx.paint.push(()=>{
     const m=ctx.banks[id],d=deck()
     if(lastCut!==d.cut||m!==lastMode||m===3&&(lastFX!==d.fx||lastTime!==d[fxClock(d.fx)]))render()
+    // The pad follows the audio clock, even through a loop or tempo ride.
+    const slip=m===3&&d.fx===7
+    if(keys[7].classList.toggle('dbSlip',slip))keys[7].style.setProperty('--slip',Math.round((d.brakeProgress||0)*100)+'%')
     keys.forEach((key,i)=>{
       press(key,m===0&&d.cut>=0?Math.abs(d.beat-d.hot[i])<.42:m===1?d.loop===loopSizes[i]:m===3&&d.fx===i)
       key.disabled=d.cut<0

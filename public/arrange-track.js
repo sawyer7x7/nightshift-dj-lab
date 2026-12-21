@@ -135,7 +135,7 @@ export function notesAt(song,index,opt={}){
     if(j===0||j===7||j===12)for(const q of [1,3]){
       hit(3,'strings',root+24+c[q],.108,2.72,q===1?.25:-.25,.18,0,2)
     }
-    if(deck.vocal&&[0,3,6,10,13].includes(j))hit(4,'voice',root+24+c[(bar+j)%4],.148,j===0?.97:.49,.11,.21,.007)
+    if(deck.vocal&&[0,3,6,10,13].includes(j))hit(4,j%2?'breathVox':'answerVox',root+24+c[(bar+j)%4],.091,j===0?.97:.49,.11,.105,.007)
     if(peak&&j===0)hit(1,'crash',0,.071,0,.21)
   }
   if(track){

@@ -5,10 +5,14 @@ export const components=[
   ['stemKick','Kick','drums'],['stemHats','Hi-hat','drums'],['stemBass','Bass','melody']
 ]
 export const partKeys=components.map(c=>c[0])
+// Instrumental desktop tracks put the soloist on the fourth pad. Retain
+// the five meter slots on tape without inferring vocals from that pad.
+const withSolo=[['stemVoice','Solo','melody'],...components.slice(1)]
+const lanes=deck=>deck.instrumental?withSolo:components
 export function partsSummary(deck){
   if(deck.stemReady===false)return 'Stems not ready at this position'
   if(deck.stemReady!==true)return 'Waiting for stem status'
-  const marks=components.map(([key,part])=>part+' '+(deck.parts?.[key]?Math.round(deck.parts[key].value*100)+'%':'–'))
+  const marks=lanes(deck).map(([key,part])=>part+' '+(deck.parts?.[key]?Math.round(deck.parts[key].value*100)+'%':'–'))
   return 'Stem controls  ·  '+marks.join('  /  ')
 }
 export class StemWatch {
@@ -27,7 +31,7 @@ export class StemWatch {
       record.at=t
       if(identity)record.song=identity
       let change=null
-      for(const [key,name,kind] of components){
+      for(const [key,name,kind] of lanes(d)){
         const reading=d.parts[key]
         if(!reading){delete record.values[key];continue}
         const {value,at}=reading

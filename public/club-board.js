@@ -52,7 +52,7 @@ function guide(){
   more.append(el('summary','Pads, layers & headphones'),
     el('p','Drag or scroll a knob. Double-click to reset. Drag the large wave to scrub or tap the thin one to seek. Grid snaps to beats. Key locks pitch.'),
     el('p','Shift-click a stem to solo. Shift-click a hot cue to save it and Alt-click to restore it.'),
-    el('p','FX → 1/4 bt sets Echo, Dub, Gate and Roll. Select a sweep, Space or Brake to set its own time. Tap to toggle. Hold for a throw or Shift-click for a short hit. Brake stops the deck.'),
+    el('p','Echo, Dub and Gate share 1/4 beat. Roll starts at 1/2. Tap to toggle, hold for a throw or Shift-click for a short hit. Brake slips for two beats and returns in time. Tap again to cancel.'),
     el('p','Raise the level on decks 3 and 4 from zero in EQ. A or B routes a channel to the crossfader. THRU bypasses it.'),
     el('p','L splits cue and master. Center the cue mix. Switch off all cue buttons for stereo. Only the master goes to the crowd and WAV.'))
   const close=button('Back to booth',()=>box.close(),'primary')

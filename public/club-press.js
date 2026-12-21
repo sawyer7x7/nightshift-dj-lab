@@ -23,7 +23,7 @@ export function cutRecord(id,rate=clubRate,{stems=true,progress=null,preview=fal
   const l=new Float32Array(frames),r=new Float32Array(frames),fx=new Float32Array(frames)
   const parts=[],traces=[],bins=beats*24
   const duck=new Float32Array(frames)
-  const curve=[.19,.34,.43,.47,.29,.23][song.group]
+  const curve=[.19,.34,.43,.47,.29,.23,.305,.36,.28][song.group]
   duck.fill(1)
   for(const ev of chart)if(ev.name==='kick'){
     const from=round(ev.at*spb)
@@ -34,7 +34,7 @@ export function cutRecord(id,rate=clubRate,{stems=true,progress=null,preview=fal
     }
   }
   let peak=0,squares=0
-  const echoBeats=[.75,.5,.75,.75,.5,.75][song.group]
+  const echoBeats=[.75,.5,.75,.75,.5,.75,.75,.5,.75][song.group]
   for(let lane=0;lane<4;lane++){
     l.fill(0);r.fill(0);fx.fill(0)
     const pcm=stems?new Int16Array(frames*2):null

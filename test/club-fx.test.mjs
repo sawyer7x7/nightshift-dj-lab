@@ -24,9 +24,9 @@ function render(bus,n,block=128){
   return master
 }
 
-test('each deck opens on a quarter beat. Echo, Dub, Gate and Roll share the division',()=>{
+test('each deck opens with half-beat Roll independent of quarter-beat Echo, Dub and Gate',()=>{
   const m=desk()
-  assert.ok(m.state().decks.every(d=>d.fxBeat===.25))
+  assert.ok(m.state().decks.every(d=>d.fxBeat===.25&&d.fxRoll===.5&&d.fxBrake===2))
   assert.equal(m.command('fxTime',0,-1),false)
   assert.equal(m.command('fxTime',0,NaN),false)
   assert.equal(m.command('fxTime',0,.2),false)
@@ -34,14 +34,16 @@ test('each deck opens on a quarter beat. Echo, Dub, Gate and Roll share the divi
   m.command('fxTime',0,.125)
   for(const index of [0,1,3,6,4,5,2,7]){
     m.command('fx',0,index)
-    if([2,4,5,7].includes(index))m.command('fxTime',0,.75)
+    if([2,4,5,6,7].includes(index))m.command('fxTime',0,.75)
     const state=m.state()
     assert.equal(state.decks[0].fxBeat,.125)
     assert.equal(state.decks[1].fxBeat,.25)
+    if(index===6)assert.equal(state.decks[0].fxRoll,.75)
+    assert.equal(state.decks[1].fxRoll,.5)
   }
   m.command('reset',0)
   const v=m.state().decks[0]
-  assert.deepEqual([v.fx,v.fxBeat,v.fxSpace,v.fxPan,v.fxFlange,v.fxBrake],[-1,.25,2,2,4,1])
+  assert.deepEqual([v.fx,v.fxBeat,v.fxRoll,v.fxSpace,v.fxPan,v.fxFlange,v.fxBrake],[-1,.25,.5,2,2,4,2])
 })
 
 test('Echo and filtered Dub repeat at the requested delay, including a slow four-beat throw',()=>{
@@ -68,10 +70,10 @@ test('Roll captures the grid cell under the pad, repeats the attack, and slips w
     const samples=rate*60/bpm*unit
     const at=Math.round(samples*2)
     const m=desk(bpm,i=>i===at+51?.45:0,8)
-    m.command('fxTime',0,unit)
     const onset=at+Math.floor(samples*.48)
     render(m,onset)
     m.command('fx',0,6)
+    m.command('fxTime',0,unit)
     const frames=Math.floor(samples*7)
     const [s]=render(m,frames,173)
     for(let i=1;i<=7;i++){
@@ -89,6 +91,7 @@ test('Roll follows the running tempo, can halve the frozen slice and stays behin
   const m=desk(120,i=>i===80?.37:0)
   m.command('vol',0,0)
   m.command('fx',0,6)
+  m.command('fxTime',0,.25)
   assert.equal(absMax(render(m,4000)[0]),0)
   m.command('vol',0,1)
   m.command('tempo',0,150)
@@ -132,7 +135,7 @@ test('Gate opens on the quarter. Pan exchanges sides at constant stereo power',(
   assert.ok(l[2000]<.001&&r[6000]<.001)
 })
 
-test('Flange interpolates continuously, Space diffuses in stereo, Brake comes to rest on time',()=>{
+test('Flange interpolates continuously, Space diffuses in stereo and Brake honors a shorter duration',()=>{
   const m=desk()
   m.command('fx',0,5)
   const [wave]=render(m,rate)
@@ -145,8 +148,59 @@ test('Flange interpolates continuously, Space diffuses in stereo, Brake comes to
   m.command('fx',0,7)
   m.command('fxTime',0,.5)
   render(m,3999);assert.ok(m.state().decks[0].playing)
-  render(m,2);assert.ok(!m.state().decks[0].playing)
+  render(m,2);assert.ok(m.state().decks[0].playing)
   assert.equal(m.state().decks[0].fx,-1)
+})
+
+test('two-beat slip brake slows only the sound, then returns to the unbroken master clock',()=>{
+  for(const bpm of [90,120,131,174]){
+    const m=desk(bpm),clean=desk(bpm)
+    const count=Math.ceil(120*rate/bpm)
+    render(m,3517);render(clean,3517)
+    m.command('fx',0,7)
+    const [braked]=render(m,count-1)
+    const [dry]=render(clean,count-1)
+    const crossings=s=>s.reduce((n,x,i)=>n+Number(i&&x>0&&s[i-1]<=0),0)
+    assert.ok(crossings(braked)<crossings(dry)*.55)
+    assert.ok(absMax(braked.slice(-36))<.017)
+    assert.equal(m.state().decks[0].fx,7)
+    assert.ok(m.state().decks[0].brakeProgress>.999)
+    render(m,1);render(clean,1)
+    assert.equal(m.state().decks[0].brakeProgress,undefined)
+    const d=m.state().decks[0]
+    assert.equal(d.fx,-1);assert.ok(d.playing)
+    close(d.beat,clean.state().decks[0].beat)
+    assert.deepEqual(render(m,1024)[0].slice(85),render(clean,1024)[0].slice(85))
+  }
+})
+
+test('slip brake follows a tempo change on a loop and cancels cleanly on a second tap',()=>{
+  const m=desk(),reference=desk()
+  for(const deck of [m,reference]){
+    deck.command('loop',0,1);deck.command('keys',0)
+    if(deck===m)deck.command('fx',0,7)
+    render(deck,8000);deck.command('tempo',0,150)
+    render(deck,6399)
+  }
+  assert.equal(m.state().decks[0].fx,7)
+  const [live]=render(m,2400),[dry]=render(reference,2400)
+  assert.deepEqual(live.slice(128),dry.slice(128))
+  const d=m.state().decks[0]
+  assert.equal(d.fx,-1);assert.equal(d.loop,1);assert.ok(d.playing&&d.keys)
+  m.command('fx',0,7);render(m,2000);m.command('fx',0,7);render(m,19000)
+  assert.equal(m.state().decks[0].fx,-1);assert.ok(m.state().decks[0].playing)
+})
+
+test('default Gate keeps half the signal while Pan reaches the sides. Wet still overrides both',()=>{
+  const m=desk(120,()=>.22)
+  m.command('fx',0,3)
+  const [g]=render(m,8000)
+  close(g[7400]/g[6600],.5,.005)
+  m.command('fx',0,4)
+  const [l,r]=render(m,rate)
+  assert.ok(Math.max(l[4000],r[4000])>5*Math.min(l[4000],r[4000]))
+  m.command('wet',0,.2);m.command('fx',0,3)
+  assert.equal(m.state().decks[0].wet,.2)
 })
 
 test('at zero wet, all eight pads pass unmodified audio and leave the deck running',()=>{
@@ -184,6 +238,7 @@ test('Roll on a synced deck follows its leader, even across a tempo ride and a l
   m.load(1,copy)
   m.command('sync',1);m.command('play',1);m.command('x',0,1)
   m.command('fx',1,6)
+  m.command('fxTime',1,.25)
   render(m,4000)
   m.command('tempo',0,150)
   const [w]=render(m,7200)
@@ -202,7 +257,8 @@ test('free Roll starts at the press, and arbitrary slice boundaries stay smooth'
   m.command('quantize');render(m,577)
   m.command('fx',0,6)
   const [x]=render(m,6500)
-  for(const at of [96,2096,4096,6096])assert.ok(x[at]>.27)
+  for(const at of [96,4096])assert.ok(x[at]>.27)
+  for(const at of [2096,6096])assert.equal(x[at],0)
   const steady=desk(131,i=>.27*Math.cos(i*.004))
   render(steady,1800);steady.command('fx',0,6)
   const [y]=render(steady,14500)
@@ -216,10 +272,11 @@ test('one-shot FX release on the music clock, leaving time to hear a longer Roll
   assert.equal(m.command('fxHit',0,7),false)
   m.command('fxHit',0,6)
   const [s]=render(m,7999)
-  assert.ok(s[2107]>.35&&s[4107]>.35&&s[6107]>.35)
+  assert.ok(s[4107]>.35)
+  assert.equal(s[2107]+s[6107],0)
   assert.equal(m.state().decks[0].fx,6)
   render(m,1);assert.equal(m.state().decks[0].fx,-1)
-  m.command('fxTime',0,1);m.command('fxHit',0,6)
+  m.command('fx',0,6);m.command('fxTime',0,1);m.command('fx',0,6);m.command('fxHit',0,6)
   render(m,15999);assert.equal(m.state().decks[0].fx,6)
   render(m,1);assert.equal(m.state().decks[0].fx,-1)
   m.command('fxHit',0,1);render(m,4000)
