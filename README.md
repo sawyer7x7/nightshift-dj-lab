@@ -2,7 +2,7 @@
 
 Practice a real DJ set in a fictional New York. Bring up the master in VirtualDJ or mix 30 original tracks with a mouse and keyboard. Watch the floor respond to a long blend, a change of pace or a clean cut. Replay the handoff with the promoter’s notes, then take the next booking.
 
-[Download 0.23.0 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md) · [How it works](docs/Practice-plan.md)
+[Download 0.24.0 preview source](https://github.com/sawyer7x7/nightshift-dj-lab/archive/refs/heads/desktop/decks.zip) · [Windows and controls](Desktop.md) · [Practice sessions](Practice.md) · [VirtualDJ and FLX10](Soundcheck.md) · [Steam release plan](Steam.md) · [How it works](docs/Practice-plan.md)
 
 ![Nightshift desktop decks with two melodic house tracks and a live view of the dance floor](docs/booth.png)
 
@@ -25,11 +25,14 @@ Choose **Desktop decks → Mix** in the bedroom. Select **First handoff** under 
 - Start the left deck with **A**. Press **F** to sync the right deck, then **D** to launch it on the next beat. **Sync** also turns on **Grid**. You choose where the phrases meet.
 - **M** switches between Mix and the last detailed setup. **R** changes between Controller and Club players. **Shift + V** leaves just waves, beat counters and the fader. Click the stage or press **Esc** to return. **H** shows the crowd alone.
 - **K** shows three suggested records based on the lead deck’s tempo, key and energy. A card names the paused deck it will load.
-- Click the **pin** to keep favorite controls on both sides. Right-click a stem or bass swap for a shortcut. **Tab** or **Tools** brings back the toolbars during playback.
+- Click the **pin** to keep favorite controls on both sides. Right-click a stem, bass swap, Echo, Dub or Roll to pin it. **Tab** or **Tools** brings back the toolbars during playback.
+- Open **FX** on either deck. **Echo**, **Dub**, **Gate** and **Roll** start at **1/4 bt**. Tap to toggle, hold for a momentary effect or Shift-click for a timed hit. See [Deck effects](Desktop.md#deck-effects).
 - **L** splits cue and master in headphones. **O** covers BPM, counts and waveforms to practice by ear. **N** marks a moment.
 - **End set** opens a summary. Select the graph to explore the timeline, **Mix** for handoffs and **Notes** for all feedback. Save the WAV before closing the report.
 
-Click the cover of a paused deck to swap records. In the library, click a cover to preview the hook, sort by musical key or tempo, and export an individual WAV. To render all 30 for your DJ software, run `npm run club`. The playlist, cue sheets and WAVs appear under `Desktop crate`. Try `npm run club -- C03 C04` to make only the opening pair with a separate playlist.
+Click the cover of a paused deck to swap records. Search by track, sound, key or BPM. Click a cover to listen privately and switch between **Intro** and **Hook**. Choose **WAV** to export one track with cues.
+
+**Taking the music to VirtualDJ** · Run `npm run music` to print a fresh edition of the 30 desktop tracks, six guest tracks and eight practice tracks. Allow about 1 GB. Open `release/Nightshift Music 0.24.0/Desktop crate/Nightshift.m3u8` to load the desktop playlist. Cue sheets and the other two packs are in the same edition folder. To start with just two records, run `npm run club -- --fresh C03 C04`. Without `--fresh`, the individual print commands use their original folders and keep existing WAVs.
 
 **Set length** · Free mixes start at 10 minutes, drills at 2 and career gigs at 30. Pick a length once and the game remembers it separately for each mode on this device. A saved set plan keeps its own length.
 
@@ -270,6 +273,7 @@ Listening, analysis, the social simulation and music generation run locally. The
 
 - `npm start` runs the local server. `npm test` runs the Node tests. Three.js and its license are bundled in `public/vendor`. Run `npm run test:mixes` for paired audio checks on the original tracks. Try `-- --all`, `-- --subtle`, `-- --cross` and `-- --rides` for the [four comparison runs](docs/Practice-plan.md#listen-twice-before-changing-the-rules).
 - `npm run records` renders six guest WAVs and a cue sheet under **Guest sets**. `npm run practice` renders eight practice WAVs and a guide under **Practice crate**. `npm run requests` writes 24 short blind listening takes and an offline player under **Floor reads**. `npm run sets` writes seven tracks in a ZIP, their editable plan, the 10-minute reference WAV and a cue sheet to **Practice sets**. Pass `npm run sets -- 2`, `npm run sets -- 3` or `npm run sets -- 4` for Side streets, Last call or Three in a row. All four commands keep existing files. The packs are generated locally. The optional Master FX source is in `Master link`.
+- The arrangements combine synthesis with 41 recorded instrumental sounds, percussion hits and sung vowels. The [recording credits and licenses](public/vendor/instrument-credits.txt) list the CC0 sources from Versilian Studios and Karoryfer Samples. Playback works offline. To rebuild the bundled bank from those checkouts, run `node prepare-instruments.mjs "<VCSL>" "<legato_vocal_tutorial>"`.
 - `server.mjs`, `protocol.mjs` and `master.mjs` provide the local bridge. `public/audio.js`, `engine.js`, `musical-shape.js` and `deckstate.js` handle audio, analysis, feedback and deck readings. `review.js` and `journal.js` build the recap. See [the practice architecture](docs/Practice-plan.md) for the master listener, the musical grade and separate flair rewards.
 - `floor-choices.js` describes the listening requests. `choice-music.js` renders the stem automation and comparison clips. `choice-player.js` splits private previews from the floor meter. `pocket.js`, `gestures.js`, `patterns.js` and `contact.js` drive the musical and physical response.
 - `crate-match.js`, `crate-read.js`, `crate-worker.js` and `listening-call.js` compare short exercises to copies of the original Practice crate or the paired exercise for a record you made. The match runs locally.

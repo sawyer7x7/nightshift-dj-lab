@@ -5,13 +5,16 @@ import {encodeStereo} from './press.js'
 
 const {PI,round,floor,ceil,min,max,sqrt,abs,exp}=Math
 export const clubRate=32000
-const limit16=x=>max(-32767,min(32767,round(32767*x)))
+// A snare and kick may sum above unity on an unmastered drum bus. Reserve
+// headroom before packing the stems, undo that scale once in the deck trim.
+const pack=.625
+const limit16=x=>max(-32767,min(32767,round(32767*pack*x)))
 // Render one lane at a time into the same scratch buffers. The audio thread
 // receives only signed 16-bit stereo planes. No synthesis runs on the UI thread.
 export function cutRecord(id,rate=clubRate,{stems=true,progress=null,preview=false}={}){
   const song=tracks[id]
   if(!song||rate<8000||rate>96000)throw Error('Invalid record or sample rate')
-  const startBeat=preview?song.cues[3]:0
+  const startBeat=preview&&preview!=='intro'?song.cues[3]:0
   const beats=preview?24:song.beats
   const chart=score(id).filter(e=>e.at>=startBeat&&e.at<startBeat+beats),voice=clubVoices(rate)
   for(const e of chart)e.at-=startBeat
@@ -78,7 +81,7 @@ export function cutRecord(id,rate=clubRate,{stems=true,progress=null,preview=fal
   const rms=sqrt(squares/(frames*2))
   const gain=min(.931/max(.01,peak),.159/max(.01,rms))
   const meta={id,rate,bpm:song.bpm,frames,gain,peak:peak*gain,rms:rms*gain}
-  if(stems)return {...meta,parts,traces}
+  if(stems)return {...meta,parts,traces,gain:gain/pack}
   for(let i=0;i<frames;i++){left[i]*=gain;right[i]*=gain}
   return {...meta,left,right}
 }

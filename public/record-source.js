@@ -1,4 +1,6 @@
 import {score,leadSteps} from './club-score.js'
+import {arrangements} from './club-cuts.js'
+import {backbeats} from './drum-bank.js'
 import {makeTrack,sourceTrack} from './composition.js'
 
 // Start a 64-bar DJ edit with the original two-bar hook, instruments and
@@ -9,7 +11,7 @@ export function boothEdit(track){
   const riff=Array(32).fill(-1)
   leadSteps(track).forEach((n,i)=>{riff[n]=track.motif[i]})
   return makeTrack({origin:track.ref,title:track.title+' Edit',bpm:track.bpm,key:track.root%12,genre,voice:track.lead,riff,
-    shape:track.group,palette:(track.slot+track.group)%6,parts:[3,15,47,63,24,63,31,3]})
+    shape:track.group,palette:(track.slot+track.group)%6,parts:[arrangements[track.ref].editIntro,15,47,63,24,63,31,3]})
 }
 
 // Cache one small score per recent backing track. No rendered audio or save
@@ -48,10 +50,26 @@ export function editBacking(track,part,step,layers,key,bpm){
   }
   return result
 }
+// A kit change keeps the human timing and ghost notes. A kick index is
+// never passed to an unrelated clap or hi-hat sampler.
+const kitBack=['clap','clap','clap','brush','kitSnare','snap','crowdClap','skin','stick','whip','gated']
+const kitTop=['hat','hat','hat','grain','hiHat','chick','hiHat','handTamb','grain','chick','chick']
+const tops=['hat','open','hiHat','chick','grain','handTamb','ride']
 export function changeSounds(events,song){
   if(song.drum==null&&!song.bass)return events
   for(const event of events){
-    if(song.drum!=null&&(event.inst==='kick'||event.inst==='clap'||event.inst==='snare'))event.n=song.drum
+    if(song.drum!=null){
+      const k=song.drum
+      if(event.inst==='kick')event.n=k
+      if(backbeats.includes(event.inst)||['kitSnare','crowdClap','clap','snare'].includes(event.inst)){
+        event.inst=kitBack[k]
+        event.n=k<3?k:event.n%2
+        if(k===10||k===9)event.gain*=.71
+      }else if(tops.includes(event.inst)){
+        event.inst=kitTop[k]
+        event.n%=3
+      }
+    }
     if(song.bass&&event.row===2&&event.inst!=='guitar')event.inst=song.bass
   }
   return events

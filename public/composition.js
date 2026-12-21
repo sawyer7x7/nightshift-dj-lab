@@ -9,9 +9,8 @@ export const genres=[
   {name:'Meteor breaks',feel:'Fast breaks · sub movement',bpm:160,key:7,kit:1,swing:.005,bass:[0,3,7,8,10,14],keys:'strings',lead:'voice',line:[0,1,2,3],riff:[0,-1,-1,4,-1,-1,6,-1,7,-1,6,-1,-1,4,-1,-1],parts:[3,19,15,55,10,63,7,3]},
   {name:'Sunset dub',feel:'Lazy skank · tape echoes',bpm:108,key:4,kit:0,swing:.017,bass:[0,2,5,7,11,13],keys:'pluck',lead:'organ',line:[0,3,2,1],riff:[-1,-1,2,-1,4,-1,3,-1,-1,-1,2,0,-1,-1,4,-1],parts:[3,11,15,31,42,55,15,3]}
 ]
-export const voices={pluck:'Glass pluck',ep:'Electric piano',bell:'Night bell',brass:'Pocket brass',organ:'Garage organ',voice:'Vowel chops',guitar:'Palm mute',flute:'Air flute',strings:'Strings',prism:'Prism',reed:'Reed',acid:'Acid'}
-export const drumSounds=['Room','Punch','Dust']
-export const bassSounds={round:'Round',sub:'Sub',rubber:'Rubber',reese:'Reese',hollow:'Hollow'}
+import {voices,drumSounds,bassSounds} from './studio-instruments.js'
+export {voices,drumSounds,bassSounds}
 // Only the bundled 30 cuts are valid source references. A shelf edit cannot
 // recursively embed a different save or depend on a temporary deck slot.
 const sources=new Map(library.slice(0,originals).map(t=>[t.ref,t]))
@@ -46,8 +45,8 @@ export const palettes=[
 export const designs=['Satellite','Waves','Bloom','Prism','Tunnel','Dusk']
 export const partTemplates=[
   {name:'Long blend',parts:[3,11,15,31,24,63,7,3]},
-  {name:'Early hook',parts:[3,19,15,47,10,31,39,3]},
-  {name:'Double drop',parts:[3,11,55,15,26,63,31,3]}
+  {name:'Early hook',parts:[19,19,15,47,10,31,39,3]},
+  {name:'Double drop',parts:[11,11,55,15,26,63,31,3]}
 ]
 export const stepValue=(n,min,max,d)=>Number.isInteger(n)&&n>=min&&n<=max?n:d
 export const has=(obj,k)=>typeof k==='string'&&Object.hasOwn(obj,k)

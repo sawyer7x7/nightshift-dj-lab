@@ -5,7 +5,7 @@ self.onmessage=({data:{id,wav,preview,personal}})=>{
   try{
     const progress=value=>postMessage({progress:value})
     if(preview){
-      const sample=personal?studioCut(id,personal,24000,{preview:true}):cutRecord(id,24000,{stems:false,preview:true,progress})
+      const sample=personal?studioCut(id,personal,24000,{preview}):cutRecord(id,24000,{stems:false,preview,progress})
       postMessage({sound:sample},[sample.left.buffer,sample.right.buffer])
     }else if(wav){
       const result=personal?printFile(personal):clubWave(id,44100,progress)

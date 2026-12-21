@@ -1,5 +1,7 @@
 import {$,button,el,group,icon} from './ui.js'
 import {tracks,crates,fmtTime,match} from './club-crate.js'
+import {arrangements} from './club-cuts.js'
+import {voices,bassSounds,drumSounds} from './studio-instruments.js'
 import {printer,downloadRecord} from './club-live.js'
 import {jacket} from './club-art.js'
 import {nextTracks} from './club-suggest.js'
@@ -35,7 +37,7 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
   const suggested=nextTracks(from,bpm,[selected,...occupied])
   const head=group('cbTop',el('h2','Load deck '+(deck+1)),
     group('cbRef',el('small',reference?'Match to':'Library'),el('strong',reference?reference.title+(byEar?'  ·  ':'  ·  '+(+bpm.toFixed(1))+' BPM  /  ')+reference.code:'Six crates')))
-  const search=el('input');search.type='search';search.placeholder=byEar?'Track, artist or key':'Track, artist, BPM or key';search.setAttribute('aria-label','Search tracks');search.id='clubSearch'
+  const search=el('input');search.type='search';search.placeholder=byEar?'Track, sound or key':'Track, sound, key or BPM';search.setAttribute('aria-label','Search tracks, artists or instruments');search.id='clubSearch'
   const own=tracks.some(t=>t.personal)?[[crates.length,'My records']]:[]
   const genre=selectBox('clubGenre',[[-1,'All genres'],...own,...crates.map((c,i)=>[i,c.genre])],-1)
   genre.setAttribute('aria-label','Genre')
@@ -47,23 +49,40 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
   notice.setAttribute('role','status')
   const volume=el('input');volume.type='range';volume.min=0;volume.max=100;volume.value=$('volume').value
   volume.setAttribute('aria-label','Preview volume')
-  const footer=group('cbLibraryFoot',notice,labeled('Preview',volume))
+  let section='intro'
+  const parts=group('cbHearFrom')
+  parts.setAttribute('role','group');parts.setAttribute('aria-label','Preview from')
+  for(const text of ['Intro','Hook']){
+    const which=text.toLowerCase()
+    const part=button(text,()=>{
+      if(section===which)return
+      section=which
+      for(const item of parts.children)item.setAttribute('aria-pressed',String(item===part))
+      if(previewButton){
+        const node=previewButton,song=previewSong
+        stop();hear(song,node)
+      }
+    })
+    part.setAttribute('aria-pressed',String(which===section))
+    parts.append(part)
+  }
+  const footer=group('cbLibraryFoot',parts,notice,labeled('Preview',volume))
   const filters=group('cbFilters',search,genre,sort)
   box.append(head,filters,grid,footer)
-  let player=null,speaker=null,channel=null,pre=null,previewButton=null,download=null
+  let player=null,speaker=null,channel=null,pre=null,previewButton=null,previewSong=null,download=null
   const update=()=>{if(channel)channel.gain.value=(volume.value/100)**1.5}
   volume.oninput=update
   const stop=()=>{
     pre?.abort();pre=null
     if(player){player.onended=null;player.stop();player.disconnect();player=null}
     if(previewButton)previewButton.setAttribute('aria-pressed','false')
-    previewButton=null
+    previewButton=previewSong=null
   }
   const hear=async(song,node)=>{
     const same=node===previewButton
     stop()
     if(same){notice.textContent='Preview stopped.';return}
-    previewButton=node
+    previewButton=node;previewSong=song
     node.setAttribute('aria-pressed','true')
     const ctrl=pre=new AbortController()
     try{
@@ -73,15 +92,16 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
       }
       await speaker.resume()
       if(ctrl.signal.aborted)return
-      notice.textContent='Loading the hook from '+song.title+'…'
-      const sample=await printer(song.id,false,ctrl.signal,null,true)
+      notice.textContent='Loading the '+section+' from '+song.title+'…'
+      const sample=await printer(song.id,false,ctrl.signal,null,section)
       if(ctrl.signal.aborted)return
       const clip=speaker.createBuffer(2,sample.frames,sample.rate)
       clip.copyToChannel(sample.left,0);clip.copyToChannel(sample.right,1)
       player=speaker.createBufferSource();player.buffer=clip;player.connect(channel)
       player.onended=()=>{stop();notice.textContent='Preview finished.'}
       player.start()
-      notice.textContent=song.title+'   ·   '+song.artist+'   /   Preview only'+(+volume.value?'':'   ·   Preview muted')
+      const info=arrangements[song.ref]?.label||song.artist
+      notice.textContent=song.title+'   /   '+info+(+volume.value?'':'   ·   Preview muted')
     }catch(e){if(!ctrl.signal.aborted){stop();notice.textContent=e.message}}
   }
   const save=async(song,node)=>{
@@ -95,12 +115,19 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
     }catch(e){if(!ctrl.signal.aborted)notice.textContent=e.message}
     finally{node.disabled=false;node.textContent='WAV';download=null}
   }
-  const items=tracks.map(song=>({song,fit:reference?match(reference,song,bpm):null}))
+  const items=tracks.map(song=>{
+    const a=arrangements[song.ref],edit=song.personal
+    const ids=a?[a.bass,a.comp,a.feature.name,a.band.hand,a.band.snare,a.band.hat,a.voice,song.keys,song.lead]
+      :[edit?.voice,edit?.bass]
+    const sounds=[a?.label,drumSounds[edit?.drum],...ids,...ids.map(id=>voices[id]||bassSounds[id])]
+    if(ids.some(id=>/^(vowel|sung|choir|chop|whisper|phoneVox|reverseVox|voice)/.test(id)))sounds.push('vocal')
+    return {song,fit:reference?match(reference,song,bpm):null,sounds:sounds.join(' ')}
+  })
   function draw(){
     stop()
     const query=search.value.trim().toLowerCase()
-    const filtered=items.filter(({song:s})=>(+genre.value===-1||s.group===+genre.value)&&
-      [s.title,s.genre,s.artist,s.key,s.code,byEar?'':s.bpm,s.ref].join(' ').toLowerCase().includes(query))
+    const filtered=items.filter(({song:s,sounds})=>(+genre.value===-1||s.group===+genre.value)&&
+      [s.title,s.genre,s.artist,s.key,s.code,byEar?'':s.bpm,s.ref,sounds].join(' ').toLowerCase().includes(query))
     const picks=!query&&+genre.value===-1&&sort.value==='match'?suggested:[]
     const priority=song=>picks.findIndex(p=>p.song.id===song.id)
     const cost=({song,fit})=>priority(song)!==-1?priority(song)-3:song.id===from?10000:fit?.cost||0
@@ -114,7 +141,7 @@ export function openCrate({deck,from,tempo,selected,occupied=[],byEar=false,choo
       const preview=button('',()=>hear(s,preview),'cbAudition')
       preview.append(jacket(s))
       preview.setAttribute('aria-pressed','false')
-      preview.title='Preview '+s.title+' · Only you can hear it'
+      preview.title='Preview '+s.title+' · '+(arrangements[s.ref]?.label||'My records')+' · Only you can hear it'
       preview.setAttribute('aria-label','Preview '+s.title)
       const load=button(s.id===selected?'Reload':'Load',()=>{
         const blocked=status?.()

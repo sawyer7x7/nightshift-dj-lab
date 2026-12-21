@@ -74,6 +74,15 @@ dialog.cbDialog::backdrop{background:#080617b0;backdrop-filter:blur(5px)}
 .cbEnergy i:nth-child(2){height:8px}.cbEnergy i:nth-child(3){height:10px}.cbEnergy i:nth-child(4){height:12px}.cbEnergy i:nth-child(5){height:14px}
 .cbEnergy i.lit{background:var(--pick)}
 .cbLibraryFoot{margin-top:9px}
+.cbHearFrom{display:flex;gap:3px;flex:none;padding:3px;border-radius:6px;background:#0c0d17}
+.cbDialog .cbHearFrom button{padding:7px 13px;border:0;font-size:13px;background:transparent;color:#d5d2e6}
+.cbDialog .cbHearFrom button[aria-pressed=true]{background:var(--mint);color:#101222}
+.cbLibraryFoot .cbNotice{flex:1;overflow-wrap:anywhere}
+.cbLibraryFoot .cbField{flex:none}
+@media(max-width:620px){
+ .cbLibraryFoot{flex-wrap:wrap;gap:6px}
+ .cbLibraryFoot .cbNotice{flex-basis:100%;order:3}
+}
 .cbDialog .cbLibraryFoot .cbField{display:flex;align-items:center;gap:6px}
 .cbLibraryFoot input{width:90px;accent-color:var(--mint);margin:0}
 .cbLibraryFoot .cbField span{margin:0}

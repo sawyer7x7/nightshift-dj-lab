@@ -2,6 +2,9 @@ import {genres,scale,lane,sourceTrack} from './composition.js'
 import {changeSounds,editBacking,pitchShift} from './record-source.js'
 import {backingChord} from './club-score.js'
 import {crates} from './club-crate.js'
+import {instruments} from './studio-instruments.js'
+import {arrangements} from './club-cuts.js'
+import {playKit,fullKit} from './club-rhythm.js'
 
 // The same note writer drives the editor, the radio edit and the stereo print.
 // Instrument length is in beats. Microtiming is local to a sixteenth, so the
@@ -9,10 +12,9 @@ import {crates} from './club-crate.js'
 const roots=[0,-4,3,-2]
 const chords=[[0,3,7,10],[0,4,7,11],[0,4,7,11],[0,4,7,10]]
 const voicings=[[0],[2,5,7,10,13,15],[0,3,6,9,11,14],[0,6,11],[0],[2,6,10,14]]
-const fills=[[3,7,13],[2,5,11,14],[1,6,9,11,15],[3,10],[2,7,11,13],[1,7,10,15]]
-const backbeats=[[4,12],[4,12],[4,12],[8],[4,12],[4,12]]
+const sessionBands=['C03','B01','E02','A03','F04','D01'].map((ref,i)=>fullKit(arrangements[ref].band,i===3))
+const bottom=['round','picked','square','upright','growl','bend']
 const breakKicks=[[0,4,8,12],[0,4,8,12],[0,6,10],[0,6,10,15],[0,6,10,14],[0,8,11]]
-const leadColor={voice:.144,bell:.181,pluck:.183,organ:.158,ep:.149,guitar:.203,brass:.147,reed:.142,flute:.159,strings:.128,acid:.137,prism:.148}
 const baseNote=k=>k<=4?36+k:24+k
 export const rootNote=(song,bar,key=song.key)=>{
   const track=sourceTrack(song)
@@ -29,7 +31,7 @@ export const rootNote=(song,bar,key=song.key)=>{
 export function hookNote(song,n,key=song.key){
   const track=sourceTrack(song)
   const root=track?track.root+pitchShift(track,key):baseNote(key)
-  const low=song.voice==='voice'||song.voice==='acid'||song.voice==='reed'||track&&song.voice==='brass'
+  const low=instruments[song.voice].low||track&&song.voice==='brass'
   return root+(low?24:36)+scale[n]
 }
 function nextGap(riff,j){
@@ -38,7 +40,7 @@ function nextGap(riff,j){
 }
 export function voiceNote(song,n,{key=song.key,bpm=song.bpm}={}){
   const pitch=hookNote(song,n,key)
-  return {inst:song.voice,n:pitch,sec:.92*60/bpm,pan:.04,gain:leadColor[song.voice],send:.19,at:0,row:4}
+  return {inst:song.voice,n:pitch,sec:.92*60/bpm,pan:.04,gain:instruments[song.voice].gain,send:.19,at:0,row:4}
 }
 export function notesAt(song,index,opt={}){
   const {genre,parts,guest,voice,riff}=song,g=genres[genre]
@@ -60,27 +62,17 @@ export function notesAt(song,index,opt={}){
     out.push({row,inst,n,gain,sec:width?width*air:0,pan,send,at:ahead+offset,bus})
   }
   const ks=genre===2&&local%4===0?breakKicks[0]:breakKicks[genre]
-  if(kick&&ks.includes(j)){
-    const v=(genre===4&&j===14||j===15)?.61:1
-    hit(0,'kick',g.kit,.79*v)
+  if(!track&&(kick||tops)){
+    const band=sessionBands[genre]
+    const kit=(inst,n,gain,pan=0,send=0,lag=0)=>{
+      if(inst==='kick'){
+        if(kick)hit(0,inst,n,gain*1.19)
+      }else if(tops)hit(1,inst,n,gain,0,pan,send,lag*air)
+    }
+    playKit(kit,band,bar,j,ks.includes(j),light?.59:1,{light,fill:end,ghost:genre===2||genre===4})
   }
   if(tops){
     const v=light?.52:1
-    if(backbeats[genre].includes(j)){
-      hit(1,'clap',g.kit,.366*v,0,-.032,0,.002)
-      if(!light)hit(1,'clap',(g.kit+2)%3,.086,0,.22,.081,.017)
-    }
-    if(j%4===2){
-      const open=genre!==3&&(j!==10||local%2)
-      hit(1,open?'open':'hat',0,(.135+.021*(bar%2))*v,0,.32)
-    }
-    if(j%2&&(!light||j%4===3)){
-      hit(1,'shaker',0,(j%4===1?.064:.114)*v,0,-.39,0,.002+.00065*((bar*3+j)%5))
-    }
-    if(fills[genre].includes(j)){
-      const tom=j===10||j===6||j===7&&genre===5
-      hit(1,tom?'tom':'rim',tom?51:70+genre,.086*v,0,j%3?.43:-.32,.12,.003)
-    }
     if(end&&j>=12&&!preview||deck?.drums&&[1,3,7,10,11,14].includes(j)){
       hit(1,j<12?'rim':'tom',j<12?71:58-(j-12)*2,(j%2?.092:.145)*v,0,(j/15-.5)*.8,.14)
     }
@@ -92,7 +84,7 @@ export function notesAt(song,index,opt={}){
     if(pattern.includes(j)){
       const bump=genre===1&&[3,7,11].includes(j)||j===15||deck?.bass&&j===11
       const width=pattern.includes(j+1)||j===15?.237:j%4===2?.424:genre===4?.65:.51
-      hit(2,'bass',root+(bump?12:j===13&&bar%2?7:0),(.326+(deck?.bass?.013:0))*(j%4===0?.85:1),width)
+      hit(2,bottom[genre],root+(bump?12:j===13&&bar%2?7:0),(.326+(deck?.bass?.013:0))*(j%4===0?.85:1),width)
     }
   }
   const vol=light?.86:!low&&!kick?1.24:1
@@ -117,7 +109,7 @@ export function notesAt(song,index,opt={}){
     const width=Math.min(nextGap(riff,step)*.235,voice==='voice'?.78:1.16)
     const n=hookNote(song,riff[step],key)
     const v=(j%4===0?1.06:j%2?.86:1)*(light?.94:!low&&!kick?1.18:1)
-    hit(4,voice,n,leadColor[voice]*v,width,.22*Math.sin(j*.75),genre===5?.47:.26,.001,1)
+    hit(4,voice,n,instruments[voice].gain*v,width,.22*Math.sin(j*.75),genre===5?.47:.26,.001,1)
     if(part===5&&j%4===0&&voice!=='voice')hit(4,'strings',n-12,.043,width*1.33,-.25,.16,.008,1)
   }
   if(reply){

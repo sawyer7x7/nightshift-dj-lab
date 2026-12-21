@@ -1,4 +1,5 @@
-import {radio} from './single-audio.js'
+import {radio,webSampler} from './single-audio.js'
+import {gigBands,gigDrums,gigChords} from './gig-band.js'
 import {deckMix,equalPower} from './layers.js'
 import {records} from './arcade.js'
 import {rehearsal} from './engine.js'
@@ -10,6 +11,7 @@ export function groove(ac,destination,start,game=null){
   compress.threshold.value=-15;compress.ratio.value=3;compress.attack.value=.009;compress.release.value=.16
   sum.gain.value=.83;sum.connect(compress).connect(destination)
   const record=game?.record||0,{bpm,swing}=records[record],time=60/(game?.bpm||bpm)
+  const sample=webSampler(ac),band=gigBands[record]
   const phrase=game?game.events:rehearsal.map(([s,kind])=>({kind,at:s*2}))
   const feedback=ac.createDelay(),send=ac.createGain(),returnGain=ac.createGain()
   send.gain.value=0;feedback.delayTime.value=time;returnGain.gain.value=.47
@@ -88,18 +90,21 @@ export function groove(ac,destination,start,game=null){
     v.connect(amp).connect(pan).connect(sum);pan.connect(delay)
     v.start(t);v.stop(t+dur+.01)
   }
-  // A soft electric piano. The lower partial rings past the short hammer,
-  // with a slightly detuned overtone on the other side of the stereo field.
-  function keys(t,f,accent){
-    const body=accent?.11:.084
-    tone(t,f*.5,'sine',body,accent?1.14:.83,-.12,false,.016)
-    tone(t+.005,f*1.0025,'sine',.056,accent?.79:.58,.2,true,.012)
-    tone(t,f*1.5,'sine',.025,.27,-.27,true,.006)
-    tone(t+.003,f*2.01,'sine',.013,.165,.29,false,.006)
-  }
   function schedule(i){
     const bar=i>>4,step=i%16,beat=Math.floor(i/4)
     const t=start+i*time/4+(i%2?swing:0)
+    function atBeat(inst,n,gain,pan=0,echo=0,lag=0,length=0){
+      const s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner()
+      s.buffer=sample(inst,n,length)
+      p.pan.value=pan;g.gain.value=gain
+      s.connect(g).connect(p).connect(bus)
+      if(echo&&bus===sum){
+        const route=ac.createGain()
+        route.gain.value=echo;p.connect(route).connect(delay)
+      }
+      s.start(t+lag*time)
+    }
+    const play=(inst,n,v,len,pan,echo,lag)=>atBeat(inst,n+(game?.shift||0),v,pan,echo,lag,len*time)
     if(step%4===0){
       for(const event of phrase){
         if(event.at!==beat)continue
@@ -122,19 +127,7 @@ export function groove(ac,destination,start,game=null){
     const breakdown=layers?layers.breaking:mode==='break'&&age<16,peak=layers?layers.peak:mode==='return'&&age<16
     const dropKeys=!game&&beat>=48&&beat<56
     const xtra=layers?layers.drums&&!breakdown:mode==='drums'&&age<9,layer=layers?0:mode==='blend'?Math.min(1,(age+1)/10):mode==='mashup'?1:0
-    const kick=record===6&&bar%4===2?[0,6,10].includes(step):record===7?[0,7,8].includes(step):record===2?[0,6,10].includes(step):record===3?[0,3,10,14].includes(step):step%4===0
-    if(kick&&!breakdown&&(!dropKeys||step===0)){
-      tone(t,164,'sine',.74,.45,0,false,.002,49)
-      tone(t,93,'sine',.17,.105,0,false,.002,51)
-      noise(t,3200,.11,.024)
-    }
-    if((step===4||step===12)&&!breakdown&&!dropKeys){
-      for(let j=0;j<3;j++)noise(t+.009*j,1150+440*j,.27-j*.047,j===2?.29:.068,(j-1)*.23)
-      tone(t,185,'triangle',.073,.13)
-    }
-    if(step%4===2&&!dropKeys&&(game||bar!==8))noise(t,7300,.16,peak?.27:.18,.24)
-    if(step%2&&(bar>=2||record===2)&&!breakdown&&!dropKeys)noise(t,9200,.036+(step%4===3?.036:0),.079,-.42)
-    if([3,7,10,15].includes(step)&&bar>=2&&!breakdown)tone(t,step===10?402:538,'sine',.056,.154,-.38,false,.003,260)
+    gigDrums(atBeat,record,bar,step,{breakdown,dropKeys,peak,xtra})
     if(xtra&&[1,3,6,10,13,14,15].includes(step)){
       tone(t,hz([55,62,57][step%3]),'triangle',.147,.157,(step%3-1)*.53,false,.002,91)
       noise(t,2340,.14,.073)
@@ -153,48 +146,21 @@ export function groove(ac,destination,start,game=null){
     ][record-4]
     const pattern=bassLine?[0,3,6,7,11,14]:specialBass|| (record===1?[0,2,4,6,10,11,14]:bar%2?[2,5,7,10,12,15]:[2,3,6,9,10,14])
     if(!breakdown&&!dropKeys&&pattern.includes(step)){
-      const n=bass[group]+(step===3||step===12?12:step===15?7:0),f=hz(n)
-      const dur=(step===3||step===5||step===9||step===15)?.18:.39
-      tone(t,f,'sine',.37,dur,0,false,.008);tone(t,f*2,'triangle',bassLine?.173:.105,dur*.77)
-      if(bassLine)tone(t,f*3,'sine',.068,dur*.52)
-    }
-    if(!dropKeys&&(!breakdown||record===4)){
-      const c=chords[group]
-      if(record===4&&step%2===0){
-        const n=c[((step>>1)+bar)%4]+12
-        tone(t,hz(n),'sine',.088,.47,(step/8-1)*.5,true,.009)
-        tone(t,hz(n+12),'triangle',.024,.184,.4,false,.006)
-      }
-      if(record===5&&[2,5,6,10,13].includes(step)){
-        for(const [i,n] of c.entries()){
-          tone(t+i*.009,hz(n+12),'triangle',.058,.153,.31,false,.002)
-          tone(t+i*.009,hz(n),'sine',.078,.218,-.22,true,.004)
-        }
-        noise(t,4600,.047,.041,.3)
-      }
-      if(record===6&&[0,3,7,10,14].includes(step)){
-        for(const n of c){
-          tone(t,hz(n),'sine',.058,.298,-.3,false,.009)
-          tone(t,hz(n)*3,'sine',.028,.219,.27,step===7,.004)
-        }
-        if(bar%4===3&&step===14)vowel(t,c[1],.23,true)
-      }
-      if(record===7&&step%4===2){
-        for(const n of c.slice(1))tone(t,hz(n),'triangle',.087,.167,.3,true,.005)
-        noise(t,1670,.085,.088,-.17)
-      }
+      const n=bass[group]+(step===3||step===12?12:step===15?7:0)
+      const dur=pattern.includes(step+1)||step===15?.248:step===3||step===5||step===9?.364:.684
+      play(bassLine?gigBands[(record+3)%8].low:band.low,n,.322,dur)
     }
     if(parts)bus=parts[0]
-    if(!dropKeys&&([0,6,11].includes(step)||breakdown&&step===8)){
-      const c=chords[group],long=step===0||breakdown
-      c.forEach((n,j)=>{
-        tone(t+j*.004,hz(n),'sine',long?.078:.058,long?1.78:.66,(j-1.5)*.245,false,long?.043:.011)
-        tone(t+j*.004,hz(n)*2.003,'triangle',.021,long?.69:.31,(1.5-j)*.18)
-      })
-    }
-    if((bar>=2||game)&&[2,5,8,11,14].includes(step)&&(bar%2===1||mode==='melody'||peak||breakdown||deck)){
-      const n=riff[(bar+step*3)%8],f=hz(n)
-      keys(t,f,step===2||step===11)
+    if(!dropKeys){
+      gigChords(play,record,bar,step,chords[group],breakdown)
+      if(record===6&&bar%4===3&&step===14)vowel(t,chords[group][1],.23,true)
+      const main=bar%2===1||mode==='melody'||peak||breakdown||deck
+      if(band.calls.includes(step)&&(main||bar===0&&band.calls.indexOf(step)<2)){
+        const accent=band.calls[0]===step||band.calls[3]===step
+        const n=riff[(bar+step*3)%8]-(record===2||record===4||record===5?0:12)
+        const length=record===6?(accent?.625:.298):accent?1.15:.656
+        play(band.lead,n,band.level*(accent?1:.79),length,bar%2?.15:-.14,.69)
+      }
     }
     if(parts){
       bus=parts[1]
@@ -202,11 +168,8 @@ export function groove(ac,destination,start,game=null){
       const c=chords[group]
       if(phrase.includes(step)){
         const j=phrase.indexOf(step),key=c[[0,2,3,1,2,1,3][j]]
-        const f=hz(key+(j===3||j===6?12:0))
-        const length=j===0||j===4?.85:.49
-        tone(t,f,'triangle',.107,length,.21,false,.006)
-        tone(t+.005,f*.5,'sine',.071,length*1.13,-.19,false,.011)
-        tone(t,f*2.001,'sine',.041,length*.57,-.21,false,.006)
+        const n=key+(j===3||j===6?12:0)
+        play(band.reply,n,.165,j===0||j===4?1.03:.472,.21)
       }
       if(step===0||step===7||step===12)for(const n of [c[1],c[3]]){
         tone(t,hz(n),'sine',.071,1.364,-.17,false,.037)

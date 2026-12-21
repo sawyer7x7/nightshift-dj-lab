@@ -3,8 +3,21 @@ import {deckMix,equalPower} from './layers.js'
 import {notesAt,voiceNote} from './arrange-track.js'
 import {bandmates} from './composition.js'
 
+// The editor, radio and quick gigs use identical takes. Limit the buffer
+// cache to the current player, so changing songs releases the old sounds.
+export function webSampler(ac){
+  const bank=clubVoices(ac.sampleRate),cache=new WeakMap()
+  return (inst,n,len=0)=>{
+    const pcm=bank(inst,n,len)
+    if(cache.has(pcm))return cache.get(pcm)
+    const buf=ac.createBuffer(1,pcm.length,ac.sampleRate)
+    buf.copyToChannel(pcm,0);cache.set(pcm,buf)
+    return buf
+  }
+}
+
 function createBand(ac,destination,bpm,trim=.5){
-  const bank=clubVoices(ac.sampleRate),cache=new Map()
+  const sample=webSampler(ac)
   const sum=ac.createGain(),echo=ac.createDelay(),wet=ac.createGain(),echoBack=ac.createGain()
   const soft=ac.createDynamicsCompressor()
   const a=ac.createGain(),b=ac.createGain()
@@ -22,16 +35,9 @@ function createBand(ac,destination,bpm,trim=.5){
       gain.setTargetAtTime(g,t,.014)
     }
   }
-  const sample=e=>{
-    const key=e.inst+':'+e.n+':'+e.sec
-    if(cache.has(key))return cache.get(key)
-    const pcm=bank(e.inst,e.n,e.sec),buf=ac.createBuffer(1,pcm.length,ac.sampleRate)
-    buf.copyToChannel(pcm,0);cache.set(key,buf)
-    return buf
-  }
   function play(e,time,boost=1){
     const src=ac.createBufferSource(),p=ac.createStereoPanner(),g=ac.createGain()
-    src.buffer=sample(e)
+    src.buffer=sample(e.inst,e.n,e.sec)
     p.pan.value=e.pan;g.gain.value=e.gain*boost
     src.connect(g).connect(p).connect(buses[e.bus||0])
     if(e.send){

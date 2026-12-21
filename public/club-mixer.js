@@ -1,4 +1,5 @@
 import {ClubDeck,loopSizes,jumpSizes,unit} from './club-deck.js'
+import {fxClock,fxDivisions,fxDefaults} from './club-fx.js'
 import {match} from './club-crate.js'
 
 const {abs,min,max,round,sqrt,cos,sin,PI}=Math
@@ -129,12 +130,19 @@ export class ClubMixer{
     if(key==='split'){m.split=!m.split;return true}
     if(key==='quantize'){m.quantize=!m.quantize;return true}
     if(!v)return false
+    if(key==='fxTime'){
+      if(!fxDivisions.includes(n))return false
+      v[fxClock(v.fx)]=n
+      return true
+    }
+    if(key==='wet')d.userWet=true
     if(positions.includes(key)){v[key]=unit(n);return true}
     if(key==='side'&&[0,1,2].includes(n)){v.side=n;return true}
     if(key==='phone'){v.phone=!v.phone;return true}
     if(key==='keys'){v.keys=!v.keys;d.warp=d.skew=0;return true}
     if(key==='reset'){
-      Object.assign(v,{trim:.5,high:.5,mid:.5,low:.5,filter:.5,mask:15,fx:-1,loop:0,wet:.45})
+      Object.assign(v,{trim:.5,high:.5,mid:.5,low:.5,filter:.5,mask:15,fx:-1,loop:0,wet:.45,...fxDefaults})
+      d.userWet=false;d.shot=0;d.fx.reset()
       return true
     }
     if(!d.sound)return false
@@ -221,10 +229,15 @@ export class ClubMixer{
           if(!v.playing)this.launch(d)
         }
         break
+      case 'fxHit':
+        if(!Number.isInteger(n)||n<0||n>6)return false
+        d.setEffect(n,true)
+        break
+      case 'fxRelease':
       case 'fx':
         if(!Number.isInteger(n)||n<0||n>7)return false
-        v.fx=v.fx===n?-1:n
-        if(v.fx===5||v.fx===6)d.tail=0
+        if(v.fx===n)d.setEffect(-1)
+        else if(key==='fx')d.setEffect(n)
         break
       default:return false
     }
@@ -241,7 +254,7 @@ export class ClubMixer{
     for(const d of this.rows){
       const v=d.view,gain=cross(v,m.x)
       if(v.phone&&d.sound)phones++
-      d.render(main,this.cue,block,gain)
+      d.render(main,this.cue,block,gain,m.quantize)
       if(v.air>strongest){strongest=v.air;leader=v.id}
     }
     if(strongest>.00004)m.started=true

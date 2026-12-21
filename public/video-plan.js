@@ -67,7 +67,7 @@ export function shotAt(film,t,still=false){
 export function musicCues(song){
   const cues=[]
   const push=(beat,kind,strength=.95)=>cues.push({beat,t:beat*60/song.bpm,kind,strength})
-  const hook=song.voice==='voice'?'vocal':'melody'
+  const hook=['voice','chop','sung','choir','reverseVox','phoneVox'].includes(song.voice)?'vocal':'melody'
   const active=(mask,n)=>lane(mask,n)&&(n!==5||song.guest)&&(n!==4||song.riff.some(x=>x>=0))
   for(let i=0;i<8;i++){
     const m=song.parts[i],last=song.parts[i-1]||0,at=32*i

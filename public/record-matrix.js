@@ -1,5 +1,6 @@
 import {el,button,group} from './ui.js'
 import {genres,blocks,tracks,changeGenre,keyText,songKeys,voices,pitchText,partTemplates,bandmates,palettes,designs,musicAdvice,sourceTrack,drumSounds,bassSounds} from './composition.js'
+import {families} from './studio-instruments.js'
 import {canInvite} from './label.js'
 import {drawCover} from './record-art.js'
 import {surpriseEdit,quickSounds,quickVersions,originalEdit,comparisonBase} from './draft-tools.js'
@@ -11,7 +12,14 @@ export const caption=text=>el('small',text,'rdCaption')
 export function choose(title,entries,value,change,id){
   const list=el('select')
   list.id=id
-  for(const [k,v] of entries)list.append(new Option(v,k))
+  if(id==='rdVoice'){
+    for(const [label,options] of Object.entries(families)){
+      const group=el('optgroup')
+      group.label=label
+      for(const [k,v] of options)group.append(new Option(v,k))
+      list.append(group)
+    }
+  }else for(const [k,v] of entries)list.append(new Option(v,k))
   list.value=String(value);list.onchange=()=>change(list.value)
   const label=el('label','','rdField');label.append(caption(title),list)
   return label

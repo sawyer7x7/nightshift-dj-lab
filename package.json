@@ -1,6 +1,6 @@
 {
   "name": "nightshift-dj-lab",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "private": true,
   "productName": "Nightshift DJ Lab",
   "main": "nightshift-desktop.mjs",
@@ -19,6 +19,7 @@
     "practice": "node print-practice.mjs",
     "sets": "node print-sets.mjs",
     "club": "node print-club.mjs",
+    "music": "node print-club.mjs --fresh && node print-records.mjs --fresh && node print-practice.mjs --fresh",
     "shop": "electron print-shop.mjs",
     "requests": "node print-requests.mjs"
   },

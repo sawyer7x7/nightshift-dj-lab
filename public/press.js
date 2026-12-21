@@ -1,4 +1,7 @@
 import {acts,starts,loopIn,loopOut,totalBeats,mixName,labelFor} from './lineups.js'
+import {sessionSample} from './session-voices.js'
+import {fullKit,playKit,turnaround} from './club-rhythm.js'
+import {arrangements} from './club-cuts.js'
 // A small deterministic stereo sampler. Guest cuts are rendered locally on a
 // worker or with Node. The first kick is on sample zero and every cue is tied to
 // the same beat grid, so a hardware DJ can actually mix the last record.
@@ -12,6 +15,8 @@ export const sampleLibrary=rate=>{
   function wave(name,n=60,len=0){
     const code=name+':'+n+'-'+len
     if(cache.has(code))return cache.get(code)
+    const extra=sessionSample(rate,name,n,len)
+    if(extra){cache.set(code,extra);return extra}
     const fixed={kick:.49,clap:.29,hat:.108,open:.28,shaker:.137,rim:.19,tom:.42,crash:1.7,rise:1.99}
     const seconds=fixed[name]||len||.58
     const buf=new Float32Array(Math.ceil(seconds*rate))
@@ -89,12 +94,29 @@ const edits=[
   [[34,36,32,29],[2,5,7,10,14],'ep','voice',[60,65,68,70,72,68,65,63]],
   [[29,29,37,39],[0,3,6,10,11,14],'organ','pluck',[72,68,65,63,65,68,72,77]]
 ]
+// Each guest changes bands twice. The last track leaves its final 32
+// beats free of the hook for the handoff. Keep the old chart above for
+// matching guest WAVs exported before the new band sessions.
+const guestBands=[
+  ['C02','fmBass','felt','halo','08b',1.4],['C04','bend','choir','sung','0',4.7],
+  ['C03','bass','harp','vibes','26be',1.12],
+  ['B01','picked','wah','sax','257adf',.5],['B03','upright','clav','chop','036a',.58],
+  ['B02','picked','guitar','brass','257adf',.46],
+  ['E02','square','organ','harmonica','0369be',.85],['E04','growl','tape','chop','03a',1.16],
+  ['E01','fmBass','organ','marimba','26be',.82]
+].map(([ref,bass,keys,lead,stabs,length])=>({
+  kit:fullKit(arrangements[ref].band),bass,keys,lead,stabs:[...stabs].map(c=>parseInt(c,16)),length
+}))
+// Eight bars of answers on the bass. A second pass changes its
+// articulation, so a loop can be identified by sound even after the
+// melodic parts are gone. Keep the actual beat grid untouched.
+const bounce=[[1,3,2,0,3,1,2,3],[0,2,4,1,3,5,2,4],[2,4,0,3,5,1,3,4]]
 const major=new Set([32,34,39,31+120,36+120,41+120,32+240,37+240,39+240])
 function chord(family,root){
   const bright=major.has(root+family*120)
   return bright?[0,4,7,11]:[0,3,7,10]
 }
-export function press(key,short=false,rate=44100){
+export function press(key,short=false,rate=44100,{classic=false}={}){
   if(!Object.hasOwn(acts,key))throw Error('Unknown DJ')
   const act=acts[key],family=Object.keys(acts).indexOf(key)
   const seconds=60/act.bpm,offset=short?starts[2]:0
@@ -112,10 +134,13 @@ export function press(key,short=false,rate=44100){
   }
   for(let track=short?2:0;track<3;track++){
     const start=starts[track],beats=track===2?128:64
-    const [roots,pattern,comp,lead,hook]=edits[family*3+track]
+    const index=family*3+track
+    const [roots,pattern,keys,voice,hook]=edits[index],band=classic?null:guestBands[index]
+    const comp=band?.keys||keys,lead=band?.lead||voice
     const shift=family===0?.024:family===1?.041:.063
     for(let i=0;i<beats*4;i++){
       const bar=i>>4,j=i%16,b=i*.25,t=start+b+(j%2?shift:0)
+      const pass=bar>>3
       const head=track>0&&!(track===2&&short),tail=track<2
       const inGain=head?clamp((b+.61)/15.9):1,outGain=tail?clamp((64-b)/16):1
       const v=Math.sqrt(inGain*outGain),lows=(!head||b>=8)&&(!tail||b<56)
@@ -125,27 +150,49 @@ export function press(key,short=false,rate=44100){
       const breakNow=(track<2?bar===7:bar===11||bar===15)&&j>=4
       const split=family===2&&track===1&&bar%4!==0
       const patternKick=split?[0,6,10].includes(j):j%4===0
-      if(lows&&!breakNow&&patternKick)add(t,'kick',family,.79)
-      if(j===4||j===12){
-        if(lows&&!breakNow)add(t,'clap',family,.37)
-        if(!drain&&track!==1)add(t+.031,'clap',family,.082*v,0,family===1?-.17:.17)
-      }
-      if(j%4===2&&(track!==1||family===1||bar%2||j===6||j===14))add(t,'open',0,(.133+.025*(bar%2))*v,0,.28)
-      if(j%2&&(!breakNow||j<12)&&(track!==0||j%4===3||family===2))add(t,'shaker',0,(j%4===1?.077:.136)*v,0,-.41)
-      if((family===2||track>0)&&[3,7,12,14].includes(j))add(t,'hat',0,.083*v,0,.16)
-      if([[3,10,15],[2,5,7,11,14],[1,6,9,11,15]][family].includes(j)&&!breakNow){
-        const tom=j===10||j===6
-        add(t,tom?'tom':'rim',tom?48+track:72+track,.088*v,0,j%3?.42:-.41,.095)
+      if(band){
+        const kit=(name,n,gain,pan=0,send=0,lag=0)=>{
+          if(name==='kick'){
+            if(lows&&!breakNow)add(t,name,n,gain*1.22)
+          }else add(t+lag,name,n,gain,0,pan,send)
+        }
+        playKit(kit,band.kit,bar,j,patternKick,v,{light:breakNow,fill:!clean&&bar%8===7,ghost:!drain&&!clean})
+        if(!clean&&!drain)turnaround(kit,band.kit,bar,j,false)
+      }else{
+        if(lows&&!breakNow&&patternKick)add(t,'kick',family,.79)
+        if(j===4||j===12){
+          if(lows&&!breakNow)add(t,'clap',family,.37)
+          if(!drain&&track!==1)add(t+.031,'clap',family,.082*v,0,family===1?-.17:.17)
+        }
+        if(j%4===2&&(track!==1||family===1||bar%2||j===6||j===14))add(t,'open',0,(.133+.025*(bar%2))*v,0,.28)
+        if(j%2&&(!breakNow||j<12)&&(track!==0||j%4===3||family===2))add(t,'shaker',0,(j%4===1?.077:.136)*v,0,-.41)
+        if((family===2||track>0)&&[3,7,12,14].includes(j))add(t,'hat',0,.083*v,0,.16)
+        if([[3,10,15],[2,5,7,11,14],[1,6,9,11,15]][family].includes(j)&&!breakNow){
+          const tom=j===10||j===6
+          add(t,tom?'tom':'rim',tom?48+track:72+track,.088*v,0,j%3?.42:-.41,.095)
+        }
       }
       if(lows&&!breakNow&&pattern.includes(j)){
-        const interval=(family===1&&(j===3||j===7||j===11)||j===15)?12:(j===13&&bar%2?7:0)
+        const accent=band&&bounce[family][(bar+track+pass*3)%8]===pattern.indexOf(j)
+        const interval=accent?((bar>>1)%2?7:12):(family===1&&(j===3||j===7||j===11)||j===15)?12:(j===13&&bar%2?7:0)
         const width=pattern.includes(j+1)||j===15?.114:j%4===2?.197:.234
-        add(t,'bass',root+interval,.319,width)
+        const length=band?width*(.76+.09*((bar+track+(j>>2))%4)):width
+        // A bassist pushes the second pass, then sits a little behind
+        // the drummer. Only the bass moves, by up to nine milliseconds.
+        const offset=band?[.004,0,.009,.006][pass]+(j%4?.0015*(bar%3):0):0
+        add(t+offset/seconds,band?.bass||'bass',root+interval,accent?.367:.319,length)
+      }
+      if(band&&lows&&!breakNow){
+        const grace=[3,6,7,11,13,9,14,10][(bar+track+family*2+pass)%8]
+        if(j===grace||j===(grace+7)%16){
+          const hand=family===1?'congaHit':family===0?'tom':'bongoHit'
+          add(t+.03,hand,hand==='tom'?52+bar%5:(bar+j)%3,j===grace?.181:.114,0,j===grace?-.25:.31,.14)
+        }
       }
       if(clean)continue
       if(bar%8===7&&j===0)add(t,'rise',0,.104*v)
       if(bar>0&&bar%8===0&&j===0)add(t,'crash',0,.171*v,0,.24)
-      if(bar%8===7&&j>=12)add(t,'tom',56-2*(j-12),.133*v,0,(j-13)*.19)
+      if(!band&&bar%8===7&&j>=12)add(t,'tom',56-2*(j-12),.133*v,0,(j-13)*.19)
       if(drain&&j%2===0&&j>7)add(t,'hat',0,.092*v,0,-.35)
       if(family===0&&track===2&&b<82&&!drain&&j%2===1){
         add(t,'bell',root+36+notes[(floor(j/2)+bar)%4],.048*v,.53,.53*cos(b*.6),.41)
@@ -156,22 +203,23 @@ export function press(key,short=false,rate=44100){
       if(family===2&&track!==1&&[1,4,7,12,15].includes(j))add(t,'tom',j===7?56:63,.108*v,0,.25,.17)
       if(family===2&&track===2&&bar%4===3&&j%2===1)add(t,'voice',53+notes[j%4],.108*v,.144,.19,.25)
       if(bar===7&&j===12)add(t,'crash',0,.071*v,0,-.33)
-      const hits=comp==='guitar'?[2,5,7,10,13,15]:comp==='organ'?[0,3,6,9,11,14]:comp==='pad'?[0]:track===2?[2,6,11,14]:[0,6,11]
+      const hits=band?band.stabs:comp==='guitar'?[2,5,7,10,13,15]:comp==='organ'?[0,3,6,9,11,14]:comp==='pad'?[0]:track===2?[2,6,11,14]:[0,6,11]
       if(hits.includes(j)){
-        const dur=comp==='pad'?seconds*5.2:comp==='guitar'?.215:comp==='organ'?.381:j===0?1.31:.613
+        const dur=band?seconds*band.length:comp==='pad'?seconds*5.2:comp==='guitar'?.215:comp==='organ'?.381:j===0?1.31:.613
         for(let q=0;q<notes.length;q++){
           const n=root+24+notes[q]-(root>36&&q>1?12:0)
-          add(t+q*.009,comp,n,v*(comp==='pad'?.079:comp==='guitar'?.105:.086),dur,(q-1.5)*.31,.18)
+          add(t+q*.009,comp,n,v*(comp==='pad'||comp==='choir'?.079:comp==='guitar'||comp==='wah'?.105:.086),dur,(q-1.5)*.31,.18)
         }
       }
-      if(bar%2===0&&j===0&&comp!=='pad'&&!drain){
+      if(bar%2===0&&j===0&&comp!=='pad'&&!drain&&(!band||track===2)){
         for(const q of [1,2,3])add(t,'pad',root+24+notes[q],.052*v,seconds*8.4,(q-2)*.46,.11)
       }
       const melody=family===1?(track===0?[0,3,8,10]:[2,6,9,14]):family===2?(track===2?[2,5,11,14]:[0,6,9,11]):track===0?[2,5,8,14]:track===1?[0,3,6,11]:[0,3,7,10]
       if(melody.includes(j)&&!drain&&bar%8!==0&&bar%8!==7&&(track<2||bar<21)){
-        const pos=melody.indexOf(j),oct=lead==='voice'?-12:0
+        const pos=melody.indexOf(j),oct=['voice','sung','chop','sax','harmonica'].includes(lead)?-12:0
         const pitch=hook[(pos+(bar%2)*4+(bar>=8?2:0))%8]+oct
-        add(t,lead,pitch,(lead==='voice'?.193:.15)*v,pos===3?.49:lead==='ep'?.639:.316,
+        const gain=band?(lead==='vibes'?.151:lead==='halo'?.17:.217):lead==='voice'?.193:.15
+        add(t,lead,pitch,gain*v,pos===3?.49:lead==='ep'?.639:lead==='chop'?.176:.316,
           .12*sin(i),.29)
       }
       if(family===0&&track===0&&j%2===0&&bar>=2&&!drain){

@@ -2,24 +2,28 @@ import {makeTrack,genres,palettes,songKeys,wheel,cutId,labelText} from './compos
 import {notesAt} from './arrange-track.js'
 import {encodeStereo} from './press.js'
 import {clubVoices} from './club-voices.js'
+import {arrangements} from './club-cuts.js'
+import {fullKit,playKit,turnaround} from './club-rhythm.js'
 
 // Two original sides for each session. The third and fourth stems share
 // harmony but have deliberately different hooks. Beat times here are
 // counted on A, including B's half-time groove in High / Low.
 export const pairs=[
   {id:'halo',name:'Afterglow',style:'Melodic house',bpm:124,key:'C minor',code:'5A',partner:'Ren Vale',names:['Ember Sky','Lunar Pool'],root:36,
-   colors:['#ed897b','#a19cff'],steps:[0,-4,3,-2],chord:['ep','pad'],lead:['pluck','voice'],
+   colors:['#ed897b','#a19cff'],steps:[0,-4,3,-2],chord:['felt','pad'],lead:['prism','sung'],
    hook:[[7,10,14,15,10,7,5,3],[3,7,10,7,3,0,-2,0]],swing:.009},
   {id:'cherry',name:'Soda pop',style:'Disco funk',bpm:118,key:'A minor',code:'8A',partner:'Zig',names:['Velour','Cherry Cola'],root:33,
-   colors:['#ff83b9','#ffd570'],steps:[0,-2,-4,-5],chord:['guitar','ep'],lead:['voice','brass'],
+   colors:['#ff83b9','#ffd570'],steps:[0,-2,-4,-5],chord:['wah','clav'],lead:['chop','sax'],
    hook:[[7,3,0,3,7,10,7,5],[12,15,14,12,10,7,10,12]],swing:.032},
   {id:'metro',name:'Night bus',style:'Garage',bpm:128,key:'F minor',code:'4A',partner:'Bea',names:['Metro Blue','Second Train'],root:29,
-   colors:['#83e6d9','#c3f878'],steps:[0,0,8,10],chord:['organ','pluck'],lead:['bell','organ'],
+   colors:['#83e6d9','#c3f878'],steps:[0,0,8,10],chord:['organ','tape'],lead:['vibes','dub'],
    hook:[[12,15,19,22,19,17,15,14],[19,12,15,12,10,12,19,17]],swing:.045},
   {id:'gravity',name:'High / low',style:'Breakbeat to hip-hop',bpm:160,ratio:2,key:'E minor',code:'9A',names:['High Wire','Low Gravity'],root:28,
-   colors:['#bca2ff','#8deaff'],steps:[0,0,3,-2],chord:['strings','ep'],lead:['pluck','guitar'],
+   colors:['#bca2ff','#8deaff'],steps:[0,0,3,-2],chord:['strings','ep'],lead:['zither','nylon'],
    hook:[[12,14,15,19,22,19,17,14],[7,0,3,7,5,3,0,-2]],swing:.018}
 ]
+const bands=['C04','C03','B01','B02','E02','E04','F04','A01'].map((ref,i)=>fullKit(arrangements[ref].band,i===7))
+const basses=['round','fmBass','picked','rubber','square','hollow','reese','upright']
 export const byPair=Object.fromEntries(pairs.map(p=>[p.id,p]))
 export function studioPair(raw){
   const song=makeTrack(raw),g=genres[song.genre],key=song.key
@@ -43,6 +47,7 @@ export function stems(p,side,rate=32000,variation=false){
   const step=60/p.bpm,frames=round(rate*step*beatsInLoop)
   const sound=clubVoices(rate)
   const kit=pairs.findIndex(x=>x.id===p.id)
+  const band=bands[kit*2+side],bass=basses[kit*2+side]
   const lanes=laneNames.map(()=>[new Float32Array(frames),new Float32Array(frames)])
   function hit(lane,at,key,pitch,gain,len=0,pan=0,send=0,timed=false){
     const wave=sound(key,pitch,len*step)
@@ -58,11 +63,6 @@ export function stems(p,side,rate=32000,variation=false){
         if(++pos===frames)pos=0
       }
     }
-  }
-  function kick(b,amount=1){
-    // A tiny click remains on the drum bus, audible with the lows cut.
-    hit(1,b,'kick',(kit+side)%3,.868*amount)
-    hit(0,b,'hat',0,.106*amount,0,side?.17:-.17)
   }
   const low=[[[.5,0],[1.5,7],[2.5,0],[3.25,12],[3.75,7]],[[0,0],[.75,12],[1.5,7],[2,0],[2.75,12],[3.5,7]],[[0,0],[.75,12],[1.5,7],[2.5,0],[3.25,3]],[[0,0],[1.5,12],[2.5,0],[3.5,7]]]
   const alt=[[[0,0],[.75,12],[1.25,0],[2.5,7],[3.5,12]],[[0,0],[.5,12],[1.25,0],[1.75,7],[2.5,12],[3,0],[3.75,7]],[[.5,0],[1.25,7],[1.75,0],[2.5,12],[3.5,7]],[[0,0],[1.5,12],[3,7]]]
@@ -90,22 +90,21 @@ export function stems(p,side,rate=32000,variation=false){
     const minor=((root-p.root+24)%12===0)||root===p.root-5
     const intervals=minor?[0,3,7,10]:[0,4,7,11]
     const kicks=slow?(bar%2?[1,3.5]:[0,1.5]):kit===3?(bar%2?[0,.75,2.5,3.5]:[0,2.5]):kit===2&&side?[0,1.75,2.5]:[0,1,2,3]
-    for(const k of kicks)kick(down+k,k%1?.76:1)
-    for(let j=0;j<4;j++){
-      const b=down+j
-      if(slow?j===2:j%2===1)hit(0,b,'clap',(kit+side)%3,.334,0,-.17,.054)
-      hit(0,b+.5,j%2&&!slow?'open':'hat',0,.168+.036*((bar+j)%2),0,.28)
-      if(!slow||j%2)hit(0,b+.75,'shaker',0,.116+(j===3?.054:0),0,-.44)
-      if((j+bar+side)%3===1)hit(0,b+.25,'hat',0,.088,0,.42)
-      if(kit===2&&j%2===side)hit(0,b+.75,'rim',side?79:84,.13,.12,.29,.135)
+    // Preserve the four practice stems and the double-time grid. A tiny
+    // attack on the drum bus is still audible with the lows fully cut.
+    for(let j=0;j<16;j++){
+      const at=down+j*.25
+      const send=(inst,n,g,pan=0,send=0,lag=0)=>{
+        if(inst==='kick'){
+          hit(1,at,inst,n,g*1.37)
+          hit(0,at,'hat',0,.101,0,side?.17:-.17)
+        }else hit(0,at+lag,inst,n,g,0,pan,send)
+      }
+      playKit(send,band,bar,j,kicks.includes(j*.25),1,{ghost:!slow,fill:bar===7})
+      if(!slow)turnaround(send,band,bar,j,false)
     }
-    if(bar===0||bar===4)hit(0,down,'crash',0,bar?.12:.212,0,-.12)
-    if(bar%4===3){
-      hit(0,down+3.25,'tom',side?48:55,.197)
-      hit(0,down+3.5,'tom',side?45:50,.184)
-      hit(0,down+3.75,'clap',kit%3,.207)
-    }
-    for(const [b,n] of (side?alt:low)[kit])hit(1,down+b,'bass',root+n,n===12?.343:.435,(kit===0?.415:kit===3?.616:.31),0)
+    if(bar===4&&!slow)hit(0,down,side?'splash':'ride',0,.113,0,-.12)
+    for(const [b,n] of (side?alt:low)[kit])hit(1,down+b,bass,root+n,n===12?.319:.414,(kit===0?.415:kit===3?.616:.31),0)
     const piano=p.chord[side]
     const voicing=kit===0?(side?[0]:[0,2.5]):kit===1?(side?[0,1.75,3]:[.5,1.5,2.25,3.5]):kit===2?(side?[.5,1.5,2.75]:[0,.75,2.5]):(side?[0,2.5]:[0])
     for(const at of voicing){
@@ -124,8 +123,8 @@ export function stems(p,side,rate=32000,variation=false){
       const k=(bar%2)*4+j
       const n=p.root+24+motif[variation?(k+3)%8:bar===5?7-k:k]
       const length=slow?1.25:j===2?.52:.345
-      hit(3,down+entry[j],voice,n,voice==='voice'?.287:voice==='guitar'?.289:.214,length,side?.119:-.12,.225)
-      if(voice==='voice'||slow)hit(3,down+entry[j]+.013,slow?'ep':'strings',n+(slow?12:0),.083,length*1.34,-.33,.165)
+      hit(3,down+entry[j],voice,n,['sung','chop','zither'].includes(voice)?.268:voice==='vibes'?.159:.212,length,side?.119:-.12,.225)
+      if(voice==='sung'||slow)hit(3,down+entry[j]+.013,slow?'ep':'strings',n+(slow?12:0),.083,length*1.34,-.33,.165)
       if((variation&&j===0)||kit===2&&side&&j===3)hit(3,down+entry[j]+.25,'voice',n+7,.115,.17,.33,.21)
       if(j===1&&(bar===2||bar===5))hit(3,down+entry[j]+.25,'bell',n+12,.124,.725,-.41,.26)
     }

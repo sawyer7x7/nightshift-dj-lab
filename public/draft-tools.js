@@ -53,7 +53,7 @@ export function comparisonBase(song){
 export function quickVersions(song){
   const original=originalEdit(song)
   const options=[{name:'Base',parts:original.parts},...partTemplates,
-    {name:'Dub',parts:[3,7,15,7,8,31,7,3]}]
+    {name:'Dub',parts:[7,7,15,7,8,31,7,3]}]
   const targets=[previewSection(original),1,1,2,3]
   return options.map(({name,parts},i)=>{
     const copy=parts.slice()
@@ -75,8 +75,8 @@ export function surpriseEdit(song,random=Math.random){
 }
 export function quickSounds(song){
   const styles=[
-    ['Base',originalEdit(song).voice],['Warm','ep',0,'round'],['Deep','bell',2,'sub'],
-    ['Disco','brass',1,'rubber'],['Acid','acid',1,'reese']]
+    ['Base',originalEdit(song).voice],['Warm','felt',3,'upright'],['Deep','vibes',5,'sub'],
+    ['Disco','sax',4,'picked'],['Acid','acid',10,'growl']]
   return styles.map(([name,voice,drum,bass])=>({
     name,active:song.voice===voice&&song.drum===drum&&song.bass===bass,
     hint:voices[voice]+' · '+(drumSounds[drum]||'Original')+' kit · '+(bassSounds[bass]||'Original')+' bass',
@@ -92,6 +92,9 @@ export function freshSong(draft,items){
     const genre=(draft.genre+i)%genres.length
     const key=(genres[genre].key+7*Math.floor((i-1)/genres.length))%12
     const song=makeTrack({genre,key,title:''})
+    // Only new drafts get these entrances. Existing arrangements and
+    // legacy starter IDs keep their original saved masks.
+    song.parts[0]=[11,7,3,11,19,7][genre]
     if(!used.has(cutId(song))){
       song.title=nextTitle(song,[draft,...items])
       return song

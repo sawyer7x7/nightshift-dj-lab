@@ -1,16 +1,17 @@
 import {tracks} from './club-crate.js'
-const {abs,min,max,exp,PI,floor,round,sqrt}=Math
+import {DeckFX,fxDefaults} from './club-fx.js'
+export {fxNames} from './club-fx.js'
+const {abs,min,max,exp,PI,floor,round}=Math
 const bound=(n,a,b)=>min(b,max(a,n))
 export const unit=n=>bound(n,0,1)
 export const loopSizes=[.25,.5,1,2,4,8,16,32]
 export const jumpSizes=[-32,-16,-8,-4,4,8,16,32]
-export const fxNames=['Echo','Dub','Space','Gate','Pan','Flange','Roll','Brake']
 export const trackGain=v=>v<=.5?v*2:2**((v-.5)*2)
 export const eqRange=v=>v<=.5?4*v*v:2**((v-.5)*2)
 export function trackDefaults(id){
   return {id,cut:-1,tempo:0,beat:0,cue:0,playing:false,synced:false,loop:0,loopIn:0,
     mask:15,keys:false,phone:false,vol:id<2?1:0,trim:.5,high:.5,mid:.5,low:.5,filter:.5,
-    side:id%2,fx:-1,wet:.45,peak:0,air:0,level:0,hot:[],jog:false,waiting:false,queued:false,leader:-1}
+    side:id%2,fx:-1,wet:.45,...fxDefaults,peak:0,air:0,level:0,hot:[],jog:false,waiting:false,queued:false,leader:-1}
 }
 export class ClubDeck{
   constructor(id,rate){
@@ -20,25 +21,24 @@ export class ClubDeck{
     this.aLow=1-exp(-2*PI*211/rate)
     this.aHigh=1-exp(-2*PI*2770/rate)
     this.smooth=1-exp(-1/(rate*.004))
-    this.echo=new Float32Array(ceilSeconds(rate,2.1)*2)
-    this.echoAt=0;this.memory=.4;this.delayFx=0
-    this.history=new Float32Array(this.echo.length)
+    this.fx=new DeckFX(rate)
+    this.userWet=false
     this.hop=round(rate*.032);this.cross=round(rate*.012);this.fade=1/(rate*.003)
     this.weights=new Float64Array(4);this.recent=new Float32Array(4)
-    this.tones=new Float64Array(12)
-    this.goals=new Float64Array(12)
+    this.tones=new Float64Array(11)
+    this.goals=new Float64Array(11)
     this.reset()
   }
   reset(){
     this.a=this.b=this.c=this.d=this.e=this.f=0
     this.tailL=this.tailR=this.resL=this.resR=this.blend=0
     this.pos=0;this.plate=1;this.jump=0;this.warp=0;this.skew=0;this.blendPos=0
-    this.speed=0;this.bend=0;this.sum=0;this.frames=0;this.tail=0;this.extract=0
+    this.speed=0;this.bend=0;this.sum=0;this.frames=0;this.extract=0
     this.view.air=this.view.level=this.view.peak=this.view.active=0
     this.recent.fill(0)
-    this.cancelQueue();this.view.leader=-1;this.delayFx=0
+    this.cancelQueue();this.view.leader=-1;this.fx.reset()
     this.reference=null;this.ratio=0
-    this.tones.set([1,1,1,1,1,1,1,1,0,0,0,.5])
+    this.tones.set([1,1,1,1,1,1,1,1,0,0,.5])
   }
   load(sound,hot){
     // A worklet has its own copy of the built-in crate. Studio prints carry
@@ -55,13 +55,24 @@ export class ClubDeck{
     this.song=song
     Object.assign(v,{cut:song.id,tempo:song.bpm,beat:0,cue:0,playing:false,synced:false,loop:0,loopIn:0,mask:15,fx:-1,hot:[...(hot||song.cues)],waiting:false})
     this.reset()
-    this.echo.fill(0);this.history.fill(0)
+    this.setEffect(-1)
     return true
+  }
+  setEffect(index,shot=false){
+    const v=this.view
+    v.fx=index
+    // A very fast Shift-click can end before the next audio block. Count
+    // it on the deck clock, leaving time to capture and repeat a long roll.
+    this.shot=shot?(index===6?max(1,2*v.fxBeat):1):0
+    // With an untouched knob, fully isolate a roll. Once the DJ takes
+    // the wet control, always respect that setting, including a dry bypass.
+    if(!this.userWet)v.wet=index===6?1:index===3?.85:index===4?.72:index===1?.61:.45
   }
   seek(beat,keep=false){
     const v=this.view
     if(!this.sound||!Number.isFinite(beat))return
     this.holdEdge()
+    this.fx.restart()
     v.beat=bound(beat,0,this.song.beats)
     this.pos=v.beat*this.spb
     this.warp=0;this.skew=0
@@ -102,7 +113,11 @@ export class ClubDeck{
     if(on&&this.pos>=this.sound.frames-1)this.seek(v.cue)
     v.playing=!!on
     this.cancelQueue()
-    if(!on){this.holdEdge();this.jump=0}
+    if(!on){
+      this.holdEdge();this.jump=0;this.fx.restart()
+      if(v.fx===7||v.fx===6||this.shot)this.setEffect(-1)
+      this.plate=1
+    }
   }
   // At tempo lock, align adjacent windows on a nearby waveform match. Keep
   // the same splice for all eight channels so soloing parts stays phase safe.
@@ -127,9 +142,9 @@ export class ClubDeck{
     }
     return best
   }
-  render(main,cue,count,gain){
+  render(main,cue,count,gain,quantize=true){
     const v=this.view
-    if(!this.sound||!v.playing&&!v.jog&&!this.tail&&!this.blend){
+    if(!this.sound||!v.playing&&!v.jog&&!this.fx.tail&&!this.blend){
       v.air=v.level=v.active=0
       return
     }
@@ -137,16 +152,17 @@ export class ClubDeck{
     const g=this.goals,z=this.tones
     for(let j=0;j<4;j++)g[j]=(v.mask>>j)&1
     g[4]=trackGain(v.trim);g[5]=eqRange(v.low);g[6]=eqRange(v.mid);g[7]=eqRange(v.high)
-    g[8]=gain*v.vol;g[9]=v.phone?1:0;g[10]=v.fx<0?0:v.wet
-    g[11]=v.filter
+    g[8]=gain*v.vol;g[9]=v.phone?1:0
+    g[10]=v.filter
     const filtered=abs(v.filter-.5)>.003
     const cutoff=v.filter<.5?65*300**(v.filter*2):25*360**(v.filter*2-1)
     const pole=1-exp(-2*PI*cutoff/this.rate)
     const step=this.base*v.tempo/this.song.bpm
     const loopStart=v.loopIn*this.spb,loopEnd=(v.loopIn+v.loop)*this.spb
-    const echoSize=this.echo.length/2,fx=v.fx,beatSamples=60*this.rate/v.tempo
-    const delay=round(min(echoSize-1,beatSamples*(fx===1?.75:fx===2?.185:.5)))
-    const lock=v.keys&&!v.jog&&fx!==7&&abs(step-this.base)>.00001
+    const fx=this.fx
+    fx.prepare(v,quantize)
+    const braking=v.fx===7&&v.wet>0
+    const lock=v.keys&&!v.jog&&!braking&&abs(step-this.base)>.00001
     let level=0,air=0,peak=0
     const weights=this.weights
     weights.fill(0)
@@ -158,13 +174,14 @@ export class ClubDeck{
         this.cancelQueue()
         v.loop=0;this.seek(target)
       }
-      for(let k=0;k<12;k++)z[k]+=this.smooth*(g[k]-z[k])
+      for(let k=0;k<11;k++)z[k]+=this.smooth*(g[k]-z[k])
       if(v.loop&&this.pos>=loopEnd){
         this.pos=loopStart+(this.pos-loopEnd)%(loopEnd-loopStart)
         this.holdEdge();this.warp=0;this.skew=0
       }else if(this.pos>=frames-1&&v.playing&&!v.jog){
         this.pos=frames;this.play(false)
       }
+      const phase=this.pos/this.spb
       let l=0,r=0
       if(v.playing||v.jog){
         if(lock){
@@ -198,9 +215,13 @@ export class ClubDeck{
           const atten=min(1,abs(inc)*2)
           l*=atten;r*=atten
         }else{
-          this.plate=fx===7?max(0,this.plate-1/(this.rate*(.24+v.wet*1.45))):min(1,this.plate+1/(this.rate*.053))
-          this.pos+=step*this.plate
-          if(!this.plate){this.play(false);v.fx=-1;this.plate=1}
+          this.plate=braking?max(0,this.plate-fx.brakeStep):min(1,this.plate+1/(this.rate*.053))
+          // Let the stylus slow down, then fade the last fraction before
+          // parking. Wet changes the bend, time sets the stopping point.
+          const speed=braking?this.plate**(.65+v.wet*.95):this.plate
+          this.pos+=step*speed
+          if(braking&&this.plate<.09){l*=this.plate/.09;r*=this.plate/.09}
+          if(this.plate<1e-10)this.play(false)
         }
       }
       if(this.blend){
@@ -214,48 +235,23 @@ export class ClubDeck{
       r=z[4]*(z[5]*this.b+z[6]*(this.d-this.b)+z[7]*(r-this.d))
       this.e+=pole*(l-this.e);this.f+=pole*(r-this.f)
       if(filtered){
-        const amount=min(1,abs(z[11]-.5)*15)
+        const amount=min(1,abs(z[10]-.5)*15)
         if(v.filter>.5){l-=this.e*amount;r-=this.f*amount}
         else{l+=(this.e-l)*amount;r+=(this.f-r)*amount}
       }
-      const phase=this.pos/this.spb
-      if(fx===3){
-        const pulse=(phase*2)%1,m=1-z[10]*min(1,max(0,(pulse-.39)*20),max(0,(1-pulse)*20))
-        l*=m;r*=m
-      }else if(fx===4){
-        const move=Math.sin(PI*phase)*z[10]
-        l*=sqrt(1-move);r*=sqrt(1+move)
-      }
+      const playing=v.playing||v.jog
+      fx.insert(l,r,phase,playing)
+      l=fx.l;r=fx.r
       level+=l*l+r*r;peak=max(peak,abs(l),abs(r))
       cue[0][i]+=l*z[9];cue[1][i]+=r*z[9]
-      l*=z[8];r*=z[8];air+=l*l+r*r
-      if(fx>=0&&fx<3||fx===5||fx===6||this.tail>0){
-        const write=this.echoAt*2
-        const tick=fx===5?round(this.rate*(.0026+.0022*Math.sin(PI*phase*.5))):fx===6?round(beatSamples*.25):this.delayFx||delay
-        const read=((this.echoAt+echoSize-tick)%echoSize)*2
-        const line=fx===5||fx===6?this.history:this.echo
-        const delayL=line[read],delayR=line[read+1]
-        if(fx>=0&&fx<3&&(v.playing||v.jog)){
-          this.delayFx=delay;this.tail=round(this.rate*2.8)
-          this.memory=fx===1?.56:fx===2?.66:.39
-        }else if(this.tail>0)this.tail--
-        if(fx===6){
-          this.history[write]=delayL;this.history[write+1]=delayR
-          l+=z[10]*(delayL-l);r+=z[10]*(delayR-r)
-        }else if(fx===5){
-          this.history[write]=l;this.history[write+1]=r
-          l+=delayL*z[10]*.66;r+=delayR*z[10]*.66
-        }else{
-          const send=fx>=0&&fx<3?z[10]*.86:0
-          this.echo[write]=l*send+delayR*this.memory;this.echo[write+1]=r*send+delayL*this.memory
-          l+=delayL;r+=delayR
-        }
-        this.echoAt=(this.echoAt+1)%echoSize
-      }else if(v.playing){
-        this.history[this.echoAt*2]=l
-        this.history[this.echoAt*2+1]=r
-        this.echoAt=(this.echoAt+1)%echoSize
+      l*=z[8];r*=z[8]
+      fx.returns(l,r,playing)
+      l+=fx.returnL;r+=fx.returnR
+      if(this.shot>0&&playing&&(this.shot-=fx.beatStep)<=1e-10){
+        this.setEffect(-1)
+        fx.prepare(v,quantize)
       }
+      air+=l*l+r*r
       main[0][i]+=l;main[1][i]+=r
     }
     v.active=0
@@ -281,4 +277,3 @@ export class ClubDeck{
     return out
   }
 }
-function ceilSeconds(rate,seconds){return Math.ceil(rate*seconds)}

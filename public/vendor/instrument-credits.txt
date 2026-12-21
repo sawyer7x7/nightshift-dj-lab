@@ -1,0 +1,19 @@
+Nightshift instrument recordings
+
+Versilian Studios LLC and contributors
+Versilian Community Sample Library (VCSL)
+https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+CC0 1.0 Universal
+https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/LICENSE
+
+Karoryfer Samples
+Legato vocal tutorial, Hadzi-Fia "a" vowel
+https://github.com/sfzinstruments/legato_vocal_tutorial/tree/fac6461ee4c7f498b23246eced644616fa58d2ec
+CC0 1.0 Universal
+https://github.com/sfzinstruments/legato_vocal_tutorial/blob/fac6461ee4c7f498b23246eced644616fa58d2ec/LICENSE
+
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The game uses individual hits and sung vowels, trimmed, mixed to mono, resampled,
+companded and tuned for its own arrangements. See prepare-instruments.mjs in
+the Nightshift source for the complete file list and processing steps.

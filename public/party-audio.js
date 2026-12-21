@@ -7,16 +7,16 @@ import {partyBeats,pulseIn,replyPattern} from './street-rhythm.js'
 const arrangements=[
   {roots:[36,41,32,34],chords:[[55,58,63,67],[53,56,60,63],[55,60,63,70],[53,58,62,65]],
     kick:[0,4,8,12],bass:[[0,0,1.45],[2,12,1.27],[5,0,2.21],[8,7,1.3],[10,0,2],[13,12,1.4],[15,7,.75]],
-    stab:'guitar',keys:[2,3,7,10,14],lead:'brass',hook:[0,2,3,1],swing:.085},
+    kit:4,low:'picked',top:'hiHat',accent:'handTamb',stab:'wah',keys:[2,3,7,10,14],lead:'sax',hook:[0,2,3,1],swing:.085},
   {roots:[30,38,35,37],chords:[[54,57,61,64],[54,57,61,66],[54,57,59,62],[53,56,59,61]],
     kick:[0,7,10],bass:[[1,0,2.9],[5,7,1.63],[7,12,1.2],[9,0,2.3],[12,0,1.03],[14,12,1.8]],
-    stab:'organ',keys:[2,6,9,13],lead:'voice',hook:[2,0,1,3],swing:.206},
+    kit:9,low:'square',top:'chick',accent:'block',stab:'organ',keys:[2,6,9,13],lead:'chop',hook:[2,0,1,3],swing:.206},
   {roots:[43,39,34,41],chords:[[55,58,62,65],[55,58,62,67],[53,58,62,69],[53,57,60,67]],
     kick:[0,6,8,14],bass:[[0,0,2.8],[3,7,2.63],[6,0,1.3],[8,0,2.53],[11,12,1.88],[14,7,1.5]],
-    stab:'ep',keys:[2,5,7,10,12,15],lead:'bell',hook:[3,1,2,0],swing:.128},
+    kit:8,low:'upright',top:'grain',accent:'bongoHit',stab:'clav',keys:[2,5,7,10,12,15],lead:'pan',hook:[3,1,2,0],swing:.128},
   {roots:[33,29,36,31],chords:[[52,57,60,64],[53,57,60,64],[52,55,59,62],[50,55,59,64]],
     kick:[0,4,8,12],bass:[[2,0,1.9],[6,0,1.7],[9,7,.79],[10,0,1.79],[14,12,1.4]],
-    stab:'pad',keys:[0,8],lead:'pluck',hook:[1,3,2,0],swing:.038}
+    kit:5,low:'fmBass',top:'ride',accent:'drop',stab:'halo',keys:[0,8],lead:'harp',hook:[1,3,2,0],swing:.038}
 ]
 const {min,round,sqrt,tanh,PI,sin}=Math
 function stereo(frames,rate){
@@ -61,25 +61,28 @@ export function partyMusic(area,tier,rate=44100){
     const chord=band.chords[slot],root=band.roots[slot]
     const drums=n=>s+n+(n%2?band.swing:0)
     if(intro||end){
-      hit(s,'crash',1,end?.17:.101)
-      for(let i=0;i<4;i++)hit(s+i*4,'tom',i===0?56:63,.186)
+      // The count stays on four quarters, but the prop and the band
+      // change with each neighborhood. Leave the host's clap alone.
+      if(end)hit(s,'splash',1,.124)
+      for(let i=0;i<4;i++)hit(s+i*4,band.accent,i,i===0?.18:.128)
     }
-    if(b>0)for(const n of band.kick)hit(drums(n),'kick',[0,2,1,2][area],.454)
-    if(area===1&&b%2===0)hit(s+15.21,'kick',0,.25)
+    if(b>0)for(const n of band.kick)hit(drums(n),'kick',band.kit,.441)
+    if(area===1&&b%2===0)hit(s+15.21,'kick',band.kit,.216)
     if(area===2){
       hit(s+3.12,'tom',55,.112,1,-.51)
       hit(s+11.13,'rim',64,.099,1,.38,.129)
     }
     for(let i=0;i<4;i++){
       const u=s+i*4
-      hit(u+.031,'hat',0,i===0?.084:.048,1,-.25)
-      hit(u+2.017,(i%2||area===3)?'open':'shaker',1,b===0?.094:.156,1,.31)
-      hit(drums(i*4+3),'hat',0,i%2?.091:.073,1,-.36)
-      if(b>2&&i!==2)hit(drums(i*4+1),'shaker',0,.079,1,-.19)
+      const level=area===3?.57:1
+      if(!intro&&i%2===0)hit(u+.031,band.top,0,.069*level,1,-.25)
+      hit(u+2.017,band.top,i%3,(intro?.098:.154)*level,1,.31)
+      if(!intro&&(area===1||i%2===area%2))hit(drums(i*4+3),band.accent,i,.092,1,-.36)
+      if(b>2&&i!==2)hit(drums(i*4+1),area===2?'guiro':'grain',i,.064,1,-.19)
       if(b%2&&b<9&&pulseIn(slots[r],i)||end&&i!==3)clap(u,1)
     }
     if(!intro)for(const [n,up,len] of band.bass){
-      hit(drums(n),'bass',root+up,(up? .196:.273)*(area===2?.78:1),len)
+      hit(drums(n),band.low,root+up,(up? .196:.273)*(area===2?.78:1),len)
     }
     for(const [j,note] of chord.entries()){
       const spread=(j-1.5)*.31
@@ -93,9 +96,9 @@ export function partyMusic(area,tier,rate=44100){
       for(let j=0;j<8;j++)hit(s+2*j,'bell',chord[[0,2,1,3,2,1,3,1][j]]+12,.042,2.89,sin(j*1.67)*.51,.206)
     }
     // Leave space for the reply, then play a turnaround on the train bell.
-    const phrase=intro||end?[0,3,6,10]:b%2?[2,7,14]:[6,14]
+    const phrase=intro||end?[[0,3,6,10],[2,6,9,14],[0,5,8,13],[0,6,11,14]][area]:b%2?[2,7,14]:[6,14]
     for(const [j,n] of phrase.entries()){
-      const pitch=chord[band.hook[(j+slot)%4]]+(area===1?0:12)
+      const pitch=chord[band.hook[(j+slot)%4]]+(area===1||area===0?0:12)
       hit(drums(n),band.lead,pitch,(intro||end?.138:.106)*(area===2?1.28:1),j===1?2.97:1.77,.06,.195)
     }
     if(b===4||b===8)hit(s+2,'rise',1,.059)

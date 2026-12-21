@@ -1,7 +1,8 @@
 import {pairs,practiceWave} from './public/pair-music.js'
 import {writeFile,mkdir} from 'node:fs/promises'
 
-const folder=new URL('./Practice crate/',import.meta.url)
+import {musicFolder} from './music-folder.mjs'
+const folder=musicFolder('Practice crate')
 await mkdir(folder,{recursive:true})
 const notes=['# Nightshift practice crate','',
   'The eight original stereo WAVs here are full arrangements of the loops in Cue Lab → Mix room. Each has an intro, two lead sections with a short break and a drum outro. Embedded WAV cues are hints. Check the first downbeat and BPM in your DJ software.','',

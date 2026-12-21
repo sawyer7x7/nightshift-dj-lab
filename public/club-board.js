@@ -29,7 +29,7 @@ function guide(){
     ['Shift + Q–I','Fire hot cues 1–8 on the left using Q W E R T Y U I. Use Shift + A S D F G H J K on the right.'],
     ['B / N','Set the coach’s phrase start / mark a moment for replay.'],
     ['K','Show three next tracks for the current lead. Load onto a paused, visible deck.'],
-    ['Pin','Choose controls for both decks, or right-click a stem or bass swap to pin it. Shift-click a stem to solo.'],
+    ['Pin','Choose controls for both decks, or right-click a stem, bass swap, Echo, Dub or Roll to pin it. Shift-click a stem to solo.'],
     ['Shift + V','Performance view. Press Esc or click the stage to return.'],
     ['Tab','Show hidden tools. You can also move to the top edge or turn Auto-hide off under ···.'],
     ['M / R','Switch between Mix and full gear / change the rig.'],
@@ -51,7 +51,8 @@ function guide(){
   keys.append(el('summary','Keyboard & deck controls'),list)
   more.append(el('summary','Pads, layers & headphones'),
     el('p','Drag or scroll a knob. Double-click to reset. Drag the large wave to scrub or tap the thin one to seek. Grid snaps to beats. Key locks pitch.'),
-    el('p','Shift-click a stem to solo. Shift-click a hot cue to save it and Alt-click to restore it. Tap a lit loop or effect to release.'),
+    el('p','Shift-click a stem to solo. Shift-click a hot cue to save it and Alt-click to restore it.'),
+    el('p','FX → 1/4 bt sets Echo, Dub, Gate and Roll. Select a sweep, Space or Brake to set its own time. Tap to toggle. Hold for a throw or Shift-click for a short hit. Brake stops the deck.'),
     el('p','Raise the level on decks 3 and 4 from zero in EQ. A or B routes a channel to the crossfader. THRU bypasses it.'),
     el('p','L splits cue and master. Center the cue mix. Switch off all cue buttons for stereo. Only the master goes to the crowd and WAV.'))
   const close=button('Back to booth',()=>box.close(),'primary')
@@ -295,7 +296,10 @@ export function clubBoard(){
     resize?.disconnect()
     $('clubCrate')?.close();$('clubKeys')?.close();$('clubPins')?.close()
     ctx?.chrome.destroy()
-    if(ctx)ctx.bus.notify=null
+    if(ctx){
+      for(const release of ctx.grips)release()
+      ctx.bus.notify=null
+    }
     document.body.classList.remove('mixingSet','inBooth');document.body.style.removeProperty('--booth-size')
     root.oncontextmenu=null
     root.hidden=true;root.replaceChildren()

@@ -1,7 +1,8 @@
 import {press,encodeWave} from './public/press.js'
 import {acts,starts,mixName,totalBeats,handover,loopIn} from './public/lineups.js'
 import {writeFile,mkdir} from 'node:fs/promises'
-const folder=new URL('./Guest sets/',import.meta.url)
+import {musicFolder} from './music-folder.mjs'
+const folder=musicFolder('Guest sets')
 await mkdir(folder,{recursive:true})
 const list=['# Nightshift guest sets','','Original stereo mixes at 44.1 kHz. Drag one FULL file into VirtualDJ. Each mix already has three records on a single deck. OUT starts directly on the last record for a shorter practice.','',
   'Use one deck for the guest mix and cue your first record on another. Check the first kick against the beat grid. Bring in your track during the final record. If you need time, loop the last 32 beats before the guest file runs out. The player must start the file and set any loops. Embedded WAV cue points are optional hints and may be ignored by the DJ software.','',

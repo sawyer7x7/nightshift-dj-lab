@@ -9,7 +9,7 @@ export function studioCut(id,raw,rate=32000,{preview=false,progress}={}){
   const song=makeTrack(raw)
   if(!Number.isInteger(id)||rate<8000||rate>96000||!Number.isInteger(rate)||raw.id!==cutId(song)||demoError(song))throw Error('Invalid shelf record.')
   if(preview){
-    const result=printTrack(song,0,rate,false,{startBar:previewSection(song)*8,bars:6})
+    const result=printTrack(song,0,rate,false,{startBar:preview==='intro'?0:previewSection(song)*8,bars:6})
     for(let i=0;i<Math.round(.24*rate);i++){
       const k=result.frames-i-1,fade=i/(.24*rate)
       result.left[k]*=fade;result.right[k]*=fade

@@ -15,6 +15,39 @@ export function pad(text,title,cb,cls=''){
   b.title=title;b.setAttribute('aria-label',title)
   return b
 }
+// Fire on contact. A tap latches as before. Holding a pad is a short
+// throw that releases even if the pointer leaves the pad or the view
+// changes. Keyboard and assistive clicks still use the normal button.
+export function throwPad(ctx,node,id,index,enabled=()=>true){
+  if(index===7)return node
+  const click=node.onclick
+  let pointer=null,pressedAt=0,short=false,consumed=false
+  function release(e){
+    if(pointer==null||e?.pointerId!=null&&e.pointerId!==pointer)return
+    pointer=null;ctx.grips.delete(release)
+    window.removeEventListener('blur',release)
+    if(e?.type!=='pointerup'||!short&&e.timeStamp-pressedAt>=260)ctx.bus.send('fxRelease',id,index)
+  }
+  node.onpointerdown=e=>{
+    if(e.button!==0||node.disabled||pointer!=null)return
+    consumed=enabled()
+    if(!consumed)return
+    pointer=e.pointerId;pressedAt=e.timeStamp;short=e.shiftKey
+    node.setPointerCapture(pointer)
+    ctx.grips.add(release)
+    window.addEventListener('blur',release,{once:true})
+    ctx.bus.send(short?'fxHit':'fx',id,index)
+  }
+  node.onpointerup=node.onpointercancel=node.onlostpointercapture=release
+  node.onclick=e=>{
+    if(!consumed||!e.detail){
+      if(e.shiftKey&&enabled())ctx.bus.send('fxHit',id,index)
+      else click(e)
+    }
+    consumed=false
+  }
+  return node
+}
 export const named=(node,key,id)=>{
   node.dataset.cmd=key
   if(id!==undefined)node.dataset.deck=id

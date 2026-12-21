@@ -3,10 +3,12 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {tracks,crates,cueLabels,songName} from './public/club-crate.js'
 import {clubWave} from './public/club-press.js'
+import {musicFolder,printArgs} from './music-folder.mjs'
+import {arrangements} from './public/club-cuts.js'
 
-const folder=resolve(fileURLToPath(new URL('Desktop crate/',import.meta.url)))
+const folder=resolve(fileURLToPath(musicFolder('Desktop crate')))
 await mkdir(folder,{recursive:true})
-const selected=process.argv.slice(2).map(s=>s.toUpperCase())
+const selected=printArgs.map(s=>s.toUpperCase())
 if(selected.some(ref=>!tracks.some(s=>s.ref===ref)))throw Error('Pass codes such as C03 C04, or no codes for the whole crate.')
 const stamp=n=>Math.floor(n/60)+':'+(n%60).toFixed(3).padStart(6,'0')
 const list=['#EXTM3U']
@@ -26,6 +28,10 @@ for(const song of tracks){
   cueCsv.push([song.ref,song.title,song.artist,crates[song.group].genre,song.bpm,song.key,song.code,song.seconds.toFixed(3),...song.cues.map(b=>(b*60/song.bpm).toFixed(3))].join(','))
 }
 const suffix=selected.length?' '+selected.join(' '):''
+sheet.push('','## Opening sounds','')
+for(const song of tracks)if(!selected.length||selected.includes(song.ref)){
+  sheet.push('- '+song.ref+' · '+song.title+' · '+arrangements[song.ref].label)
+}
 for(const [name,lines] of [['Nightshift'+suffix+'.m3u8',list],['Cue sheet'+suffix+'.md',sheet],['Cue sheet'+suffix+'.csv',cueCsv]]){
   await writeFile(join(folder,name),lines.join('\r\n')+'\r\n',{flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e})
 }

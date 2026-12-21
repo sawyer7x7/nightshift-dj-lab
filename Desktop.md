@@ -25,8 +25,8 @@ Each deck has its own **1–16** count. One group of four lights is a bar of 4/4
 | See the floor while mixing | **Shift + V** or the waveform icon opens **Performance**. The two waveforms, 1–16 counters and crossfader follow your selected layers. **Esc**, **Shift + V** or a click on the stage returns you to the previous layout. If you’re practicing by ear, use **O** to reveal the grids first. |
 | Bring back the toolbars | Press **Tab**, choose **Tools** or move to the top edge. Toolbars tuck away after 3½ seconds of active playback. Pause or open **Next** to keep them visible. To always show them, turn off **··· → Auto-hide**. |
 | Pick another track | Press **K** or select **Next**. The three cards compare the lead deck’s current tempo, library key and energy. Look for **Hold**, **Lift** or **Ease**. Click a card to load the numbered paused deck. Both decks can keep playing while you look. Press **K** again or **Esc** to close. |
-| Audition first | Click a paused cover, or **Load** on the detailed gear. **Next up** leads the unfiltered **Best match** list. Click a cover in the library to preview the hook privately. |
-| Keep a control handy | Click the **pin**, choose your favorites and select **Done**. You can also right-click a stem, bass swap, loop, key lock, reset or echo to pin it. Right-click its shortcut to remove it. Pins follow the focused layers and stay available in the folded mixer. |
+| Audition first | Click a paused cover, or **Load** on the detailed gear. **Next up** leads the unfiltered **Best match** list. Search by sound, click a cover in the library and switch between **Intro** and **Hook** to listen privately. |
+| Keep a control handy | Click the **pin**, choose your favorites and select **Done**. You can also right-click a stem, bass swap, loop, key lock, reset, Echo, Dub or Roll to pin it. Right-click its shortcut to remove it. Pins follow the focused layers and stay available in the folded mixer. |
 
 **Bass** in the Stems row mutes the isolated bass part. **Swap** trades the two low EQ settings. The colored bars beside the pinned swap show which side has bass up. Shift-click a stem to hear just that part. Shift-click it again to restore the other parts.
 
@@ -41,7 +41,7 @@ Choose a drill at setup for highlighted controls and a live checklist. This load
 | First handoff | C03 / C04 | Cue the next record. Hold four bars with one bassline, swap the lows, then let the new track lead. |
 | 16-bar blend | C02 / C03 | Let both melodic house records breathe together through sixteen bars. |
 | Match by ear | C04 / C03 | Leave Sync off. Adjust tempo, nudge the second deck and hold the kicks together. |
-| Vocal mashup | D02 / D03 | Place a synthesized vocal chop over a different instrumental, then switch the drums. |
+| Vocal mashup | D02 / D03 | Place a vocal chop over a different instrumental, then switch the drums. |
 | Double time | A01 / F04 | Take an 86 BPM groove to 172 BPM with a short echo on the way out. |
 
 ## Keyboard shortcuts
@@ -59,13 +59,32 @@ Press **,** or **.** to move the crossfader, **/** to center it, and **W** to sw
 
 ## More ways to practice
 
-The library has five original arrangements per genre, across hip-hop, nu disco, melodic house, tech house, UK garage and drum & bass. The instruments, percussion and voice-like chops are synthesized. Select a record before the set or pause a deck and click its cover in Mix or **Load** on a full player. Select a cover in the library to preview its hook, change the sort order, or save a WAV with eight embedded cues for your DJ software. A tempo adjustment also changes pitch unless **Key** is on. Key lock uses short overlapping audio windows and can sound less natural at extreme speeds.
+The library has five original arrangements per genre, across hip-hop, nu disco, melodic house, tech house, UK garage and drum & bass. The songs blend synths with live instrument samples, percussion and sung vowels. Select a record before the set or pause a deck and click its cover in Mix or **Load** on a full player. Try searching for “piano” or “sax” in the library. **WAV** saves a record with eight embedded cues for your DJ software. A tempo adjustment also changes pitch unless **Key** is on. Key lock uses short overlapping audio windows and can sound less natural at extreme speeds.
 
 The top sound control adjusts local playback. **MAIN / CUE** blends headphone monitoring into the same speakers. For beatmatching in headphones, press **L** or click **Split** on the mixer. With CUE on, the left ear gets the cue mix and the right ear gets the master. Center **MAIN / CUE** for equal levels. Turn off every CUE button for normal stereo. Press **O** to hide the live tempo and waveforms. Adjust the incoming track until you hear one kick, then press **O** again or click a covered waveform to compare.
 
 Only the master drives scoring and the saved mix. This is a software cue bus. It does not route a separate physical headphone jack.
 
 The decks start with eight cue points. Shift-click a hot cue to replace it and Alt-click to restore the original. Shift-click a stem to solo it. Drag knobs vertically and double-click to reset.
+
+### Deck effects
+
+Open **FX** above the pads. On a playing track, hold **Roll** for a count of four and let go on the next downbeat. Try it again at **1/8 bt**. At 120 BPM the repeat goes from 125 ms to 62.5 ms.
+
+| Effect | Starts at | What to listen for |
+| --- | ---: | --- |
+| Roll | 1/4 bt | Repeats a slice while the song keeps moving. With quantize on, the slice follows the grid. Switch quantize off to grab it from the press. |
+| Echo | 1/4 bt | Clean repeats that ring out when you cut the fader. |
+| Dub | 1/4 bt | A filtered repeat to the left, then right. Each bounce gets darker. |
+| Gate | 1/4 bt | A rhythmic cut with soft edges. |
+| Pan | 2 bt | Movement across the stereo field. |
+| Flange | 4 bt | A moving, metallic sweep. |
+| Space | 2 bt | The decay of a short room. |
+| Brake | 1 bt | Slows to a stop and pauses. Tap again during the stop to cancel. |
+
+**Beat length** · Roll, Echo, Dub and Gate share a setting on each deck. Choose **1/16, 1/8, 1/4, 1/3, 3/8, 1/2, 3/4, 1, 2 or 4** beats. Change Pan, Flange, Space or Brake while that effect is active to set its own time.
+
+**Pad gestures** · Tap to toggle. Hold for longer than a quarter second and release to switch off. Shift-click for one beat. A long Roll gets at least two cycles. Brake runs its own stop. Roll starts fully wet so the original song stays out of the way. Turning the FX mix takes control of the amount, including zero. **Reset** restores the defaults.
 
 ### Getting two tracks in time
 
@@ -85,7 +104,7 @@ Select a score in the promoter report for one listening suggestion. Flair reward
 
 Open **Records → Remix**. Try **Long blend** or **Double drop**, then a sound. **Change track** opens the library. **Shuffle edit** gives you a quick combination and **Undo** restores your previous take. Click the cover to change the **Sleeve**. **Save & mix** puts the edit on deck A with a suggested partner on B. Find it under **My records** in the booth.
 
-Try **Hear base** and **Hear edit** to compare the same passage at your chosen tempo. For more control, use **Fine tune**. You can move a bass entry, edit the hook or swap an instrument. **Files → Song file ↓** backs up the editable draft. **Shelf → Export** gives you the full WAV and stems. Music editing is optional.
+Try **Hear base** and **Hear edit** to compare the same passage at your chosen tempo. For more control, use **Fine tune**. Choose from 34 instruments in **Hook grid**, or try one of 11 drum kits and 11 bass sounds in **Sections & sounds**. **Files → Song file ↓** backs up the editable draft. **Shelf → Export** gives you the full WAV and stems. Music editing is optional.
 
 Open the **Career map** at home for the next venue and its pay. Pin a purchase in **Shop** to see how many successful bookings it could take. **Picks → Can afford** shows what you can buy now.
 

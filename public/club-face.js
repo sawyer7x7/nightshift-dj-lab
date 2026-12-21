@@ -2,9 +2,10 @@ import {clubBeat} from './beat-count.js'
 import {el,group} from './ui.js'
 import {tracks,fmtTime,lanes,cueLabels} from './club-crate.js'
 import {loopSizes,jumpSizes,fxNames} from './club-deck.js'
+import {fxDivisions,fxClock,fxLabels,fxMeaning} from './club-fx.js'
 import {audible} from './club-notes.js'
 import {jacket} from './club-art.js'
-import {pad,press,modes,lamps,tint,named,setText,slider,turntable} from './club-controls.js'
+import {pad,press,modes,lamps,tint,named,setText,slider,turntable,throwPad} from './club-controls.js'
 import {waves} from './club-wave.js'
 import {partButton} from './club-pins.js'
 
@@ -49,18 +50,39 @@ export function pads(ctx,id){
     if(action==='resetHot'||action==='setHot')ctx.info('Hot cue '+(n+1)+(action==='setHot'?' saved here':' restored'))
   }
   const selectors=modes.map((mode,i)=>named(pad(mode,mode+' pads',()=>{ctx.banks[id]=i;render()}),'bank'+i,id))
-  strip.append(...selectors)
-  const keys=Array.from({length:8},(_,i)=>named(pad('','',e=>run(i,e),'dbPad'),'pad'+i,id))
+  const timing=named(el('select','','dbFxTime'),'fxTime',id)
+  for(const [i,n] of fxDivisions.entries())timing.add(new Option(fxLabels[i]+' bt',n))
+  timing.onchange=()=>{
+    ctx.bus.send('fxTime',id,Number(timing.value))
+    if(!timing.matches(':focus-visible'))timing.blur()
+  }
+  timing.onkeydown=e=>e.stopPropagation()
+  strip.append(...selectors,timing)
+  const keys=Array.from({length:8},(_,i)=>{
+    const b=named(pad('','',e=>run(i,e),'dbPad'),'pad'+i,id)
+    return throwPad(ctx,b,id,i,()=>ctx.banks[id]===3)
+  })
   bank.append(...keys)
-  let lastCut=-1
+  let lastCut=-1,lastFX=-2,lastTime=0,lastMode=-1
   const render=()=>{
     lastCut=deck().cut
     const labels=tracks[lastCut]?.labels||cueLabels
-    const bank=ctx.banks[id]
+    const bank=lastMode=ctx.banks[id]
+    const d=deck()
+    lastFX=d.fx;lastTime=d[fxClock(d.fx)]
+    strip.classList.toggle('dbTiming',bank===3)
+    timing.hidden=bank!==3
+    timing.value=String(lastTime)
+    if(bank===3){
+      const type=fxMeaning[d.fx]||'Echo, Dub, Gate and Roll'
+      timing.title=type+' · beats on deck '+(id+1)
+      timing.setAttribute('aria-label',timing.title)
+    }
     selectors.forEach((node,i)=>press(node,bank===i))
     keys.forEach((key,i)=>{
       const value=[i+1,loopSizes[i],jumpSizes[i]>0?'+'+jumpSizes[i]:jumpSizes[i],fxNames[i]][bank]
-      const hint=[labels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' effect · tap again to stop'][bank]
+      const length=fxLabels[fxDivisions.indexOf(d[fxClock(i)])]
+      const hint=[labels[i]+' · Shift-click to save here, Alt-click to restore',value+' beat loop · tap again to exit','Jump '+value+' beats',value+' · '+length+' bt · '+(i===7?'tap again to cancel':'tap to toggle, hold or Shift-click for a short hit')][bank]
       key.textContent=value;key.title=hint;key.setAttribute('aria-label','Deck '+(id+1)+' · '+hint)
       key.style.setProperty('--tint',bank===0||bank===3?tint[i]:bank===1?'#ffb967':i<4?'#8fbcff':'#6fefdf')
     })
@@ -68,7 +90,7 @@ export function pads(ctx,id){
   render()
   ctx.paint.push(()=>{
     const m=ctx.banks[id],d=deck()
-    if(lastCut!==d.cut)render()
+    if(lastCut!==d.cut||m!==lastMode||m===3&&(lastFX!==d.fx||lastTime!==d[fxClock(d.fx)]))render()
     keys.forEach((key,i)=>{
       press(key,m===0&&d.cut>=0?Math.abs(d.beat-d.hot[i])<.42:m===1?d.loop===loopSizes[i]:m===3&&d.fx===i)
       key.disabled=d.cut<0

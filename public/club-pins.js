@@ -1,7 +1,7 @@
 import {$,el,group,button,icon} from './ui.js'
 import {lanes,tracks} from './club-crate.js'
 import {modal} from './club-library.js'
-import {press,pad,lamps,named,setText} from './club-controls.js'
+import {press,pad,lamps,named,setText,throwPad} from './club-controls.js'
 import {swapBass,canSwap} from './club-channels.js'
 
 const colors=['#ff9f64','#80dffa','#cda4ff','#ff93c2']
@@ -12,7 +12,9 @@ const controls={
   }])),
   loop:{label:'4 loop',title:'Toggle loop · Shift-click to halve an active loop',
     action:(d,shift)=>['loop',shift&&d.loop?Math.max(.25,d.loop/2):d.loop||4],active:d=>d.loop},
-  echo:{label:'Echo',title:'Toggle echo',action:()=>['fx',0],active:d=>d.fx===0},
+  ...Object.fromEntries([['Echo',0],['Dub',1],['Roll',6]].map(([label,pad])=>[label.toLowerCase(),{
+    label,pad,title:label+' · Tap to toggle, hold for a throw',action:()=>['fx',pad],active:d=>d.fx===pad
+  }])),
   keys:{label:'Key lock',title:'Keep pitch when changing tempo',action:()=>['keys'],active:d=>d.keys},
   reset:{label:'Reset',title:'Center EQ, trim and filter, clear loop and FX, restore all parts',action:()=>['reset']}
 }
@@ -42,7 +44,7 @@ export function togglePin(ctx,event){
   const data=node.dataset
   let key=data.quick||data.cmd
   if(key==='quickLoop')key='loop'
-  if(key==='pad0'&&ctx.banks[data.deck]===3)key='echo'
+  if(ctx.banks[data.deck]===3)key=({pad0:'echo',pad1:'dub',pad6:'roll'})[key]||key
   if(!options.includes(key))return
   event.preventDefault()
   const selected=new Set(ctx.prefs.pins)
@@ -67,7 +69,7 @@ export function choosePins(ctx){
     card.style.setProperty('--part',item?.color||(item?'#95efd6':'#ffb465'))
     const check=el('span','✓','dbCheck')
     check.setAttribute('aria-hidden','true')
-    card.append(icon(item?.color?'stems':({loop:'history',echo:'sync',keys:'tempo',reset:'level',swap:'bass'})[key]),
+    card.append(icon(item?.color?'stems':({loop:'history',echo:'sync',dub:'sync',roll:'history',keys:'tempo',reset:'level',swap:'bass'})[key]),
       el('b',item?.label||'Bass swap'),check)
     cards.append(card)
   }
@@ -92,6 +94,7 @@ export function partButton(ctx,id,key,quick=false){
     const [action,value]=item.action(ctx.bus.state.decks[id],e.shiftKey)
     ctx.bus.send(action,id,value)
   },item.color?'dbStem':key==='loop'?'dbLoop':'')
+  if(item.pad!=null)throwPad(ctx,b,id,item.pad)
   if(item.color)b.style.setProperty('--part',item.color)
   if(quick){b.dataset.quick=key;b.dataset.deck=id}
   else named(b,key,id)
